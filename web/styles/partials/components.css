@@ -845,6 +845,19 @@ textarea.form-control,
   gap: 0.5rem;
 }
 
+/* Suggested laws under an empty search result */
+.browse-empty-suggestions {
+  padding: 1.5rem 1rem 0;
+  border-top: 1px solid var(--border);
+}
+
+/* An h3 under the "Search Results" card title (--text-xl), so it must not be larger than that title */
+.browse-empty-suggestions-title {
+  margin: 0 0 1rem;
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+}
+
 .sort-select {
   width: auto;
   height: var(--component-control-min-size);
