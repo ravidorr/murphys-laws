@@ -566,8 +566,10 @@ describe('health-monitor.sh as cron runs it', () => {
       expect(markerGone(run)).toBe(false);
     });
 
-    it('honors a marker one second short of the limit and ignores one at the limit', () => {
-      expect(monitor([1], { apiStatus: '500', marker: live(899) }).status).toBe(0);
+    it('honors a marker a few seconds short of the limit and ignores one at the limit', () => {
+      // The marker's age is read again after the fixture is built, so a marker 1s short of the
+      // limit can cross it when the clock ticks in between. A margin keeps the test deterministic.
+      expect(monitor([1], { apiStatus: '500', marker: live(890) }).status).toBe(0);
       const run = monitor([1], { apiStatus: '500', marker: live(900) });
       expect(run.status).toBe(1);
       expect(run.log).toContain('Ignoring and removing the deploy marker');
