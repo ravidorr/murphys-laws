@@ -571,6 +571,13 @@ describe('log-analyzer.sh suspicious User-Agents', () => {
     sofyabot: 'SofyaBot/1.0 (+https://sofya.co/bot)',
     magnumbot: 'MagnumBot/1.0 (+https://hellomagnum.com; ari@hellomagnum.com)',
     apcosysbot: 'ApcosysBot/1.0 (+https://apcosys.net)',
+    webxtrendbot: 'Mozilla/5.0 (compatible; webXtrendBot/1.1; +https://webxtrend.com/crawler)',
+    'amazon-advertising-ad-standards-bot': 'Amazon-Advertising-ad-standards-bot/1.0',
+    'ant-html': 'Mozilla/5.0 (compatible; ant-html/1.0; +https://kuaishou.com/bot)',
+    saferinstitutebot: 'SaferInstituteBot/0.1 (+https://safer-institute.vercel.app/about)',
+    surdotlybot: 'Mozilla/5.0 (compatible; SurdotlyBot/1.0; +http://sur.ly/bot.html)',
+    desearchbot: 'Mozilla/5.0 (compatible; DesearchBot/1.0; +https://www.desearch.ai/crawler)',
+    ezoicbot: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/90.0.4430.85 Safari/537.36 (compatible; EzoicBot-IntegrationCheck)',
   };
   // Hostile or unrecognised agents that must stay in the report, one request each.
   const UNKNOWN = [
@@ -598,6 +605,11 @@ describe('log-analyzer.sh suspicious User-Agents', () => {
     // 28 November 2026: a scanner by name (kx360-lane-a-widescan asked for /graphql), and an agent with no owner page.
     // fresh-domain-watch names only a mailto opt-out address, so it stays listed.
     'Mozilla/5.0 (compatible; kx360-lane-a-widescan/1.0)',
+    // 29 November 2026: no owner page (HaloBot, WebCrawler, OKX-dolphin-crawler), or a scanner by name (OrionScan).
+    'Mozilla/5.0 (compatible; HaloBot/1.0)',
+    'Mozilla/5.0 (compatible; WebCrawler/1.0)',
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/110.0.0.0 Safari/537.36 OKX-dolphin-crawler',
+    'Mozilla/5.0 (compatible; OrionScan/1.0)',
     'Mozilla/5.0 (compatible; fresh-domain-watch/1.0; +mailto:crawler-optout-8fcf75@euploading.com; opt-out: email UNSUB CRAWLER yourdomain.com)',
   ];
 
