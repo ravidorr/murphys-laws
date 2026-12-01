@@ -530,6 +530,16 @@ describe('nginx scanner defense', () => {
     '/monitor',
     '/graphs',
     '/graphing',
+    '/epa/scripts/win/nsepa_setup.exe',
+    '/epa/epa.html',
+    '/sslmgr',
+    '/sslmgr?x=1',
+    '/c',
+    '/c?x=1',
+    '/c/',
+    '/c/x?y=1',
+    '/epa/scripts/win/nsepa_setup.exe?x=1',
+    '/EPA/scripts/win/nsepa_setup.exe',
   ])('flags %s as a scanner path', (uri) => {
     expect(isScannerPath(uri)).toBe(true);
   });
@@ -941,6 +951,18 @@ describe('nginx scanner defense', () => {
     '/law/monitor',
     '/monitored',
     '/stats',
+    '/category',
+    '/categories',
+    '/calculator/sods-law',
+    '/calculator/buttered-toast',
+    '/category/murphys-computer-laws',
+    '/cx',
+    '/law/c',
+    '/law/epa',
+    '/epax',
+    '/sslmgrx',
+    '/browse?q=epa',
+    '/browse?q=sslmgr',
   ])('lets %s through', (uri) => {
     expect(isScannerPath(uri)).toBe(false);
   });
