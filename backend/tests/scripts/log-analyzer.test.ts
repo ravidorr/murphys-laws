@@ -578,6 +578,8 @@ describe('log-analyzer.sh suspicious User-Agents', () => {
     surdotlybot: 'Mozilla/5.0 (compatible; SurdotlyBot/1.0; +http://sur.ly/bot.html)',
     desearchbot: 'Mozilla/5.0 (compatible; DesearchBot/1.0; +https://www.desearch.ai/crawler)',
     ezoicbot: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/90.0.4430.85 Safari/537.36 (compatible; EzoicBot-IntegrationCheck)',
+    woxabot: 'WOXABot/1.0 (+https://woxa.com/bot; polite-niche-crawler)',
+    arnorbot: 'ArnorBot/0.1 (+https://dealright.ai/bot)',
   };
   // Hostile or unrecognised agents that must stay in the report, one request each.
   const UNKNOWN = [
@@ -611,6 +613,8 @@ describe('log-analyzer.sh suspicious User-Agents', () => {
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/110.0.0.0 Safari/537.36 OKX-dolphin-crawler',
     'Mozilla/5.0 (compatible; OrionScan/1.0)',
     'Mozilla/5.0 (compatible; fresh-domain-watch/1.0; +mailto:crawler-optout-8fcf75@euploading.com; opt-out: email UNSUB CRAWLER yourdomain.com)',
+    // 1 December 2026: SecureAIBot names only a domain (secureai.one), no info page, and a web search finds no owner, so unknown.
+    'Mozilla/5.0 (compatible; SecureAIBot/0.1; search index for secureai.one)',
   ];
 
   // Agents with no `bot`, `crawler` or `spider` in them whose name says `scan`: only the `scan` rule lists them.
