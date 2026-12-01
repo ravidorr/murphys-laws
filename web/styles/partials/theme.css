@@ -463,6 +463,21 @@
     color: var(--dark-error-fg);
   }
 
+  :root:not([data-theme="light"]) .origin-status--documented {
+    background: var(--dark-success-bg);
+    color: var(--dark-success-fg);
+  }
+
+  :root:not([data-theme="light"]) .origin-status--disputed {
+    background: var(--dark-orange-bg);
+    color: var(--dark-orange-fg);
+  }
+
+  :root:not([data-theme="light"]) .origin-status--unknown {
+    background: var(--dark-warning-bg);
+    color: var(--dark-warning-fg);
+  }
+
   :root:not([data-theme="light"]) .calc-dark {
     background: var(--dark-dark-bg);
     color: var(--dark-dark-fg);
@@ -495,6 +510,21 @@
 :root[data-theme="dark"] .calc-orange {
   background: var(--dark-orange-bg);
   color: var(--dark-orange-fg);
+}
+
+:root[data-theme="dark"] .origin-status--documented {
+  background: var(--dark-success-bg);
+  color: var(--dark-success-fg);
+}
+
+:root[data-theme="dark"] .origin-status--disputed {
+  background: var(--dark-orange-bg);
+  color: var(--dark-orange-fg);
+}
+
+:root[data-theme="dark"] .origin-status--unknown {
+  background: var(--dark-warning-bg);
+  color: var(--dark-warning-fg);
 }
 
 :root[data-theme="dark"] .calc-danger {

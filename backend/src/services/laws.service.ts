@@ -63,6 +63,7 @@ interface ListLawRow {
   category_id?: number | null;
   category_slug?: string | null;
   category_name?: string | null;
+  has_editorial?: number;
   [key: string]: unknown;
 }
 
@@ -116,6 +117,59 @@ interface EditorialRow {
   source_label: string;
   source_url: string;
   reviewed_at: string;
+  // The origin columns of migration 027: absent from the row of a database that has not run it yet.
+  origin_status?: string | null;
+  origin_summary?: string | null;
+  origin_caveat?: string | null;
+  earliest_known?: string | null;
+  sources?: string | null;
+}
+
+/** A source behind a law's origin text: what it is and what it backs up. */
+interface EditorialSource {
+  label: string;
+  url: string;
+  supports?: string;
+}
+
+/** The editorial object the API returns: the five fields of migration 016, and each origin field the law has. */
+interface EditorialPayload {
+  explanation: string;
+  practical_example: string;
+  source_label: string;
+  source_url: string;
+  reviewed_at: string;
+  origin_status?: string;
+  origin_summary?: string;
+  origin_caveat?: string;
+  earliest_known?: string;
+  sources?: EditorialSource[];
+}
+
+/** The optional origin columns migration 027 added to law_annotations that hold plain text, in the order the API lists them. */
+const ORIGIN_TEXT_COLUMNS = ['origin_status', 'origin_summary', 'origin_caveat', 'earliest_known'] as const;
+
+/**
+ * The editorial object the API returns: the fields of migration 016, plus each origin field the law has. A field
+ * that is blank, and a source without a string label and url, is left out rather than sent as null or half a record.
+ */
+function toEditorial(row: EditorialRow): EditorialPayload {
+  const editorial: EditorialPayload = {
+    explanation: row.explanation,
+    practical_example: row.practical_example,
+    source_label: row.source_label,
+    source_url: row.source_url,
+    reviewed_at: row.reviewed_at
+  };
+  for (const column of ORIGIN_TEXT_COLUMNS) {
+    const value = row[column];
+    if (typeof value === 'string' && value.trim() !== '') editorial[column] = value;
+  }
+  const sources = safeParseJsonArray<Partial<EditorialSource>>(row.sources).filter(
+    (source): source is EditorialSource => typeof source?.label === 'string' && typeof source.url === 'string'
+  );
+  if (sources.length > 0) editorial.sources = sources;
+  return editorial;
 }
 
 interface CandidateRow {
@@ -195,16 +249,23 @@ export class LawService {
     }
   }
 
-  private hasAnnotationsTable(): boolean {
+  /** The columns of law_annotations, or none when the table does not exist (a database older than migration 016). */
+  private annotationColumns(): Set<string> {
     try {
-      return Boolean(this.db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'law_annotations'").get());
+      const rows = this.db.prepare("SELECT name FROM pragma_table_info('law_annotations')").all() as { name: string }[];
+      return new Set(rows.map((row) => row.name));
     } catch {
-      return false;
+      return new Set();
     }
   }
 
   async listLaws(params: ListLawsParams): Promise<{ data: ListedLawRow[]; total: number }> {
     const { limit, offset, q = '', categoryId = null, categorySlug = null, attribution = '', sort = 'score', order = 'desc', excludeCorollaries = false } = params;
+    // Marks the laws that carry an editorial note, so the build can fetch only those in full. A database older than
+    // migration 016 has no such table, and then no law has one.
+    const hasEditorialSql = this.annotationColumns().size > 0
+      ? 'EXISTS(SELECT 1 FROM law_annotations an WHERE an.law_id = l.id)'
+      : '0';
     const baseSelect = `
       SELECT
         l.id,
@@ -229,7 +290,8 @@ export class LawService {
         (SELECT c.title FROM law_categories lc JOIN categories c ON c.id = lc.category_id WHERE lc.law_id = l.id ORDER BY c.id LIMIT 1) AS category_name,
         (SELECT r.to_law_id FROM law_relations r JOIN laws p ON p.id = r.to_law_id
           WHERE r.from_law_id = l.id AND r.relation_type = '${COROLLARY_RELATION}' AND p.status = 'published'
-          ORDER BY r.id LIMIT 1) AS corollary_of_id
+          ORDER BY r.id LIMIT 1) AS corollary_of_id,
+        ${hasEditorialSql} AS has_editorial
       FROM laws l
       WHERE l.status = 'published'`;
 
@@ -329,9 +391,10 @@ export class LawService {
       const listStmt = this.db.prepare(listSql);
       const rows = listStmt.all(...listParams) as ListLawRow[];
 
-      const data = rows.map((r: ListLawRow) => ({
+      const data = rows.map(({ has_editorial: hasEditorial, ...r }: ListLawRow) => ({
         ...r,
         attributions: safeParseJsonArray(r.attributions),
+        ...(hasEditorial ? { has_editorial: true } : {}),
       }));
 
       return { data, total };
@@ -397,12 +460,15 @@ export class LawService {
       law.corollaries = this.getCorollariesWithVotes(id);
       law.corollary_of = getCorollaryOf(this.db, id);
 
-      if (this.hasAnnotationsTable()) {
+      const annotationColumns = this.annotationColumns();
+      if (annotationColumns.size > 0) {
+        // A database that has migration 016 but not 027 has none of the origin columns: read only those it has.
+        const originColumns = [...ORIGIN_TEXT_COLUMNS, 'sources'].filter((column) => annotationColumns.has(column));
         const editorial = this.db.prepare(`
-          SELECT explanation, practical_example, source_label, source_url, reviewed_at
+          SELECT explanation, practical_example, source_label, source_url, reviewed_at${originColumns.map((column) => `, ${column}`).join('')}
           FROM law_annotations WHERE law_id = ?
         `).get(id) as EditorialRow | undefined;
-        if (editorial) law.editorial = editorial;
+        if (editorial) law.editorial = toEditorial(editorial);
       }
     }
 

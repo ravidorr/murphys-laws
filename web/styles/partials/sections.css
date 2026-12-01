@@ -1707,3 +1707,37 @@
 :root[data-theme="dark"] {
   --favorite-color: var(--dark-favorite-color);
 }
+
+/* Origin research on a law page: the status badge and the source list. */
+.origin-status {
+  display: inline-block;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--rounded-full);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  line-height: var(--leading-snug);
+}
+
+.origin-status--documented {
+  background: var(--success-bg);
+  color: var(--success-dark);
+}
+
+.origin-status--disputed {
+  background: var(--orange-bg);
+  color: var(--orange-text);
+}
+
+.origin-status--unknown {
+  background: var(--warning-bg);
+  color: var(--warning-text);
+}
+
+.law-sources {
+  margin: 0;
+  padding-left: var(--space-6);
+}
+
+.law-sources li + li {
+  margin-top: var(--space-2);
+}

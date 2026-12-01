@@ -1,5 +1,5 @@
 declare module '@scripts/ssg' {
-  import type { Corollary, CorollaryParent } from './app.d.ts';
+  import type { Corollary, CorollaryParent, LawEditorial } from './app.d.ts';
 
   export interface ContentPageMeta {
     slug: string;
@@ -24,13 +24,8 @@ declare module '@scripts/ssg' {
     score?: number;
     created_at?: string;
     updated_at?: string;
-    editorial?: {
-      explanation: string;
-      practical_example: string;
-      source_label: string;
-      source_url: string;
-      reviewed_at: string;
-    };
+    editorial?: LawEditorial;
+    has_editorial?: boolean;
   }
 
   export interface PageMetadata {
