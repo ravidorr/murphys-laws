@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { Privacy } from '../src/views/privacy.js';
+import metadata from '../../shared/content/metadata.json';
 import * as exportContext from '../src/utils/export-context.js';
 
 describe('Privacy page', () => {
@@ -26,7 +27,7 @@ describe('Privacy page', () => {
     });
 
     expect(el.textContent).toMatch(/Last updated:/);
-    expect(el.textContent).toMatch(/2025-11-06/);
+    expect(el.textContent).toContain(metadata.privacy.lastUpdated);
   });
 
   it('shows What We Collect section', () => {
@@ -56,7 +57,7 @@ describe('Privacy page', () => {
     });
 
     expect(el.textContent).toMatch(/Cookies & Analytics/);
-    expect(el.textContent).toMatch(/first-party storage/);
+    expect(el.textContent).toMatch(/does not set cookies of its own/);
   });
 
   it('discloses Pendo analytics collection, retention, and opt-out', () => {
@@ -65,9 +66,27 @@ describe('Privacy page', () => {
     });
 
     expect(el.textContent).toMatch(/Pendo \/ Novus by Pendo analytics/);
-    expect(el.textContent).toMatch(/persistent anonymous visitor identifier/);
-    expect(el.textContent).toMatch(/Pendo's applicable data-retention terms/);
+    expect(el.textContent).toMatch(/random visitor ID/);
+    expect(el.textContent).toMatch(/retained under each provider's terms/);
     expect(el.textContent).toMatch(/request an opt-out from Pendo analytics/);
+  });
+
+  it('discloses Google Analytics, Sentry and AdSense with their opt-outs', () => {
+    const el = Privacy({
+      onNavigate: () => {}
+    });
+
+    expect(el.textContent).toMatch(/Google Analytics 4/);
+    expect(el.textContent).toMatch(/Google Analytics opt-out browser add-on/);
+    expect(el.textContent).toMatch(/Sentry does not record your screen/);
+    expect(el.textContent).toMatch(/Google's Ad Settings/);
+    expect(el.textContent).toMatch(/Do Not Track/);
+    expect(el.textContent).toContain('cookies "_ga" and "_ga_XG7G6KRP0E",');
+    expect(el.textContent).toContain('cookies "__gads", "__gpi" and "__eoi".');
+    expect(el.querySelector('em, strong')?.textContent ?? '').not.toMatch(/_/);
+    expect(el.querySelector('a[href="https://tools.google.com/dlpage/gaoptout"]')).not.toBeNull();
+    expect(el.querySelector('a[href="https://adssettings.google.com"]')).not.toBeNull();
+    expect(el.querySelector('a[href="mailto:contact@murphys-laws.com"]')).not.toBeNull();
   });
 
   it('shows Third-Party Services section', () => {
