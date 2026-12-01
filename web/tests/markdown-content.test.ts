@@ -5,6 +5,7 @@ import { marked } from 'marked';
 import { ContentPageView } from '../src/views/content-page.ts';
 import * as exportContext from '../src/utils/export-context.ts';
 import * as api from '../src/utils/api.ts';
+import { EXAMPLE_TOPIC_PAGES } from '../src/utils/seo.ts';
 import metadata from '../../shared/content/metadata.json';
 
 describe('markdown-content.js', () => {
@@ -222,6 +223,27 @@ describe('markdown-content.js', () => {
   });
 
   describe('article links', () => {
+    it.each(['origin-story', 'murphys-law-vs-sods-law'] as const)(
+      'links %s to the examples hub from a sentence in its body copy',
+      (page) => {
+        const html = getPageContent(page);
+
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        const inBody = [...doc.querySelectorAll('p a[href="/examples"]')];
+
+        expect(inBody.map(a => a.textContent)).toContain("real-life Murphy's Law examples");
+        expect(inBody.some(a => a.closest('li') === null)).toBe(true);
+      }
+    );
+
+    it('links the examples hub to each of its four topic pages', () => {
+      const html = getPageContent('examples');
+
+      for (const { slug } of EXAMPLE_TOPIC_PAGES) {
+        expect(html).toContain(`<a href="/${slug}">`);
+      }
+    });
+
     it('opens external citations in a new tab with a screen-reader notice', () => {
       const html = getPageContent('origin-story');
 

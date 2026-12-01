@@ -25,6 +25,9 @@ describe('Home view', () => {
     expect(el.querySelector('[data-home-zone="archive-search"]')).toBeTruthy();
     expect(el.querySelector('[data-home-zone="law-of-day"]')).toBeTruthy();
     expect(el.querySelector('[data-home-zone="category-discovery"]')).toBeTruthy();
+    const examplesLink = el.querySelector<HTMLAnchorElement>('[data-home-zone="category-discovery"] a[href="/examples"]');
+    expect(examplesLink?.textContent).toBe("Real-life Murphy's Law examples");
+    expect(examplesLink?.getAttribute('data-nav')).toBe('examples');
     expect(el.querySelector('[data-home-zone="tools-submit"]')).toBeTruthy();
     expect(el.querySelector('[data-home-zone="trending"]')).toBeTruthy();
     expect(el.textContent).toMatch(/human-reviewed/i);

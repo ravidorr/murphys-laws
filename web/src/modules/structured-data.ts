@@ -22,7 +22,7 @@ const PAGE_IDS = new Set([
   'category-detail-breadcrumbs',
   'category-detail-itemlist',
   'origin-story-article',
-  'examples-article',
+  'examples-page',
   'why-murphys-law-feels-true-article',
   'murphys-law-project-management-article',
   'speakable'

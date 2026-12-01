@@ -12,7 +12,7 @@ Sod's Law is the British cousin: if something can go wrong for an unlucky person
 
 ## The practical difference
 
-Use Murphy's Law when you are designing systems. Use Sod's Law when you are explaining why the train is late, the printer is jammed, and the deadline is today.
+Use Murphy's Law when you are designing systems. Use Sod's Law when you are explaining why the train is late, the printer is jammed, and the deadline is today. Our [real-life Murphy's Law examples](/examples) collect exactly those everyday cases.
 
 ## Keep exploring
 

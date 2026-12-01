@@ -23,7 +23,7 @@ import { CALCULATOR_META_DESCRIPTIONS, CRANES_LAW_PAGE, ORIGIN_STORY_SNIPPET, SO
 import { renderCorollarySection, renderParentBanner, corollaryDisplayTitle } from '../src/utils/corollaries.ts';
 import type { Corollary, CorollaryParent, LawEditorial } from '../src/types/app.d.ts';
 import { renderLawEnrichmentSections, hasLawOriginSection } from '../src/utils/law-enrichment.ts';
-import { buildBreadcrumbList, buildCanonicalUrl, buildUniqueLawSeo, buildLawSeo, truncateTitle } from '../src/utils/seo.ts';
+import { buildBreadcrumbList, buildExamplesPageJsonLd, EXAMPLES_PAGE_JSONLD_ID, buildCanonicalUrl, buildUniqueLawSeo, buildLawSeo, truncateTitle } from '../src/utils/seo.ts';
 import type { BreadcrumbItem, LawSeo } from '../src/utils/seo.ts';
 import { oembedDiscoveryLink } from '../../shared/modules/law-embed.ts';
 import type { ContentPage } from '../src/utils/markdown-content.ts';
@@ -879,7 +879,45 @@ function applyPageMetadata(html: string, metadata: PageMetadata): string {
  */
 function generateJsonLd(data: object, id?: string): string {
   const idAttr = id ? ` id="${id}"` : '';
-  return `<script type="application/ld+json"${idAttr}>${JSON.stringify(data, null, 2)}</script>`;
+  // `<` is written as \u003c so text can never close the script element or open a comment (`</script>`, `<!--`).
+  const json = JSON.stringify(data, null, 2).replace(/</g, '\\u003c');
+  return `<script type="application/ld+json"${idAttr}>${json}</script>`;
+}
+
+/**
+ * The prerendered JSON-LD script for a content page. The examples hub is a CollectionPage (the same builder and
+ * script id the app uses, so the app replaces this block in place); every other content page is an Article.
+ */
+function buildContentPageJsonLd(page: { slug: string; title: string; description: string }, lastUpdated?: string): string {
+  if (page.slug === 'examples') {
+    return generateJsonLd(buildExamplesPageJsonLd(), `jsonld-${EXAMPLES_PAGE_JSONLD_ID}`);
+  }
+  const contentPageUrl = `${SITE_URL}/${page.slug}`;
+  return generateJsonLd({
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    'headline': page.title,
+    'description': page.description,
+    'url': contentPageUrl,
+    'dateModified': lastUpdated,
+    'author': {
+      '@type': 'Person',
+      'name': 'Raanan Avidor'
+    },
+    'publisher': {
+      '@type': 'Organization',
+      'name': "Murphy's Law Archive",
+      'url': SITE_URL
+    },
+    'mainEntityOfPage': {
+      '@type': 'WebPage',
+      '@id': contentPageUrl
+    },
+    'speakable': {
+      '@type': 'SpeakableSpecification',
+      'cssSelector': ['.card-header h1', '.card-header .lead', '.card-body', '.content-section']
+    }
+  });
 }
 
 /**
@@ -1391,6 +1429,7 @@ function buildStaticHomeContent(featuredLaw?: Law): string {
         <div class="section-body">
           <p>Start with technology, work, travel, relationships, and everyday life categories.</p>
           <a href="/categories" class="btn">See category groups</a>
+          <a href="/examples" class="btn outline">Real-life Murphy's Law examples</a>
         </div>
       </section>
       <section class="section card card--section section-card mb-12" data-home-zone="trending">
@@ -1775,32 +1814,7 @@ ${articleArchive.submitAction}
       );
       
       // Pre-render JSON-LD for content page
-      const contentPageUrl = `${SITE_URL}/${page.slug}`;
-      const contentJsonLd = generateJsonLd({
-        '@context': 'https://schema.org',
-        '@type': 'Article',
-        'headline': page.title,
-        'description': page.description,
-        'url': contentPageUrl,
-        'dateModified': contentMetadata[page.slug]?.lastUpdated,
-        'author': {
-          '@type': 'Person',
-          'name': 'Raanan Avidor'
-        },
-        'publisher': {
-          '@type': 'Organization',
-          'name': "Murphy's Law Archive",
-          'url': SITE_URL
-        },
-        'mainEntityOfPage': {
-          '@type': 'WebPage',
-          '@id': contentPageUrl
-        },
-        'speakable': {
-          '@type': 'SpeakableSpecification',
-          'cssSelector': ['.card-header h1', '.card-header .lead', '.card-body', '.content-section']
-        }
-      });
+      const contentJsonLd = buildContentPageJsonLd(page, contentMetadata[page.slug]?.lastUpdated);
       
       pageHtml = injectJsonLd(pageHtml, contentJsonLd);
       pageHtml = injectBreadcrumbJsonLd(pageHtml, 'content-page-breadcrumbs', buildContentBreadcrumbTrail(page));
@@ -2068,6 +2082,8 @@ export {
   buildSitemapXml,
   validateGeneratedPage,
   injectBreadcrumbJsonLd,
+  generateJsonLd,
+  buildContentPageJsonLd,
   holdAppEntry,
   buildContentBreadcrumbTrail,
   fetchWithRetry,
