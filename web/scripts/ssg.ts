@@ -19,7 +19,7 @@ import { unreplacedEarlyApiBase } from './early-api-base.ts';
 import { renderNotFoundContent, renderNotFoundLaws } from '../src/utils/not-found-content.ts';
 import { externalLinkRenderer } from '../src/utils/markdown-links.ts';
 import { insertContentFigure } from '../src/utils/content-figures.ts';
-import { CALCULATOR_META_DESCRIPTIONS, CRANES_LAW_PAGE, SITE_URL, WIDGET_CARD_COUNT } from '../src/utils/constants.ts';
+import { CALCULATOR_META_DESCRIPTIONS, CRANES_LAW_PAGE, ORIGIN_STORY_SNIPPET, SODS_LAW_VS_MURPHYS_SNIPPET, SITE_URL, WIDGET_CARD_COUNT } from '../src/utils/constants.ts';
 import { renderCorollarySection, renderParentBanner, corollaryDisplayTitle } from '../src/utils/corollaries.ts';
 import type { Corollary, CorollaryParent, LawEditorial } from '../src/types/app.d.ts';
 import { renderLawEnrichmentSections, hasLawOriginSection } from '../src/utils/law-enrichment.ts';
@@ -76,6 +76,8 @@ interface ContentPageMeta {
   file: string;
   title: string;
   description: string;
+  /** True when `title` is the whole <title>, with no site-name suffix added. */
+  fullTitle?: boolean;
 }
 
 interface PageMetadata {
@@ -148,8 +150,9 @@ const CONTENT_PAGES: ContentPageMeta[] = [
   { 
     slug: 'origin-story', 
     file: 'origin-story.md',
-    title: 'The Origin of Murphy\'s Law',
-    description: 'The true origin of Murphy\'s Law - Captain Edward A. Murphy Jr. and the 1949 Air Force experiment that gave birth to the famous maxim.'
+    title: ORIGIN_STORY_SNIPPET.title,
+    description: ORIGIN_STORY_SNIPPET.description,
+    fullTitle: true
   },
   { 
     slug: 'contact', 
@@ -208,8 +211,9 @@ const CONTENT_PAGES: ContentPageMeta[] = [
   {
     slug: 'murphys-law-vs-sods-law',
     file: 'murphys-law-vs-sods-law.md',
-    title: 'Murphy\'s Law vs Sod\'s Law',
-    description: 'The difference between Murphy\'s Law and Sod\'s Law.'
+    title: SODS_LAW_VS_MURPHYS_SNIPPET.title,
+    description: SODS_LAW_VS_MURPHYS_SNIPPET.description,
+    fullTitle: true
   },
   {
     slug: 'cranes-law',
@@ -835,6 +839,11 @@ function replaceMetaContent(html: string, attribute: 'name' | 'property', key: s
   const escaped = escapeHtml(content);
   const pattern = new RegExp(`<meta ${attribute}="${key}"[\\s\\S]*?content="[\\s\\S]*?">`);
   return html.replace(pattern, `<meta ${attribute}="${key}" content="${escaped}">`);
+}
+
+/** The <title> of a prerendered content page: the page's own title, with the site name added unless it opts out. */
+function contentPageHeadTitle(page: ContentPageMeta): string {
+  return page.fullTitle ? page.title : `${page.title} - Murphy's Law Archive`;
 }
 
 function applyPageMetadata(html: string, metadata: PageMetadata): string {
@@ -1728,7 +1737,7 @@ async function main(): Promise<void> {
       let pageHtml = template;
       
       pageHtml = applyPageMetadata(pageHtml, {
-        title: `${page.title} - Murphy's Law Archive`,
+        title: contentPageHeadTitle(page),
         description: page.description,
         canonicalPath: `/${page.slug}`,
         type: 'article'
@@ -2054,6 +2063,7 @@ export {
   validateNotFoundPage,
   validateHomePage,
   applyPageMetadata,
+  contentPageHeadTitle,
   generateLawPage,
   buildSitemapXml,
   validateGeneratedPage,
