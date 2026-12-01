@@ -15,19 +15,10 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { titleSlug } from '../src/utils/law-slug.ts';
 
 const LAWS_FILE = resolve(process.cwd(), 'laws_to_add.md');
 const MIGRATIONS_DIR = resolve(process.cwd(), 'db', 'migrations');
-
-function slugify(s: string | null | undefined): string | null {
-  if (!s) return null;
-  return String(s)
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, '')
-    .trim()
-    .replace(/\s+/g, '-')
-    .replace(/-+/g, '-');
-}
 
 function escapeSql(value: string | null | undefined): string {
   if (value === null || value === undefined) return 'NULL';
@@ -125,7 +116,9 @@ function generateMigration(laws: LawEntry[]): string {
   statements.push('');
 
   for (const law of laws) {
-    const slug = slugify(law.title);
+    // The same rule the application uses for every law slug. A slug that is empty or already taken is stored as NULL here,
+    // and the next `npm run migrate` gives that law one from its text (see src/utils/law-slug.ts).
+    const slug = titleSlug(law.title) || null;
     const title = law.title || null;
     const text = law.text;
     const lineNumber = law.lineNumber;
@@ -137,7 +130,9 @@ function generateMigration(laws: LawEntry[]): string {
       `created_at, updated_at` +
       `) ` +
       `SELECT ` +
-      `CASE WHEN EXISTS(SELECT 1 FROM laws WHERE slug = ${escapeSql(slug ?? '')}) THEN NULL ELSE ${escapeSql(slug ?? '')} END, ` +
+      (slug === null
+        ? 'NULL, '
+        : `CASE WHEN EXISTS(SELECT 1 FROM laws WHERE slug = ${escapeSql(slug)}) THEN NULL ELSE ${escapeSql(slug)} END, `) +
       `${escapeSql(title)}, ` +
       `${escapeSql(text)}, ` +
       `'published', ` +

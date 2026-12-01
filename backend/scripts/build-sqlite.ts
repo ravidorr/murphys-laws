@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname } from 'node:path';
 import Database from 'better-sqlite3';
 import { execFileSync } from 'node:child_process';
+import { assignPublishedLawSlugs } from '../src/utils/law-slug.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -372,6 +373,9 @@ buildSQL()
 
     console.log('Inserting data...');
     db.exec(sql);
+
+    // The archive laws come in after the migrations, so they take their slugs here (production does it in migrate).
+    console.log(`Law slugs assigned: ${db.transaction(() => assignPublishedLawSlugs(db))()}`);
 
     db.close();
     console.log('Database created successfully with all migrations');

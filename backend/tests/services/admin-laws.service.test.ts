@@ -96,7 +96,7 @@ describe('AdminLawService (real migrated schema)', () => {
     const indexed = () => (db.prepare("SELECT rowid FROM laws_fts WHERE laws_fts MATCH 'zebrafish'").all() as { rowid: number }[]).map((r) => r.rowid);
 
     it('leaves exactly one update-removal trigger, running before the update', () => {
-      const triggers = db.prepare("SELECT name, sql FROM sqlite_master WHERE type = 'trigger' AND tbl_name = 'laws' ORDER BY name").all() as { name: string; sql: string }[];
+      const triggers = db.prepare("SELECT name, sql FROM sqlite_master WHERE type = 'trigger' AND tbl_name = 'laws' AND name LIKE 'laws_fts%' ORDER BY name").all() as { name: string; sql: string }[];
       expect(triggers.map((t) => t.name)).toEqual([
         'laws_fts_after_delete',
         'laws_fts_after_insert',

@@ -42,6 +42,29 @@ describe('scripts/migrate.ts', () => {
     expect(console.log).toHaveBeenCalledWith('\nDatabase is up to date. No migrations to apply.');
   });
 
+  it('gives published laws without a slug one after the migrations, and a run with nothing to do changes nothing', () => {
+    migrate(dbFile);
+    const db = new Database(dbFile);
+    db.prepare("INSERT INTO laws (title, text, status, first_seen_file_path) VALUES ('Zork law', 'Zorks fall.', 'published', 'x')").run();
+    db.prepare("INSERT INTO laws (title, text, status, first_seen_file_path) VALUES ('Draft law', 'Not yet.', 'in_review', 'y')").run();
+    db.close();
+
+    migrate(dbFile);
+    expect(console.log).toHaveBeenCalledWith('Law slugs: assigned 1.');
+
+    const check = new Database(dbFile, { readonly: true });
+    const slugs = Object.fromEntries((check.prepare('SELECT title, slug FROM laws WHERE title IN (?, ?)').all('Zork law', 'Draft law') as { title: string; slug: string | null }[]).map((r) => [r.title, r.slug]));
+    const before = check.prepare('SELECT id, slug FROM laws ORDER BY id').all();
+    check.close();
+    expect(slugs).toEqual({ 'Zork law': 'zork-law', 'Draft law': null });
+
+    migrate(dbFile);
+    expect(console.log).toHaveBeenCalledWith('Law slugs: every published law already has one.');
+    const after = new Database(dbFile, { readonly: true });
+    expect(after.prepare('SELECT id, slug FROM laws ORDER BY id').all()).toEqual(before);
+    after.close();
+  });
+
   const runScript = (command: string, args: string[], cwd: string): string =>
     execFileSync(command, args, { cwd, env: { ...process.env, MURPHYS_DB_PATH: dbFile }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   const existingDatabase = (): void => {

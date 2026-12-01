@@ -56,6 +56,36 @@ describe('scripts/migration-runner.ts', () => {
     rmSync(directory, { recursive: true, force: true });
   });
 
+  describe('law slugs', () => {
+    const LAWS = "CREATE TABLE laws (id INTEGER PRIMARY KEY, slug TEXT UNIQUE, title TEXT, text TEXT, status TEXT);\nINSERT INTO laws (title, text, status) VALUES ('Zork law', 'Zorks fall.', 'published');\n";
+
+    it('says so when the database has no laws table, and still finishes', () => {
+      write(SETUP, 'CREATE TABLE t (a INTEGER);\n');
+      migrate(dbFile, migrationsDir);
+      expect(console.log).toHaveBeenCalledWith('Law slugs: skipped, this database has no laws table.');
+    });
+
+    it('fails the run when a laws table has no slug column (a broken schema must not pass a deploy)', () => {
+      write(SETUP, 'CREATE TABLE laws (id INTEGER PRIMARY KEY, title TEXT, text TEXT, status TEXT);\n');
+      expect(failure().message).toContain('giving laws their slugs failed');
+    });
+
+    it('is all or nothing: when the second law fails, the first keeps no slug either', () => {
+      write(SETUP, `${LAWS}INSERT INTO laws (title, text, status) VALUES ('Second law', 'Fails.', 'published');\nCREATE TRIGGER refuse BEFORE UPDATE OF slug ON laws WHEN NEW.id = 2 BEGIN SELECT RAISE(ABORT, 'second fails'); END;\n`);
+      expect(failure().message).toContain('second fails');
+      expect(query<{ slug: string | null }>('SELECT slug FROM laws ORDER BY id')).toEqual([{ slug: null }, { slug: null }]);
+    });
+
+    it('a failing slug step says the migrations were applied and changes nothing', () => {
+      write(SETUP, `${LAWS}CREATE TRIGGER refuse BEFORE UPDATE ON laws BEGIN SELECT RAISE(ABORT, 'no updates today'); END;\n`);
+      const error = failure();
+      expect(error.message).toContain('The migrations are applied, but giving laws their slugs failed');
+      expect(error.message).toContain('no updates today');
+      expect(recorded()).toEqual([SETUP]);
+      expect(query<{ slug: string | null }>('SELECT slug FROM laws')).toEqual([{ slug: null }]);
+    });
+  });
+
   describe('success', () => {
     it('applies every migration in order, with or without its own transaction, and records each', () => {
       write(SECOND, '-- own transaction\n\nBEGIN TRANSACTION;\nINSERT INTO t VALUES (1);\nINSERT INTO t VALUES (2);\nCOMMIT;\n\n-- end\n');

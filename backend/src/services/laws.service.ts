@@ -39,6 +39,8 @@ export interface ListLawsParams {
 /** Law shape returned by getLaw / getLawOfTheDay; compatible with IFeedLawService */
 export interface LawRow {
   id: number;
+  /** Permanent URL slug; null only for a law published by hand that the next migrate has not reached yet. */
+  slug?: string | null;
   title?: string | null;
   text: string;
   [key: string]: unknown;
@@ -50,6 +52,7 @@ interface CountRow {
 
 interface ListLawRow {
   id: number;
+  slug?: string | null;
   title?: string | null;
   text: string;
   file_path?: string | null;
@@ -269,6 +272,7 @@ export class LawService {
     const baseSelect = `
       SELECT
         l.id,
+        l.slug,
         l.title,
         l.text,
         l.first_seen_file_path AS file_path,
@@ -411,6 +415,7 @@ export class LawService {
     const sql = `
       SELECT
         l.id,
+        l.slug,
         l.title,
         l.text,
         l.first_seen_file_path AS file_path,

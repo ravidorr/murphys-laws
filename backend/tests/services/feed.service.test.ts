@@ -16,6 +16,7 @@ describe('FeedService', () => {
     db.exec(`
       CREATE TABLE laws (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
+        slug TEXT UNIQUE,
         title TEXT,
         text TEXT NOT NULL,
         status TEXT DEFAULT 'published',

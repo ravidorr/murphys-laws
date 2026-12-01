@@ -17,6 +17,14 @@ This document outlines additional tasks and potential improvements for the Murph
   disappear for visitors then. `web/tests/origin-trial-token.test.ts` warns from 2027-02-13 and fails from 2027-03-23. Register again at
   <https://developer.chrome.com/origintrials/> for `https://murphys-laws.com` with subdomain matching on and third-party matching off.
 
+## Law URLs
+
+- [ ] **Move law pages from `/law/<id>` to `/law/<slug>`** (step 1, the permanent slugs and `slug` in the API, is done). Step 2: `GET /api/v1/laws/<slug>`
+  and nginx accept slugs, and the SDK, CLI and MCP server follow. Step 3: the static build emits slug pages, canonical and the sitemap use
+  slugs, and `/law/<id>` answers 301 forever. Step 4: emails, push, feeds and share links use slugs. Also give `slug` to the random, law
+  of the day and related reads, and run `assignPublishedLawSlugs` from `scripts/review-laws.ts` (a law published there waits for the next
+  migrate).
+
 ## Performance
 
 - [ ] **Serve `/manifest.webmanifest` with its real type:** the server sends the manifest as `application/octet-stream`
