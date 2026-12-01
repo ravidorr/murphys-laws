@@ -2,6 +2,10 @@
 
 This document outlines additional tasks and potential improvements for the Murphy's Laws project.
 
+## Privacy
+
+- [ ] **Decide how AdSense is served in the EEA, UK and Switzerland:** since 2024 Google requires a Google-certified consent management platform with the IAB TCF to serve personalized ads there (support.google.com/adsense/answer/13554116); without one, traffic may get only non-personalized or limited ads. The site's own consent bar is not certified, so those visitors see reduced ads whatever they accept. Google's own certified CMP (Funding Choices, "Privacy & messaging" in AdSense) would fix it but loads a Google script before the visitor chooses, which the consent-before-tracking rule forbids; either accept the revenue effect or change the rule for that script.
+
 ## Security
 
 - [ ] **Re-enable HTTP/2 once nginx is patched:** it is off in `nginx.conf` since 2026-11-20 because of CVE-2026-123007 and CVE-2026-123633

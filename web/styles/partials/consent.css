@@ -1,0 +1,119 @@
+/* Consent bar and privacy choices dialog. Tokens only; the bar is fixed so it never shifts the page. */
+
+.consent-bar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 10001; /* above the install prompt and update toast (10000) so the choice comes first */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 1.5rem;
+  padding: 1rem max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  background: var(--bg);
+  color: var(--fg);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -10px 20px -5px var(--shadow-light);
+}
+
+.consent-bar-text {
+  flex: 1 1 24rem;
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.consent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+/* Accept and Reject share one style and size on purpose: neither choice is made easier than the other. */
+.consent-button {
+  min-height: var(--component-control-min-size);
+  min-width: var(--component-control-min-size);
+  justify-content: center;
+}
+
+.consent-dialog {
+  box-sizing: border-box;
+  width: min(32rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  padding: 0; /* the form carries the padding, so a click in it is not mistaken for a click on the backdrop */
+  overflow-y: auto;
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: var(--rounded-xl);
+}
+
+.consent-dialog-form {
+  padding: 1.25rem;
+}
+
+/* Room for the bar while it is shown, so the end of the page and its footer links are never hidden under it. */
+body.consent-bar-open {
+  padding-bottom: 6rem;
+}
+
+/* On a phone the bar wraps its buttons onto more rows. */
+@media (width <= 40rem) {
+  body.consent-bar-open {
+    padding-bottom: 12rem;
+  }
+}
+
+.consent-dialog::backdrop {
+  background: var(--overlay-scrim);
+}
+
+.consent-dialog-title {
+  margin: 0 0 .5rem;
+}
+
+.consent-dialog-text {
+  margin: 0 0 1rem;
+  color: var(--muted-fg);
+  font-size: var(--text-sm);
+}
+
+.consent-option {
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  padding: .75rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.consent-option-input {
+  flex: none;
+  width: var(--component-icon-size);
+  height: var(--component-icon-size);
+  margin-top: .75rem;
+}
+
+.consent-option-label {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: var(--component-control-min-size);
+  cursor: pointer;
+}
+
+.consent-option-title {
+  font-weight: var(--font-semibold);
+}
+
+.consent-option-text {
+  color: var(--muted-fg);
+  font-size: var(--text-sm);
+}
+
+@media print {
+  .consent-bar,
+  .consent-dialog {
+    display: none;
+  }
+}

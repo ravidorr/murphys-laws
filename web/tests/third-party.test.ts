@@ -1,5 +1,10 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ANALYTICS_CEILING_MS, ensureAdsense, initAnalyticsBootstrap, loadScript, scheduleWhenIdle, shouldLoadThirdParty, toAbsoluteUrl } from '../src/utils/third-party.ts';
+import { grantConsent, forgetConsent } from './helpers/consent.ts';
+
+// These tests exercise the loaders as they run after the visitor has allowed everything.
+beforeEach(() => grantConsent());
+afterEach(() => forgetConsent());
 
 /** Window plus analytics globals; Vitest's globalThis.window type doesn't merge with src/types/global.d.ts */
 type WindowWithAnalytics = Window & { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void };

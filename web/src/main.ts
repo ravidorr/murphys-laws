@@ -1,8 +1,8 @@
 // Initialize Sentry first to capture all errors on the production origin only.
 import * as Sentry from '@sentry/browser';
-import { isSentryErrorIgnored, isInjectedScriptStackOverflow, SENTRY_DENIED_URLS } from './utils/sentry-ignore-patterns.ts';
 import { isOpaqueScriptError, isServiceWorkerTransientError } from './utils/error-handler.ts';
-import { initializeNovusAgent, isCanonicalRuntime } from './utils/novus-agent.ts';
+import { isCanonicalRuntime } from './utils/novus-agent.ts';
+import { initTelemetry } from './utils/telemetry.ts';
 import { installLegacyPolyfills } from './utils/legacy-polyfills.ts';
 import { showErrorBanner } from './utils/error-banner.ts';
 import { applyLegacyDisplayClass } from './utils/legacy-display.ts';
@@ -11,52 +11,10 @@ import { applyLegacyDisplayClass } from './utils/legacy-display.ts';
 installLegacyPolyfills();
 applyLegacyDisplayClass();
 
-// Initialize Sentry for production error tracking. Metrics are automatically
-// enabled (SDK 10.25+); use the metrics API for count/gauge/distribution.
+// Sentry, Novus by Pendo and Google Analytics start here, and only after the visitor has allowed analytics
+// (see utils/telemetry.ts and utils/consent.ts).
 const isCanonicalTelemetryRuntime = isCanonicalRuntime();
-if (import.meta.env.VITE_SENTRY_DSN && isCanonicalTelemetryRuntime) {
-  Sentry.init({
-    dsn: import.meta.env.VITE_SENTRY_DSN,
-    environment: import.meta.env.MODE,
-    release: import.meta.env.VITE_APP_VERSION,
-    integrations: [
-      Sentry.browserTracingIntegration(),
-    ],
-    // Performance monitoring - temporarily sample every transaction (normally 10%) so the performance
-    // reports of 2026-11-15 and 2026-11-19 have enough real-user data. Lower it again after 2026-11-19;
-    // 100% is only acceptable at the current low traffic.
-    tracesSampleRate: 1.0,
-    // Don't send errors in development
-    enabled: import.meta.env.PROD,
-    // Drop errors originating entirely in third-party scripts (ads, proxies)
-    denyUrls: SENTRY_DENIED_URLS,
-    // Filter out errors that aren't application bugs
-    beforeSend(event) {
-      const errorMessage = event.exception?.values?.[0]?.value || '';
-      const stackTrace = event.exception?.values?.[0]?.stacktrace?.frames || [];
-
-      if (
-        isSentryErrorIgnored(errorMessage) ||
-        isInjectedScriptStackOverflow(errorMessage, stackTrace, [window.location.pathname, window.location.href])
-      ) {
-        return null;
-      }
-
-      // Check if stack trace contains browser extension URLs
-      for (const frame of stackTrace) {
-        const filename = frame.filename || '';
-        if (/^(chrome|moz|safari)-extension:\/\//i.test(filename)) {
-          return null; // Drop events from browser extensions
-        }
-      }
-      
-      return event;
-    },
-  });
-}
-
-// Novus by Pendo: initialized only on the canonical production host (see utils/novus-agent.ts).
-initializeNovusAgent();
+initTelemetry();
 
 // Register PWA service worker for offline support
 import { registerServiceWorker } from './utils/service-worker-registration.ts';
@@ -90,6 +48,7 @@ import { defineRoute, navigate, startRouter, forceRender, currentRoute } from '.
 import { Header } from './components/header.ts';
 import { Footer } from './components/footer.ts';
 import { initBackToTop } from './components/back-to-top.ts';
+import { initConsentBanner } from './components/consent-banner.ts';
 import { CRANES_LAW_PAGE, HOME_PAGE_SNIPPET, SODS_LAW_VS_MURPHYS_SNIPPET, SITE_DEFAULT_SOCIAL_IMAGE, SOCIAL_IMAGE_SOD, SOCIAL_IMAGE_TOAST } from './utils/constants.ts';
 import { updatePageMetadata } from './utils/dom.ts';
 import { Home } from './views/home.ts';
@@ -126,7 +85,6 @@ import {
   clearPageStructuredData
 } from '@modules/structured-data.ts';
 import { hydrateIcons } from '@utils/icons.ts';
-import { initAnalyticsBootstrap } from '@utils/third-party.ts';
 import { initKeyboardShortcuts } from './utils/keyboard-shortcuts.ts';
 import { count as metricsCount, distribution as metricsDistribution } from './utils/metrics.ts';
 import {
@@ -441,10 +399,10 @@ const loadTimeMs = typeof performance !== 'undefined' && performance.now ? perfo
 if (loadTimeMs > 0) {
   metricsDistribution('page_load_time', loadTimeMs, { unit: 'millisecond' });
 }
-initAnalyticsBootstrap();
 initKeyboardShortcuts();
 initInstallPrompt();
 initBackToTop();
+initConsentBanner();
 
 // Share menu actions (system share sheet, embed code) work on every law card
 initShareActions();

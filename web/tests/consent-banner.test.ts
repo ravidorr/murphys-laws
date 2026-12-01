@@ -1,0 +1,263 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  initConsentBanner,
+  openConsentDialog,
+  pageActions,
+  resetConsentBannerForTesting,
+} from '../src/components/consent-banner.ts';
+import { getConsent, markLoaded, resetConsentForTesting } from '../src/utils/consent.ts';
+import { getPageContent } from '../src/utils/markdown-content.ts';
+import { forgetConsent, grantConsent } from './helpers/consent.ts';
+
+const bar = () => document.getElementById('consent-bar');
+const dialog = () => document.getElementById('consent-dialog') as HTMLDialogElement | null;
+const buttonNamed = (root: ParentNode, name: string) =>
+  [...root.querySelectorAll('button')].find((node) => node.textContent === name) as HTMLButtonElement;
+
+describe('consent banner', () => {
+  beforeEach(() => {
+    forgetConsent();
+    resetConsentForTesting();
+    resetConsentBannerForTesting();
+    document.body.innerHTML = '<a class="skip-link" href="#main-content">Skip</a><main id="main-content"></main>';
+    // jsdom does not implement the modal dialog methods.
+    HTMLDialogElement.prototype.showModal = function showModal() {
+      this.setAttribute('open', '');
+    };
+    HTMLDialogElement.prototype.close = function close() {
+      this.removeAttribute('open');
+    };
+    vi.spyOn(pageActions, 'reload').mockImplementation(() => undefined);
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    resetConsentBannerForTesting();
+    forgetConsent();
+  });
+
+  describe('the bar', () => {
+    it('is shown when the visitor has not chosen, right after the skip link', () => {
+      initConsentBanner();
+      expect(bar()).not.toBeNull();
+      expect(bar()?.previousElementSibling?.className).toBe('skip-link');
+      expect(bar()?.getAttribute('aria-label')).toBe('Privacy choices');
+    });
+
+    it('goes first in the body when there is no skip link', () => {
+      document.body.innerHTML = '<main></main>';
+      initConsentBanner();
+      expect(document.body.firstElementChild?.id).toBe('consent-bar');
+    });
+
+    it('reserves room for itself at the bottom of the page and gives it back when it goes', () => {
+      initConsentBanner();
+      expect(document.body.classList.contains('consent-bar-open')).toBe(true);
+      buttonNamed(bar()!, 'Reject all').click();
+      expect(document.body.classList.contains('consent-bar-open')).toBe(false);
+    });
+
+    it('is not shown twice', () => {
+      initConsentBanner();
+      initConsentBanner();
+      expect(document.querySelectorAll('#consent-bar')).toHaveLength(1);
+    });
+
+    it('is not shown once the visitor has chosen', () => {
+      grantConsent({ analytics: false, advertising: false });
+      initConsentBanner();
+      expect(bar()).toBeNull();
+    });
+
+    it('gives Accept all and Reject all the same style, so neither stands out', () => {
+      initConsentBanner();
+      const accept = buttonNamed(bar()!, 'Accept all');
+      const reject = buttonNamed(bar()!, 'Reject all');
+      expect(accept.className).toBe(reject.className);
+      expect(accept.type).toBe('button');
+      expect(buttonNamed(bar()!, 'Manage choices')).toBeTruthy();
+    });
+
+    it('links the privacy policy', () => {
+      initConsentBanner();
+      expect(bar()?.querySelector('a')?.getAttribute('href')).toBe('/privacy');
+    });
+
+    it('Accept all allows both groups and removes the bar', () => {
+      initConsentBanner();
+      buttonNamed(bar()!, 'Accept all').click();
+      expect(getConsent()).toEqual({ analytics: true, advertising: true });
+      expect(bar()).toBeNull();
+      expect(pageActions.reload).not.toHaveBeenCalled();
+    });
+
+    it('Reject all refuses both groups and removes the bar', () => {
+      initConsentBanner();
+      buttonNamed(bar()!, 'Reject all').click();
+      expect(getConsent()).toEqual({ analytics: false, advertising: false });
+      expect(bar()).toBeNull();
+    });
+
+    it('Manage choices opens the dialog with both switches off', () => {
+      initConsentBanner();
+      buttonNamed(bar()!, 'Manage choices').click();
+      expect(dialog()?.hasAttribute('open')).toBe(true);
+      expect(dialog()?.querySelector<HTMLInputElement>('#consent-analytics')?.checked).toBe(false);
+      expect(dialog()?.querySelector<HTMLInputElement>('#consent-advertising')?.checked).toBe(false);
+      expect(getConsent()).toBeNull();
+    });
+
+    it('is not shown where tracking services never load', () => {
+      vi.stubEnv('MODE', 'development');
+      vi.stubEnv('PROD', false);
+      initConsentBanner();
+      expect(bar()).toBeNull();
+      vi.unstubAllEnvs();
+    });
+  });
+
+  describe('the dialog', () => {
+    it('saves exactly the switches that are on', () => {
+      initConsentBanner();
+      buttonNamed(bar()!, 'Manage choices').click();
+      dialog()!.querySelector<HTMLInputElement>('#consent-advertising')!.checked = true;
+      buttonNamed(dialog()!, 'Save choices').click();
+      expect(getConsent()).toEqual({ analytics: false, advertising: true });
+      expect(dialog()).toBeNull();
+      expect(bar()).toBeNull();
+    });
+
+    it('labels each switch and moves focus to the first one', () => {
+      openConsentDialog();
+      const first = dialog()!.querySelector<HTMLInputElement>('#consent-analytics')!;
+      expect(document.activeElement).toBe(first);
+      expect(dialog()!.querySelector('label[for="consent-analytics"]')?.textContent).toContain('Analytics and diagnostics');
+      expect(dialog()!.querySelector('label[for="consent-advertising"]')?.textContent).toContain('Advertising');
+      expect(dialog()?.getAttribute('aria-labelledby')).toBe('consent-dialog-title');
+    });
+
+    it('offers Accept all and Reject all next to Save choices with the same style', () => {
+      openConsentDialog();
+      const classes = ['Save choices', 'Accept all', 'Reject all'].map((name) => buttonNamed(dialog()!, name).className);
+      expect(new Set(classes).size).toBe(1);
+    });
+
+    it('shows the current choice', () => {
+      grantConsent({ analytics: true, advertising: false });
+      openConsentDialog();
+      expect(dialog()!.querySelector<HTMLInputElement>('#consent-analytics')?.checked).toBe(true);
+      expect(dialog()!.querySelector<HTMLInputElement>('#consent-advertising')?.checked).toBe(false);
+    });
+
+    it('Accept all in the dialog allows both groups', () => {
+      openConsentDialog();
+      buttonNamed(dialog()!, 'Accept all').click();
+      expect(getConsent()).toEqual({ analytics: true, advertising: true });
+    });
+
+    it('opens only one dialog at a time', () => {
+      openConsentDialog();
+      openConsentDialog();
+      expect(document.querySelectorAll('#consent-dialog')).toHaveLength(1);
+    });
+
+    it('closes on Escape without changing the choice and returns focus to the opener', () => {
+      const opener = document.createElement('button');
+      document.body.appendChild(opener);
+      openConsentDialog(opener);
+      const cancel = new Event('cancel', { cancelable: true });
+      dialog()!.dispatchEvent(cancel);
+      expect(cancel.defaultPrevented).toBe(true);
+      expect(dialog()).toBeNull();
+      expect(getConsent()).toBeNull();
+      expect(document.activeElement).toBe(opener);
+    });
+
+    it('closes on Escape without moving focus when the opener is no longer on the page', () => {
+      const opener = document.createElement('button');
+      openConsentDialog(opener);
+      dialog()!.dispatchEvent(new Event('cancel', { cancelable: true }));
+      expect(dialog()).toBeNull();
+      expect(document.activeElement).not.toBe(opener);
+    });
+
+    it('closes when the backdrop is clicked, but not when the content is', () => {
+      openConsentDialog();
+      dialog()!.querySelector('form')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      expect(dialog()).not.toBeNull();
+      dialog()!.dispatchEvent(new MouseEvent('click'));
+      expect(dialog()).toBeNull();
+      expect(getConsent()).toBeNull();
+    });
+
+    it('returns focus to the opener after saving', () => {
+      const opener = document.createElement('button');
+      document.body.appendChild(opener);
+      openConsentDialog(opener);
+      buttonNamed(dialog()!, 'Reject all').click();
+      expect(document.activeElement).toBe(opener);
+    });
+
+    it('does not move focus to an opener that is no longer on the page', () => {
+      const opener = document.createElement('button');
+      openConsentDialog(opener);
+      buttonNamed(dialog()!, 'Reject all').click();
+      expect(document.activeElement).not.toBe(opener);
+    });
+  });
+
+  describe('changing or withdrawing later', () => {
+    it('opens the dialog from a Privacy choices link instead of leaving the page', () => {
+      grantConsent();
+      document.body.insertAdjacentHTML('beforeend', '<a href="/privacy" data-privacy-choices><span id="inner">Privacy choices</span></a>');
+      initConsentBanner();
+      const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+      document.getElementById('inner')!.dispatchEvent(click);
+      expect(click.defaultPrevented).toBe(true);
+      expect(dialog()).not.toBeNull();
+    });
+
+    it('ignores clicks elsewhere and on non-elements', () => {
+      initConsentBanner();
+      document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      document.dispatchEvent(new MouseEvent('click'));
+      expect(dialog()).toBeNull();
+    });
+
+    it('reloads the page when a service that already loaded is withdrawn', () => {
+      grantConsent();
+      markLoaded('analytics');
+      openConsentDialog();
+      dialog()!.querySelector<HTMLInputElement>('#consent-analytics')!.checked = false;
+      dialog()!.querySelector<HTMLInputElement>('#consent-advertising')!.checked = true;
+      buttonNamed(dialog()!, 'Save choices').click();
+      expect(getConsent()).toEqual({ analytics: false, advertising: true });
+      expect(pageActions.reload).toHaveBeenCalledOnce();
+    });
+
+    it('does not reload when nothing that loaded was withdrawn', () => {
+      grantConsent();
+      openConsentDialog();
+      buttonNamed(dialog()!, 'Reject all').click();
+      expect(pageActions.reload).not.toHaveBeenCalled();
+    });
+
+    it('really reloads the page by default', () => {
+      vi.restoreAllMocks();
+      const reload = vi.fn();
+      const original = window.location;
+      Object.defineProperty(window, 'location', { configurable: true, value: { ...original, reload } });
+      pageActions.reload();
+      expect(reload).toHaveBeenCalledOnce();
+      Object.defineProperty(window, 'location', { configurable: true, value: original });
+    });
+  });
+
+  describe('the privacy page', () => {
+    it('carries a working Privacy choices link and describes the choice', () => {
+      const html = getPageContent('privacy');
+      expect(html).toContain('data-privacy-choices');
+      expect(html).toContain('murphys_consent');
+      expect(html).toContain('Reject all');
+    });
+  });
+});

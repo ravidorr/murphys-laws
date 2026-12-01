@@ -1,4 +1,5 @@
 import { isKindleBrowser } from './legacy-display.ts';
+import { hasConsent, markLoaded, type ConsentCategory } from './consent.ts';
 
 const GTAG_SRC = 'https://www.googletagmanager.com/gtag/js?id=G-XG7G6KRP0E';
 
@@ -15,6 +16,14 @@ export function shouldLoadThirdParty(): boolean {
   if (isKindleBrowser()) return false;
   if (import.meta.env.MODE === 'test') return true;
   return import.meta.env.PROD && window.location.hostname === 'murphys-laws.com';
+}
+
+/**
+ * True when a service of this category may load: the page is one where third parties run at all and the
+ * visitor has allowed the category. With no choice made, nothing loads.
+ */
+export function canLoad(category: ConsentCategory): boolean {
+  return shouldLoadThirdParty() && hasConsent(category);
 }
 
 export function toAbsoluteUrl(src: string): string {
@@ -100,9 +109,18 @@ function triggerThirdPartyLoads(): void {
     return;
   }
 
-  thirdPartyTriggered = true;
+  // Re-checked here because a visitor can withdraw between the schedule and this call.
+  if (!canLoad('analytics')) {
+    // Let a later allowance on this page schedule the load again.
+    analyticsBootstrapStarted = false;
+    return;
+  }
 
-  // Initialize Google Analytics dataLayer if not already done
+  thirdPartyTriggered = true;
+  markLoaded('analytics');
+
+  // The dataLayer and gtag stub exist only from here on, so a call made before consent (metrics.ts
+  // sends events through window.gtag when present) has nowhere to queue and is never sent later.
   window.dataLayer = window.dataLayer || [];
 
   if (!window.gtag) {
@@ -158,7 +176,7 @@ export const ANALYTICS_CEILING_MS = 5000;
  * keystroke or tap. The loser of the race finds the guard set and does nothing.
  */
 export function initAnalyticsBootstrap(): void {
-  if (analyticsBootstrapStarted || !shouldLoadThirdParty()) {
+  if (analyticsBootstrapStarted || !canLoad('analytics')) {
     return;
   }
 
@@ -175,7 +193,7 @@ export function initAnalyticsBootstrap(): void {
 }
 
 export function ensureAdsense(): Promise<void> {
-  if (!shouldLoadThirdParty()) {
+  if (!canLoad('advertising')) {
     return Promise.resolve();
   }
 
@@ -184,7 +202,7 @@ export function ensureAdsense(): Promise<void> {
     return Promise.resolve();
   }
 
-  // Script is in index.html, so wait for it to load
+  // The script is added by ads.ts once the visitor allows advertising, so wait for it to load
   // This provides a promise-based API for footer.js to know when it's safe to create ads
   if (!adsensePromise) {
     adsensePromise = new Promise((resolve) => {

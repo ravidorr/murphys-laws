@@ -4,7 +4,8 @@
  * preventing "Google-served ads on screens without publisher-content" violations.
  */
 
-import { shouldLoadThirdParty } from './third-party.ts';
+import { canLoad, shouldLoadThirdParty } from './third-party.ts';
+import { markLoaded, onConsentChange } from './consent.ts';
 
 declare global {
   interface Window {
@@ -14,14 +15,20 @@ declare global {
 
 let isAdSenseInitialized: boolean = false;
 
-function initAdSense(shouldLoad: () => boolean = shouldLoadThirdParty): void {
+function isAdSenseScriptLoaded(): boolean {
+  return (window.adsbygoogle as { loaded?: boolean } | undefined)?.loaded === true;
+}
+
+function initAdSense(shouldLoad: () => boolean): void {
   if (!shouldLoad()) return;
-  // Prevent double loading
-  if (isAdSenseInitialized || window.adsbygoogle || document.querySelector('script[src*="adsbygoogle"]')) {
+  // Prevent double loading. `window.adsbygoogle` alone does not mean the script is here: the footer creates
+  // that queue array before the script arrives (the script sets `loaded` on it once it runs).
+  if (isAdSenseInitialized || isAdSenseScriptLoaded() || document.querySelector('script[src*="adsbygoogle"]')) {
     return;
   }
 
   isAdSenseInitialized = true;
+  markLoaded('advertising');
 
   const script = document.createElement('script');
   script.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3615614508734124';
@@ -36,19 +43,30 @@ function initAdSense(shouldLoad: () => boolean = shouldLoadThirdParty): void {
 }
 
 /**
- * Sets up the listener for the content-ready event.
- * specific events will trigger the ad loading.
+ * Sets up the listeners that load AdSense. It loads when a view reports its content ready, or when the
+ * visitor allows advertising after that event has already fired (its listener runs once per page load, so
+ * a late consent would otherwise never load it). Nothing loads without advertising consent:
+ * `shouldLoad` is checked at the moment of loading, `hostAllowed` decides whether to listen at all.
  */
-export function setupAdSense(shouldLoad: () => boolean = shouldLoadThirdParty): void {
-  if (!shouldLoad()) return;
-  document.addEventListener('murphys-laws-content-ready', () => {
-    // specific events will trigger the ad loading.
+export function setupAdSense(
+  shouldLoad: () => boolean = () => canLoad('advertising'),
+  hostAllowed: () => boolean = shouldLoadThirdParty,
+): void {
+  if (!hostAllowed()) return;
+  const loadWhenIdle = () => {
     if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
       window.requestIdleCallback(() => initAdSense(shouldLoad));
     } else {
       setTimeout(() => initAdSense(shouldLoad), 500);
     }
-  }, { once: true });
+  };
+  document.addEventListener('murphys-laws-content-ready', loadWhenIdle, { once: true });
+  // A late allowance loads the script only on a page that has enough content, the check a view makes before
+  // it reports content-ready (that event may already have fired, before this listener existed). On a thin
+  // page (404, empty state) no ad script may load.
+  onConsentChange((choice) => {
+    if (choice.advertising && hasMinimumContent(document.querySelector<HTMLElement>('main'))) loadWhenIdle();
+  });
 }
 
 /**

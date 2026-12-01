@@ -1,6 +1,11 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import rootPackage from '../../package.json';
 import { Footer } from '../src/components/footer.js';
+import { grantConsent, forgetConsent } from './helpers/consent.ts';
+
+// These tests exercise the loaders as they run after the visitor has allowed everything.
+beforeEach(() => grantConsent());
+afterEach(() => forgetConsent());
 
 type IdleWindow = { requestIdleCallback?: typeof window.requestIdleCallback };
 
@@ -1097,6 +1102,7 @@ describe('Footer component', () => {
     // Use vi.doMock() for dynamic mocking (not hoisted like vi.mock())
     vi.doMock('../src/utils/third-party.ts', () => ({
       ensureAdsense: vi.fn().mockRejectedValue(new Error('Failed to load AdSense')),
+      canLoad: vi.fn(() => true),
       scheduleWhenIdle: vi.fn()
     }));
 

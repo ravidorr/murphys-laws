@@ -1,10 +1,28 @@
 import templateHtml from '@components/templates/footer.html?raw';
 import { APP_VERSION } from '@utils/app-version.ts';
-import { ensureAdsense, scheduleWhenIdle } from '@utils/third-party.ts';
+import { ensureAdsense, scheduleWhenIdle, canLoad } from '@utils/third-party.ts';
+import { onConsentChange } from '@utils/consent.ts';
 import { hasMinimumContent } from '@utils/ads.ts';
 import { hydrateIcons } from '@utils/icons.ts';
 import { isKindleBrowser } from '@utils/legacy-display.ts';
 import type { OnNavigate } from '../types/app.d.ts';
+
+// Only the footer on the page can show an ad, so one pending arm function is enough: each new footer replaces
+// the previous one, and one consent listener serves them all.
+let armWhenAdvertisingAllowed: (() => void) | null = null;
+let listeningForAdvertisingConsent = false;
+
+function listenForAdvertisingConsent(): void {
+  if (listeningForAdvertisingConsent) return;
+  listeningForAdvertisingConsent = true;
+  onConsentChange((choice) => {
+    // Only an allowance uses up the waiting footer: a change that leaves advertising off keeps it waiting.
+    if (!choice.advertising) return;
+    const arm = armWhenAdvertisingAllowed;
+    armWhenAdvertisingAllowed = null;
+    arm?.();
+  });
+}
 
 export function Footer({ onNavigate, hideAds = false }: { onNavigate: OnNavigate; hideAds?: boolean }) {
   const footer = document.createElement('footer');
@@ -30,12 +48,16 @@ export function Footer({ onNavigate, hideAds = false }: { onNavigate: OnNavigate
     let observer: IntersectionObserver | undefined;
 
     const showShellAndLoadAd = () => {
+      if (!canLoad('advertising')) {
+        return;
+      }
       adHost.classList.remove('hidden');
       loadAd();
     };
 
     const loadAd = () => {
-      if (adHost.dataset.loaded === 'true') {
+      // No advertising without the visitor's consent: no ad script, no ad request, no ad cookies.
+      if (adHost.dataset.loaded === 'true' || !canLoad('advertising')) {
         return;
       }
 
@@ -124,10 +146,26 @@ export function Footer({ onNavigate, hideAds = false }: { onNavigate: OnNavigate
       showShellAndLoadAd();
     }, { once: true });
 
-    if (document.readyState === 'complete') {
-      primeAd();
+    const armAd = () => {
+      if (document.readyState === 'complete') {
+        primeAd();
+      } else {
+        window.addEventListener('load', primeAd, { once: true });
+      }
+    };
+
+    if (canLoad('advertising')) {
+      armAd();
     } else {
-      window.addEventListener('load', primeAd, { once: true });
+      // The visitor has not allowed advertising (yet): the ad slot stays empty and hidden. If they allow it
+      // while this footer is on the page, the ad is armed the same way a page that loaded with consent arms it.
+      adHost.classList.add('hidden');
+      armWhenAdvertisingAllowed = () => {
+        if (footer.isConnected) {
+          armAd();
+        }
+      };
+      listenForAdvertisingConsent();
     }
   }
 
