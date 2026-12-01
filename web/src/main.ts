@@ -90,7 +90,7 @@ import { defineRoute, navigate, startRouter, forceRender, currentRoute } from '.
 import { Header } from './components/header.ts';
 import { Footer } from './components/footer.ts';
 import { initBackToTop } from './components/back-to-top.ts';
-import { CRANES_LAW_PAGE, SITE_DEFAULT_SOCIAL_IMAGE, SOCIAL_IMAGE_SOD, SOCIAL_IMAGE_TOAST } from './utils/constants.ts';
+import { CRANES_LAW_PAGE, HOME_PAGE_SNIPPET, SODS_LAW_VS_MURPHYS_SNIPPET, SITE_DEFAULT_SOCIAL_IMAGE, SOCIAL_IMAGE_SOD, SOCIAL_IMAGE_TOAST } from './utils/constants.ts';
 import { updatePageMetadata } from './utils/dom.ts';
 import { Home } from './views/home.ts';
 import { Browse } from './views/browse.ts';
@@ -253,8 +253,8 @@ const routesMap = {
     trackPageView();
     setHomeStructuredData();
     updatePageMetadata({
-      title: "Murphy's Law Archive: Laws, Corollaries & Sod's Law Calculator",
-      description: "Search and explore the complete Murphy's Law archive, discover themed collections, and try playful calculators.",
+      title: HOME_PAGE_SNIPPET.title,
+      description: HOME_PAGE_SNIPPET.description,
       path: '/'
     });
     return layout(Home({ onNavigate, onSearch }));
@@ -416,7 +416,7 @@ const routesMap = {
   'murphys-law-vs-sods-law': () => {
     trackPageView();
     setContentBreadcrumbStructuredData([{ name: "Murphy's Law vs Sod's Law", path: '/murphys-law-vs-sods-law' }]);
-    return layout(ContentPageView({ page: 'murphys-law-vs-sods-law', title: "Murphy's Law vs Sod's Law", description: "The difference between Murphy's Law and Sod's Law.", onNavigate }));
+    return layout(ContentPageView({ page: 'murphys-law-vs-sods-law', title: SODS_LAW_VS_MURPHYS_SNIPPET.title, description: SODS_LAW_VS_MURPHYS_SNIPPET.description, fullTitle: true, onNavigate }));
   },
   'cranes-law': () => {
     trackPageView();

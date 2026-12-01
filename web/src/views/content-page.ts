@@ -11,14 +11,16 @@ interface ContentPageViewProps {
   page: ContentPage;
   title: string;
   description: string;
+  /** True when `title` is the whole document title, with no site-name suffix added. */
+  fullTitle?: boolean;
   onNavigate?: OnNavigate;
 }
 
-export function ContentPageView({ page, title, description, onNavigate }: ContentPageViewProps): HTMLDivElement {
+export function ContentPageView({ page, title, description, fullTitle = false, onNavigate }: ContentPageViewProps): HTMLDivElement {
   const el = document.createElement('div');
   el.className = 'container page content-page';
 
-  document.title = `${title} | ${SITE_NAME}`;
+  document.title = fullTitle ? title : `${title} | ${SITE_NAME}`;
   updateMetaDescription(description);
   el.innerHTML = getPageContent(page);
   addArticleArchiveBlock(el, page, onNavigate);

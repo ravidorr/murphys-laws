@@ -2,7 +2,7 @@
 
 import { getPageContent, getRawMarkdownContent } from '@utils/markdown-content.ts';
 import { setJsonLd } from '@modules/structured-data.ts';
-import { SITE_URL, SITE_NAME } from '@utils/constants.ts';
+import { SITE_URL, ORIGIN_STORY_SNIPPET } from '@utils/constants.ts';
 import { triggerAdSense } from '../utils/ads.ts';
 import { setExportContent, clearExportContent, ContentType } from '../utils/export-context.ts';
 import { updateMetaDescription } from '@utils/dom.ts';
@@ -15,8 +15,8 @@ export function OriginStory({ onNavigate }: { onNavigate?: OnNavigate } = {}): H
   el.className = 'container page content-page';
 
   // Set page title and meta description
-  document.title = `The True Origin of Murphy's Law | ${SITE_NAME}`;
-  updateMetaDescription("Discover the true origin of Murphy's Law - Captain Edward A. Murphy Jr. and the 1949 Air Force rocket sled experiment that gave birth to the famous maxim.");
+  document.title = ORIGIN_STORY_SNIPPET.title;
+  updateMetaDescription(ORIGIN_STORY_SNIPPET.description);
 
   el.innerHTML = getPageContent('origin-story');
   addArticleArchiveBlock(el, 'origin-story', onNavigate);

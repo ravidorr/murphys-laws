@@ -66,6 +66,25 @@ export const CRANES_LAW_PAGE = {
   title: "Crane's Law: No Free Lunch",
   description: "Crane's Law means there is no such thing as a free lunch. Where the name comes from, the saloon origin of the saying, and its link to Murphy's Law."
 } as const;
+/**
+ * Search-result snippets (head title and meta description) of the home page and of the two articles that earn most of
+ * the impressions. `title` is the whole <title>, with no site-name suffix, because it is already near the length at which
+ * a result truncates. The prerender (ssg.ts, web/index.html) and the app (main.ts and the views) all read or mirror these,
+ * because the app replaces the prerendered tags once it runs and Google indexes that. tests/search-snippets.test.ts
+ * pins all three places to the same text.
+ */
+export const HOME_PAGE_SNIPPET = {
+  title: "Murphy's Law: Searchable Archive of Laws and Calculators",
+  description: "Anything that can go wrong, will. Search thousands of Murphy's Laws, read the law of the day, and try the Sod's Law and buttered toast calculators."
+} as const;
+export const ORIGIN_STORY_SNIPPET = {
+  title: "Origin of Murphy's Law: Who Coined It and When (1949)",
+  description: "Captain Edward A. Murphy Jr. coined it in 1949 at Project MX981, after all 16 rocket-sled accelerometers were fitted wrong. Read the full story and timeline."
+} as const;
+export const SODS_LAW_VS_MURPHYS_SNIPPET = {
+  title: "Sod's Law vs Murphy's Law: What's the Difference?",
+  description: "Sod's Law is the British cousin of Murphy's Law: bad timing and everyday irritation rather than failure by design. See how they differ, then test your luck."
+} as const;
 export const SITE_DEFAULT_SOCIAL_IMAGE = `${SITE_URL}/social/home.png`;
 export const SOCIAL_IMAGE_SOD = `${SITE_URL}/social/sods-calculator.png`;
 export const SOCIAL_IMAGE_TOAST = `${SITE_URL}/social/buttered-toast-calculator.png`;
