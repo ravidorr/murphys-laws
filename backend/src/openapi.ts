@@ -779,6 +779,8 @@ export const OPENAPI_SPEC = {
               source_label: { type: 'string' },
               source_url: { type: 'string', format: 'uri' },
               reviewed_at: { type: 'string', format: 'date' },
+              editorial_assistant_written_at: { type: 'string', format: 'date', description: 'Present only while no person has checked the explanation and practical example: the day an assistant wrote them. When it is present, reviewed_at is not a review date.' },
+              origin_assistant_written_at: { type: 'string', format: 'date', description: 'Present only while no person has checked the origin text and sources: the day an assistant wrote them.' },
               origin_status: { type: 'string', enum: ['documented', 'disputed', 'unknown'], description: "'documented': a source names who said it and when. 'disputed': sources disagree. 'unknown': no source we checked names one. A field that is empty is left out of the answer." },
               origin_summary: { type: 'string', description: 'Who said it, where and when, as far as the sources show.' },
               origin_caveat: { type: 'string', description: 'Why the origin is uncertain, or what the archive could not find.' },

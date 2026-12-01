@@ -13,8 +13,8 @@
 -- reviewed_at: the two updated laws keep the reviewed_at, explanation, practical_example, source_label and source_url
 -- that a person reviewed on 2026-07-21, so they do not look re-reviewed; only their origin text is new. For the two
 -- inserted laws reviewed_at is 2026-12-01, the date the text was written and its sources read (the convention from
--- migration 027), not the date a person verified it. The law page prints reviewed_at as "Reviewed <date>"; a
--- written-by-assistant label for it is a separate change.
+-- migration 027), not the date a person verified it. The law page prints reviewed_at as "Reviewed <date>" for a note
+-- without a marker; migration 030 marks these laws as written by an assistant, and the page labels them so.
 -- Statuses: Poe's law and Reilly's law 'documented' (Reilly's rests on secondary sources, and its caveat says so),
 -- Occam's razor 'disputed' (the usual wording is not Ockham's, and the two sources we cite give different dates for the
 -- name: 1852 for the term, 1649 for a Latin coinage claim), the ninja law 'unknown'.

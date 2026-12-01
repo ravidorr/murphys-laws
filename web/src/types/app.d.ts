@@ -61,6 +61,10 @@ export interface LawEditorial {
   source_label: string;
   source_url: string;
   reviewed_at: string;
+  /** Present only while no person has checked the explanation and example: the day an assistant wrote them (migration 030). */
+  editorial_assistant_written_at?: string;
+  /** Present only while no person has checked the origin text and sources. */
+  origin_assistant_written_at?: string;
   /** Present only for laws with origin research (migration 027). */
   origin_status?: 'documented' | 'disputed' | 'unknown';
   origin_summary?: string;

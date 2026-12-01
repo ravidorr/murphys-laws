@@ -22,7 +22,7 @@ import { insertContentFigure } from '../src/utils/content-figures.ts';
 import { CALCULATOR_META_DESCRIPTIONS, CRANES_LAW_PAGE, ORIGIN_STORY_SNIPPET, SODS_LAW_VS_MURPHYS_SNIPPET, SITE_URL, WIDGET_CARD_COUNT } from '../src/utils/constants.ts';
 import { renderCorollarySection, renderParentBanner, corollaryDisplayTitle } from '../src/utils/corollaries.ts';
 import type { Corollary, CorollaryParent, LawEditorial } from '../src/types/app.d.ts';
-import { renderLawEnrichmentSections, hasLawOriginSection } from '../src/utils/law-enrichment.ts';
+import { renderLawEnrichmentSections, renderEditorialNoteFooter, hasLawOriginSection } from '../src/utils/law-enrichment.ts';
 import { buildBreadcrumbList, buildExamplesPageJsonLd, EXAMPLES_PAGE_JSONLD_ID, buildCanonicalUrl, buildUniqueLawSeo, buildLawSeo, truncateTitle } from '../src/utils/seo.ts';
 import type { BreadcrumbItem, LawSeo } from '../src/utils/seo.ts';
 import { oembedDiscoveryLink } from '../../shared/modules/law-embed.ts';
@@ -791,7 +791,7 @@ function buildStaticLawDetailContent(law: Law, relatedLaws: Law[] = [], corollar
         <div class="section-body">
           <p>${escapeHtml(law.editorial.explanation)}</p>
           <p><strong>Practical example:</strong> ${escapeHtml(law.editorial.practical_example)}</p>
-          <p class="small">Reviewed <time datetime="${escapeHtml(law.editorial.reviewed_at)}">${escapeHtml(law.editorial.reviewed_at)}</time> · <a href="${escapeHtml(law.editorial.source_url)}" rel="noopener noreferrer">${escapeHtml(law.editorial.source_label)}</a></p>
+          <p class="small">${renderEditorialNoteFooter(law.editorial)}</p>
         </div>
       </section>` : ''}
       ${renderLawEnrichmentSections(law.editorial)}

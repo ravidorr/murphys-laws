@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { LawDetail, describeLawLoadFailure, getReferrerDomain } from '../src/views/law-detail.js';
 import * as votingModule from '../src/utils/voting.js';
+import { renderEditorialNoteFooter, renderLawOriginSection } from '../src/utils/law-enrichment.ts';
 import { setExportContent, clearExportContent, getExportContent, ContentType } from '../src/utils/export-context.js';
 import type { CleanableElement } from '../src/types/app.js';
 
@@ -95,8 +96,49 @@ describe('LawDetail view', () => {
 
     await vi.waitFor(() => expect(el.querySelector('[data-law-editorial]')?.hasAttribute('hidden')).toBe(false), { timeout: 500 });
     expect(el.querySelector('[data-law-editorial-explanation]')?.textContent).toBe('A reviewed explanation.');
-    expect(el.querySelector('[data-law-editorial-source]')?.getAttribute('href')).toBe('https://example.com/source');
-    expect(el.querySelector('[data-law-editorial-reviewed]')?.getAttribute('datetime')).toBe('2026-07-21');
+    expect(el.querySelector('[data-law-editorial-footer] a')?.getAttribute('href')).toBe('https://example.com/source');
+    expect(el.querySelector('[data-law-editorial-footer] time')?.getAttribute('datetime')).toBe('2026-07-21');
+    expect(el.querySelector('[data-law-editorial-footer]')?.textContent).toContain('Reviewed 2026-07-21');
+  });
+
+  it('labels an editorial note and origin an assistant wrote as unchecked, never as reviewed', async () => {
+    const law = {
+      id: '1', title: 'A Law', text: 'Text', score: 1,
+      editorial: {
+        explanation: 'e', practical_example: 'p', source_label: 'Primary source', source_url: 'https://example.com/source',
+        reviewed_at: '2026-12-01', editorial_assistant_written_at: '2026-12-01', origin_assistant_written_at: '2026-12-01',
+        origin_status: 'unknown' as const, origin_summary: 'No source names who first said it.'
+      }
+    };
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => law });
+    const el = LawDetail({ lawId: '1', onNavigate: () => { } });
+
+    await vi.waitFor(() => expect(el.querySelector('[data-law-editorial]')?.hasAttribute('hidden')).toBe(false), { timeout: 500 });
+    const footer = el.querySelector('[data-law-editorial-footer]')?.textContent ?? '';
+    expect(footer).toContain('Written 2026-12-01 by an assistant; not yet checked by a person');
+    expect(footer).not.toContain('Reviewed');
+    expect(el.querySelector('[data-law-origin-unchecked]')?.textContent).toBe('Written 2026-12-01 by an assistant; not yet checked by a person.');
+    // Parity with the prerender: both print what the shared function returns.
+    expect(el.querySelector('[data-law-editorial-footer]')?.innerHTML).toBe(renderEditorialNoteFooter(law.editorial));
+    const prerendered = document.createElement('div');
+    prerendered.innerHTML = renderLawOriginSection(law.editorial);
+    expect(el.querySelector('[data-law-origin-unchecked]')?.outerHTML).toBe(prerendered.querySelector('[data-law-origin-unchecked]')?.outerHTML);
+  });
+
+  it('keeps Reviewed on the editorial note and flags only the origin of a law whose origin an assistant wrote', async () => {
+    const law = {
+      id: '1', title: 'A Law', text: 'Text', score: 1,
+      editorial: {
+        explanation: 'e', practical_example: 'p', source_label: 'Primary source', source_url: 'https://example.com/source',
+        reviewed_at: '2026-07-21', origin_assistant_written_at: '2026-12-01', origin_status: 'disputed' as const, origin_summary: 'Sources differ.'
+      }
+    };
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => law });
+    const el = LawDetail({ lawId: '1', onNavigate: () => { } });
+
+    await vi.waitFor(() => expect(el.querySelector('[data-law-editorial]')?.hasAttribute('hidden')).toBe(false), { timeout: 500 });
+    expect(el.querySelector('[data-law-editorial-footer]')?.textContent).toContain('Reviewed 2026-07-21');
+    expect(el.querySelector('[data-law-origin-unchecked]')?.textContent).toContain('by an assistant; not yet checked by a person');
   });
 
   it('renders the origin and sources of an enriched law, and hides the source status card the badge replaces', async () => {
@@ -187,9 +229,9 @@ describe('LawDetail view', () => {
     const el = LawDetail({ lawId: '1', onNavigate: () => { } });
 
     await vi.waitFor(() => expect(el.querySelector('[data-law-editorial]')?.hasAttribute('hidden')).toBe(false), { timeout: 500 });
-    const source = el.querySelector('[data-law-editorial-source]');
-    expect(source?.getAttribute('href')).toBeNull();
-    expect(source?.textContent).toBe('');
+    const footer = el.querySelector('[data-law-editorial-footer]');
+    expect(footer?.querySelector('a')).toBeNull();
+    expect(footer?.textContent).toContain('Unverified source');
   });
 
   it('renders internal links for law category context', async () => {

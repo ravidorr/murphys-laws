@@ -17,6 +17,10 @@ export interface LawEditorial {
   source_label: string;
   source_url: string;
   reviewed_at: string;
+  /** Present only while no person has checked the explanation and practical example: the day an assistant wrote them. Then `reviewed_at` is not a review date. */
+  editorial_assistant_written_at?: string;
+  /** Present only while no person has checked the origin text and sources: the day an assistant wrote them. */
+  origin_assistant_written_at?: string;
   /** 'documented': a source names who said it and when. 'disputed': sources disagree. 'unknown': no source checked names one. Left out when blank. */
   origin_status?: 'documented' | 'disputed' | 'unknown';
   /** Who said it, where and when, as far as the sources show. */
