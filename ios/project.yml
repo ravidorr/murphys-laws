@@ -7,8 +7,8 @@ options:
   xcodeVersion: "14.0"
 
 settings:
-  MARKETING_VERSION: "1.2.15"
-  CURRENT_PROJECT_VERSION: "31"
+  MARKETING_VERSION: "1.2.16"
+  CURRENT_PROJECT_VERSION: "32"
 
 targets:
   MurphysLaws:
