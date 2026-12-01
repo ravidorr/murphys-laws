@@ -96,6 +96,19 @@ Check failed: `background:#f3f4f6;border:1px dashed #a16207`, prefix `?`. Critic
 ### K. Closing row
 Row F with `border-top:2px solid #111827` on both tds and bold value (used for "Next review").
 
+### L. 30-day charts (HTML only, `backend/scripts/report-charts.ts`)
+
+A chart sits directly under the row it describes (`ReportItem.chart`) and is never in the plain-text part. Charts are table cells, with no images or SVG: the sections below say what the UX review settled.
+
+- **Bars.** One table, 30 columns, today last. A bar is an empty cell whose bottom border is the bar (`border-bottom:Npx solid`), in a row `36px` tall (`20px` in the top-address chart), scaled from zero, at least `2px` when above zero. A zero is a `1px` tick in `#555`, so zero differs from missing. Runs of equal neighbours share one cell (`colspan`), which keeps a flat series to a few bytes. Gaps come from `cellspacing="1"`.
+- **Colour.** History `#777`, today `#111` (the "(today)" in the summary makes the emphasis non-colour). A day past a threshold (memory above 85%, free disk below 3 GB) takes `#a16207`, and the summary names how many days.
+- **Missing data.** A missing day inside the series is a pale `#eee` slot; days before the first one are empty, so a young history reads as short, not damaged. Fewer than 3 points show only the summary line.
+- **Summary line.** Under every bar chart, `11px`, `#4b5563`: the date span, then min, max, today, the trend against the prior 7-day average (steady within 5%) and any gap or history note. It carries the data for screen readers, images-off clients and Outlook (which ignores cell borders of this kind), and the table itself is `aria-hidden`.
+- **Status codes.** A 100% stack per day in 4 classes, bottom to top: 2xx `#111`, 3xx `#999`, 4xx `#a16207`, 5xx `#b91c1c`, with a legend of ordinal, class, 30-day count and share, so no meaning depends on colour.
+- **Top addresses.** Today's top 5 addresses as small multiples on one shared scale, each with its total over the days it was among the day's busiest addresses (a lower bound) and its peak.
+- **Size.** Gmail clips a message near 102KB, so `renderHtmlReport()` drops charts (top addresses, then status codes, then bar charts from the bottom of the report up) until the HTML is under 98,000 bytes, and a footnote says how many were left out. Keep a bar chart near 2KB.
+- **Window.** The report goes out at 05:00 UTC, so each day's traffic, security and log figure covers 00:00 UTC to that time, as today's number does; a footnote says so. Earlier days come from a history file (`/var/log/performance-metrics/daily-report-history.json`, `REPORT_HISTORY_FILE`) that each run appends to and fills, once, from the hourly performance CSV, the backup file names and the rotated nginx logs (14 past days).
+
 ## Per-section layout (order unchanged)
 - **At a glance:** API → `?` dashed, "Unknown". Security → `!`, "2 path traversal attempts detected".
 - **System Status:** F rows (Uptime, Memory).

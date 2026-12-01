@@ -48,6 +48,11 @@ afterEach(() => {
 
 const json = '[{"name":"murphys-api","pm2_env":{"status":"online","restart_time":1}}]';
 
+// The live report records its chart history; keep these tests off the server's file and its logs.
+process.env.REPORT_HISTORY_FILE = path.join(scratchDir('daily-report-history-'), 'history.json');
+process.env.REPORT_PERFORMANCE_DIR = scratchDir('daily-report-perf-');
+process.env.REPORT_BACKUP_DIR = scratchDir('daily-report-backups-');
+
 describe('parsePm2Jlist', () => {
   it('parses clean JSON output', () => {
     expect(parsePm2Jlist(json)[0].name).toBe('murphys-api');
@@ -799,7 +804,8 @@ describe('daily report security summary', () => {
     const write = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
     const report = collectDailyReport({ repoRoot: scratchDir('daily-report-security-'), now: new Date(Date.UTC(2026, 1, 4)) });
     const logged = write.mock.calls.map(([chunk]) => String(chunk)).filter((line) => line.includes('fail2ban'));
-    const items = report.sections.find((entry) => entry.title === 'SECURITY SUMMARY')?.items ?? [];
+    // Rows are compared without the 30-day chart attached to them.
+    const items = (report.sections.find((entry) => entry.title === 'SECURITY SUMMARY')?.items ?? []).map(({ chart: _chart, ...row }) => row);
     return { items, logged, statusCalls, report };
   }
 
