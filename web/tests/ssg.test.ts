@@ -475,6 +475,15 @@ describe('SSG Static Route Content', () => {
     expect(html).toContain('datetime="2026-07-21"');
   });
 
+  it.each(['origin-story.md', 'murphys-law-vs-sods-law.md'])('prerenders a body-copy link to /examples in %s', (file) => {
+    const md = readFileSync(resolve(__dirname, '..', '..', 'shared', 'content', file), 'utf8');
+    const doc = new DOMParser().parseFromString(enhanceMarkdownHtml(marked.parse(md, { async: false })), 'text/html');
+    const links = [...doc.querySelectorAll('p a[href="/examples"]')];
+
+    expect(links.length).toBeGreaterThan(0);
+    expect(links.some(link => /real-life Murphy.s Law examples/.test(link.textContent ?? ''))).toBe(true);
+  });
+
   it('renders static homepage content around the primary loops', () => {
     const html = buildStaticHomeContent();
 
@@ -486,6 +495,7 @@ describe('SSG Static Route Content', () => {
     expect(html).toContain('/categories');
     expect(html).toContain('/submit');
     expect(html).toContain('Trending</span> Now');
+    expect(html).toContain('<a href="/examples" class="btn outline">Real-life Murphy\'s Law examples</a>');
     expect(html).not.toMatch(/Loading/i);
   });
 

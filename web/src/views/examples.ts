@@ -2,7 +2,8 @@
 
 import { getPageContent, getRawMarkdownContent } from '@utils/markdown-content.ts';
 import { setJsonLd } from '@modules/structured-data.ts';
-import { SITE_URL, SITE_NAME } from '@utils/constants.ts';
+import { SITE_NAME } from '@utils/constants.ts';
+import { buildExamplesPageJsonLd, EXAMPLES_PAGE_JSONLD_ID } from '@utils/seo.ts';
 import { triggerAdSense } from '../utils/ads.ts';
 import { setExportContent, clearExportContent, ContentType } from '../utils/export-context.ts';
 import { updateMetaDescription } from '@utils/dom.ts';
@@ -30,32 +31,8 @@ export function Examples({ onNavigate }: { onNavigate?: OnNavigate } = {}): HTML
     data: getRawMarkdownContent('examples')
   });
 
-  // Set structured data for the article
-  setJsonLd('examples-article', {
-    '@context': 'https://schema.org',
-    '@type': 'Article',
-    'headline': 'Murphy\'s Law Examples: Real-Life Situations Where Anything Can Go Wrong',
-    'description': 'Real-life Murphy\'s Law examples from technology, work, travel, and everyday situations demonstrating how anything that can go wrong, will go wrong.',
-    'image': `${SITE_URL}/social/home.png`,
-    'datePublished': '2024-01-01T00:00:00Z',
-    'dateModified': new Date().toISOString(),
-    'author': {
-      '@type': 'Person',
-      'name': 'Raanan Avidor'
-    },
-    'publisher': {
-      '@type': 'Organization',
-      'name': 'Murphy\'s Law Archive',
-      'logo': {
-        '@type': 'ImageObject',
-        'url': `${SITE_URL}/android-chrome-512x512.png`
-      }
-    },
-    'mainEntityOfPage': {
-      '@type': 'WebPage',
-      '@id': `${SITE_URL}/examples`
-    }
-  });
+  // CollectionPage JSON-LD; same builder and script id as the prerender, so the app replaces it in place
+  setJsonLd(EXAMPLES_PAGE_JSONLD_ID, buildExamplesPageJsonLd());
 
   // Handle navigation clicks (shared utility keeps data-param for law and category links)
   el.addEventListener('click', (e) => {

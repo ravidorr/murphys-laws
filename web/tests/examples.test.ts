@@ -6,6 +6,7 @@ import * as ads from '../src/utils/ads.js';
 import * as exportContext from '../src/utils/export-context.js';
 import * as dom from '../src/utils/dom.js';
 import * as api from '../src/utils/api.js';
+import { buildExamplesPageJsonLd, EXAMPLES_PAGE_JSONLD_ID } from '../src/utils/seo.js';
 
 vi.mock('../src/utils/markdown-content.js', () => ({
   getPageContent: vi.fn().mockReturnValue('<article><h1>Examples</h1><p>Content</p></article>'),
@@ -103,17 +104,12 @@ describe('Examples view', () => {
   it('sets structured data', () => {
     localThis.el = Examples();
 
-    expect(structuredData.setJsonLd).toHaveBeenCalledWith(
-      'examples-article',
-      expect.objectContaining({
-        '@context': 'https://schema.org',
-        '@type': 'Article',
-        headline: expect.stringContaining("Murphy's Law Examples"),
-        author: expect.objectContaining({
-          '@type': 'Person'
-        })
-      })
-    );
+    expect(structuredData.setJsonLd).toHaveBeenCalledTimes(1);
+    expect(structuredData.setJsonLd).toHaveBeenCalledWith(EXAMPLES_PAGE_JSONLD_ID, buildExamplesPageJsonLd());
+    const [, data] = vi.mocked(structuredData.setJsonLd).mock.calls[0]!;
+    expect(data['@type']).toBe('CollectionPage');
+    expect(data).not.toHaveProperty('author');
+    expect(data).not.toHaveProperty('dateModified');
   });
 
   it('handles navigation clicks', () => {

@@ -41,7 +41,7 @@ Dr. John Stapp, recognizing the profound truth and practical application of Murp
 
 ## Evolution and Cultural Impact
 
-Over the decades, Murphy's Law evolved, spawning countless corollaries and variations that apply to nearly every facet of life - from computing ("The one you need is the one you haven't backed up") to queuing ("The other line always moves faster"). It became a shorthand for acknowledging life's inherent unpredictability and the perverse tendency of things to go awry at the most inconvenient times.
+Over the decades, Murphy's Law evolved, spawning countless corollaries and variations that apply to nearly every facet of life - from computing ("The one you need is the one you haven't backed up") to queuing ("The other line always moves faster"). Our collection of [real-life Murphy's Law examples](/examples) shows how those corollaries play out in technology, work, travel, and everyday life. It became a shorthand for acknowledging life's inherent unpredictability and the perverse tendency of things to go awry at the most inconvenient times.
 
 While often invoked with a chuckle or a sigh, at its core, Murphy's Law serves as a constant, if darkly humorous, reminder to anticipate failure, plan for contingencies, and design with robustness in mind. It's a testament to the lasting impact of a frustrated engineer's observation, highlighting the human capacity to find meaning and even humor in the face of inevitable mishaps.
 

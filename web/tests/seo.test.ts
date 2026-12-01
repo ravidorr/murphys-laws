@@ -1,12 +1,17 @@
 import {
   buildBreadcrumbList,
   buildCanonicalUrl,
+  buildExamplesPageJsonLd,
+  EXAMPLE_TOPIC_PAGES,
+  EXAMPLES_PAGE_JSONLD_ID,
   buildLawSeo,
   buildUniqueLawSeo,
   cutAtWord,
   isGenericLawTitle,
   truncateTitle
 } from '../src/utils/seo.ts';
+import { setJsonLd } from '../src/modules/structured-data.ts';
+import { CONTENT_PAGES, buildContentPageJsonLd, generateJsonLd } from '../scripts/ssg.ts';
 
 describe('SEO utilities', () => {
   describe('truncateTitle', () => {
@@ -241,5 +246,106 @@ describe('buildBreadcrumbList', () => {
       expect.objectContaining({ position: 1, item: 'https://murphys-laws.com' }),
       expect.objectContaining({ position: 2, item: 'https://murphys-laws.com/categories' })
     ]);
+  });
+
+  describe('buildExamplesPageJsonLd', () => {
+    const data = buildExamplesPageJsonLd() as {
+      '@context': string; '@type': string; url: string; isPartOf: Record<string, string>;
+      mainEntity: { '@type': string; numberOfItems: number; itemListElement: Array<{ '@type': string; position: number; name: string; url: string }> };
+    };
+
+    it('is a schema.org CollectionPage on the canonical /examples URL', () => {
+      expect(data['@context']).toBe('https://schema.org');
+      expect(data['@type']).toBe('CollectionPage');
+      expect(data.url).toBe('https://murphys-laws.com/examples');
+      expect(data.isPartOf).toEqual({ '@type': 'WebSite', name: "Murphy's Law Archive", url: 'https://murphys-laws.com' });
+    });
+
+    it('lists exactly the four topic pages, in order, with absolute canonical URLs', () => {
+      expect(data.mainEntity['@type']).toBe('ItemList');
+      expect(data.mainEntity.numberOfItems).toBe(4);
+      expect(data.mainEntity.itemListElement.map(item => item.url)).toEqual([
+        'https://murphys-laws.com/examples/tech',
+        'https://murphys-laws.com/examples/work',
+        'https://murphys-laws.com/examples/travel',
+        'https://murphys-laws.com/examples/everyday-life'
+      ]);
+      expect(data.mainEntity.itemListElement.map(item => item.position)).toEqual([1, 2, 3, 4]);
+      data.mainEntity.itemListElement.forEach(item => expect(item['@type']).toBe('ListItem'));
+    });
+
+    it('names each topic page as its real page title and points at a real prerendered route', () => {
+      for (const topic of EXAMPLE_TOPIC_PAGES) {
+        const page = CONTENT_PAGES.find(candidate => candidate.slug === topic.slug);
+        expect(page, topic.slug).toBeDefined();
+        expect(page!.title).toBe(topic.name);
+        const listed = data.mainEntity.itemListElement.find(item => item.name === topic.name);
+        expect(listed?.url).toBe(buildCanonicalUrl(`/${page!.slug}`));
+      }
+    });
+
+    it('makes no claims about authors, dates, ratings or reviews', () => {
+      const keys = new Set<string>();
+      const walk = (value: unknown): void => {
+        if (Array.isArray(value)) value.forEach(walk);
+        else if (value && typeof value === 'object') {
+          Object.entries(value).forEach(([key, child]) => { keys.add(key); walk(child); });
+        }
+      };
+      walk(data);
+      for (const key of ['author', 'datePublished', 'dateModified', 'aggregateRating', 'review', 'reviewRating']) {
+        expect(keys.has(key), key).toBe(false);
+      }
+      expect(data['@type']).not.toBe('FAQPage');
+    });
+
+    it('survives the prerender serialiser as valid JSON and cannot close the script element', () => {
+      const html = generateJsonLd(data, `jsonld-${EXAMPLES_PAGE_JSONLD_ID}`);
+      expect(html.startsWith('<script type="application/ld+json" id="jsonld-examples-page">')).toBe(true);
+      const body = html.slice(html.indexOf('>') + 1, html.lastIndexOf('</script>'));
+      expect(JSON.parse(body)).toEqual(data);
+      expect(body).not.toContain('<');
+    });
+
+    it('escapes script-closing and comment-opening text from any value', () => {
+      const html = generateJsonLd({ name: '</script><!-- x' });
+      expect(html.match(/<\/script>/g)).toHaveLength(1);
+      expect(html).not.toContain('<!--');
+      expect(JSON.parse(html.slice(html.indexOf('>') + 1, html.lastIndexOf('</script>'))).name).toBe('</script><!-- x');
+    });
+
+    const scriptsIn = (html: string) => [...html.matchAll(/<script type="application\/ld\+json"([^>]*)>([\s\S]*?)<\/script>/g)];
+
+    it('prerenders the examples hub as one CollectionPage block with the id the app reuses, and no Article', () => {
+      const hub = CONTENT_PAGES.find(page => page.slug === 'examples')!;
+      const scripts = scriptsIn(buildContentPageJsonLd(hub));
+
+      expect(scripts).toHaveLength(1);
+      expect(scripts[0]![1]).toBe(` id="jsonld-${EXAMPLES_PAGE_JSONLD_ID}"`);
+      expect(JSON.parse(scripts[0]![2]!)).toEqual(buildExamplesPageJsonLd());
+    });
+
+    it('keeps the Article block for the other content pages, including the examples topic pages', () => {
+      for (const slug of ['about', 'examples/work']) {
+        const page = CONTENT_PAGES.find(candidate => candidate.slug === slug)!;
+        const [script] = scriptsIn(buildContentPageJsonLd(page, '2026-01-01'));
+
+        expect(JSON.parse(script![2]!)).toMatchObject({ '@type': 'Article', url: `https://murphys-laws.com/${slug}`, dateModified: '2026-01-01' });
+        expect(script![1]).toBe('');
+      }
+    });
+
+    it('is replaced in place, not duplicated, when the app sets the same data under the same id', () => {
+      const hub = CONTENT_PAGES.find(page => page.slug === 'examples')!;
+      document.head.innerHTML = buildContentPageJsonLd(hub);
+
+      setJsonLd(EXAMPLES_PAGE_JSONLD_ID, buildExamplesPageJsonLd());
+
+      const blocks = document.head.querySelectorAll('script[type="application/ld+json"]');
+      expect(blocks).toHaveLength(1);
+      expect(blocks[0]!.id).toBe(`jsonld-${EXAMPLES_PAGE_JSONLD_ID}`);
+      expect(JSON.parse(blocks[0]!.textContent!)).toEqual(buildExamplesPageJsonLd());
+      document.head.innerHTML = '';
+    });
   });
 });

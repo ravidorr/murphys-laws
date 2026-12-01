@@ -39,6 +39,7 @@ const CATEGORY_DISCOVERY_HTML = `
         <a href="/categories" class="btn" data-nav="categories">Explore Categories</a>
         <a href="/category/murphys-technology-laws" class="btn outline" data-nav="category:murphys-technology-laws">Technology Laws</a>
         <a href="/category/murphys-office-laws" class="btn outline" data-nav="category:murphys-office-laws">Work Laws</a>
+        <a href="/examples" class="btn outline" data-nav="examples">Real-life Murphy's Law examples</a>
       </div>
     </div>
   </section>
