@@ -10,7 +10,7 @@ When you submit a law, send feedback, or subscribe to updates, you may share you
 
 ### Activity Signals
 
-Our servers automatically receive technical basics like IP address, device and browser details, pages visited, and time on page. These signals help us keep the site reliable and understand what content resonates.
+Our servers automatically receive technical basics like IP address, device and browser details, and the pages you request, and they keep them in routine server logs. The analytics and advertising services described under "Cookies & Analytics" receive similar signals from your browser. Together these help us keep the site reliable and understand what content resonates.
 
 ### Daily Law Email
 
@@ -30,29 +30,43 @@ If you turn on browser notifications for the Law of the Day, your browser gives 
 
 ## Cookies & Analytics
 
-We use lightweight first-party storage to remember preferences like dark mode. We also use analytics to understand traffic trends and learn which calculators or laws people return to most. You can clear or block cookies through your browser without breaking the site.
+On the website (murphys-laws.com) we use four outside services, and your browser also keeps a few small items of its own for the site. The site does not set cookies of its own. This page describes the website; these services load only on murphys-laws.com.
 
-**Pendo / Novus by Pendo analytics:** We use Pendo, installed through Novus by Pendo, to understand how anonymous visitors use the archive and to provide in-app guidance. Pendo assigns a persistent anonymous visitor identifier and receives technical information such as IP address, device and browser details, pages and URLs visited, and product-usage and interaction events. We do not use Pendo to identify visitors by name or email.
+**What we keep in your browser:** The site stores things such as your theme, favorites, votes, a cache of the category list, an install-prompt choice, the variant of any page experiment you were shown, and a random visitor ID (see Pendo below) in your browser's local storage, recent search text in its session storage, and offline copies of pages in its cache. These stay on your device. You can clear them in your browser settings.
 
-**Third-party advertising cookies:** We use Google AdSense to display advertisements on our site. Google and its partners may use cookies and web beacons to collect information about your visits to this and other websites in order to provide relevant advertisements. You can learn more about how Google uses data when you use our partners' sites or apps by visiting [How Google uses data](https://policies.google.com/technologies/partner-sites). You can opt out of personalized advertising by visiting [Google's Ad Settings](https://www.google.com/settings/ads).
+**Google Analytics (Google):** We use Google Analytics 4 to count visits and see which pages, searches, calculators and laws people use. It sets the cookies "_ga" and "_ga_XG7G6KRP0E", which hold a random identifier for your browser. Google receives your IP address, device and browser details, the pages you view (a page address can include words you searched for) and events such as searching, voting, sharing, favoriting, using a calculator, submitting a law and subscribing. You can stop Google Analytics from collecting data about you with the [Google Analytics opt-out browser add-on](https://tools.google.com/dlpage/gaoptout). See [How Google uses data](https://policies.google.com/technologies/partner-sites).
+
+**Pendo / Novus by Pendo analytics:** We use Pendo, installed through Novus by Pendo, to understand how visitors use the archive and to provide in-app guidance. The site creates a random visitor ID, stored in your browser's local storage, and Pendo keeps that ID and its own session data in your browser's local and session storage. Pendo receives that ID, technical information such as IP address, device and browser details, the pages visited, and product-usage events such as searches, votes, shares, favorites, calculator use and submissions. The ID is random, and we do not send your name or email to Pendo. Pendo's recorded page addresses leave out the words you search for, and its search events carry the length of the search words, not the words, plus the category, sort order and submitter filter you chose. We do not use Pendo to identify visitors by name or email.
+
+**Sentry (error and performance reporting):** We use Sentry to find and fix errors and slow pages. When something breaks, or as pages load, the site sends Sentry the error message, the address of the page and of the requests it makes (these can include what you type in the search box), browser and device details, timing measurements and counts of actions such as searches and votes. Sentry does not record your screen.
+
+**Google AdSense (advertising cookies):** We show one advertisement in the footer of most pages, served by Google AdSense. Google and its partners may use cookies, local storage and web beacons to collect information about your visits to this and other websites in order to provide relevant advertisements and to measure them. These include the cookies "__gads", "__gpi" and "__eoi". Google may also show you a message asking for your choices about its use of cookies and keep them in cookies such as FCCDCF and FCNEC. You can learn more in [How Google uses data](https://policies.google.com/technologies/partner-sites). You can opt out of personalized advertising in [Google's Ad Settings](https://adssettings.google.com).
+
+**Blocking these services:** Browser tracking protection and content blockers stop most of these scripts, and the site works without them. We do not currently act on a browser's Do Not Track signal.
 
 ## Third-Party Services
 
-When enabled, services such as email delivery providers or advertising networks may process limited information to send notifications or measure reach. We require these partners to honor strong privacy safeguards and only share the minimum necessary data.
+The services below process information as described above. They operate under their own privacy terms, which you can read through the links where we give them.
 
-**Pendo / Novus by Pendo:** Pendo processes the anonymous analytics data described above to provide product analytics and in-app guidance. This data may be processed in the United States and other regions where Pendo and its service providers operate.
+**Google Analytics and Google AdSense (Google):** Described above. Google may process this data in the United States and other countries. See [Google's Privacy Policy](https://policies.google.com/privacy).
 
-**Google AdSense:** We use Google AdSense to serve advertisements. Google may use cookies, web beacons, and other storage technologies to collect or receive information from our website and elsewhere on the internet and use that information to provide measurement services and target ads. Third parties, including Google, may place and read cookies on your browser, or use web beacons or IP addresses to collect information as a result of ad serving on our website.
+**Pendo / Novus by Pendo:** Pendo processes the analytics data described above to provide product analytics and in-app guidance. This data may be processed in the United States and other regions where Pendo and its service providers operate. See [Pendo's Privacy Policy](https://www.pendo.io/legal/privacy-policy/).
+
+**Sentry:** Sentry processes the error and performance reports described above. See [Sentry's Privacy Policy](https://sentry.io/privacy/).
+
+**Email and push delivery:** The daily email is sent through an email delivery provider, and browser notifications are delivered through your browser's push service, as described above.
+
+**Creative Commons:** The footer shows a license icon loaded from mirrors.creativecommons.org, so that site receives a normal image request from your browser.
 
 ## Data Retention
 
-Submission content remains visible so the archive reflects collective wisdom. Supporting metadata is retained only as long as we have a reason - typically to provide the feature you requested or to comply with legal obligations. Pendo analytics data is retained under Pendo's applicable data-retention terms and our account settings. When data is no longer needed, we delete or anonymize it.
+Submission content remains visible so the archive reflects collective wisdom. Supporting metadata is retained only as long as we have a reason - typically to provide the feature you requested or to comply with legal obligations. Data held by Google Analytics, AdSense, Pendo and Sentry is retained under each provider's terms and the retention settings of our accounts with them; we do not publish a fixed period for it. When data is no longer needed, we delete or anonymize it.
 
 ## Your Choices
 
 - **Control submissions:** Request edits or removal of content you provided.
 - **Access information:** Ask what data we have collected about you.
-- **Opt out:** Disable cookies or request an opt-out from Pendo analytics by <a href="#" data-nav="contact">contacting us</a>.
+- **Opt out:** Use the Google Analytics opt-out add-on, Google's Ad Settings, or your browser's cookie and content-blocking controls, or request an opt-out from Pendo analytics by <a href="#" data-nav="contact">contacting us</a>.
 - **Reach out:** Contact us for clarification before sharing personal details.
 
 ## Security Practices
@@ -69,4 +83,4 @@ We review this policy whenever new features launch or regulations change. When u
 
 ## Contact
 
-Questions or requests? <a href="#" data-nav="contact">Send us a note</a> and we'll respond promptly.
+Questions or requests? <a href="#" data-nav="contact">Send us a note</a> or write to [contact@murphys-laws.com](mailto:contact@murphys-laws.com) and we'll respond promptly.
