@@ -1531,6 +1531,16 @@ describe('nginx legacy URL redirects', () => {
     expect(everyone).toContain('Disallow: /api/');
   });
 
+  it('lets every crawler fetch the OG images under /api/, and lists only real sitemaps', () => {
+    const robots = readFileSync(resolve(root, 'web', 'public', 'robots.txt'), 'utf-8');
+    const everyone = robots.split(/\r?\n\s*\r?\n/).find((group) => /^User-agent: \*\s*$/m.test(group));
+    // Bingbot has no group of its own, so it follows this one; the longer Allow beats Disallow: /api/
+    expect(everyone).toContain('Allow: /api/v1/og/');
+    expect(everyone).toContain('Disallow: /api/');
+    const sitemaps = [...robots.matchAll(/^Sitemap:\s*(\S+)/gm)].map((match) => match[1]);
+    expect(sitemaps).toEqual(['https://murphys-laws.com/sitemap.xml', 'https://murphys-laws.com/image-sitemap.xml']);
+  });
+
   it('leaves the OG image location without the noindex header, so Google Images can index the images', () => {
     expect(locationBlock('location ~ ^/api/v1/og/law/')).not.toContain('X-Robots-Tag');
   });
