@@ -1,4 +1,5 @@
 import type Database from 'better-sqlite3';
+import { assignPublishedLawSlugs } from '../utils/law-slug.ts';
 import { canOfferSplit, parseCorollaries, type CorollaryItem } from '../../../shared/modules/corollary-parser.ts';
 import {
   COROLLARY_RELATION,
@@ -252,6 +253,9 @@ export class AdminLawService {
       }
 
       const cascaded = update.status === undefined ? 0 : this.cascadeToCorollaries(id, before.status, update.status);
+      // Whatever this update published (the law, and the corollaries that followed it) takes its permanent slug now.
+      // The sweep is cheap and covers every published law still without one, so it runs on every update.
+      assignPublishedLawSlugs(this.db);
 
       const row = this.db.prepare(`SELECT ${LAW_COLUMNS} FROM laws WHERE id = ?`).get(id) as AdminLawRow;
       return {
@@ -327,6 +331,9 @@ export class AdminLawService {
         categoryIds: this.categoryIdsOf(id),
         submitterName: submitter?.name ?? null,
       });
+
+      // The parent and the corollaries it was split into are published together: slugs for all of them.
+      assignPublishedLawSlugs(this.db);
 
       const row = this.db.prepare(`SELECT ${LAW_COLUMNS} FROM laws WHERE id = ?`).get(id) as AdminLawRow;
       return { outcome: 'split', law: this.attachDetails([row])[0], children, previousStatus: before.status, previousCategoryIds };

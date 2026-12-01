@@ -2,6 +2,8 @@ import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import Database from 'better-sqlite3';
+import { assignPublishedLawSlugs } from '../src/utils/law-slug.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -167,6 +169,28 @@ function applyMigration(dbPath: string, migrationsDir: string, filename: string)
 }
 
 /**
+ * Gives every published law that has no slug one (see migration 028 and src/utils/law-slug.ts). It runs after every
+ * migrate, not once: it only fills NULL slugs, so a run that has nothing to do changes nothing, and a database that
+ * failed half way last time is finished by the next run. A database without a laws table (a test directory of unrelated migrations) is left alone; a laws table that is missing the slug
+ * column fails the run, so a broken schema cannot pass a deploy.
+ */
+function backfillLawSlugs(dbPath: string): void {
+  const db = new Database(dbPath);
+  try {
+    const hasLaws = db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'laws'").get();
+    if (!hasLaws) {
+      console.log('Law slugs: skipped, this database has no laws table.');
+      return;
+    }
+    // A laws table without the slug column is a broken schema, not something to skip: the query below fails loudly.
+    const assigned = db.transaction(() => assignPublishedLawSlugs(db)).immediate();
+    console.log(`Law slugs: ${assigned === 0 ? 'every published law already has one' : `assigned ${assigned}`}.`);
+  } finally {
+    db.close();
+  }
+}
+
+/**
  * Apply every migration in `migrationsDir` (db/migrations by default) that `dbPath` has not recorded yet, oldest
  * first, and stop at the first one that fails: it is rolled back, not recorded, and nothing after it is attempted,
  * so running again retries it. Importing this file does nothing; scripts/migrate.ts is the entry point that always
@@ -192,6 +216,12 @@ export function migrate(dbPath: string, migrationsDir: string = MIGRATIONS_DIR):
       applyMigration(dbPath, migrationsDir, file);
       appliedCount++;
     }
+  }
+
+  try {
+    backfillLawSlugs(dbPath);
+  } catch (err) {
+    throw new Error(`The migrations are applied, but giving laws their slugs failed (nothing was changed; run the migration again): ${(err as Error).message}`, { cause: err });
   }
 
   if (appliedCount === 0) {

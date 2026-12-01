@@ -712,6 +712,12 @@ export const OPENAPI_SPEC = {
         type: 'object',
         properties: {
           id: { type: 'integer' },
+          slug: {
+            type: 'string',
+            nullable: true,
+            pattern: '^[a-z0-9]+(-[a-z0-9]+)*$',
+            description: 'Permanent, unique URL slug of the law (for example "greys-law"). Null only for a law published by hand that the next deploy has not reached yet. Returned on list rows and on a single-law read; law pages still live at /law/{id} for now.',
+          },
           title: { type: 'string', nullable: true },
           text: { type: 'string' },
           file_path: { type: 'string', nullable: true },
