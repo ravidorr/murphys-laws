@@ -28,9 +28,7 @@
   <link rel="preconnect" href="https://murphys-laws.com">
 
   <!-- DNS prefetch for analytics and less critical origins -->
-  <link rel="dns-prefetch" href="https://www.google-analytics.com">
   <link rel="dns-prefetch" href="https://mirrors.creativecommons.org">
-  <link rel="dns-prefetch" href="https://pagead2.googlesyndication.com">
 
   <meta property="fb:app_id" content="3989396424611110">
   <meta property="og:type" content="website">
@@ -273,12 +271,6 @@
     })();
   </script>
   <link rel="stylesheet" href="/styles/site.css">
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    window.gtag = window.gtag || function gtag() {
-      window.dataLayer.push(arguments);
-    };
-  </script>
   <!-- Apply stored theme before render to prevent flash -->
   <script>
     (function() {
@@ -292,19 +284,8 @@
       }
     })();
   </script>
-  <!-- Novus by Pendo agent snippet; pendo.initialize() is called in src/main.ts.
-       Loaded on the canonical production host only, matching the Sentry guard in
-       src/main.ts, so local, preview, Playwright and Lighthouse runs never download it. -->
-  <script>
-    (function(apiKey){
-        if (window.location.hostname !== 'murphys-laws.com') return;
-        (function(p,e,n,d,o){var v,w,x,y,z;o=p[d]=p[d]||{};o._q=o._q||[];
-        v=['initialize','identify','updateOptions','pageLoad','track','trackAgent','clearSession'];for(w=0,x=v.length;w<x;++w)(function(m){
-        o[m]=o[m]||function(){o._q[m===v[0]?'unshift':'push']([m].concat([].slice.call(arguments,0)));};})(v[w]);
-        y=e.createElement(n);y.async=!0;y.src='https://cdn.pendo.io/agent/static/'+apiKey+'/pendo.js';
-        z=e.getElementsByTagName(n)[0];z.parentNode.insertBefore(y,z);})(window,document,'script','pendo');
-    })('4c5f3702-7569-4efe-8d08-5ccde6a893b7');
-  </script>
+  <!-- Analytics (Google Analytics, Novus by Pendo), Sentry and Google AdSense are loaded from src/ only after the
+       visitor has allowed them (src/utils/consent.ts). Nothing for them belongs in this file. -->
 </head>
 
 <body>

@@ -1,12 +1,18 @@
 /**
  * Novus by Pendo agent bootstrap.
  *
- * The inline snippet in index.html stubs `window.pendo` and loads the agent, but only
- * on the canonical production host. This module starts the agent under the same
- * guard so local, preview, Playwright and Lighthouse runs never initialize it.
+ * `loadNovusAgent` stubs `window.pendo` and loads the agent, and `startNovusAgent` does so only on the
+ * canonical production host and only after the visitor has allowed analytics, so nothing is requested or
+ * stored before consent, and local, preview, Playwright and Lighthouse runs never initialize it.
  */
 
+import { hasConsent, markLoaded } from './consent.ts';
+
 export const CANONICAL_HOSTNAME = 'murphys-laws.com';
+
+/** Novus by Pendo agent key. It is public: it is part of the agent's script address. */
+const NOVUS_API_KEY = '4c5f3702-7569-4efe-8d08-5ccde6a893b7';
+const NOVUS_METHODS = ['initialize', 'identify', 'updateOptions', 'pageLoad', 'track', 'trackAgent', 'clearSession'];
 
 /** localStorage key holding this browser's random visitor id. */
 export const VISITOR_ID_STORAGE_KEY = 'murphys_visitor_id';
@@ -160,4 +166,41 @@ export function initializeNovusAgent(
     location: { transforms: LOCATION_TRANSFORMS },
   });
   return true;
+}
+
+/**
+ * Defines the queueing `window.pendo` stub and adds the agent script (the vendor install snippet, moved out
+ * of index.html so it cannot run before consent). Does nothing off the canonical host, or when the agent
+ * is already present.
+ *
+ * @returns true when the script was added.
+ */
+export function loadNovusAgent(win: Window = window, doc: Document = document): boolean {
+  if (win.location.hostname !== CANONICAL_HOSTNAME) return false;
+  const pendo = (win.pendo = win.pendo || {}) as Record<string, unknown> & { _q?: unknown[][] };
+  if (pendo._q) return false;
+  pendo._q = [];
+  const queue = pendo._q;
+  for (const method of NOVUS_METHODS) {
+    pendo[method] = pendo[method] || ((...args: unknown[]) => {
+      queue[method === 'initialize' ? 'unshift' : 'push']([method, ...args]);
+    });
+  }
+  const script = doc.createElement('script');
+  script.async = true;
+  script.src = `https://cdn.pendo.io/agent/static/${NOVUS_API_KEY}/pendo.js`;
+  doc.head.appendChild(script);
+  markLoaded('analytics');
+  return true;
+}
+
+/** Loads and initializes the agent when the visitor has allowed analytics. */
+export function startNovusAgent(
+  runtime: TelemetryRuntime = getTelemetryRuntime(),
+  win: Window = window,
+  doc: Document = document,
+): boolean {
+  if (!hasConsent('analytics') || !isCanonicalRuntime(runtime)) return false;
+  loadNovusAgent(win, doc);
+  return initializeNovusAgent(runtime, win.pendo);
 }

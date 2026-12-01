@@ -47,7 +47,7 @@ describe('deterministic web build', () => {
   });
 
   it('hands the runtime the release through the define, not a separate source', () => {
-    expect(read('web/src/main.ts')).toMatch(/release:\s*import\.meta\.env\.VITE_APP_VERSION,/);
+    expect(read('web/src/utils/telemetry.ts')).toMatch(/release:\s*import\.meta\.env\.VITE_APP_VERSION,/);
   });
 
   describe('vite.config.ts', () => {

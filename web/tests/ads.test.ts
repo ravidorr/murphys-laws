@@ -1,5 +1,11 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { setupAdSense, triggerAdSense, resetAdSenseForTesting, hasMinimumContent } from '../src/utils/ads.ts';
+import { grantConsent, forgetConsent } from './helpers/consent.ts';
+import { setConsent } from '../src/utils/consent.ts';
+
+// These tests exercise the loaders as they run after the visitor has allowed everything.
+beforeEach(() => grantConsent());
+afterEach(() => forgetConsent());
 
 describe('AdSense Integration', () => {
   beforeEach(() => {
@@ -59,13 +65,22 @@ describe('AdSense Integration', () => {
     expect(document.head.querySelectorAll('script').length).toBe(1);
   });
 
-  it('should not inject if window.adsbygoogle is already defined', () => {
-    window.adsbygoogle = [] as Array<Record<string, unknown>>;
+  it('should not inject if the AdSense script has already run (it marks window.adsbygoogle as loaded)', () => {
+    window.adsbygoogle = Object.assign([], { loaded: true }) as unknown as Array<Record<string, unknown>>;
     setupAdSense();
     triggerAdSense();
     vi.runAllTimers();
 
     expect(document.head.querySelectorAll('script').length).toBe(0);
+  });
+
+  it('still injects when window.adsbygoogle is only the queue the footer created before the script', () => {
+    window.adsbygoogle = [] as Array<Record<string, unknown>>;
+    setupAdSense();
+    triggerAdSense();
+    vi.runAllTimers();
+
+    expect(document.head.querySelectorAll('script[src*="adsbygoogle"]').length).toBe(1);
   });
 
   it('handles script load error silently (ad blockers are expected)', () => {
@@ -128,24 +143,69 @@ describe('AdSense Integration', () => {
     }
   });
 
-  it('does not set up AdSense when third-party loading is disabled', () => {
-    const localThis: { shouldLoad: () => boolean } = { shouldLoad: vi.fn<() => boolean>(() => false) };
-    setupAdSense(localThis.shouldLoad);
+  it('does not listen for AdSense when the page is not one where third parties run', () => {
+    const localThis: { shouldLoad: () => boolean } = { shouldLoad: vi.fn<() => boolean>(() => true) };
+    setupAdSense(localThis.shouldLoad, () => false);
     triggerAdSense();
+    vi.runAllTimers();
 
-    expect(localThis.shouldLoad).toHaveBeenCalledOnce();
+    expect(localThis.shouldLoad).not.toHaveBeenCalled();
     expect(document.head.querySelector('script')).toBeNull();
+  });
+
+  it('does not load AdSense when advertising is not allowed', () => {
+    forgetConsent();
+    setupAdSense(undefined, () => true);
+    triggerAdSense();
+    vi.runAllTimers();
+
+    expect(document.head.querySelector('script[src*="adsbygoogle"]')).toBeNull();
+  });
+
+  it('loads AdSense when advertising is allowed after the content-ready event already fired', () => {
+    forgetConsent();
+    setupAdSense(undefined, () => true);
+    triggerAdSense();
+    vi.runAllTimers();
+    expect(document.head.querySelector('script[src*="adsbygoogle"]')).toBeNull();
+
+    document.body.innerHTML = `<main>${'Lorem ipsum dolor sit amet. '.repeat(30)}</main>`;
+    setConsent({ analytics: false, advertising: true });
+    vi.runAllTimers();
+
+    expect(document.head.querySelector('script[src*="adsbygoogle"]')).not.toBeNull();
+  });
+
+  it('does not load AdSense on a page without enough content, even when allowed', () => {
+    forgetConsent();
+    setupAdSense(undefined, () => true);
+    document.body.innerHTML = '<main>short</main>';
+    setConsent({ analytics: false, advertising: true });
+    vi.runAllTimers();
+
+    expect(document.head.querySelector('script[src*="adsbygoogle"]')).toBeNull();
+  });
+
+  it('does not load AdSense when only analytics is allowed', () => {
+    forgetConsent();
+    setupAdSense(undefined, () => true);
+    triggerAdSense();
+    setConsent({ analytics: true, advertising: false });
+    vi.runAllTimers();
+
+    expect(document.head.querySelector('script[src*="adsbygoogle"]')).toBeNull();
   });
 
   it('does not initialize AdSense if loading becomes disabled after setup', () => {
     const localThis: { shouldLoad: () => boolean } = {
       shouldLoad: vi.fn<() => boolean>().mockReturnValueOnce(true).mockReturnValue(false),
     };
-    setupAdSense(localThis.shouldLoad);
+    localThis.shouldLoad = vi.fn<() => boolean>(() => false);
+    setupAdSense(localThis.shouldLoad, () => true);
     triggerAdSense();
     vi.runAllTimers();
 
-    expect(localThis.shouldLoad).toHaveBeenCalledTimes(2);
+    expect(localThis.shouldLoad).toHaveBeenCalledTimes(1);
     expect(document.head.querySelector('script')).toBeNull();
   });
 });
