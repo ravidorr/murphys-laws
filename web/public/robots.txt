@@ -3,12 +3,14 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+# The law social-card images are served under /api/; crawlers that follow only this group (Bingbot, Yandex)
+# need them to fetch the og:image and the image sitemap entries. The longer rule wins over Disallow: /api/.
+Allow: /api/v1/og/
 Disallow: /admin
 
 # Sitemap locations
 Sitemap: https://murphys-laws.com/sitemap.xml
 Sitemap: https://murphys-laws.com/image-sitemap.xml
-Sitemap: https://murphys-laws.com/llms.txt
 
 # AI agent crawlers — full API access allowed
 User-agent: GPTBot
