@@ -19,7 +19,34 @@ export const ORIGIN_STATUS_LABELS: Record<OriginStatus, string> = {
   unknown: 'Origin unknown'
 };
 
-type LawOrigin = Pick<LawEditorial, 'origin_status' | 'origin_summary' | 'origin_caveat' | 'earliest_known' | 'sources'>;
+type LawOrigin = Pick<LawEditorial, 'origin_status' | 'origin_summary' | 'origin_caveat' | 'earliest_known' | 'sources' | 'origin_assistant_written_at'>;
+
+type LawEditorialNote = Pick<LawEditorial, 'reviewed_at' | 'source_label' | 'source_url' | 'editorial_assistant_written_at'>;
+
+/**
+ * "Written <date> by an assistant; not yet checked by a person", or '' when the day is blank. The one wording for
+ * both sections. An unchecked text must never read as reviewed, so this never says "Reviewed".
+ */
+function renderAssistantWrittenLine(writtenAt: string | undefined): string {
+  const day = trimmedText(writtenAt);
+  if (!day) return '';
+  return `Written <time datetime="${escapeHtml(day)}">${escapeHtml(day)}</time> by an assistant; not yet checked by a person`;
+}
+
+/**
+ * The line under the editorial note: who checked it, then its source. "Reviewed <date>" only when a person reviewed
+ * the note (no editorial_assistant_written_at); otherwise the assistant-written line, and reviewed_at is not printed
+ * because it is the day the text was written, not a review. The app and the prerender both build it here.
+ */
+export function renderEditorialNoteFooter(editorial: LawEditorialNote): string {
+  const unchecked = renderAssistantWrittenLine(editorial.editorial_assistant_written_at);
+  const status = unchecked || `Reviewed <time datetime="${escapeHtml(editorial.reviewed_at)}">${escapeHtml(editorial.reviewed_at)}</time>`;
+  const label = escapeHtml(editorial.source_label);
+  const source = /^https:\/\//.test(editorial.source_url)
+    ? `<a href="${escapeHtml(editorial.source_url)}" rel="noopener noreferrer">${label}</a>`
+    : label;
+  return `${status} · ${source}`;
+}
 
 function originStatus(origin: LawOrigin): OriginStatus | null {
   const status = origin.origin_status;
@@ -40,11 +67,13 @@ export function renderLawOriginSection(editorial: LawOrigin | undefined | null):
   const earliest = trimmedText(editorial.earliest_known);
   const caveat = trimmedText(editorial.origin_caveat);
   if (status === null && !summary && !earliest && !caveat) return '';
+  const unchecked = renderAssistantWrittenLine(editorial.origin_assistant_written_at);
 
   return `<section class="section card card--section section-card mb-12" data-law-origin aria-labelledby="law-origin-heading">
         <div class="section-header"><h2 id="law-origin-heading" class="section-title"><span class="accent-text">Origin</span> and history</h2></div>
         <div class="section-body">
           ${status ? `<p><span class="origin-status origin-status--${status}">${ORIGIN_STATUS_LABELS[status]}</span></p>` : ''}
+          ${unchecked ? `<p class="small" data-law-origin-unchecked>${unchecked}.</p>` : ''}
           ${summary ? `<p>${escapeHtml(summary)}</p>` : ''}
           ${earliest ? `<p><strong>Earliest source we found:</strong> ${escapeHtml(earliest)}</p>` : ''}
           <p class="small">${caveat ? `${escapeHtml(caveat)} ` : ''}<a href="/contact">Send us a source</a>.</p>

@@ -126,6 +126,9 @@ interface EditorialRow {
   origin_caveat?: string | null;
   earliest_known?: string | null;
   sources?: string | null;
+  // The columns of migration 030: absent from the row of a database that has not run it yet.
+  editorial_assistant_written_at?: string | null;
+  origin_assistant_written_at?: string | null;
 }
 
 /** A source behind a law's origin text: what it is and what it backs up. */
@@ -147,10 +150,15 @@ interface EditorialPayload {
   origin_caveat?: string;
   earliest_known?: string;
   sources?: EditorialSource[];
+  editorial_assistant_written_at?: string;
+  origin_assistant_written_at?: string;
 }
 
 /** The optional origin columns migration 027 added to law_annotations that hold plain text, in the order the API lists them. */
 const ORIGIN_TEXT_COLUMNS = ['origin_status', 'origin_summary', 'origin_caveat', 'earliest_known'] as const;
+
+/** The columns of migration 030: the day an assistant wrote text that no person has checked yet. */
+const ASSISTANT_WRITTEN_COLUMNS = ['editorial_assistant_written_at', 'origin_assistant_written_at'] as const;
 
 /**
  * The editorial object the API returns: the fields of migration 016, plus each origin field the law has. A field
@@ -165,6 +173,10 @@ function toEditorial(row: EditorialRow): EditorialPayload {
     reviewed_at: row.reviewed_at
   };
   for (const column of ORIGIN_TEXT_COLUMNS) {
+    const value = row[column];
+    if (typeof value === 'string' && value.trim() !== '') editorial[column] = value;
+  }
+  for (const column of ASSISTANT_WRITTEN_COLUMNS) {
     const value = row[column];
     if (typeof value === 'string' && value.trim() !== '') editorial[column] = value;
   }
@@ -467,8 +479,8 @@ export class LawService {
 
       const annotationColumns = this.annotationColumns();
       if (annotationColumns.size > 0) {
-        // A database that has migration 016 but not 027 has none of the origin columns: read only those it has.
-        const originColumns = [...ORIGIN_TEXT_COLUMNS, 'sources'].filter((column) => annotationColumns.has(column));
+        // A database that has migration 016 but not 027 or 030 lacks those columns: read only those it has.
+        const originColumns = [...ORIGIN_TEXT_COLUMNS, 'sources', ...ASSISTANT_WRITTEN_COLUMNS].filter((column) => annotationColumns.has(column));
         const editorial = this.db.prepare(`
           SELECT explanation, practical_example, source_label, source_url, reviewed_at${originColumns.map((column) => `, ${column}`).join('')}
           FROM law_annotations WHERE law_id = ?

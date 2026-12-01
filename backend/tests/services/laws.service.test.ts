@@ -302,6 +302,42 @@ describe('LawService', () => {
     });
   });
 
+  it('returns the assistant-written days of migration 030 only when they are set', async () => {
+    const unchecked = Number(db.prepare("INSERT INTO laws (text) VALUES ('Unchecked law')").run().lastInsertRowid);
+    const checked = Number(db.prepare("INSERT INTO laws (text) VALUES ('Checked law')").run().lastInsertRowid);
+    const blank = Number(db.prepare("INSERT INTO laws (text) VALUES ('Blank law')").run().lastInsertRowid);
+    db.exec(`CREATE TABLE law_annotations (
+      law_id INTEGER PRIMARY KEY, explanation TEXT, practical_example TEXT, source_label TEXT, source_url TEXT, reviewed_at TEXT,
+      editorial_assistant_written_at TEXT, origin_assistant_written_at TEXT
+    )`);
+    const insert = db.prepare('INSERT INTO law_annotations VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
+    insert.run(unchecked, 'E', 'P', 'S', 'https://example.com/s', '2026-12-01', '2026-12-01', '2026-12-01');
+    insert.run(checked, 'E', 'P', 'S', 'https://example.com/s', '2026-07-21', null, '2026-12-01');
+    insert.run(blank, 'E', 'P', 'S', 'https://example.com/s', '2026-07-21', '  ', null);
+
+    expect((await lawService.getLaw(unchecked))?.editorial).toMatchObject({ editorial_assistant_written_at: '2026-12-01', origin_assistant_written_at: '2026-12-01' });
+    const reviewed = (await lawService.getLaw(checked))?.editorial;
+    expect(reviewed).toMatchObject({ origin_assistant_written_at: '2026-12-01' });
+    expect(reviewed).not.toHaveProperty('editorial_assistant_written_at');
+    expect(Object.keys((await lawService.getLaw(blank))?.editorial as object).sort()).toEqual(['explanation', 'practical_example', 'reviewed_at', 'source_label', 'source_url']);
+  });
+
+  it('works on a table from migration 027 that does not have the columns of migration 030 yet', async () => {
+    const lawId = Number(db.prepare("INSERT INTO laws (text) VALUES ('Law before 030')").run().lastInsertRowid);
+    db.exec(`CREATE TABLE law_annotations (
+      law_id INTEGER PRIMARY KEY, explanation TEXT, practical_example TEXT, source_label TEXT, source_url TEXT, reviewed_at TEXT,
+      origin_status TEXT, origin_summary TEXT, origin_caveat TEXT, earliest_known TEXT, sources TEXT
+    )`);
+    db.prepare('INSERT INTO law_annotations (law_id, explanation, practical_example, source_label, source_url, reviewed_at, origin_status) VALUES (?, ?, ?, ?, ?, ?, ?)')
+      .run(lawId, 'E', 'P', 'S', 'https://example.com/s', '2026-12-01', 'unknown');
+
+    const editorial = (await lawService.getLaw(lawId))?.editorial;
+
+    expect(editorial).toMatchObject({ origin_status: 'unknown' });
+    expect(editorial).not.toHaveProperty('editorial_assistant_written_at');
+    expect(editorial).not.toHaveProperty('origin_assistant_written_at');
+  });
+
   it('reads only the annotation columns a database has: a table from migration 016 gives the five base fields', async () => {
     const lawId = Number(db.prepare("INSERT INTO laws (text) VALUES ('Older database law')").run().lastInsertRowid);
     db.exec(`CREATE TABLE law_annotations (
@@ -358,11 +394,12 @@ describe('LawService', () => {
     const lawId = Number(db.prepare("INSERT INTO laws (text) VALUES ('Fully enriched law')").run().lastInsertRowid);
     db.exec(`CREATE TABLE law_annotations (
       law_id INTEGER PRIMARY KEY, explanation TEXT, practical_example TEXT, source_label TEXT, source_url TEXT, reviewed_at TEXT,
-      origin_status TEXT, origin_summary TEXT, origin_caveat TEXT, earliest_known TEXT, sources TEXT
+      origin_status TEXT, origin_summary TEXT, origin_caveat TEXT, earliest_known TEXT, sources TEXT,
+      editorial_assistant_written_at TEXT, origin_assistant_written_at TEXT
     )`);
-    db.prepare('INSERT INTO law_annotations VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').run(
+    db.prepare('INSERT INTO law_annotations VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').run(
       lawId, 'E', 'P', 'S', 'https://example.com/s', '2026-12-01', 'documented', 'Summary', 'Caveat', 'Earliest',
-      JSON.stringify([{ label: 'A', url: 'https://example.com/a', supports: 'B' }])
+      JSON.stringify([{ label: 'A', url: 'https://example.com/a', supports: 'B' }]), '2026-12-01', '2026-12-01'
     );
     const schemas = (OPENAPI_SPEC.components as unknown as { schemas: Record<string, { properties: Record<string, { properties?: Record<string, unknown> }> }> }).schemas;
     const documented = Object.keys(schemas.Law.properties.editorial.properties ?? {}).sort();

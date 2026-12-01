@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { marked } from 'marked';
+import { renderEditorialNoteFooter } from '../src/utils/law-enrichment.ts';
 import { CALCULATOR_META_DESCRIPTIONS, CRANES_LAW_PAGE } from '../src/utils/constants.ts';
 import { Home, renderHome } from '../src/views/home.ts';
 import { ARCHIVE_SEARCH_HTML } from '../src/views/home-archive-search.ts';
@@ -921,6 +922,27 @@ describe('SSG SEO output', () => {
       expect(html).toContain('data-law-sources');
       expect(html.indexOf('law-editorial-heading')).toBeLessThan(html.indexOf('law-origin-heading'));
       expect(html.indexOf('law-sources-heading')).toBeLessThan(html.indexOf('related-laws-heading'));
+    });
+
+    it('prints an assistant-written note and origin as unchecked, the same wording the app shows, and a reviewed note as Reviewed', () => {
+      const editorial = { explanation: 'e', practical_example: 'p', source_label: 's', source_url: 'https://example.com', reviewed_at: '2026-12-01' };
+      const unchecked = buildStaticLawDetailContent({
+        id: 7, title: 'Unchecked', text: 'A law.',
+        editorial: { ...editorial, editorial_assistant_written_at: '2026-12-01', origin_assistant_written_at: '2026-12-01', origin_status: 'unknown' }
+      });
+      const mixed = buildStaticLawDetailContent({
+        id: 8, title: 'Mixed', text: 'A law.',
+        editorial: { ...editorial, reviewed_at: '2026-07-21', origin_assistant_written_at: '2026-12-01', origin_status: 'disputed' }
+      });
+      const reviewed = buildStaticLawDetailContent({ id: 9, title: 'Reviewed', text: 'A law.', editorial: { ...editorial, reviewed_at: '2026-07-21' } });
+
+      expect(unchecked).toContain(`<p class="small">${renderEditorialNoteFooter({ ...editorial, editorial_assistant_written_at: '2026-12-01' })}</p>`);
+      expect(unchecked).toContain('Written <time datetime="2026-12-01">2026-12-01</time> by an assistant; not yet checked by a person');
+      expect(unchecked).not.toContain('Reviewed');
+      expect(mixed).toContain('Reviewed <time datetime="2026-07-21">2026-07-21</time>');
+      expect(mixed).toContain('data-law-origin-unchecked');
+      expect(reviewed).toContain('Reviewed <time datetime="2026-07-21">2026-07-21</time>');
+      expect(reviewed).not.toContain('by an assistant');
     });
 
     it('keeps the source status line of a law with sources but no origin text', () => {

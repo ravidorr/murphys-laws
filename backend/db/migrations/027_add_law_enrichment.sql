@@ -20,6 +20,7 @@ ALTER TABLE law_annotations ADD COLUMN sources TEXT CHECK (sources IS NULL OR js
 -- ids differ too, so neither is a safe key. A database without that law, or with two of it, gets no row, and
 -- nothing reports that: after a deploy, check that both laws have an origin_status.
 -- reviewed_at is the date the text was written and its sources read, not the date a person verified it.
+-- Migration 030 marks these two laws as written by an assistant, so the page does not call them "Reviewed".
 INSERT OR REPLACE INTO law_annotations
   (law_id, explanation, practical_example, source_label, source_url, reviewed_at, origin_status, origin_summary, origin_caveat, earliest_known, sources)
 SELECT

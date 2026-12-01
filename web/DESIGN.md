@@ -484,7 +484,12 @@ typography, and size tokens to the shipped primitives:
   orange, and warning tokens and their dark counterparts, and always carries
   text, so color is never the only signal. A law with an origin section drops
   its "Source status" line or card, because the badge says it, and the section
-  always links to "Send us a source". Both sections render from
+  always links to "Send us a source". The line under the editorial note says
+  "Reviewed <date>" only when a person reviewed the note; text an assistant
+  wrote and no person has checked says "Written <date> by an assistant; not yet
+  checked by a person" instead, and the origin section carries the same line
+  under its badge (small text, no new style). The data decides which wording
+  shows. Both sections and both lines render from
   `web/src/utils/law-enrichment.ts`, so the app and the static site share one
   structure.
 - Navigation: brand badge, breadcrumb, and pagination.

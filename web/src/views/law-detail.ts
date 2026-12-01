@@ -24,7 +24,7 @@ import { trackPendoEvent, getPagePath } from '@utils/pendo.ts';
 import { HOME_MODULE_ORDER_EXPERIMENT, trackExperimentOutcome } from '@utils/experiments.ts';
 import { renderCorollarySection, renderParentBanner, corollaryDisplayTitle } from '@utils/corollaries.ts';
 import { getLawDetailInternalLinks, renderInternalLinkList } from '@utils/internal-links.ts';
-import { hasLawOriginSection, renderLawEnrichmentSections } from '@utils/law-enrichment.ts';
+import { hasLawOriginSection, renderEditorialNoteFooter, renderLawEnrichmentSections } from '@utils/law-enrichment.ts';
 import type { CleanableElement, Law } from '../types/app.ts';
 
 interface LawDetailProps {
@@ -496,21 +496,13 @@ export function LawDetail({ lawId, onNavigate, onStructuredData, prerendered }: 
       const editorial = law.editorial;
       const explanation = el.querySelector('[data-law-editorial-explanation]');
       const example = el.querySelector('[data-law-editorial-example]');
-      const reviewed = el.querySelector('[data-law-editorial-reviewed]');
-      const source = el.querySelector('[data-law-editorial-source]');
+      const footer = el.querySelector('[data-law-editorial-footer]');
       /* v8 ignore start -- editorial fields are required by the law-detail template */
       if (explanation) explanation.textContent = editorial.explanation;
       if (example) example.textContent = editorial.practical_example;
-      if (reviewed) {
-        reviewed.textContent = editorial.reviewed_at;
-        reviewed.setAttribute('datetime', editorial.reviewed_at);
-      }
+      // The same code the prerender uses, so the label ("Reviewed" or "Written ... by an assistant") cannot differ.
+      if (footer) footer.innerHTML = renderEditorialNoteFooter(editorial);
       /* v8 ignore stop */
-      if (source instanceof HTMLAnchorElement && /^https:\/\//.test(editorial.source_url)) {
-        source.href = editorial.source_url;
-        source.rel = 'noopener noreferrer';
-        source.textContent = editorial.source_label;
-      }
       editorialSection.removeAttribute('hidden');
     }
 

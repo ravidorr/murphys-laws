@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   hasLawOriginSection,
+  renderEditorialNoteFooter,
   ORIGIN_STATUS_LABELS,
   renderLawEnrichmentSections,
   renderLawOriginSection,
@@ -135,5 +136,37 @@ describe('law enrichment sections', () => {
         expect(renderLawOriginSection({ origin_status: status as never })).toBe('');
       }
     });
+  });
+});
+
+describe('assistant-written labels', () => {
+  const note = { reviewed_at: '2026-12-01', source_label: 'A "source"', source_url: 'https://example.com/s?a=1&b=2' };
+
+  it('says Reviewed only for a note a person reviewed', () => {
+    const html = renderEditorialNoteFooter({ ...note, reviewed_at: '2026-07-21' });
+    expect(html).toContain('Reviewed <time datetime="2026-07-21">2026-07-21</time>');
+    expect(html).toContain('href="https://example.com/s?a=1&amp;b=2"');
+    expect(html).toContain('A &quot;source&quot;');
+  });
+
+  it('says the text was written by an assistant and not checked, and never Reviewed, when the day is set', () => {
+    const html = renderEditorialNoteFooter({ ...note, editorial_assistant_written_at: '2026-12-01' });
+    expect(html).toContain('Written <time datetime="2026-12-01">2026-12-01</time> by an assistant; not yet checked by a person');
+    expect(html).not.toContain('Reviewed');
+  });
+
+  it('treats a blank day as reviewed, and shows a source without an https address as plain text', () => {
+    const html = renderEditorialNoteFooter({ ...note, source_url: 'http://example.com', editorial_assistant_written_at: '  ' });
+    expect(html).toContain('Reviewed');
+    expect(html).not.toContain('<a ');
+  });
+
+  it('puts the unchecked line in the origin section, and flips it away when the day is gone', () => {
+    const origin = { origin_status: 'unknown' as const, origin_summary: 'S.' };
+    const unchecked = renderLawOriginSection({ ...origin, origin_assistant_written_at: '2026-12-01' });
+    expect(unchecked).toContain('data-law-origin-unchecked');
+    expect(unchecked).toContain('Written <time datetime="2026-12-01">2026-12-01</time> by an assistant; not yet checked by a person.');
+    expect(unchecked).not.toContain('Reviewed');
+    expect(renderLawOriginSection(origin)).not.toContain('data-law-origin-unchecked');
   });
 });
