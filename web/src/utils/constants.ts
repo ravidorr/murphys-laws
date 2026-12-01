@@ -49,7 +49,6 @@ export function getEnvVar(
 }
 
 export const SITE_URL = getEnvVar('VITE_SITE_URL', 'SITE_URL', 'https://murphys-laws.com');
-export const SITE_DEFAULT_DESCRIPTION = "Explore Murphy's Law history, browse corollaries, and experiment with interactive probability calculators for everyday mishaps.";
 /**
  * Meta descriptions for the calculator pages. Single source for the prerendered
  * meta tags, the runtime metadata, and the JSON-LD. Keep unique, 150-160 characters.
@@ -77,6 +76,8 @@ export const HOME_PAGE_SNIPPET = {
   title: "Murphy's Law: Searchable Archive of Laws and Calculators",
   description: "Anything that can go wrong, will. Search thousands of Murphy's Laws, read the law of the day, and try the Sod's Law and buttered toast calculators."
 } as const;
+/** The site-wide description in the WebSite and home CollectionPage JSON-LD: always the home page meta description. */
+export const SITE_DEFAULT_DESCRIPTION: string = HOME_PAGE_SNIPPET.description;
 export const ORIGIN_STORY_SNIPPET = {
   title: "Origin of Murphy's Law: Who Coined It and When (1949)",
   description: "Captain Edward A. Murphy Jr. coined it in 1949 at Project MX981, after all 16 rocket-sled accelerometers were fitted wrong. Read the full story and timeline."

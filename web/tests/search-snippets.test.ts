@@ -2,9 +2,10 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { HOME_PAGE_SNIPPET, ORIGIN_STORY_SNIPPET, SODS_LAW_VS_MURPHYS_SNIPPET } from '../src/utils/constants.ts';
-import { CONTENT_PAGES, applyPageMetadata, contentPageHeadTitle } from '../scripts/ssg.ts';
+import { CONTENT_PAGES, applyPageMetadata, buildHomeWebSiteJsonLd, contentPageHeadTitle, generateJsonLd } from '../scripts/ssg.ts';
 import { ContentPageView } from '../src/views/content-page.ts';
 import { OriginStory } from '../src/views/origin-story.ts';
+import { setHomeStructuredData, setSiteStructuredData } from '../src/modules/structured-data.ts';
 
 vi.mock('../src/utils/ads.js', () => ({ triggerAdSense: vi.fn() }));
 
@@ -99,5 +100,23 @@ describe('search snippets of the home page and the two articles', () => {
     expect(main).toContain('description: HOME_PAGE_SNIPPET.description');
     expect(main).toContain('title: SODS_LAW_VS_MURPHYS_SNIPPET.title, description: SODS_LAW_VS_MURPHYS_SNIPPET.description, fullTitle: true');
     expect(main).not.toContain('The difference between Murphy');
+  });
+
+  it('are the description the home page JSON-LD carries, in the app and in the prerender', () => {
+    document.head.innerHTML = '';
+    setSiteStructuredData();
+    setHomeStructuredData();
+    const descriptions = [...document.querySelectorAll('script[type="application/ld+json"]')]
+      .map((el) => JSON.parse(el.textContent ?? '{}').description)
+      .filter((description) => description !== undefined);
+    expect(descriptions).toEqual([HOME_PAGE_SNIPPET.description, HOME_PAGE_SNIPPET.description]);
+    // The prerender writes the home WebSite JSON-LD into the template, next to the meta description it must match.
+    const prerendered = new DOMParser().parseFromString(
+      read('index.html').replace('</head>', `${generateJsonLd(buildHomeWebSiteJsonLd())}\n</head>`),
+      'text/html'
+    );
+    const prerenderedLd = JSON.parse(prerendered.querySelector('script[type="application/ld+json"]:last-of-type')?.textContent ?? '{}');
+    expect(prerenderedLd['@type']).toBe('WebSite');
+    expect(prerenderedLd.description).toBe(prerendered.querySelector('meta[name="description"]')?.getAttribute('content'));
   });
 });

@@ -1,6 +1,6 @@
 {
   "name": "murphys-laws-web",
-  "version": "3.4.179",
+  "version": "3.4.180",
   "description": "Murphy's Laws Web Application",
   "type": "module",
   "scripts": {
