@@ -8,6 +8,26 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fillEnvFromFiles, parseRecipientList, resolveAlertRecipient } from './alert-recipient.ts';
 import { ADMIN_PAGE_PATH, SITE_URL } from '../src/utils/constants.ts';
+import { renderChart, type ChartSpec } from './report-charts.ts';
+import {
+  DEFAULT_HISTORY_FILE,
+  backupDaysFromListing,
+  ipValues,
+  leadingNumber,
+  mergeDays,
+  nginxBackfillCommand,
+  parseNginxBackfill,
+  performanceDaysFromCsv,
+  readHistory,
+  recentPerformanceMeans,
+  seriesValues,
+  statusCodeValues,
+  topEntries,
+  windowDays,
+  writeHistory,
+  type HistoryDay,
+  type SeriesKey,
+} from './report-history.ts';
 
 export type ReportItemKind =
   | 'row'
@@ -31,6 +51,8 @@ export interface ReportItem {
   valueSecondary?: string;
   /** Rendered as a link in the HTML report only; the plain-text report shows `value`, so put the URL there too. */
   href?: string;
+  /** A 30-day chart drawn under this row in the HTML report only; the plain-text report ignores it. */
+  chart?: ChartSpec;
 }
 
 export interface ReportSection {
@@ -324,7 +346,44 @@ function defaultItemKind(item: ReportItem): ReportItemKind {
   return 'bullet';
 }
 
-function renderHtmlSection(sectionBlock: ReportSection): string {
+function safeRenderChart(chart: ChartSpec): string {
+  try {
+    return renderChart(chart);
+  } catch (error) {
+    logCollectorError('chart rendering', error);
+    return '';
+  }
+}
+
+function renderHtmlItemRow(item: ReportItem): string {
+  const kind = defaultItemKind(item);
+  if (kind === 'subheading') {
+    return renderHtmlSubheading(item.value);
+  }
+  if (kind === 'callout' || kind === 'callout-check-failed') {
+    return renderHtmlCallout(item);
+  }
+  if (kind === 'command') {
+    return renderHtmlCommand(item.value);
+  }
+  if (kind === 'closing') {
+    return renderHtmlLabelValueRow(item, true);
+  }
+  if (kind === 'row' && item.label) {
+    return renderHtmlLabelValueRow(item, false);
+  }
+  if (kind === 'text') {
+    return renderHtmlTextRow(item);
+  }
+  if (!item.label && /^\d{3}:\s/.test(item.value)) {
+    return renderHtmlTrafficCodeRow(item.value);
+  }
+  return renderHtmlBulletRow(item);
+}
+
+type ChartKind = ChartSpec['kind'];
+
+function renderHtmlSection(sectionBlock: ReportSection, droppedCharts: ReadonlySet<ChartSpec> = new Set()): string {
   const { main, suffix } = splitSectionTitle(sectionBlock.title);
   const suffixHtml = suffix
     ? `<span style="font-weight:normal;color:#4b5563;"> (${escapeHtml(suffix)})</span>`
@@ -335,36 +394,10 @@ function renderHtmlSection(sectionBlock: ReportSection): string {
   ];
 
   for (const item of sectionBlock.items) {
-    const kind = defaultItemKind(item);
-    if (kind === 'subheading') {
-      rows.push(renderHtmlSubheading(item.value));
-      continue;
+    rows.push(renderHtmlItemRow(item));
+    if (item.chart && !droppedCharts.has(item.chart)) {
+      rows.push(safeRenderChart(item.chart));
     }
-    if (kind === 'callout' || kind === 'callout-check-failed') {
-      rows.push(renderHtmlCallout(item));
-      continue;
-    }
-    if (kind === 'command') {
-      rows.push(renderHtmlCommand(item.value));
-      continue;
-    }
-    if (kind === 'closing') {
-      rows.push(renderHtmlLabelValueRow(item, true));
-      continue;
-    }
-    if (kind === 'row' && item.label) {
-      rows.push(renderHtmlLabelValueRow(item, false));
-      continue;
-    }
-    if (kind === 'text') {
-      rows.push(renderHtmlTextRow(item));
-      continue;
-    }
-    if (!item.label && /^\d{3}:\s/.test(item.value)) {
-      rows.push(renderHtmlTrafficCodeRow(item.value));
-      continue;
-    }
-    rows.push(renderHtmlBulletRow(item));
   }
 
   rows.push('</table>');
@@ -428,11 +461,50 @@ export function renderPlainTextReport(report: DailyReport): string {
   return lines.join('\n').trimEnd();
 }
 
+/** Gmail clips a message near 102KB, so charts are dropped, least important first, to stay under this. */
+export const HTML_REPORT_BUDGET_BYTES = 98_000;
+const CHART_DROP_PRIORITY: ChartKind[] = ['multi', 'stacked', 'bars'];
+
 export function renderHtmlReport(report: DailyReport): string {
+  const charts = drawnCharts(report);
+  // Top-IP and status-code charts go first, then bar charts from the bottom of the report upwards.
+  const order = CHART_DROP_PRIORITY.flatMap((kind) => {
+    const ofKind = charts.filter((chart) => chart.kind === kind);
+    return kind === 'bars' ? ofKind.reverse() : ofKind;
+  });
+  let dropped = new Set<ChartSpec>();
+  let html = renderHtmlDocument(report, dropped);
+  for (const chart of order) {
+    if (utf8ByteLength(html) <= HTML_REPORT_BUDGET_BYTES) {
+      break;
+    }
+    dropped = new Set(dropped).add(chart);
+    html = renderHtmlDocument(report, dropped);
+  }
+  return html;
+}
+
+function drawnCharts(report: DailyReport): ChartSpec[] {
+  return report.sections
+    .flatMap((sectionBlock) => sectionBlock.items.flatMap((item) => (item.chart ? [item.chart] : [])))
+    .filter((chart) => safeRenderChart(chart) !== '');
+}
+
+function renderHtmlChartNote(report: DailyReport, droppedCharts: ReadonlySet<ChartSpec>): string {
+  if (drawnCharts(report).length === 0) {
+    return '';
+  }
+  const omitted = droppedCharts.size;
+  const omittedText = omitted > 0 ? ` ${omitted} ${omitted === 1 ? 'chart was' : 'charts were'} left out to keep this email under Gmail's size limit.` : '';
+  return `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:20px 0 0 0;"><tr><td style="border-top:1px solid #e5e7eb;padding:8px 0 0 0;font-size:11px;line-height:14px;color:#4b5563;">Charts cover the last 30 days. Traffic, security and log figures count each day from 00:00 UTC to the time of the report, like today's numbers; response times and memory are daily averages.${omittedText}</td></tr></table>`;
+}
+
+function renderHtmlDocument(report: DailyReport, droppedCharts: ReadonlySet<ChartSpec>): string {
   const inner: string[] = [
     renderHtmlHeader(report.date),
     report.summary.length > 0 ? renderHtmlAtAGlance(report.summary) : '',
-    ...report.sections.map((sectionBlock) => renderHtmlSection(sectionBlock)),
+    ...report.sections.map((sectionBlock) => renderHtmlSection(sectionBlock, droppedCharts)),
+    renderHtmlChartNote(report, droppedCharts),
   ].filter(Boolean);
 
   return [
@@ -1635,6 +1707,162 @@ export function buildSignupProtectionSection(db: SignupDbStats | null, requests:
   return section('SIGNUP PROTECTION', items);
 }
 
+// ---------------------------------------------------------------------------------------------------------------
+// 30-day charts (HTML only)
+// ---------------------------------------------------------------------------------------------------------------
+
+const BACKFILL_TIMEOUT_MS = 60_000;
+const BACKFILL_MAX_BUFFER_BYTES = 32 * 1024 * 1024;
+const TOP_IP_CHART_ROWS = 5;
+/** The UTC time the daily cron runs. Backfilled days count up to it, so they match a normal run's "today". */
+const REPORT_CUTOFF_UTC = '05:00';
+/** nginx keeps 14 rotated access logs, so older days can never be filled from them. */
+const NGINX_RETENTION_DAYS = 15;
+
+function runBackfillShell(command: string): string {
+  try {
+    return execFileSync('bash', ['-c', command], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      timeout: BACKFILL_TIMEOUT_MS,
+      maxBuffer: BACKFILL_MAX_BUFFER_BYTES,
+    });
+  } catch (error) {
+    logCollectorError('chart history backfill', error);
+    return '';
+  }
+}
+
+export function performanceCsvTexts(date: string, dir: string = '/var/log/performance-metrics'): string[] {
+  const texts: string[] = [];
+  for (const month of new Set(windowDays(date).map((day) => day.slice(0, 7)))) {
+    for (const name of [`metrics-main-app-${month}.csv`, `metrics-${month}.csv`]) {
+      const file = path.join(dir, name);
+      if (existsSync(file)) {
+        texts.push(readFileSync(file, 'utf8'));
+        break;
+      }
+    }
+  }
+  return texts;
+}
+
+function missingDays(history: HistoryDay[], days: string[], key: SeriesKey): boolean {
+  const have = new Set(history.filter((day) => day.values[key] !== undefined).map((day) => day.date));
+  return days.slice(0, -1).some((day) => !have.has(day));
+}
+
+/** Days the server still holds data for but the history lacks: filled in once, never over a recorded day. */
+export function backfillHistory(history: HistoryDay[], now: Date, days: string[]): HistoryDay[] {
+  const filled: HistoryDay[] = [];
+  const pastDays = days.slice(0, -1);
+  try {
+    if (missingDays(history, days, 'frontend_ms') || missingDays(history, days, 'disk_free_gb')) {
+      filled.push(...performanceDaysFromCsv(performanceCsvTexts(days[days.length - 1])));
+    }
+    if (missingDays(history, days.slice(-NGINX_RETENTION_DAYS), 'requests')) {
+      const command = nginxBackfillCommand(
+        process.env.NGINX_ACCESS_LOG ?? '/var/log/nginx/access.log',
+        REPORT_CUTOFF_UTC,
+      );
+      if (command) {
+        filled.push(...parseNginxBackfill(runBackfillShell(command), pastDays));
+      }
+    }
+    if (missingDays(history, days, 'backup_mb') && existsSync('/root/backups')) {
+      const listing = runBackfillShell(
+        "cd /root/backups && for f in murphys_db_*.db; do [ -f \"$f\" ] && echo \"$f $(stat -c %s \"$f\")\"; done",
+      );
+      filled.push(...backupDaysFromListing(listing, pastDays));
+    }
+  } catch (error) {
+    logCollectorError('chart history backfill', error);
+  }
+  return filled;
+}
+
+function findItem(sections: ReportSection[], title: string, match: (item: ReportItem) => boolean): ReportItem | undefined {
+  return sections.find((candidate) => candidate.title === title)?.items.find(match);
+}
+
+export function attachCharts(sections: ReportSection[], history: HistoryDay[], date: string): void {
+  const days = windowDays(date);
+  const bars = (
+    title: string,
+    label: string,
+    key: SeriesKey,
+    unit: Extract<ChartSpec, { kind: 'bars' }>['unit'],
+    extra: Partial<Extract<ChartSpec, { kind: 'bars' }>> = {},
+  ): void => {
+    const item = findItem(sections, title, (candidate) => candidate.label === label);
+    if (item) {
+      item.chart = { kind: 'bars', days, values: seriesValues(history, days, key), unit, ...extra };
+    }
+  };
+  bars('SYSTEM STATUS', 'Disk', 'disk_free_gb', 'gb', { threshold: { direction: 'below', limit: 3, tone: 'warning' } });
+  bars('PERFORMANCE METRICS', 'Frontend', 'frontend_ms', 'ms');
+  bars('PERFORMANCE METRICS', 'API', 'api_ms', 'ms');
+  bars('PERFORMANCE METRICS', 'Database', 'db_ms', 'ms');
+  bars('PERFORMANCE METRICS', 'Avg Memory Usage', 'memory_pct', 'percent', {
+    fixedMax: 100,
+    threshold: { direction: 'above', limit: 85, tone: 'warning' },
+  });
+  bars('TRAFFIC & BANDWIDTH', 'Total Requests', 'requests', 'count');
+  bars('TRAFFIC & BANDWIDTH', 'Bandwidth', 'bandwidth_mb', 'mb');
+  bars('SECURITY SUMMARY', 'Failed SSH Attempts', 'ssh_failed', 'count');
+  bars('SECURITY SUMMARY', 'Fail2ban Currently Banned', 'banned_now', 'count');
+  bars('SECURITY SUMMARY', 'Fail2ban Total Bans', 'bans_total', 'count');
+  bars('BACKUP STATUS', 'Backup size', 'backup_mb', 'mb');
+  bars('BACKUP STATUS', 'Total backup size', 'backups_total_mb', 'mb');
+  const log = 'LOG ANALYSIS & ATTACK DETECTION';
+  bars(log, 'Total attack attempts', 'attacks', 'count');
+  bars(log, 'Total requests today', 'requests', 'count');
+  bars(log, '4xx errors', 'errors_4xx', 'count');
+  bars(log, '5xx errors', 'errors_5xx', 'count');
+  const nginx = 'NGINX ACCESS LOG ANALYSIS';
+  bars(nginx, 'Total requests today', 'requests', 'count');
+
+  const statusHeading = findItem(sections, nginx, (item) => item.kind === 'subheading' && item.value === 'Status codes');
+  if (statusHeading) {
+    const known = new Map(history.map((day) => [day.date, day.statusCodes]));
+    statusHeading.chart = {
+      kind: 'stacked',
+      days,
+      codes: days.map((day) => {
+        const codes = known.get(day);
+        return codes ? Object.entries(codes).map(([code, count]) => ({ code, count })) : null;
+      }),
+    };
+  }
+  const ipHeading = findItem(sections, nginx, (item) => item.kind === 'subheading' && item.value === 'Top IPs');
+  if (ipHeading) {
+    const todaysIps = history.find((day) => day.date === date)?.ips ?? {};
+    ipHeading.chart = {
+      kind: 'multi',
+      days,
+      rows: Object.keys(topEntries(todaysIps, TOP_IP_CHART_ROWS)).map((ip) => ({
+        label: ip,
+        values: ipValues(history, days, ip),
+      })),
+    };
+  }
+}
+
+/** Stores today's numbers, fills earlier days where the server still has the data, and draws the charts. */
+export function recordHistoryAndAttachCharts(sections: ReportSection[], today: HistoryDay, now: Date): void {
+  const file = process.env.REPORT_HISTORY_FILE ?? DEFAULT_HISTORY_FILE;
+  try {
+    const days = windowDays(today.date);
+    const recorded = readHistory(file);
+    const base = mergeDays(backfillHistory(recorded, now, days), recorded, today.date);
+    const history = mergeDays(base, [today], today.date);
+    writeHistory(file, history);
+    attachCharts(sections, history, today.date);
+  } catch (error) {
+    logCollectorError('report charts', error);
+  }
+}
+
 function collectLiveReport(now: Date, repoRoot: string): DailyReport {
   const date = now.toISOString().slice(0, 10);
   const dayOfWeek = now.getUTCDay();
@@ -1643,11 +1871,19 @@ function collectLiveReport(now: Date, repoRoot: string): DailyReport {
 
   const summary: ReportItem[] = [];
   const sections: ReportSection[] = [];
+  const todayValues: HistoryDay['values'] = {};
+  let todayStatusCodes: Record<string, number> | undefined;
+  let todayIps: Record<string, number> | undefined;
 
   const uptime = tryCommand('uptime', ['-p']);
   const load = tryCommand('bash', ['-lc', "uptime | awk -F'load average:' '{print $2}'"]);
   const memory = tryCommand('bash', ['-lc', "free -h | awk 'NR==2{printf \"%s of %s used (%.1f%%)\", $3, $2, $3*100/$2}'"]);
   const disk = tryCommand('bash', ['-lc', "df -h / | tail -1 | awk '{print $5 \" of \" $2 \" used (\" $4 \" free)\"}'"]);
+
+  const diskFreeGb = Number(tryCommand('bash', ['-lc', "df -BG / | tail -1 | awk '{print $4}' | tr -d G"]));
+  if (Number.isFinite(diskFreeGb) && diskFreeGb > 0) {
+    todayValues.disk_free_gb = diskFreeGb;
+  }
 
   sections.push(
     section('SYSTEM STATUS', [
@@ -1750,6 +1986,7 @@ function collectLiveReport(now: Date, repoRoot: string): DailyReport {
   }
   if (existsSync(metricsFile)) {
     const perfItems = summarizePerformanceMetrics(metricsFile);
+    Object.assign(todayValues, recentPerformanceMeans(readFileSync(metricsFile, 'utf8')));
     if (perfItems.length > 0) {
       sections.push(section('PERFORMANCE METRICS', perfItems));
     }
@@ -1774,6 +2011,14 @@ function collectLiveReport(now: Date, repoRoot: string): DailyReport {
     `TODAY=$(date +%d/%b/%Y); if [ -f /var/log/nginx/access.log ]; then REQ=$(grep "$TODAY" /var/log/nginx/access.log | wc -l | tr -d ' '); MB=$(grep "$TODAY" /var/log/nginx/access.log | awk '{sum += $10} END {printf \"%.2f\", sum/1024/1024}'); echo "Total Requests: $REQ"; echo "Bandwidth: \${MB}MB"; fi`,
   ]);
   if (trafficSummary) {
+    const requestsToday = leadingNumber(/Total Requests:\s*(\d+)/.exec(trafficSummary)?.[1]);
+    const megabytesToday = leadingNumber(/Bandwidth:\s*([\d.]+)MB/.exec(trafficSummary)?.[1]);
+    if (requestsToday !== null) {
+      todayValues.requests = requestsToday;
+    }
+    if (megabytesToday !== null) {
+      todayValues.bandwidth_mb = megabytesToday;
+    }
     sections.push(
       section('TRAFFIC & BANDWIDTH', trafficSummary.split('\n').map(labelValueItem)),
     );
@@ -1783,6 +2028,7 @@ function collectLiveReport(now: Date, repoRoot: string): DailyReport {
     '-lc',
     'grep "Failed password" /var/log/auth.log 2>/dev/null | grep "$(date +%b\\ %d)" | wc -l | tr -d " "',
   ]);
+  todayValues.ssh_failed = leadingNumber(failedSsh || '0') ?? 0;
   const securityItems: ReportItem[] = [{ label: 'Failed SSH Attempts', value: failedSsh || '0' }];
   // The jail name is passed as an argument, and 2>&1 keeps fail2ban's own error text for the log.
   const bans = summarizeFail2banBans((jail) =>
@@ -1793,6 +2039,8 @@ function collectLiveReport(now: Date, repoRoot: string): DailyReport {
     ),
   );
   if (bans.currentlyBanned !== null && bans.totalBans !== null) {
+    todayValues.banned_now = leadingNumber(bans.currentlyBanned) ?? 0;
+    todayValues.bans_total = leadingNumber(bans.totalBans) ?? 0;
     securityItems.push({ label: 'Fail2ban Currently Banned', value: bans.currentlyBanned });
     securityItems.push({ label: 'Fail2ban Total Bans', value: bans.totalBans });
   }
@@ -1844,6 +2092,7 @@ function collectLiveReport(now: Date, repoRoot: string): DailyReport {
       });
       try {
         const backupStat = statSync(latestBackup);
+        todayValues.backup_mb = Math.round((backupStat.size / 1024 / 1024) * 100) / 100;
         const hoursOld = Math.floor((Date.now() - backupStat.mtimeMs) / (1000 * 60 * 60));
         backupItems.push({
           label: 'Backup date',
@@ -1862,6 +2111,10 @@ function collectLiveReport(now: Date, repoRoot: string): DailyReport {
       }
     } else {
       backupItems.push({ value: 'No database backups found' });
+    }
+    const totalBackupKb = leadingNumber(tryCommand('du', ['-sk', '/root/backups']).split('\t')[0]);
+    if (totalBackupKb !== null) {
+      todayValues.backups_total_mb = Math.round((totalBackupKb / 1024) * 10) / 10;
     }
     backupItems.push({
       label: 'Total backup size',
@@ -1898,6 +2151,12 @@ function collectLiveReport(now: Date, repoRoot: string): DailyReport {
       env,
     );
     sections.push(...mapLogSections(log));
+    todayValues.attacks = log.summary.totalAttackAttempts;
+    todayValues.errors_4xx = log.summary.errors4xx;
+    todayValues.errors_5xx = log.summary.errors5xx;
+    todayValues.requests = log.summary.totalRequests;
+    todayStatusCodes = Object.fromEntries(log.statusCodes.map((row) => [String(row.code), row.count]));
+    todayIps = Object.fromEntries(log.topIps.map((row) => [row.ip, row.count]));
     if (log.summary.totalAttackAttempts > 0) {
       const served = log.summary.servedAttackAttempts ?? 0;
       summary.push({
@@ -1943,6 +2202,17 @@ function collectLiveReport(now: Date, repoRoot: string): DailyReport {
   if (summary.length === 0) {
     summary.push({ label: 'System', value: 'Daily report generated', tone: 'success' });
   }
+
+  recordHistoryAndAttachCharts(
+    sections,
+    {
+      date,
+      values: todayValues,
+      ...(todayStatusCodes ? { statusCodes: todayStatusCodes } : {}),
+      ...(todayIps ? { ips: todayIps } : {}),
+    },
+    now,
+  );
 
   return {
     date,
