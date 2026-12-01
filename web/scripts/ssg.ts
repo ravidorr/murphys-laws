@@ -19,7 +19,7 @@ import { unreplacedEarlyApiBase } from './early-api-base.ts';
 import { renderNotFoundContent, renderNotFoundLaws } from '../src/utils/not-found-content.ts';
 import { externalLinkRenderer } from '../src/utils/markdown-links.ts';
 import { insertContentFigure } from '../src/utils/content-figures.ts';
-import { CALCULATOR_META_DESCRIPTIONS, CRANES_LAW_PAGE, ORIGIN_STORY_SNIPPET, SODS_LAW_VS_MURPHYS_SNIPPET, SITE_URL, WIDGET_CARD_COUNT } from '../src/utils/constants.ts';
+import { CALCULATOR_META_DESCRIPTIONS, CRANES_LAW_PAGE, HOME_PAGE_SNIPPET, ORIGIN_STORY_SNIPPET, SODS_LAW_VS_MURPHYS_SNIPPET, SITE_URL, WIDGET_CARD_COUNT } from '../src/utils/constants.ts';
 import { renderCorollarySection, renderParentBanner, corollaryDisplayTitle } from '../src/utils/corollaries.ts';
 import type { Corollary, CorollaryParent, LawEditorial } from '../src/types/app.d.ts';
 import { renderLawEnrichmentSections, renderEditorialNoteFooter, hasLawOriginSection } from '../src/utils/law-enrichment.ts';
@@ -927,6 +927,27 @@ function buildContentPageJsonLd(page: { slug: string; title: string; description
 function injectBreadcrumbJsonLd(html: string, id: string, trail: BreadcrumbItem[]): string {
   const home: BreadcrumbItem = { name: 'Home', path: '/' };
   return injectJsonLd(html, generateJsonLd(buildBreadcrumbList([home, ...trail]), `jsonld-${id}`));
+}
+
+/** The home page's WebSite JSON-LD. Its description is the home page meta description (HOME_PAGE_SNIPPET). */
+function buildHomeWebSiteJsonLd(): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    'name': "Murphy's Law Archive",
+    'url': SITE_URL,
+    'description': HOME_PAGE_SNIPPET.description,
+    'publisher': {
+      '@type': 'Organization',
+      'name': "Murphy's Law Archive",
+      'url': SITE_URL
+    },
+    'potentialAction': {
+      '@type': 'SearchAction',
+      'target': `${SITE_URL}/browse?q={search_term_string}`,
+      'query-input': 'required name=search_term_string'
+    }
+  };
 }
 
 /**
@@ -1947,23 +1968,7 @@ ${articleArchive.submitAction}
   );
 
   // Pre-render JSON-LD for homepage
-  const homeJsonLd = generateJsonLd({
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    'name': "Murphy's Law Archive",
-    'url': SITE_URL,
-    'description': "Explore Murphy's Law history, browse corollaries, and experiment with interactive probability calculators for everyday mishaps.",
-    'publisher': {
-      '@type': 'Organization',
-      'name': "Murphy's Law Archive",
-      'url': SITE_URL
-    },
-    'potentialAction': {
-      '@type': 'SearchAction',
-      'target': `${SITE_URL}/browse?q={search_term_string}`,
-      'query-input': 'required name=search_term_string'
-    }
-  });
+  const homeJsonLd = generateJsonLd(buildHomeWebSiteJsonLd());
   
   homeHtml = injectJsonLd(homeHtml, homeJsonLd);
   homeHtml = holdAppEntry(homeHtml);
@@ -2062,6 +2067,7 @@ if (isMainModule) {
 // Export functions for testing
 export {
   CONTENT_PAGES,
+  buildHomeWebSiteJsonLd,
   wrapFirstWordWithAccent,
   enhanceMarkdownHtml,
   wrapInCardStructure,
