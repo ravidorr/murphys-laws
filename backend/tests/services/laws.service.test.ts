@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import Database from 'better-sqlite3';
 import { LawService, buildFtsMatchQuery, buildFtsRankingQueries } from '../../src/services/laws.service.ts';
 import { VoteService } from '../../src/services/votes.service.ts';
+import { OPENAPI_SPEC } from '../../src/openapi.ts';
 
 function enableFts(db: InstanceType<typeof Database>): void {
   db.exec(`
@@ -181,11 +182,11 @@ describe('LawService', () => {
     const service = new LawService(localThis.unavailableDb as unknown as InstanceType<typeof Database>);
     const privateService = service as unknown as {
       hasFtsIndex: () => boolean;
-      hasAnnotationsTable: () => boolean;
+      annotationColumns: () => Set<string>;
     };
 
     expect(privateService.hasFtsIndex()).toBe(false);
-    expect(privateService.hasAnnotationsTable()).toBe(false);
+    expect(privateService.annotationColumns().size).toBe(0);
   });
 
   it('disables a failing FTS index and retries the search with LIKE', async () => {
@@ -263,6 +264,130 @@ describe('LawService', () => {
       source_url: 'https://example.com/source', reviewed_at: '2026-07-21'
     });
     expect((await lawService.getLaw(plain))?.editorial).toBeUndefined();
+  });
+
+  it('returns the origin fields and sources of an enriched law, and leaves out empty ones', async () => {
+    const enriched = Number(db.prepare("INSERT INTO laws (text) VALUES ('Enriched law')").run().lastInsertRowid);
+    const partial = Number(db.prepare("INSERT INTO laws (text) VALUES ('Partly enriched law')").run().lastInsertRowid);
+    db.exec(`CREATE TABLE law_annotations (
+      law_id INTEGER PRIMARY KEY, explanation TEXT, practical_example TEXT, source_label TEXT, source_url TEXT, reviewed_at TEXT,
+      origin_status TEXT, origin_summary TEXT, origin_caveat TEXT, earliest_known TEXT, sources TEXT
+    )`);
+    const insert = db.prepare('INSERT INTO law_annotations VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+    insert.run(
+      enriched, 'Explanation', 'Example', 'Source', 'https://example.com/source', '2026-12-01',
+      'documented', 'Summary', 'Caveat', 'Earliest',
+      JSON.stringify([
+        { label: 'First', url: 'https://example.com/1', supports: 'The date' },
+        { label: 'Second', url: 'https://example.com/2' },
+        { label: 'No url' },
+        'not an object',
+        null
+      ])
+    );
+    insert.run(partial, 'Explanation', 'Example', 'Source', 'https://example.com/source', '2026-12-01', 'unknown', '', null, null, 'not json');
+
+    expect((await lawService.getLaw(enriched))?.editorial).toEqual({
+      explanation: 'Explanation', practical_example: 'Example', source_label: 'Source', source_url: 'https://example.com/source',
+      reviewed_at: '2026-12-01', origin_status: 'documented', origin_summary: 'Summary', origin_caveat: 'Caveat', earliest_known: 'Earliest',
+      sources: [
+        { label: 'First', url: 'https://example.com/1', supports: 'The date' },
+        { label: 'Second', url: 'https://example.com/2' }
+      ]
+    });
+    expect((await lawService.getLaw(partial))?.editorial).toEqual({
+      explanation: 'Explanation', practical_example: 'Example', source_label: 'Source', source_url: 'https://example.com/source',
+      reviewed_at: '2026-12-01', origin_status: 'unknown'
+    });
+  });
+
+  it('reads only the annotation columns a database has: a table from migration 016 gives the five base fields', async () => {
+    const lawId = Number(db.prepare("INSERT INTO laws (text) VALUES ('Older database law')").run().lastInsertRowid);
+    db.exec(`CREATE TABLE law_annotations (
+      law_id INTEGER PRIMARY KEY, explanation TEXT, practical_example TEXT, source_label TEXT, source_url TEXT, reviewed_at TEXT
+    )`);
+    db.prepare('INSERT INTO law_annotations VALUES (?, ?, ?, ?, ?, ?)').run(lawId, 'E', 'P', 'S', 'https://example.com/s', '2026-07-21');
+
+    const editorial = (await lawService.getLaw(lawId))?.editorial;
+
+    expect(Object.keys(editorial as object).sort()).toEqual(['explanation', 'practical_example', 'reviewed_at', 'source_label', 'source_url']);
+  });
+
+  it('reads the origin columns a partly migrated table has and skips the ones it lacks', async () => {
+    const lawId = Number(db.prepare("INSERT INTO laws (text) VALUES ('Partly migrated law')").run().lastInsertRowid);
+    db.exec(`CREATE TABLE law_annotations (
+      law_id INTEGER PRIMARY KEY, explanation TEXT, practical_example TEXT, source_label TEXT, source_url TEXT, reviewed_at TEXT,
+      origin_status TEXT, sources TEXT
+    )`);
+    db.prepare('INSERT INTO law_annotations VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(
+      lawId, 'E', 'P', 'S', 'https://example.com/s', '2026-12-01', 'disputed', JSON.stringify([{ label: 'A', url: 'https://example.com/a' }])
+    );
+
+    expect((await lawService.getLaw(lawId))?.editorial).toEqual({
+      explanation: 'E', practical_example: 'P', source_label: 'S', source_url: 'https://example.com/s', reviewed_at: '2026-12-01',
+      origin_status: 'disputed', sources: [{ label: 'A', url: 'https://example.com/a' }]
+    });
+  });
+
+  it('leaves out blank and unusable origin values instead of sending them', async () => {
+    db.exec(`CREATE TABLE law_annotations (
+      law_id INTEGER PRIMARY KEY, explanation TEXT, practical_example TEXT, source_label TEXT, source_url TEXT, reviewed_at TEXT,
+      origin_status TEXT, origin_summary TEXT, origin_caveat TEXT, earliest_known TEXT, sources TEXT
+    )`);
+    const insert = db.prepare('INSERT INTO law_annotations VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+    const base = ['E', 'P', 'S', 'https://example.com/s', '2026-12-01'] as const;
+    const cases: Array<[string, unknown[]]> = [
+      ['whitespace only', ['unknown', '   ', '\n', null, null]],
+      ['only unusable sources', ['unknown', null, null, null, JSON.stringify([{ label: 'No url' }, { url: 'https://example.com/no-label' }, 7])]],
+      ['sources that are an object', ['unknown', null, null, null, JSON.stringify({ label: 'A', url: 'https://example.com/a' })]],
+      ['sources that are a number', ['unknown', null, null, null, '5']],
+      ['an empty list of sources', ['unknown', null, null, null, '[]']]
+    ];
+    for (const [name, origin] of cases) {
+      const lawId = Number(db.prepare('INSERT INTO laws (text) VALUES (?)').run(`Law with ${name}`).lastInsertRowid);
+      insert.run(lawId, ...base, ...origin);
+
+      const editorial = (await lawService.getLaw(lawId))?.editorial as Record<string, unknown>;
+
+      expect(Object.keys(editorial), name).toEqual(['explanation', 'practical_example', 'source_label', 'source_url', 'reviewed_at', 'origin_status']);
+    }
+  });
+
+  it('returns exactly the editorial fields the OpenAPI spec documents', async () => {
+    const lawId = Number(db.prepare("INSERT INTO laws (text) VALUES ('Fully enriched law')").run().lastInsertRowid);
+    db.exec(`CREATE TABLE law_annotations (
+      law_id INTEGER PRIMARY KEY, explanation TEXT, practical_example TEXT, source_label TEXT, source_url TEXT, reviewed_at TEXT,
+      origin_status TEXT, origin_summary TEXT, origin_caveat TEXT, earliest_known TEXT, sources TEXT
+    )`);
+    db.prepare('INSERT INTO law_annotations VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').run(
+      lawId, 'E', 'P', 'S', 'https://example.com/s', '2026-12-01', 'documented', 'Summary', 'Caveat', 'Earliest',
+      JSON.stringify([{ label: 'A', url: 'https://example.com/a', supports: 'B' }])
+    );
+    const schemas = (OPENAPI_SPEC.components as unknown as { schemas: Record<string, { properties: Record<string, { properties?: Record<string, unknown> }> }> }).schemas;
+    const documented = Object.keys(schemas.Law.properties.editorial.properties ?? {}).sort();
+
+    expect(Object.keys((await lawService.getLaw(lawId))?.editorial as object).sort()).toEqual(documented);
+  });
+
+  it('marks the listed laws that have an editorial note, and no others', async () => {
+    const annotated = Number(db.prepare("INSERT INTO laws (text) VALUES ('Annotated law')").run().lastInsertRowid);
+    db.prepare("INSERT INTO laws (text) VALUES ('Plain law')").run();
+
+    const without = await lawService.listLaws({ limit: 10, offset: 0 });
+    expect(without.data.map((law) => 'has_editorial' in law)).toEqual([false, false]);
+
+    db.exec(`CREATE TABLE law_annotations (
+      law_id INTEGER PRIMARY KEY, explanation TEXT, practical_example TEXT, source_label TEXT, source_url TEXT, reviewed_at TEXT
+    )`);
+    db.prepare('INSERT INTO law_annotations VALUES (?, ?, ?, ?, ?, ?)').run(annotated, 'E', 'P', 'S', 'https://example.com/s', '2026-07-21');
+
+    const withTable = await lawService.listLaws({ limit: 10, offset: 0 });
+    const flags = Object.fromEntries(withTable.data.map((law) => [law.text, 'has_editorial' in law ? law.has_editorial : 'absent']));
+    expect(flags).toEqual({ 'Annotated law': true, 'Plain law': 'absent' });
+
+    // A search query builds a different WHERE clause over the same select, and the flag must survive it
+    const searched = await lawService.listLaws({ limit: 10, offset: 0, q: 'Annotated' });
+    expect(searched.data.map((law) => [law.text, law.has_editorial])).toEqual([['Annotated law', true]]);
   });
 
   it('should submit a new law', async () => {

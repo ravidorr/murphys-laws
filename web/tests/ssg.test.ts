@@ -892,6 +892,50 @@ describe('SSG SEO output', () => {
       expect(buildStaticLawDetailContent({ id: 1, title: 'Other law', text: 'Some text.' })).not.toContain('/cranes-law');
     });
 
+    it('renders the origin and sources of an enriched law after its editorial note, without the source status line the badge replaces', () => {
+      const html = buildStaticLawDetailContent({
+        id: 2375,
+        title: "Grey's Law",
+        text: 'Any sufficiently advanced incompetence is indistinguishable from malice.',
+        editorial: {
+          explanation: 'e', practical_example: 'p', source_label: 's', source_url: 'https://example.com', reviewed_at: '2026-12-01',
+          origin_status: 'unknown',
+          origin_summary: 'No source names who first said it.',
+          sources: [{ label: 'A source', url: 'https://example.com/a' }]
+        }
+      });
+
+      expect(html).not.toContain('Source status:');
+      expect(html).toContain('origin-status--unknown">Origin unknown<');
+      expect(html).toContain('data-law-origin');
+      expect(html).toContain('data-law-sources');
+      expect(html.indexOf('law-editorial-heading')).toBeLessThan(html.indexOf('law-origin-heading'));
+      expect(html.indexOf('law-sources-heading')).toBeLessThan(html.indexOf('related-laws-heading'));
+    });
+
+    it('keeps the source status line of a law with sources but no origin text', () => {
+      const html = buildStaticLawDetailContent({
+        id: 6, title: 'Sources only', text: 'A law.',
+        editorial: { explanation: 'e', practical_example: 'p', source_label: 's', source_url: 'https://example.com', reviewed_at: '2026-12-01', sources: [{ label: 'A source', url: 'https://example.com/a' }] }
+      });
+
+      expect(html).toContain('Source status: Source not yet verified by the archive.');
+      expect(html).toContain('data-law-sources');
+      expect(html).not.toContain('data-law-origin');
+    });
+
+    it('adds no origin or sources section to a law whose editorial note has no origin research', () => {
+      const html = buildStaticLawDetailContent({
+        id: 5, title: 'Reviewed', text: 'A reviewed law.',
+        editorial: { explanation: 'e', practical_example: 'p', source_label: 's', source_url: 'https://example.com', reviewed_at: '2026-07-21' }
+      });
+
+      expect(html).toContain('law-editorial-heading');
+      expect(html).not.toContain('data-law-origin');
+      expect(html).not.toContain('data-law-sources');
+      expect(html).toContain('Source status: Source not yet verified by the archive.');
+    });
+
     it('renders no corollary markup for a law without any', () => {
       const html = buildStaticLawDetailContent({ id: 20, title: 'Plain', text: 'A plain law.' });
       expect(html).not.toContain('corollary');
@@ -1352,6 +1396,64 @@ describe('SSG law data from the API', () => {
 
       expect(new Set(REVIEWED_LAW_TITLES).size).toBe(REVIEWED_LAW_TITLES.length);
       expect(REVIEWED_LAW_TITLES.map(slugify).sort()).toEqual([...slugs].sort());
+    });
+
+    it('also fetches a law the list flags as having an editorial note, without it being in the reviewed list', async () => {
+      const laws = [law(1), law(2375, { has_editorial: true }), ...reviewedLaws()];
+      const request = detailRequest(laws.slice(1).map((item) => item.id));
+
+      const merged = await mergeReviewedLawDetails(laws, request, 'https://api.test');
+
+      expect(request).toHaveBeenCalledWith('https://api.test/api/v1/laws/2375');
+      expect(request).not.toHaveBeenCalledWith('https://api.test/api/v1/laws/1');
+      expect(merged.find((item) => item.id === 2375)!.editorial?.explanation).toBe('e');
+      expect(merged[0]).toEqual(law(1));
+    });
+
+    it('fetches only the laws the list flags with the boolean true', async () => {
+      const laws = [law(7, { has_editorial: false }), law(8, { has_editorial: 1 as never }), law(9, { has_editorial: 'true' as never }), ...reviewedLaws()];
+      const request = detailRequest(reviewedLaws().map((item) => item.id));
+
+      await mergeReviewedLawDetails(laws, request, 'https://api.test');
+
+      for (const id of [7, 8, 9]) expect(request).not.toHaveBeenCalledWith(`https://api.test/api/v1/laws/${id}`);
+    });
+
+    it('fetches a law that is both flagged and in the reviewed list only once', async () => {
+      const laws = reviewedLaws().map((item, index) => index === 0 ? { ...item, has_editorial: true } : item);
+      const request = detailRequest(laws.map((item) => item.id));
+
+      await mergeReviewedLawDetails(laws, request, 'https://api.test');
+
+      expect(request.mock.calls.filter(([url]) => url === 'https://api.test/api/v1/laws/2381')).toHaveLength(1);
+    });
+
+    describe('a law the list flags', () => {
+      const flaggedLaws = () => [law(2375, { has_editorial: true }), ...reviewedLaws()];
+      const reviewedIds = () => reviewedLaws().map((item) => item.id);
+
+      it('stops the build when its detail has no editorial note', async () => {
+        await expect(mergeReviewedLawDetails(flaggedLaws(), detailRequest(reviewedIds()), 'https://api.test'))
+          .rejects.toThrow('Law 2375 is flagged as having an editorial note, but its detail has none');
+      });
+
+      it('stops the build when the API answers with another law', async () => {
+        const request = vi.fn(async (url: string) => {
+          const id = Number(url.split('/').pop());
+          return reply(id === 2375 ? { ...law(1), editorial: annotation } : { ...law(id), editorial: annotation });
+        });
+
+        await expect(mergeReviewedLawDetails(flaggedLaws(), request, 'https://api.test')).rejects.toThrow('API answered with law 1');
+      });
+
+      it('stops the build when it cannot be fetched', async () => {
+        const request = vi.fn(async (url: string) => {
+          const id = Number(url.split('/').pop());
+          return id === 2375 ? reply(law(id), 500) : reply({ ...law(id), editorial: annotation });
+        });
+
+        await expect(mergeReviewedLawDetails(flaggedLaws(), request, 'https://api.test')).rejects.toThrow('Could not fetch reviewed law 2375: API returned 500');
+      });
     });
 
     it('throws when a detail request fails', async () => {

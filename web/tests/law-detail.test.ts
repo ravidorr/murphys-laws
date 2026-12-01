@@ -99,6 +99,76 @@ describe('LawDetail view', () => {
     expect(el.querySelector('[data-law-editorial-reviewed]')?.getAttribute('datetime')).toBe('2026-07-21');
   });
 
+  it('renders the origin and sources of an enriched law, and hides the source status card the badge replaces', async () => {
+    const law = {
+      id: '1',
+      title: 'A Law',
+      text: 'Text',
+      score: 1,
+      editorial: {
+        explanation: 'A reviewed explanation.',
+        practical_example: 'A practical example.',
+        source_label: 'Primary source',
+        source_url: 'https://example.com/source',
+        reviewed_at: '2026-12-01',
+        origin_status: 'unknown',
+        origin_summary: 'No source names who first said it.',
+        sources: [{ label: 'A source', url: 'https://example.com/a', supports: 'Lists the wording.' }]
+      }
+    };
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => law });
+    const el = LawDetail({ lawId: '1', onNavigate: () => { } });
+
+    await vi.waitFor(() => expect(el.querySelector('[data-law-origin]')).not.toBeNull(), { timeout: 500 });
+    expect(el.querySelector('[data-law-origin]')?.textContent).toContain('Origin unknown');
+    expect(el.querySelector('[data-law-origin]')?.textContent).toContain('No source names who first said it.');
+    expect(el.querySelector('[data-law-sources] a')?.getAttribute('href')).toBe('https://example.com/a');
+    expect(el.querySelector('[data-law-origin] a[href="/contact"]')?.textContent).toBe('Send us a source');
+    expect(el.querySelector('[data-law-provenance]')?.hasAttribute('hidden')).toBe(true);
+  });
+
+  it('hides the source status card of an enriched law that is also attributed, and keeps the attribution text', async () => {
+    const law = {
+      id: '1', title: 'A Law', text: 'Text', score: 1, attributions: [{ name: 'Known Source' }],
+      editorial: {
+        explanation: 'e', practical_example: 'p', source_label: 's', source_url: 'https://example.com/s', reviewed_at: '2026-12-01',
+        origin_status: 'documented'
+      }
+    };
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => law });
+    const el = LawDetail({ lawId: '1', onNavigate: () => { } });
+
+    await vi.waitFor(() => expect(el.querySelector('[data-law-origin]')).not.toBeNull(), { timeout: 500 });
+    expect(el.querySelector('[data-law-provenance]')?.hasAttribute('hidden')).toBe(true);
+    expect(el.querySelector('[data-law-source-status]')?.textContent).toBe('Attributed to Known Source');
+  });
+
+  it('keeps the source status card, and its report link, for a law with sources but no origin text or none at all', async () => {
+    const editorial = { explanation: 'e', practical_example: 'p', source_label: 's', source_url: 'https://example.com/s', reviewed_at: '2026-12-01' };
+    for (const extra of [{ sources: [{ label: 'A source', url: 'https://example.com/a' }] }, {}]) {
+      globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ id: '1', title: 'A Law', text: 'Text', score: 1, editorial: { ...editorial, ...extra } }) });
+      const el = LawDetail({ lawId: '1', onNavigate: () => { } });
+
+      await vi.waitFor(() => expect(el.querySelector('[data-law-editorial]')?.hasAttribute('hidden')).toBe(false), { timeout: 500 });
+      expect(el.querySelector('[data-law-origin]')).toBeNull();
+      expect(el.querySelector('[data-law-provenance]')?.hasAttribute('hidden')).toBe(false);
+      expect(el.querySelector('[data-law-report-link]')?.getAttribute('href')).toBe('/contact');
+    }
+  });
+
+  it('adds no origin or sources section to a law without origin research', async () => {
+    const law = { id: '1', title: 'A Law', text: 'Text', score: 1 };
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => law });
+    const el = LawDetail({ lawId: '1', onNavigate: () => { } });
+
+    // Wait for the law itself: the default status text is already in the template, so it proves nothing about the render
+    await vi.waitFor(() => expect(el.querySelector('[data-law-text]')?.textContent).toBe('Text'), { timeout: 500 });
+    expect(el.querySelector('[data-law-source-status]')?.textContent).toBe('Source not yet verified by the archive.');
+    expect(el.querySelector('[data-law-origin]')).toBeNull();
+    expect(el.querySelector('[data-law-sources]')).toBeNull();
+    expect(el.querySelector('[data-law-provenance]')?.hasAttribute('hidden')).toBe(false);
+  });
+
   it('does not link editorial sources that are not HTTPS URLs', async () => {
     const law = {
       id: '1',

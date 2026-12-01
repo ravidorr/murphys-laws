@@ -3,12 +3,30 @@ export interface Attribution {
   note?: string;
 }
 
+/** A source behind a law's origin text. */
+export interface LawEditorialSource {
+  label: string;
+  url: string;
+  /** What this source backs up. */
+  supports?: string;
+}
+
 export interface LawEditorial {
   explanation: string;
   practical_example: string;
   source_label: string;
   source_url: string;
   reviewed_at: string;
+  /** 'documented': a source names who said it and when. 'disputed': sources disagree. 'unknown': no source checked names one. Left out when blank. */
+  origin_status?: 'documented' | 'disputed' | 'unknown';
+  /** Who said it, where and when, as far as the sources show. */
+  origin_summary?: string;
+  /** Why the origin is uncertain, or what the archive could not find. */
+  origin_caveat?: string;
+  /** The earliest source found, and how close it is to the recorded wording. */
+  earliest_known?: string;
+  /** Never an empty array: the field is left out instead. */
+  sources?: LawEditorialSource[];
 }
 
 export interface Law {
@@ -25,6 +43,8 @@ export interface Law {
   similarity?: number;
   match_type?: 'exact' | 'fuzzy';
   editorial?: LawEditorial;
+  /** List rows only: true when the law has an editorial note. Never false: the field is left out instead. */
+  has_editorial?: true;
   /** Single-law reads only: the published corollaries of this law, in the order they were linked (the original bullet order for imported laws). */
   corollaries?: Corollary[];
   /** Single-law reads only: the published law this one is a corollary of, or null. */

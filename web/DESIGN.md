@@ -476,6 +476,17 @@ typography, and size tokens to the shipped primitives:
   moves corollary-labeled bullets from the law text into boxes. They are built
   by `web/src/components/submit-law.ts` from `submit-law-section.html`.
 - Feedback: calculator result, message, notification, and vote group.
+- Origin research: the "Origin and history" and "Sources" sections of a law
+  page. Each is a standard section card. "Origin and history" shows for a law
+  with a status, summary, earliest source, or caveat; "Sources" shows for a law
+  with at least one source that has a label. The status badge
+  (`.origin-status--documented`, `--disputed`, `--unknown`) uses the success,
+  orange, and warning tokens and their dark counterparts, and always carries
+  text, so color is never the only signal. A law with an origin section drops
+  its "Source status" line or card, because the badge says it, and the section
+  always links to "Send us a source". Both sections render from
+  `web/src/utils/law-enrichment.ts`, so the app and the static site share one
+  structure.
 - Navigation: brand badge, breadcrumb, and pagination.
 - Back to top: a floating 44 px circular icon button (`.back-to-top`, bottom
   right) that appears after 600 px of scroll. It uses the primary button

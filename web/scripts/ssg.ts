@@ -21,7 +21,8 @@ import { externalLinkRenderer } from '../src/utils/markdown-links.ts';
 import { insertContentFigure } from '../src/utils/content-figures.ts';
 import { CALCULATOR_META_DESCRIPTIONS, CRANES_LAW_PAGE, SITE_URL, WIDGET_CARD_COUNT } from '../src/utils/constants.ts';
 import { renderCorollarySection, renderParentBanner, corollaryDisplayTitle } from '../src/utils/corollaries.ts';
-import type { Corollary, CorollaryParent } from '../src/types/app.d.ts';
+import type { Corollary, CorollaryParent, LawEditorial } from '../src/types/app.d.ts';
+import { renderLawEnrichmentSections, hasLawOriginSection } from '../src/utils/law-enrichment.ts';
 import { buildBreadcrumbList, buildCanonicalUrl, buildUniqueLawSeo, buildLawSeo, truncateTitle } from '../src/utils/seo.ts';
 import type { BreadcrumbItem, LawSeo } from '../src/utils/seo.ts';
 import { oembedDiscoveryLink } from '../../shared/modules/law-embed.ts';
@@ -48,13 +49,9 @@ interface Law {
   score?: number;
   created_at?: string;
   updated_at?: string;
-  editorial?: {
-    explanation: string;
-    practical_example: string;
-    source_label: string;
-    source_url: string;
-    reviewed_at: string;
-  };
+  editorial?: LawEditorial;
+  /** List rows only: true when the law has an editorial note, so the build fetches it in full. */
+  has_editorial?: boolean;
 }
 
 interface Category {
@@ -115,9 +112,10 @@ const API_BASE_URL = process.env.API_BASE_URL || 'http://127.0.0.1:8787';
 const API_TIMEOUT_MS = 30_000;
 const API_RETRIES = 1;
 const API_RETRY_DELAY_MS = 2_000;
-// Laws that carry an editorial annotation (migration 016, which names them by slug; the API list has no
-// slug, so the build matches on title). They are never found by ID: a database built from the archive
-// gives them IDs 2, 4, 8 and so on, while production gives them IDs between 2381 and 2470.
+// The laws that carried an editorial annotation when it was introduced (migration 016, which names them by slug;
+// the API list has no slug, so the build matches on title). They are never found by ID: a database built from the
+// archive gives them IDs 2, 4, 8 and so on, while production gives them IDs between 2381 and 2470. A law annotated
+// since is found through the list's `has_editorial` flag instead and needs no entry here.
 const REVIEWED_LAW_TITLES = [
   "Betteridge's law of headlines", "Brooks's law", "Chekhov's gun", "Chesterton's fence",
   'Sir Arthur Charles Clarke Third Law', "Conway's law", "Cunningham's law", "Metcalfe's law",
@@ -417,29 +415,44 @@ function categorySitemapPaths(categories: Category[]): string[] {
  * Add the editorial annotation to each reviewed law. A law is found by title in the list the build
  * already fetched; when another law shares the title, the one that carries an annotation is the
  * reviewed one. A reviewed law that cannot be found, or whose title is annotated on more than one law,
- * stops the build instead of quietly dropping its reviewed content from the page.
+ * stops the build instead of quietly dropping its reviewed content from the page. Every other law the list
+ * flags with `has_editorial` is fetched by id, and a flagged law whose detail has no note stops the build too.
  */
 async function mergeReviewedLawDetails(laws: Law[], fetchRequest: FetchCategoriesRequest = fetchWithRetry, baseUrl: string = API_BASE_URL): Promise<Law[]> {
   if (laws.length === 0) return laws;
 
   const normalize = (title: string | undefined) => (title ?? '').trim().toLowerCase();
+  // One law's detail, checked to be the law that was asked for. `name` is how the law is called in an error.
+  const fetchDetail = async (id: number, name: string): Promise<Law> => {
+    const response = await fetchRequest(`${baseUrl}/api/v1/laws/${id}`);
+    if (!response.ok) throw new Error(`Could not fetch reviewed law ${name}: API returned ${response.status}`);
+    const detail = await response.json() as Law;
+    if (detail.id !== id) throw new Error(`Reviewed law ${name}: API answered with law ${detail.id}`);
+    return detail;
+  };
   const detailsById = new Map<number, Law>();
   for (const title of REVIEWED_LAW_TITLES) {
     const candidates = laws.filter((law) => normalize(law.title) === normalize(title));
     if (candidates.length === 0) throw new Error(`Reviewed law "${title}" is not in the API law list`);
 
-    const details = await Promise.all(candidates.map(async (candidate) => {
-      const response = await fetchRequest(`${baseUrl}/api/v1/laws/${candidate.id}`);
-      if (!response.ok) throw new Error(`Could not fetch reviewed law "${title}" (${candidate.id}): API returned ${response.status}`);
-      const detail = await response.json() as Law;
-      if (detail.id !== candidate.id) throw new Error(`Reviewed law "${title}" (${candidate.id}): API answered with law ${detail.id}`);
-      return detail;
-    }));
+    const details = await Promise.all(candidates.map((candidate) => fetchDetail(candidate.id, `"${title}" (${candidate.id})`)));
     const annotated = details.filter((law) => law.editorial);
     if (annotated.length === 0) throw new Error(`Reviewed law "${title}" is missing its editorial annotation`);
     if (annotated.length > 1) throw new Error(`Reviewed law "${title}" has an editorial annotation on more than one law`);
     detailsById.set(annotated[0]!.id, annotated[0]!);
   }
+
+  // Any other law the API flags as having an editorial note is fetched too, so it is prerendered with its note
+  // without anyone adding its title to the list above. The flag is the API's own report, so a flagged law whose
+  // detail has no note means the list and the detail disagree.
+  const flagged = laws.filter((law) => law.has_editorial === true && !detailsById.has(law.id));
+  const flaggedDetails = await Promise.all(flagged.map(async (candidate) => {
+    const detail = await fetchDetail(candidate.id, String(candidate.id));
+    if (!detail.editorial) throw new Error(`Law ${candidate.id} is flagged as having an editorial note, but its detail has none`);
+    return detail;
+  }));
+  for (const detail of flaggedDetails) detailsById.set(detail.id, detail);
+
   return laws.map((law) => detailsById.has(law.id) ? { ...law, ...detailsById.get(law.id)! } : law);
 }
 
@@ -748,7 +761,7 @@ function buildStaticLawDetailContent(law: Law, relatedLaws: Law[] = [], corollar
       <article class="card card--section law-detail-card mb-12">
         <header class="card-header">
           <h1 class="card-title">${escapeHtml(title)}</h1>
-          <p class="small">Source status: ${sourceStatus}</p>
+          ${hasLawOriginSection(law.editorial) ? '' : `<p class="small">Source status: ${sourceStatus}</p>`}
         </header>
         <div class="card-body">
           <blockquote class="law-text">${escapeHtml(law.text || '')}</blockquote>
@@ -777,6 +790,7 @@ function buildStaticLawDetailContent(law: Law, relatedLaws: Law[] = [], corollar
           <p class="small">Reviewed <time datetime="${escapeHtml(law.editorial.reviewed_at)}">${escapeHtml(law.editorial.reviewed_at)}</time> · <a href="${escapeHtml(law.editorial.source_url)}" rel="noopener noreferrer">${escapeHtml(law.editorial.source_label)}</a></p>
         </div>
       </section>` : ''}
+      ${renderLawEnrichmentSections(law.editorial)}
       <section class="section card card--section section-card mb-12" aria-labelledby="related-laws-heading">
         <div class="section-header">
           <h2 id="related-laws-heading" class="section-title" data-section-title="Related laws"><span class="accent-text">Related</span> laws</h2>

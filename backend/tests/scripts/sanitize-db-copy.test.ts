@@ -40,7 +40,7 @@ const REVIEWED_COLUMNS: Record<string, string[]> = {
       law_relations: ['id', 'from_law_id', 'to_law_id', 'relation_type', 'note', 'created_at'],
       votes: ['id', 'law_id', 'vote_type', 'created_at'],
       law_of_the_day_history: ['id', 'law_id', 'featured_date', 'created_at'],
-      law_annotations: ['law_id', 'explanation', 'practical_example', 'source_label', 'source_url', 'reviewed_at'],
+      law_annotations: ['law_id', 'explanation', 'practical_example', 'source_label', 'source_url', 'reviewed_at', 'origin_status', 'origin_summary', 'origin_caveat', 'earliest_known', 'sources'],
       schema_migrations: ['id', 'filename', 'applied_at'],
     };
 

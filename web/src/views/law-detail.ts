@@ -24,6 +24,7 @@ import { trackPendoEvent, getPagePath } from '@utils/pendo.ts';
 import { HOME_MODULE_ORDER_EXPERIMENT, trackExperimentOutcome } from '@utils/experiments.ts';
 import { renderCorollarySection, renderParentBanner, corollaryDisplayTitle } from '@utils/corollaries.ts';
 import { getLawDetailInternalLinks, renderInternalLinkList } from '@utils/internal-links.ts';
+import { hasLawOriginSection, renderLawEnrichmentSections } from '@utils/law-enrichment.ts';
 import type { CleanableElement, Law } from '../types/app.ts';
 
 interface LawDetailProps {
@@ -512,6 +513,17 @@ export function LawDetail({ lawId, onNavigate, onStructuredData, prerendered }: 
       }
       editorialSection.removeAttribute('hidden');
     }
+
+    // Origin and sources, from the same code the prerender uses, so the app shows what the prerendered page showed.
+    const enrichmentHtml = renderLawEnrichmentSections(law.editorial);
+    const enrichmentEl = el.querySelector('[data-law-enrichment]');
+    /* v8 ignore else -- @preserve; enrichmentEl is required by the law-detail template */
+    if (enrichmentEl) enrichmentEl.innerHTML = enrichmentHtml;
+    // A law with an origin section shows its status in the badge and always links to "Send us a source" there, so
+    // the "Source status" card would only repeat it. A law with only sources keeps the card.
+    const provenanceEl = el.querySelector('[data-law-provenance]');
+    /* v8 ignore else -- @preserve; provenanceEl is required by the law-detail template */
+    if (provenanceEl) provenanceEl.toggleAttribute('hidden', hasLawOriginSection(law.editorial));
 
     const sourceStatusEl = el.querySelector('[data-law-source-status]');
     /* v8 ignore else -- @preserve; sourceStatusEl is required by the law-detail template */

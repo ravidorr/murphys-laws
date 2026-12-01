@@ -734,6 +734,11 @@ export const OPENAPI_SPEC = {
             nullable: true,
             description: 'List rows only: id of the published law this one is a corollary of, or null.',
           },
+          has_editorial: {
+            type: 'boolean',
+            enum: [true],
+            description: 'List rows only: true when the law has an editorial note (read it with GET /laws/{id}). Never false: the field is left out instead.',
+          },
           corollary_of: {
             type: 'object',
             nullable: true,
@@ -768,6 +773,23 @@ export const OPENAPI_SPEC = {
               source_label: { type: 'string' },
               source_url: { type: 'string', format: 'uri' },
               reviewed_at: { type: 'string', format: 'date' },
+              origin_status: { type: 'string', enum: ['documented', 'disputed', 'unknown'], description: "'documented': a source names who said it and when. 'disputed': sources disagree. 'unknown': no source we checked names one. A field that is empty is left out of the answer." },
+              origin_summary: { type: 'string', description: 'Who said it, where and when, as far as the sources show.' },
+              origin_caveat: { type: 'string', description: 'Why the origin is uncertain, or what the archive could not find.' },
+              earliest_known: { type: 'string', description: 'The earliest source found, and how close it is to the recorded wording.' },
+              sources: {
+                type: 'array',
+                description: 'The sources behind the origin text. Never an empty array: the field is left out instead.',
+                items: {
+                  type: 'object',
+                  required: ['label', 'url'],
+                  properties: {
+                    label: { type: 'string' },
+                    url: { type: 'string', format: 'uri', description: 'The web page links it only when it starts with https://.' },
+                    supports: { type: 'string', description: 'What this source backs up.' },
+                  },
+                },
+              },
             },
           },
         },

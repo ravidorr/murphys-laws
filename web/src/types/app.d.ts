@@ -47,12 +47,26 @@ export interface CorollaryParent {
   text: string;
 }
 
+/** A source behind a law's origin text. */
+export interface LawSource {
+  label: string;
+  url: string;
+  /** What the source backs up. */
+  supports?: string;
+}
+
 export interface LawEditorial {
   explanation: string;
   practical_example: string;
   source_label: string;
   source_url: string;
   reviewed_at: string;
+  /** Present only for laws with origin research (migration 027). */
+  origin_status?: 'documented' | 'disputed' | 'unknown';
+  origin_summary?: string;
+  origin_caveat?: string;
+  earliest_known?: string;
+  sources?: LawSource[];
 }
 
 /** Attribution payload returned by the API */
