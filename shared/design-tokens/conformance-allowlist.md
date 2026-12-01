@@ -13,8 +13,8 @@ The conformance gate intentionally excludes only these narrow sources:
 - Native safe-area, system-navigation, and vector/asset geometry.
 - Browser-generated PDF document geometry and pagination.
 - `Constants.Performance` and equivalent non-visual timing or cache limits.
-- `backend/scripts/render-daily-report.ts`: multipart operational email HTML
-  (inline `style` on table cells only; no external stylesheets).
+- `backend/scripts/render-daily-report.ts` and `backend/scripts/report-charts.ts`: multipart operational
+  email HTML and its table-cell charts (inline `style` on table cells only; no external stylesheets).
 - `shared/modules/email-layout.ts`: the subscription emails' shared layout (inline `style` and one
   `<style>` block for dark mode, because Gmail and Outlook ignore stylesheets). It is the only module with
   inline styles; the email templates build their content through its helpers. Its colors are generated from

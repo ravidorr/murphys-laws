@@ -62,6 +62,7 @@ const CSS_PRINT_ALLOWLIST = 'web/styles/partials/print.css';
  */
 const INLINE_CSS_ALLOWLIST = new Set([
   'backend/scripts/render-daily-report.ts',
+  'backend/scripts/report-charts.ts',
   'shared/modules/email-layout.ts',
 ]);
 const IOS_EXPORT_COMMAND = 'tsx shared/design-tokens/export-ios-tokens.ts';
