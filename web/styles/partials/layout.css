@@ -324,6 +324,11 @@ footer .footer-nav li:last-child::after {
 }
 
 footer .footer-nav a {
+  display: inline-flex;
+  align-items: center;
+
+  /* The design contract's 44px target, which also clears the WCAG 2.2 24px minimum */
+  min-height: var(--component-control-min-size);
   font-size: var(--text-sm);
   color: var(--muted-fg);
 }

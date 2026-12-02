@@ -115,4 +115,15 @@ describe('design-token leftovers', () => {
     expect(localThis.content).toContain('--brand-social-email: #4b5563;');
     expect(localThis.content).toContain('--brand-social-icon-fg: #fff;');
   });
+
+  it('keeps every footer link at least 44px tall, the target size the design contract sets', () => {
+    const localThis: FileScanLocalThis = {};
+    localThis.content = readWebFile('styles/partials/layout.css');
+    const rule = /footer \.footer-nav a \{([^}]*)\}/.exec(localThis.content);
+
+    expect(rule).not.toBeNull();
+    expect(rule?.[1]).toContain('display: inline-flex;');
+    expect(rule?.[1]).toContain('min-height: var(--component-control-min-size);');
+    expect(readWebFile('styles/partials/variables.css')).toContain('--component-control-min-size: 2.75rem;');
+  });
 });
