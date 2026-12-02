@@ -125,7 +125,7 @@ describe('HtmlInjectionService', () => {
       const html = await service.getLawHtml('9');
 
       expect(html).toContain("<title>Night vision - isn&#39;t - Murphy&#39;s Law Archive</title>");
-      expect(html).toContain('<meta name="description" content="Night vision - isn&#39;t. A Murphy&#39;s Law from the War category.">');
+      expect(html).toContain('<meta name="description" content="Night vision - isn&#39;t.">');
       expect(html).toContain('<meta property="og:title" content="Night vision - isn&#39;t - Murphy&#39;s Law Archive">');
       expect(html).toContain('<meta property="twitter:title" content="Night vision - isn&#39;t - Murphy&#39;s Law Archive">');
       expect(extractJsonLd(html as string)?.headline).toBe("Night vision - isn't");

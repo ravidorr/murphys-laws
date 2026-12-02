@@ -164,7 +164,7 @@ const CONTENT_PAGES: ContentPageMeta[] = [
     slug: 'examples', 
     file: 'examples.md',
     title: 'Murphy\'s Law Examples',
-    description: 'Real-life Murphy\'s Law examples from technology, work, travel, and everyday situations. See how anything that can go wrong, will go wrong.'
+    description: 'Real-life Murphy\'s Law examples from tech, work and travel: proof that anything that can go wrong, will go wrong.'
   },
   {
     slug: 'why-murphys-law-feels-true',
