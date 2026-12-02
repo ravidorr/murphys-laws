@@ -238,6 +238,30 @@ describe('LawController', () => {
             await lawController.get(req, res, 999);
             expect(res.writeHead).toHaveBeenCalledWith(404, expect.any(Object));
         });
+
+        it('should get a law by slug, lowercased, and 404 an unknown slug', async () => {
+            lawService.getLaw.mockResolvedValue({ id: 2375, slug: 'greys-law', text: 'Law' });
+            await lawController.get(req, res, 'Greys-Law');
+            expect(lawService.getLaw).toHaveBeenCalledWith('greys-law');
+            expect(res.writeHead).toHaveBeenCalledWith(200, expect.any(Object));
+
+            res.writeHead.mockClear();
+            lawService.getLaw.mockResolvedValue(undefined);
+            await lawController.get(req, res, 'no-such-law');
+            expect(res.writeHead).toHaveBeenCalledWith(404, expect.any(Object));
+        });
+
+        it('should treat all digits as an id, and reject what is neither id nor slug', async () => {
+            lawService.getLaw.mockResolvedValue({ id: 123, text: 'Law' });
+            await lawController.get(req, res, '0123');
+            expect(lawService.getLaw).toHaveBeenCalledWith(123);
+
+            for (const bad of ['a b', 'trailing-', '-leading', 'x'.repeat(200), '1.5']) {
+                res.writeHead.mockClear();
+                await lawController.get(req, res, bad);
+                expect(res.writeHead).toHaveBeenCalledWith(400, expect.any(Object));
+            }
+        });
     });
 
     describe('getRelated', () => {
@@ -260,6 +284,19 @@ describe('LawController', () => {
             req.headers.host = 'localhost:8787';
             await lawController.getRelated(req, res, 0);
             expect(res.writeHead).toHaveBeenCalledWith(400, expect.any(Object));
+        });
+
+        it('should resolve a slug to the law id for the related laws and report that id', async () => {
+            req.url = '/api/v1/laws/greys-law/related';
+            req.headers.host = 'localhost:8787';
+            lawService.getLaw.mockResolvedValue({ id: 2375, slug: 'greys-law', text: 'Test Law' });
+            lawService.getRelatedLaws.mockResolvedValue([]);
+
+            await lawController.getRelated(req, res, 'greys-law');
+
+            expect(lawService.getLaw).toHaveBeenCalledWith('greys-law');
+            expect(lawService.getRelatedLaws).toHaveBeenCalledWith(2375, { limit: 5 });
+            expect(JSON.parse(res.end.mock.calls[0][0])).toMatchObject({ law_id: 2375 });
         });
 
         it('should return 404 for non-existent law', async () => {

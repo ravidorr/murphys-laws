@@ -35,7 +35,7 @@ export interface LawEditorial {
 
 export interface Law {
   id: number;
-  /** Permanent, unique URL slug (for example `greys-law`). On list rows and single-law reads; looking a law up by slug is not supported yet. */
+  /** Permanent, unique URL slug (for example `greys-law`). On list rows and single-law reads; `getLaw` accepts it in place of the id. */
   slug?: string | null;
   title?: string | null;
   text: string;

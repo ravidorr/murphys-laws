@@ -205,10 +205,25 @@ describe('runCli', () => {
       expect(code).toBe(EXIT_USAGE);
     });
 
-    it('rejects non-integer id', async () => {
-      const code = await run(['get', 'abc']);
-      expect(code).toBe(EXIT_USAGE);
-      expect(stderr.output).toContain('positive integer');
+    it('rejects an argument that is neither an id nor a slug', async () => {
+      for (const bad of ['a_b', '1.5', 'trailing-']) {
+        stderr.output = '';
+        const code = await run(['get', bad]);
+        expect(code).toBe(EXIT_USAGE);
+        expect(stderr.output).toContain('positive integer id or a slug');
+      }
+    });
+
+    it('fetches a law by slug, lowercased', async () => {
+      let captured: number | string | undefined;
+      const code = await run(['get', 'Greys-Law'], {
+        getLaw: async (id) => {
+          captured = id;
+          return law;
+        },
+      });
+      expect(code).toBe(EXIT_SUCCESS);
+      expect(captured).toBe('greys-law');
     });
 
     it('rejects zero id', async () => {

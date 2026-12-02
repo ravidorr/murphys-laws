@@ -32,7 +32,7 @@ Requires Node.js 22+.
 murphy search <query> [--limit N] [--offset N] [--category SLUG]
 murphy random
 murphy today
-murphy get <id>
+murphy get <id|slug>
 murphy categories
 murphy category <slug> [--limit N]
 murphy submit <text> [--title T] [--author A] [--category SLUG] [--corollary TEXT]...

@@ -1,3 +1,11 @@
+/** A law is named by its numeric id (permanent) or by its slug (lowercase words joined by hyphens, never all digits). */
+const LAW_REF_SCHEMA = {
+  oneOf: [
+    { type: 'integer', minimum: 1, example: 2375 },
+    { type: 'string', pattern: '^(?![0-9]+$)[a-z0-9]+(-[a-z0-9]+)*$', maxLength: 80, example: 'greys-law' },
+  ],
+};
+
 export const OPENAPI_SPEC = {
   openapi: '3.0.3',
   info: {
@@ -373,13 +381,14 @@ export const OPENAPI_SPEC = {
     '/api/v1/laws/{id}': {
       get: {
         operationId: 'getLaw',
-        summary: 'Get a law by ID',
+        summary: 'Get a law by ID or slug',
         parameters: [
           {
             name: 'id',
             in: 'path',
             required: true,
-            schema: { type: 'integer' },
+            description: 'The law\'s numeric id (`2375`), which works forever, or its slug (`greys-law`), which is lowercase and never all digits.',
+            schema: LAW_REF_SCHEMA,
           },
         ],
         responses: {
@@ -419,7 +428,8 @@ export const OPENAPI_SPEC = {
             name: 'id',
             in: 'path',
             required: true,
-            schema: { type: 'integer' },
+            description: 'The law\'s numeric id (`2375`), which works forever, or its slug (`greys-law`), which is lowercase and never all digits.',
+            schema: LAW_REF_SCHEMA,
           },
           {
             name: 'limit',
@@ -634,7 +644,8 @@ export const OPENAPI_SPEC = {
             name: 'id',
             in: 'path',
             required: true,
-            schema: { type: 'integer', minimum: 1 },
+            description: 'The law\'s numeric id (`2375`), which works forever, or its slug (`greys-law`), which is lowercase and never all digits.',
+            schema: LAW_REF_SCHEMA,
           },
         ],
         responses: {

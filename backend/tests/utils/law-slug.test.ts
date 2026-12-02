@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { assignPublishedLawSlugs, lawSlugBase, MAX_SLUG_LENGTH, slugify, titleSlug, uniqueLawSlug } from '../../src/utils/law-slug.ts';
+import { assignPublishedLawSlugs, lawRefValue, lawSlugBase, parseLawRef, MAX_SLUG_LENGTH, slugify, titleSlug, uniqueLawSlug } from '../../src/utils/law-slug.ts';
 import { createMigratedDb } from '../helpers/migrated-db.ts';
 
 const SLUG_FORMAT = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -146,5 +146,37 @@ describe('assigning slugs', () => {
     const id = add(null, '2375');
     assignPublishedLawSlugs(db);
     expect(slugOf(id)).toBe('law-2375');
+  });
+});
+
+describe('parseLawRef', () => {
+  it('reads all digits as an id, leading zeros included', () => {
+    expect(parseLawRef('2375')).toEqual({ id: 2375 });
+    expect(parseLawRef('0123')).toEqual({ id: 123 });
+    expect(parseLawRef(7)).toEqual({ id: 7 });
+  });
+
+  it('reads anything else with the shape of a slug as a slug, lowercased', () => {
+    expect(parseLawRef('greys-law')).toEqual({ slug: 'greys-law' });
+    expect(parseLawRef('Greys-Law')).toEqual({ slug: 'greys-law' });
+    expect(parseLawRef('law-123')).toEqual({ slug: 'law-123' });
+    expect(parseLawRef('1e3')).toEqual({ slug: '1e3' });
+  });
+
+  it('never reads a slug the backfill produces as an id', () => {
+    expect(parseLawRef(slugify('123'))).toEqual({ slug: 'law-123' });
+  });
+
+  it.each(['', '0', '00', '-1', '1.5', 'a b', 'a_b', 'a--b', '-a', 'a-', 'grey\u2019s', 'x/y', 'x'.repeat(81), '9'.repeat(30)])('rejects %j', (raw) => {
+    expect(parseLawRef(raw)).toBeNull();
+  });
+
+  it.each([0, -1, 1.5, NaN, null, undefined, {}])('rejects the non-reference %j', (raw) => {
+    expect(parseLawRef(raw)).toBeNull();
+  });
+
+  it('gives getLaw the id as a number and the slug as text', () => {
+    expect(lawRefValue({ id: 5 })).toBe(5);
+    expect(lawRefValue({ slug: 'a-b' })).toBe('a-b');
   });
 });

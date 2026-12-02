@@ -238,6 +238,36 @@ describe('LawService', () => {
     expect(result.total).toBe(0);
   });
 
+  it('gets a published law by slug, in any case, and the same law as by id', async () => {
+    const info = db.prepare("INSERT INTO laws (title, text, slug, status) VALUES ('Grey''s Law', 'Law 1', 'greys-law', 'published')").run();
+    const id = Number(info.lastInsertRowid);
+
+    const bySlug = await lawService.getLaw('greys-law');
+    expect(bySlug?.id).toBe(id);
+    expect((await lawService.getLaw('Greys-Law'))?.id).toBe(id);
+    expect((await lawService.getLaw(String(id)))).toEqual(await lawService.getLaw(id));
+    expect(bySlug?.category_ids).toEqual([]);
+  });
+
+  it('finds the id behind a published slug without loading the law', async () => {
+    const info = db.prepare("INSERT INTO laws (title, text, slug, status) VALUES ('Grey''s Law', 'Law 1', 'greys-law', 'published')").run();
+    db.prepare("INSERT INTO laws (title, text, slug, status) VALUES ('Pending', 'Waiting', 'pending-law', 'in_review')").run();
+    expect(await lawService.getLawIdBySlug('Greys-Law')).toBe(Number(info.lastInsertRowid));
+    expect(await lawService.getLawIdBySlug('pending-law')).toBeUndefined();
+    expect(await lawService.getLawIdBySlug('no-such-law')).toBeUndefined();
+  });
+
+  it('does not find an unpublished law, an unknown slug or a malformed reference', async () => {
+    db.prepare("INSERT INTO laws (title, text, slug, status) VALUES ('Pending', 'Waiting', 'pending-law', 'in_review')").run();
+    db.prepare("INSERT INTO laws (title, text, status) VALUES ('No slug', 'Hand published', 'published')").run();
+
+    expect(await lawService.getLaw('pending-law')).toBeUndefined();
+    expect(await lawService.getLaw('no-such-law')).toBeUndefined();
+    expect(await lawService.getLaw('random')).toBeUndefined();
+    expect(await lawService.getLaw('not a slug')).toBeUndefined();
+    expect(await lawService.getLaw(0)).toBeUndefined();
+  });
+
   it('should get a single law by id', async () => {
     const info = db.prepare("INSERT INTO laws (text, status) VALUES ('Law 1', 'published')").run();
     const id = Number(info.lastInsertRowid);

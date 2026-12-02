@@ -1456,7 +1456,7 @@ describe('nginx legacy URL redirects', () => {
     expect(readFileSync(resolve(root, 'web', 'scripts', 'ssg.ts'), 'utf-8')).toContain("canonicalPath: '/browse'");
     // The exact match is for /law only: /law/123 still reaches the law location, and /law/ gets there through the trailing-slash rewrite
     expect(conf).toContain('location = /law {');
-    expect(conf).toContain('location ~ ^/law/\\d+$ {');
+    expect(conf).toContain('location ~ ^/law/(\\d+|[A-Za-z0-9]+(-[A-Za-z0-9]+)*)$ {');
     expect(isScannerPath('/law')).toBe(false);
   });
 
@@ -1861,7 +1861,7 @@ describe('fail2ban scanner jail', () => {
 
 describe('embed routes', () => {
   it('proxies embeddable law cards to the backend and never blocks framing', () => {
-    expect(conf).toContain('location ~ ^/embed/(law/\\d+|law-of-day)/?$ {');
+    expect(conf).toContain('location ~ ^/embed/(law/(\\d+|[A-Za-z0-9]+(-[A-Za-z0-9]+)*)|law-of-day)/?$ {');
     const start = conf.indexOf('location ~ ^/embed/');
     const block = conf.slice(start, conf.indexOf('\n    }', start));
     expect(block).toContain('proxy_pass http://127.0.0.1:8787;');
