@@ -107,6 +107,17 @@ describe('inline markdown <-> XLIFF', () => {
       );
     });
 
+    it('rejects links that overlap and tags nested inside protected placeholders', () => {
+      const two = toXliffInline(parseInline('[a](/1) and [b](/2)'));
+      const twoTags = tagsFromXml(parseFragment(two.xml));
+      const ids = [...twoTags.keys()].filter((key) => !key.endsWith('/end'));
+      const [first, second] = ids as [string, string];
+      const overlap = `<bpt id="${first}">[</bpt>a<bpt id="${second}">[</bpt>b<ept id="${first}">](/1)</ept><ept id="${second}">](/2)</ept>`;
+      assert.match(validateTags(twoTags, parseFragment(overlap)).join('|'), /overlaps another link/);
+      const nested = `<bpt id="${first}">[<ph id="${second}"/></bpt>a<ept id="${first}">](/1)</ept>`;
+      assert.match(validateTags(twoTags, parseFragment(nested)).join('|'), /must not contain other tags/);
+    });
+
     it('rejects inline HTML pairs a translator swapped, and accepts a whole pair moved', () => {
       const html = toXliffInline(parseInline('Open <a href="#x">the <b>link</b></a> now <br> and <https://a.test/y> or <img src="i"/> end.'));
       const htmlTags = tagsFromXml(parseFragment(html.xml));

@@ -97,6 +97,13 @@ export function parseXliff(xml: string): XliffDocument {
   if (fileElements.length === 0) throw new Error('The XLIFF document has no <file>');
   const files = fileElements.map(readFile);
   const first = fileElements[0]!;
+  for (const element of fileElements) {
+    for (const attribute of ['source-language', 'target-language']) {
+      if ((element.attrs[attribute] ?? '').toLowerCase() !== (first.attrs[attribute] ?? '').toLowerCase()) {
+        throw new Error(`The <file> "${element.attrs.original ?? ''}" has ${attribute} "${element.attrs[attribute] ?? ''}", not "${first.attrs[attribute] ?? ''}" like the first file`);
+      }
+    }
+  }
   return {
     sourceLanguage: first.attrs['source-language'] ?? '',
     targetLanguage: first.attrs['target-language'] ?? '',

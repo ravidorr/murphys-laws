@@ -276,6 +276,7 @@ export function validateTags(sourceTags: TagTable, target: readonly XmlNode[]): 
   const htmlInTargetOrder: string[] = [];
   const seen = new Set<string>();
   const bptParent = new Map<string, readonly XmlNode[]>();
+  const openLinks: string[] = [];
   const visit = (nodes: readonly XmlNode[]): void => {
     for (const node of nodes) {
       if (!('tag' in node)) continue;
@@ -289,9 +290,13 @@ export function validateTags(sourceTags: TagTable, target: readonly XmlNode[]): 
       } else {
         seen.add(key);
         if (node.tag === 'ph' && expected.ctype === 'x-html') htmlInTargetOrder.push((expected as { raw: string }).raw);
-        if (node.tag === 'bpt') bptParent.set(id, nodes);
-        if (node.tag === 'ept' && bptParent.get(id) !== nodes) {
-          problems.push(`<ept id="${id}"> is not after its <bpt> in the same place`);
+        if (node.tag === 'bpt') {
+          bptParent.set(id, nodes);
+          openLinks.push(id);
+        }
+        if (node.tag === 'ept') {
+          if (bptParent.get(id) !== nodes) problems.push(`<ept id="${id}"> is not after its <bpt> in the same place`);
+          else if (openLinks.pop() !== id) problems.push(`<ept id="${id}"> overlaps another link`);
         }
       }
       if (node.tag !== 'g' && node.children.some((child) => 'tag' in child)) problems.push(`<${node.tag} id="${id}"> must not contain other tags`);

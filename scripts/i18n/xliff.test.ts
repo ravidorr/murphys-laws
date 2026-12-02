@@ -60,6 +60,10 @@ describe('XLIFF 1.2 reading and writing', () => {
     assert.throws(() => parseXliff('<html/>'), /Not an XLIFF document/);
     assert.throws(() => parseXliff('<xliff/>'), /no <file>/);
     assert.throws(() => parseXliff('not xml'), /Malformed XML/);
+    assert.throws(
+      () => parseXliff('<xliff><file original="a" source-language="en" target-language="es"/><file original="b" source-language="en" target-language="fr"/></xliff>'),
+      /The <file> "b" has target-language "fr", not "es"/,
+    );
   });
 
   it('tolerates files without a header, body, target or attributes', () => {
