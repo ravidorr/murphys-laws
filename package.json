@@ -1,6 +1,6 @@
 {
   "name": "murphys-laws-monorepo",
-  "version": "2.6.350",
+  "version": "2.6.351",
   "description": "Murphy's Laws - Monorepo for Web, iOS, and Android apps",
   "private": true,
   "workspaces": [
@@ -27,7 +27,8 @@
     "test:sdk": "cd sdk && npm test",
     "test:cli": "cd cli && npm test",
     "test:mcp": "cd mcp && npm test",
-    "test:scripts": "node --import tsx --test scripts/*.test.ts",
+    "test:scripts": "node --import tsx --test scripts/*.test.ts && npm run test:i18n:coverage",
+    "test:i18n:coverage": "node --import tsx --test --experimental-test-coverage --test-coverage-include=scripts/i18n/*.ts --test-coverage-exclude=scripts/i18n/*.test.ts --test-coverage-exclude=scripts/i18n/main.ts --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 scripts/i18n/*.test.ts",
     "test:ios:coverage-parser": "node --import tsx --test ios/scripts/check-coverage.test.ts",
     "test": "npm run test:scripts && npm run test:backend && npm run test:web && npm run test:web:e2e && npm run test:sdk && npm run test:cli && npm run test:mcp",
     "lint:web": "cd web && npm run lint && npm run lint:css",
@@ -51,6 +52,10 @@
     "check:versions": "tsx scripts/check-version-bumps.ts",
     "check:translations": "tsx scripts/check-translations.ts",
     "lockfiles:sync": "tsx scripts/sync-lockfile-versions.ts",
+    "i18n:export": "tsx scripts/i18n/main.ts export",
+    "i18n:prefill": "tsx scripts/i18n/main.ts prefill",
+    "i18n:import": "tsx scripts/i18n/main.ts import",
+    "i18n:glossary-export": "tsx scripts/i18n/main.ts glossary-export",
     "audit:full": "tsx scripts/check-audit-exceptions.ts",
     "check:staged-coverage": "tsx scripts/run-coverage-guards.ts",
     "smoke:production": "node scripts/smoke-production.mjs",
@@ -76,8 +81,10 @@
   },
   "devDependencies": {
     "fast-uri": "^4.2.1",
+    "js-yaml": "^5.4.3",
     "markdownlint-cli2": "^0.24.0",
     "markdownlint-rule-search-replace": "^1.2.0",
+    "saxes": "^6.0.0",
     "tsx": "^4.20.3"
   },
   "overrides": {

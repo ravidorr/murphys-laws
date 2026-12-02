@@ -21,6 +21,10 @@ This document outlines additional tasks and potential improvements for the Murph
   disappear for visitors then. `web/tests/origin-trial-token.test.ts` warns from 2027-02-13 and fails from 2027-03-23. Register again at
   <https://developer.chrome.com/origintrials/> for `https://murphys-laws.com` with subdomain matching on and third-party matching off.
 
+## Translations
+
+- [ ] **Run the translation batch (issue #451):** after the English freeze, `npm run i18n:export`, `npm run i18n:prefill`, send the eight `.xlf` files and `npm run i18n:glossary-export`'s CSV to the translation service in one batch, then `npm run i18n:import` the returned files. The steps are in `shared/content-i18n/README.md`. Settle the `needs-confirmation` glossary terms first.
+
 ## Law URLs
 
 - [ ] **Move law pages from `/law/<id>` to `/law/<slug>`** (step 1, the permanent slugs and `slug` in the API, is done). Step 2: `GET /api/v1/laws/<slug>`
