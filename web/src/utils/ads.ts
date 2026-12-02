@@ -14,6 +14,7 @@ declare global {
 }
 
 let isAdSenseInitialized: boolean = false;
+let contentReadyListener: (() => void) | null = null;
 
 function isAdSenseScriptLoaded(): boolean {
   return (window.adsbygoogle as { loaded?: boolean } | undefined)?.loaded === true;
@@ -44,8 +45,8 @@ function initAdSense(shouldLoad: () => boolean): void {
 
 /**
  * Sets up the listeners that load AdSense. It loads when a view reports its content ready, or when the
- * visitor allows advertising after that event has already fired (its listener runs once per page load, so
- * a late consent would otherwise never load it). Nothing loads without advertising consent:
+ * visitor allows advertising after that event has already fired (a late consent would otherwise wait for the next
+ * content-ready event, which may be pages away). Nothing loads without advertising consent:
  * `shouldLoad` is checked at the moment of loading, `hostAllowed` decides whether to listen at all.
  */
 export function setupAdSense(
@@ -60,7 +61,12 @@ export function setupAdSense(
       setTimeout(() => initAdSense(shouldLoad), 500);
     }
   };
-  document.addEventListener('murphys-laws-content-ready', loadWhenIdle, { once: true });
+  // Not a one-shot listener: a thin page (404) can report content-ready before the visitor has allowed
+  // advertising, and a later page with real content must still be able to load the script.
+  // One listener at a time: a second setup replaces the first instead of adding to it.
+  if (contentReadyListener) document.removeEventListener('murphys-laws-content-ready', contentReadyListener);
+  contentReadyListener = loadWhenIdle;
+  document.addEventListener('murphys-laws-content-ready', loadWhenIdle);
   // A late allowance loads the script only on a page that has enough content, the check a view makes before
   // it reports content-ready (that event may already have fired, before this listener existed). On a thin
   // page (404, empty state) no ad script may load.
@@ -103,4 +109,6 @@ export function triggerAdSense(contentElement?: HTMLElement): void {
  */
 export function resetAdSenseForTesting(): void {
   isAdSenseInitialized = false;
+  if (contentReadyListener) document.removeEventListener('murphys-laws-content-ready', contentReadyListener);
+  contentReadyListener = null;
 }

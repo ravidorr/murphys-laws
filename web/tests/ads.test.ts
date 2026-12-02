@@ -186,6 +186,31 @@ describe('AdSense Integration', () => {
     expect(document.head.querySelector('script[src*="adsbygoogle"]')).toBeNull();
   });
 
+  it('loads AdSense on a later page with content after an earlier thin page reported content before consent', () => {
+    forgetConsent();
+    setupAdSense(undefined, () => true);
+    triggerAdSense();
+    vi.runAllTimers();
+    document.body.innerHTML = '<main>short</main>';
+    setConsent({ analytics: false, advertising: true });
+    vi.runAllTimers();
+    expect(document.head.querySelector('script[src*="adsbygoogle"]')).toBeNull();
+
+    document.body.innerHTML = `<main>${'Lorem ipsum dolor sit amet. '.repeat(30)}</main>`;
+    triggerAdSense();
+    vi.runAllTimers();
+    expect(document.head.querySelector('script[src*="adsbygoogle"]')).not.toBeNull();
+  });
+
+  it('keeps one content-ready listener when set up twice', () => {
+    const shouldLoad = vi.fn(() => true);
+    setupAdSense(shouldLoad, () => true);
+    setupAdSense(shouldLoad, () => true);
+    triggerAdSense();
+    vi.runAllTimers();
+    expect(shouldLoad).toHaveBeenCalledTimes(1);
+  });
+
   it('does not load AdSense when only analytics is allowed', () => {
     forgetConsent();
     setupAdSense(undefined, () => true);

@@ -154,6 +154,24 @@ describe('consent banner', () => {
       expect(getConsent()).toEqual({ analytics: true, advertising: true });
     });
 
+    it('still opens, and closes, in a browser without the dialog methods', () => {
+      const proto = HTMLDialogElement.prototype as unknown as Record<string, unknown>;
+      const showModal = proto.showModal;
+      const close = proto.close;
+      delete proto.showModal;
+      delete proto.close;
+      try {
+        openConsentDialog();
+        expect(dialog()?.hasAttribute('open')).toBe(true);
+        buttonNamed(dialog()!, 'Reject all').click();
+        expect(dialog()).toBeNull();
+        expect(getConsent()).toEqual({ analytics: false, advertising: false });
+      } finally {
+        proto.showModal = showModal;
+        proto.close = close;
+      }
+    });
+
     it('opens only one dialog at a time', () => {
       openConsentDialog();
       openConsentDialog();

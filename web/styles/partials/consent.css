@@ -38,6 +38,12 @@
 }
 
 .consent-dialog {
+  /* Fixed and centred for browsers that show it without the modal layer (Safari before 15.4); harmless elsewhere. */
+  position: fixed;
+  inset: 0;
+  z-index: 10002;
+  height: fit-content;
+  margin: auto;
   box-sizing: border-box;
   width: min(32rem, calc(100vw - 2rem));
   max-height: calc(100vh - 2rem);
