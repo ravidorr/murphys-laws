@@ -1,0 +1,334 @@
+import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { after, describe, it } from 'node:test';
+import { hashSourceText } from './hash.ts';
+import { importXliff, quoteIfNeeded, type ImportOptions } from './import.ts';
+import { buildXliff, META_NOTE_PREFIX, type XliffDocument, type XliffFile, type XliffUnit } from './xliff.ts';
+import { parsePage } from './segments.ts';
+
+const dirs: string[] = [];
+const tmp = (): string => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'i18n-import-'));
+  dirs.push(dir);
+  return dir;
+};
+after(() => dirs.forEach((dir) => rmSync(dir, { recursive: true, force: true })));
+
+const ENGLISH = '# Hello world\n\nSee [the page](/x) for **details**.\n\n| Name | Value |\n|---|---|\n| Speed | 42 |\n';
+
+function setup(): { options: ImportOptions; file: (patch?: (units: Record<string, XliffUnit>, file: XliffFile) => void) => XliffDocument } {
+  const contentDir = tmp();
+  writeFileSync(path.join(contentDir, 'hello.md'), ENGLISH);
+  const options: ImportOptions = { outDir: path.join(tmp(), 'out'), contentDir, translatedBy: 'service', reviewedBy: 'pending', reviewedOn: '' };
+  const { skeleton, segments } = parsePage(ENGLISH);
+  const unit = (id: string, source: string, target: string): XliffUnit => ({ id, source, target, state: 'translated', notes: [] });
+  return {
+    options,
+    file(patch) {
+      const file: XliffFile = {
+        original: 'hello.md',
+        datatype: 'x-markdown',
+        props: [['slug', 'hello'], ['source_file', 'hello.md'], ['source_hash', hashSourceText(ENGLISH)], ['source_version', '1.0.0']],
+        skeleton: JSON.stringify(skeleton),
+        notes: [],
+        units: [
+          unit('meta.title', 'Hello', 'Hola'),
+          unit('meta.description', "Murphy's page", "La página de Murphy: ¡hola!"),
+          ...segments.map((segment) => unit(segment.id, segment.xml, segment.xml.replace('Hello world', 'Hola mundo'))),
+        ],
+      };
+      patch?.(Object.fromEntries(file.units.map((u) => [u.id, u])), file);
+      return { sourceLanguage: 'en', targetLanguage: 'es', files: [file] };
+    },
+  };
+}
+
+const run = (doc: XliffDocument, options: ImportOptions) => importXliff(buildXliff(doc), options);
+
+describe('import', () => {
+  it('writes the front matter with the hash and version from the XLIFF, and the translated body', () => {
+    const { options, file } = setup();
+    const report = run(file(), { ...options, reviewedBy: 'Ana López', reviewedOn: '2026-12-20', translatedBy: 'Acme Translations' });
+    assert.deepEqual(report.refused, []);
+    assert.equal(report.locale, 'es');
+    const written = readFileSync(report.written[0]!, 'utf8');
+    assert.equal(
+      written,
+      `---\nlocale: es\nslug: hello\nsource_file: hello.md\nsource_hash: ${hashSourceText(ENGLISH)}\nsource_version: 1.0.0\n` +
+        'translated_by: Acme Translations\nreviewed_by: Ana López\nreviewed_on: 2026-12-20\ntitle: Hola\n' +
+        `description: "La página de Murphy: ¡hola!"\n---\n\n${ENGLISH.replace('Hello world', 'Hola mundo')}`,
+    );
+  });
+
+  it('defaults to reviewed_by: pending with an empty reviewed_on', () => {
+    const { options, file } = setup();
+    const written = readFileSync(run(file(), options).written[0]!, 'utf8');
+    assert.match(written, /\nreviewed_by: pending\nreviewed_on:\ntitle:/);
+  });
+
+  it('copies source_hash from the XLIFF, not from the current English, and reports drift', () => {
+    const { options, file } = setup();
+    writeFileSync(path.join(options.contentDir, 'hello.md'), `${ENGLISH}\nA new paragraph.\n`);
+    const report = run(file(), options);
+    assert.equal(report.written.length, 1);
+    assert.match(readFileSync(report.written[0]!, 'utf8'), new RegExp(`source_hash: ${hashSourceText(ENGLISH)}`));
+    assert.deepEqual(report.stale.map((s) => s.file), ['hello.md']);
+    assert.match(report.stale[0]!.reason, /changed since the export/);
+  });
+
+  it('reports an English page that no longer exists', () => {
+    const { options, file } = setup();
+    rmSync(path.join(options.contentDir, 'hello.md'));
+    assert.match(run(file(), options).stale[0]!.reason, /no longer exists/);
+  });
+
+  it('refuses a page whose targets are empty or still needs-translation, and writes nothing for it', () => {
+    const { options, file } = setup();
+    const report = run(
+      file((units) => {
+        units.u0001!.target = '   ';
+        units.u0002!.state = 'needs-translation';
+        units['meta.title']!.state = 'new';
+      }),
+      options,
+    );
+    assert.deepEqual(report.written, []);
+    assert.equal(report.refused[0]!.file, 'hello.md');
+    assert.deepEqual(report.refused[0]!.reasons.map((r) => r.split(':')[0]).sort(), ['meta.title', 'u0001', 'u0002']);
+    assert.match(report.refused[0]!.reasons.join('|'), /empty target/);
+    assert.match(report.refused[0]!.reasons.join('|'), /state is needs-translation/);
+  });
+
+  it('refuses a missing unit, changed tags and a broken fragment', () => {
+    const { options, file } = setup();
+    const report = run(
+      file((units, f) => {
+        f.units = f.units.filter((u) => u.id !== 'meta.description');
+        units.u0002!.target = 'Ver la página para detalles.';
+      }),
+      options,
+    );
+    const reasons = report.refused[0]!.reasons.join('|');
+    assert.match(reasons, /meta\.description: missing from the file/);
+    assert.match(reasons, /u0002: missing tag/);
+    assert.throws(() => importXliff(buildXliff(file()).replace('Hola', 'Hola <g>'), options), /Malformed XML/);
+  });
+
+  it('refuses a table cell that contains a pipe', () => {
+    const { options, file } = setup();
+    const report = run(file((units) => { units.u0004!.target = 'a | b'; }), options);
+    assert.match(report.refused[0]!.reasons.join('|'), /table cell must not contain "\|"/);
+    const escaped = run(file((units) => { units.u0004!.target = 'a \\| b'; }), options);
+    assert.deepEqual(escaped.refused, []);
+  });
+
+  it('collapses line breaks a translator added to a single-line unit', () => {
+    const { options, file } = setup();
+    const report = run(file((units) => { units.u0001!.target = 'Hola\n   mundo'; }), options);
+    assert.match(readFileSync(report.written[0]!, 'utf8'), /^# Hola mundo$/m);
+  });
+
+  it('keeps line breaks of a multi-line unit', () => {
+    const { options, file } = setup();
+    const report = run(
+      file((units, f) => {
+        const source = 'line one\nline two';
+        units.u0001!.source = source;
+        units.u0001!.target = 'linea uno\nlinea dos';
+        f.props = f.props.map(([key, value]) => (key === 'source_hash' ? [key, 'older-hash'] : [key, value]));
+        f.skeleton = JSON.stringify([{ u: 'u0001', k: 'paragraph' }]);
+        f.units = f.units.filter((u) => ['meta.title', 'meta.description', 'u0001'].includes(u.id));
+      }),
+      options,
+    );
+    assert.ok(readFileSync(report.written[0]!, 'utf8').endsWith('\n\nlinea uno\nlinea dos'));
+  });
+
+  it('counts units still at needs-review-translation but imports them', () => {
+    const { options, file } = setup();
+    const report = run(file((units) => { units.u0001!.state = 'needs-review-translation'; }), options);
+    assert.equal(report.unconfirmed, 1);
+    assert.equal(report.written.length, 1);
+  });
+
+  it('refuses a file without export properties or skeleton', () => {
+    const { options, file } = setup();
+    const noProps = run(file((_units, f) => { f.props = []; }), options);
+    assert.match(noProps.refused[0]!.reasons[0]!, /export properties/);
+    writeFileSync(path.join(options.contentDir, 'hello.md'), 'changed\n');
+    const badSkeleton = run(file((_units, f) => { f.skeleton = '{nope'; }), options);
+    assert.match(badSkeleton.refused[0]!.reasons[0]!, /skeleton is missing or damaged/);
+  });
+
+  it('refuses a document with an unknown target language', () => {
+    const { options, file } = setup();
+    assert.throws(() => run({ ...file(), targetLanguage: 'xx' }, options), /Unknown target-language "xx"/);
+    assert.equal(run({ ...file(), targetLanguage: 'ES' }, options).locale, 'es');
+  });
+
+  it('reads the export properties from the JSON note when the tool dropped the property group', () => {
+    const { options, file } = setup();
+    const doc = file((_units, f) => {
+      f.notes = [`${META_NOTE_PREFIX}${JSON.stringify(Object.fromEntries(f.props))}`];
+      f.props = [];
+    });
+    assert.deepEqual(run(doc, options).refused, []);
+    const damaged = file((_units, f) => {
+      f.notes = [`${META_NOTE_PREFIX}{nope`];
+      f.props = [];
+    });
+    assert.match(run(damaged, options).refused[0]!.reasons[0]!, /export properties/);
+  });
+
+  it('rebuilds a dropped skeleton while the English page is unchanged, and refuses when it changed', () => {
+    const { options, file } = setup();
+    const dropped = file((_units, f) => { f.skeleton = null; });
+    const report = run(dropped, options);
+    assert.deepEqual(report.refused, []);
+    assert.ok(readFileSync(report.written[0]!, 'utf8').endsWith(`\n${ENGLISH.replace('Hello world', 'Hola mundo')}`));
+    writeFileSync(path.join(options.contentDir, 'hello.md'), `${ENGLISH}More.\n`);
+    assert.match(run(dropped, options).refused[0]!.reasons[0]!, /changed since the export/);
+    rmSync(path.join(options.contentDir, 'hello.md'));
+    assert.match(run(dropped, options).refused[0]!.reasons[0]!, /changed since the export/);
+  });
+
+  it('refuses a source_file that is not a plain file name', () => {
+    const { options, file } = setup();
+    const report = run(file((_units, f) => { f.props = f.props.map(([k, v]) => [k, k === 'source_file' ? '../../etc/x.md' : v]); }), options);
+    assert.match(report.refused[0]!.reasons[0]!, /not a plain file name/);
+    assert.deepEqual(report.written, []);
+  });
+
+  describe('chrome strings', () => {
+    const chromeDoc = (patch?: (units: XliffUnit[]) => void): XliffDocument => {
+      const units: XliffUnit[] = [
+        { id: 'chrome.nav.home', source: 'Home', target: 'Inicio', state: 'translated', notes: [] },
+        { id: 'chrome.count', source: 'Showing <ph id="1" ctype="x-placeholder">{n}</ph>', target: 'Mostrando <ph id="1">{n}</ph>', state: 'needs-review-translation', notes: [] },
+      ];
+      patch?.(units);
+      return { sourceLanguage: 'en', targetLanguage: 'es', files: [{ original: 'chrome.json', datatype: 'x-json', props: [], skeleton: null, notes: [], units }] };
+    };
+
+    it('writes chrome.json', () => {
+      const { options } = setup();
+      const report = run(chromeDoc(), options);
+      assert.deepEqual(JSON.parse(readFileSync(report.written[0]!, 'utf8')), { 'nav.home': 'Inicio', count: 'Mostrando {n}' });
+      assert.equal(report.unconfirmed, 1);
+    });
+
+    it('refuses the chrome file when a string is untranslated', () => {
+      const { options } = setup();
+      const report = run(chromeDoc((units) => { units[0]!.target = ''; }), options);
+      assert.deepEqual(report.written, []);
+      assert.match(report.refused[0]!.reasons[0]!, /chrome\.nav\.home: empty target/);
+    });
+  });
+
+  describe('hostile or damaged returns', () => {
+    const reasonsOf = (patch: (units: Record<string, XliffUnit>, f: XliffFile) => void): string => {
+      const { options, file } = setup();
+      const report = run(file(patch), options);
+      assert.deepEqual(report.written, []);
+      return report.refused.flatMap((refusal) => refusal.reasons).join('|');
+    };
+
+    it('refuses text that would add HTML, brackets, emphasis or a list start', () => {
+      assert.match(reasonsOf((u) => { u.u0001!.target = 'Hola &lt;img src=x onerror=alert(1)&gt;'; }), /adds a "<"/);
+      assert.match(reasonsOf((u) => { u.u0001!.target = 'Hola [x](http://e)'; }), /adds a "\["/);
+      assert.match(reasonsOf((u) => { u.u0001!.target = 'Hola *x*'; }), /adds a "\*"/);
+      assert.match(reasonsOf((u) => { u.u0001!.target = 'Hola `x`'; }), /adds a "`"/);
+      assert.match(reasonsOf((u) => { u.u0001!.target = 'Hola &gt; x'; }), /adds a ">"/);
+      assert.match(reasonsOf((u) => { u.u0001!.target = 'Hola ]'; }), /adds a "\]"/);
+      assert.match(reasonsOf((u) => { u.u0001!.target = '# Hola'; }), /heading, list or quote start/);
+    });
+
+    it('refuses empty emphasis and empty link text, and moves spaces out of the emphasis markers', () => {
+      const para = (target: string) => (u: Record<string, XliffUnit>): void => { u.u0002!.target = target; };
+      assert.match(reasonsOf(para('Ver <bpt id="1">[</bpt>la página<ept id="1">](/x)</ept> y <g id="2" ctype="bold"></g>.')), /<g id="2"> is empty/);
+      assert.match(reasonsOf(para('Ver <bpt id="1">[</bpt>la página<ept id="1">](/x)</ept> y <g id="2" ctype="bold"> </g>.')), /<g id="2"> is empty/);
+      assert.match(reasonsOf(para('Ver <bpt id="1">[</bpt><ept id="1">](/x)</ept> <g id="2" ctype="bold">más</g>.')), /link text of id="1" is empty/);
+      assert.match(reasonsOf(para('Ver <g id="2" ctype="bold">más</g> <bpt id="1">[</bpt>x')), /link text of id="1" is empty|missing/);
+      const { options, file } = setup();
+      const report = run(file((u) => { u.u0002!.target = 'Ver <bpt id="1">[</bpt>la página<ept id="1">](/x)</ept> <g id="2" ctype="bold"> más </g>.'; }), options);
+      assert.match(readFileSync(report.written[0]!, 'utf8'), /\[la página\]\(\/x\)  \*\*más\*\* \./);
+    });
+
+    it('refuses a changed or emptied <source> and a changed skeleton', () => {
+      assert.match(reasonsOf((u) => { u.u0002!.source = u.u0002!.source.replace('](/x)', '](/evil)'); }), /u0002: the <source> differs/);
+      assert.match(
+        reasonsOf((u) => { u.u0002!.source = u.u0002!.source.replace('ctype="link">[</bpt>', 'ctype="link"></bpt>'); }),
+        /the <source> differs/,
+      );
+      assert.match(reasonsOf((_u, f) => { f.skeleton = JSON.stringify(['<script>', ...(JSON.parse(f.skeleton!) as unknown[])]); }), /skeleton differs/);
+    });
+
+    it('refuses an empty placeholder in the source when the English page changed', () => {
+      const staleEmpty = (patch: (u: Record<string, XliffUnit>) => void): string =>
+        reasonsOf((u, f) => {
+          f.props = f.props.map(([key, value]) => (key === 'source_hash' ? [key, 'older-hash'] : [key, value]));
+          patch(u);
+        });
+      assert.match(staleEmpty((u) => { u.u0002!.source = u.u0002!.source.replace('[</bpt>', '</bpt>'); }), /placeholder in the <source> is empty/);
+    });
+
+    it('refuses units that are not part of the page, duplicates and a malformed skeleton', () => {
+      assert.match(reasonsOf((_u, f) => { f.units.push({ id: 'u9999', source: 'x', target: 'y', state: 'translated', notes: [] }); }), /u9999: not part of this page/);
+      assert.match(reasonsOf((_u, f) => { f.units.push({ ...f.units[2]! }); }), /u0001: appears more than once/);
+      const stale = (skeleton: unknown): string =>
+        reasonsOf((_u, f) => {
+          f.props = f.props.map(([key, value]) => (key === 'source_hash' ? [key, 'older-hash'] : [key, value]));
+          f.skeleton = JSON.stringify(skeleton);
+        });
+      for (const bad of [{}, [5], [{ u: 'u0001', k: 'nonsense' }], [{ u: 'u0001', k: 'heading' }, { u: 'u0001', k: 'heading' }], [{ u: 'u0001', k: 'heading', cp: 3 }], [null]]) {
+        assert.match(stale(bad), /skeleton is damaged/);
+      }
+    });
+
+    it('refuses the other unfinished states', () => {
+      for (const state of ['needs-adaptation', 'needs-l10n', 'needs-review-adaptation', 'needs-review-l10n']) {
+        assert.match(reasonsOf((u) => { u.u0001!.state = state; }), new RegExp(`u0001: state is ${state}`));
+      }
+    });
+
+    it('refuses source_file names that are not pages', () => {
+      for (const name of ['..', 'chrome.json', '.md', 'a/b.md']) {
+        const { options, file } = setup();
+        const report = run(file((_u, f) => { f.props = f.props.map(([k, v]) => [k, k === 'source_file' ? name : v]); }), options);
+        assert.match(report.refused[0]!.reasons[0]!, /not a plain file name/);
+      }
+    });
+
+    it('checks a returned chrome file against the English keys', () => {
+      const { options } = setup();
+      const unit = (id: string): XliffUnit => ({ id, source: 'A', target: 'B', state: 'translated', notes: [] });
+      const doc = (units: XliffUnit[]): XliffDocument => ({ sourceLanguage: 'en', targetLanguage: 'es', files: [{ original: 'chrome.json', datatype: 'x-json', props: [], skeleton: null, notes: [], units }] });
+      const keys = { ...options, chromeKeys: ['a', 'b'] };
+      assert.deepEqual(run(doc([unit('chrome.a'), unit('chrome.b')]), keys).refused, []);
+      const reasons = (units: XliffUnit[]): string => run(doc(units), keys).refused.flatMap((r) => r.reasons).join('|');
+      assert.match(reasons([unit('chrome.a')]), /chrome\.b: missing from the file/);
+      assert.match(reasons([unit('chrome.a'), unit('chrome.b'), unit('chrome.c')]), /chrome\.c: not an English chrome string/);
+      assert.match(reasons([unit('chrome.a'), unit('chrome.a'), unit('chrome.b')]), /chrome\.a: appears more than once/);
+    });
+  });
+});
+
+describe('quoteIfNeeded', () => {
+  it('quotes what a plain front matter value could not hold', () => {
+    assert.equal(quoteIfNeeded('es'), 'es');
+    assert.equal(quoteIfNeeded('examples/work'), 'examples/work');
+    assert.equal(quoteIfNeeded('1.2.0'), '1.2.0');
+    assert.equal(quoteIfNeeded('2026-12-20'), '2026-12-20');
+    assert.equal(quoteIfNeeded('Murphy\'s Law Examples'), 'Murphy\'s Law Examples');
+    assert.equal(quoteIfNeeded('Ana López'), 'Ana López');
+    assert.equal(quoteIfNeeded('Ana: López'), '"Ana: López"');
+    assert.equal(quoteIfNeeded('a "quoted" word # not'), '"a \\"quoted\\" word # not"');
+    assert.equal(quoteIfNeeded('back\\slash: x'), '"back\\\\slash: x"');
+    assert.equal(quoteIfNeeded('no'), '"no"');
+    assert.equal(quoteIfNeeded('# hash'), '"# hash"');
+    assert.equal(quoteIfNeeded('two\nlines'), '"two lines"');
+    assert.equal(quoteIfNeeded('trailing '), '"trailing "');
+    assert.equal(quoteIfNeeded(''), '""');
+  });
+});

@@ -1,0 +1,79 @@
+# Glossary for the translation batch. i18n:prefill puts it in the machine-draft prompt and i18n:glossary-export
+# turns it into a CSV for the translation service.
+#
+# status: confirmed = use exactly this rendering. needs-confirmation = a proposal, or a gap, that the translation
+# service or reviewer must settle (a term without text has no proposal yet).
+#
+# do_not_translate: keep exactly as written. In a language that does not use the Latin script, a person's name
+# takes its standard transliteration; everything else stays in Latin letters.
+version: 1
+
+do_not_translate:
+  - "Murphy's Law Archive"
+  - "murphys-laws.com"
+  - "Edward A. Murphy Jr."
+  - "Project MX981"
+  - "MX981"
+  - "John Paul Stapp"
+  - "Arthur Bloch"
+  - "OpenAPI"
+  - "GitHub"
+  - "npm"
+  - "REST"
+  - "MCP"
+  - "Model Context Protocol"
+  - "SDK"
+  - "CLI"
+  - "API"
+  - "JSON"
+  - "RSS"
+
+terms:
+  - id: murphys-law
+    en: "Murphy's Law"
+    context: "The principle \"anything that can go wrong, will go wrong\", and the name of the archive's central topic."
+    translations:
+      zh: { status: needs-confirmation }
+      es: { text: "Ley de Murphy", status: confirmed }
+      id: { text: "Hukum Murphy", status: confirmed }
+      pt: { status: needs-confirmation }
+      fr: { status: needs-confirmation }
+      ja: { text: "マーフィーの法則", status: confirmed }
+      ru: { status: needs-confirmation }
+      de: { status: needs-confirmation }
+  - id: sods-law
+    en: "Sod's Law"
+    context: "The British cousin of Murphy's Law. Keep the name Sod; translate only the word for law. Renderings to be confirmed by the reviewer."
+    translations:
+      zh: { status: needs-confirmation }
+      es: { text: "Ley de Sod", status: needs-confirmation }
+      id: { text: "Hukum Sod", status: needs-confirmation }
+      pt: { status: needs-confirmation }
+      fr: { status: needs-confirmation }
+      ja: { text: "ソッドの法則", status: needs-confirmation }
+      ru: { status: needs-confirmation }
+      de: { status: needs-confirmation }
+  - id: corollary
+    en: "corollary"
+    context: "A law that follows from, or elaborates, another law. Used for the archive's corollary entries."
+    translations:
+      zh: { status: needs-confirmation }
+      es: { status: needs-confirmation }
+      id: { status: needs-confirmation }
+      pt: { status: needs-confirmation }
+      fr: { status: needs-confirmation }
+      ja: { status: needs-confirmation }
+      ru: { status: needs-confirmation }
+      de: { status: needs-confirmation }
+  - id: edwards-afb
+    en: "Edwards Air Force Base"
+    context: "The US Air Force base in California where Project MX981 took place."
+    translations:
+      zh: { status: needs-confirmation }
+      es: { status: needs-confirmation }
+      id: { status: needs-confirmation }
+      pt: { status: needs-confirmation }
+      fr: { status: needs-confirmation }
+      ja: { status: needs-confirmation }
+      ru: { status: needs-confirmation }
+      de: { status: needs-confirmation }
