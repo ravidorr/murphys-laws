@@ -122,3 +122,33 @@ export function assignPublishedLawSlugs(db: Database.Database): number {
   }
   return assigned;
 }
+
+/** What a `/law/<id-or-slug>` URL or `/api/v1/laws/<id-or-slug>` path names: a law id, or a law slug. */
+export type LawRef = { id: number } | { slug: string };
+
+/** Longest reference accepted before it is looked up: a slug stem plus a uniqueness suffix, with room to spare. */
+const MAX_REF_LENGTH = MAX_SLUG_LENGTH + 20;
+
+const SLUG_SHAPE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+/** The value `LawService.getLaw` takes for a parsed reference: the id as a number, or the slug. */
+export function lawRefValue(ref: LawRef): number | string {
+  return 'id' in ref ? ref.id : ref.slug;
+}
+
+/**
+ * Reads a law reference. All digits is an id (`0123` is law 123, as it always was); ids keep working forever. Anything
+ * else must have the shape of a slug and is lowercased, so `/law/Greys-Law` finds the law `greys-law`. A slug can never
+ * be all digits (`slugify` prefixes `law-`), so the two readings never collide. Returns null for what can be neither:
+ * `0`, a negative number, a decimal, a space, an accent, a slash, a slug that is far too long.
+ */
+export function parseLawRef(raw: unknown): LawRef | null {
+  if (typeof raw === 'number') return Number.isInteger(raw) && raw > 0 ? { id: raw } : null;
+  if (typeof raw !== 'string' || raw === '' || raw.length > MAX_REF_LENGTH) return null;
+  if (/^\d+$/.test(raw)) {
+    const id = Number(raw);
+    return Number.isSafeInteger(id) && id > 0 ? { id } : null;
+  }
+  const slug = raw.toLowerCase();
+  return SLUG_SHAPE.test(slug) ? { slug } : null;
+}

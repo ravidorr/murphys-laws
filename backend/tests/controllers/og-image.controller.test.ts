@@ -5,6 +5,7 @@ import { OgImageController } from '../../src/controllers/og-image.controller.ts'
 describe('OgImageController', () => {
   let controller: OgImageController;
   let mockOgImageService: { generateLawImage: ReturnType<typeof vi.fn> };
+  let mockLawService: { getLawIdBySlug: ReturnType<typeof vi.fn> };
   let mockReq: IncomingMessage;
   let mockRes: ServerResponse;
 
@@ -12,7 +13,8 @@ describe('OgImageController', () => {
     mockOgImageService = {
       generateLawImage: vi.fn(),
     };
-    controller = new OgImageController(mockOgImageService as never);
+    mockLawService = { getLawIdBySlug: vi.fn() };
+    controller = new OgImageController(mockOgImageService as never, mockLawService as never);
 
     mockReq = {
       method: 'GET',
@@ -28,10 +30,30 @@ describe('OgImageController', () => {
 
   describe('getLawImage', () => {
     it('should return 400 for invalid law ID', async () => {
-      await controller.getLawImage(mockReq, mockRes, 'invalid');
+      await controller.getLawImage(mockReq, mockRes, 'not a slug');
 
       expect(mockRes.writeHead).toHaveBeenCalledWith(400, { 'Content-Type': 'application/json' });
       expect(mockRes.end).toHaveBeenCalledWith(JSON.stringify({ error: 'Invalid law ID' }));
+    });
+
+    it('resolves a slug to the law id and renders that law', async () => {
+      mockLawService.getLawIdBySlug.mockResolvedValue(2375);
+      mockOgImageService.generateLawImage.mockResolvedValue(Buffer.from('png'));
+
+      await controller.getLawImage(mockReq, mockRes, 'Greys-Law');
+
+      expect(mockLawService.getLawIdBySlug).toHaveBeenCalledWith('greys-law');
+      expect(mockOgImageService.generateLawImage).toHaveBeenCalledWith(2375);
+      expect(mockRes.writeHead).toHaveBeenCalledWith(200, expect.objectContaining({ 'Content-Type': 'image/png' }));
+    });
+
+    it('returns 404 for a slug no published law has, without rendering', async () => {
+      mockLawService.getLawIdBySlug.mockResolvedValue(undefined);
+
+      await controller.getLawImage(mockReq, mockRes, 'no-such-law');
+
+      expect(mockOgImageService.generateLawImage).not.toHaveBeenCalled();
+      expect(mockRes.writeHead).toHaveBeenCalledWith(404, expect.any(Object));
     });
 
     it('should return 400 for negative law ID', async () => {

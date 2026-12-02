@@ -4,6 +4,7 @@ import { EmbedService } from '../../src/services/embed.service.ts';
 describe('EmbedService', () => {
   const lawService = {
     getLaw: vi.fn(),
+    getLawIdBySlug: vi.fn(),
     getLawOfTheDay: vi.fn(),
   };
   let service: EmbedService;
@@ -56,7 +57,7 @@ describe('EmbedService', () => {
   });
 
   describe('getLawEmbedHtml', () => {
-    it.each(['0', '-1', 'abc', '1.5'])('returns null for the invalid id %s', async (id) => {
+    it.each(['0', '-1', 'a_b', '1.5'])('returns null for the invalid id %s', async (id) => {
       expect(await service.getLawEmbedHtml(id)).toBeNull();
       expect(lawService.getLaw).not.toHaveBeenCalled();
     });
@@ -64,6 +65,19 @@ describe('EmbedService', () => {
     it('returns null for an unknown law', async () => {
       lawService.getLaw.mockResolvedValue(undefined);
       expect(await service.getLawEmbedHtml('9')).toBeNull();
+    });
+
+    it('renders a law named by slug without loading it first, caches it by id, and returns null for an unknown slug', async () => {
+      lawService.getLawIdBySlug.mockResolvedValue(7);
+      lawService.getLaw.mockResolvedValue({ id: 7, title: "Grey's Law", text: 'Incompetence.' });
+      const bySlug = await service.getLawEmbedHtml('Greys-Law');
+      expect(lawService.getLawIdBySlug).toHaveBeenCalledWith('greys-law');
+      expect(lawService.getLaw).toHaveBeenCalledTimes(1);
+      expect(bySlug).toContain('/law/7');
+      expect(await service.getLawEmbedHtml('greys-law')).toBe(bySlug);
+      expect(lawService.getLaw).toHaveBeenCalledTimes(1);
+      lawService.getLawIdBySlug.mockResolvedValue(undefined);
+      expect(await service.getLawEmbedHtml('no-such-law')).toBeNull();
     });
 
     it('renders a standalone, noindexed card that links back and escapes the law text', async () => {
@@ -124,6 +138,12 @@ describe('EmbedService', () => {
       expect(await service.getOEmbed({ url: 'https://murphys-laws.com/law/5', format: 'xml' })).toMatchObject({ ok: false, status: 501 });
     });
 
+    it('accepts the URL of a law named by slug', async () => {
+      lawService.getLaw.mockResolvedValue(law);
+      expect(await service.getOEmbed({ url: 'https://murphys-laws.com/law/Greys-Law/' })).toMatchObject({ ok: true });
+      expect(lawService.getLaw).toHaveBeenCalledWith('greys-law');
+    });
+
     it('accepts an explicit json format', async () => {
       lawService.getLaw.mockResolvedValue(law);
       expect(await service.getOEmbed({ url: 'https://murphys-laws.com/law/5', format: 'json' })).toMatchObject({ ok: true });
@@ -135,7 +155,8 @@ describe('EmbedService', () => {
       ['not a url'],
       ['https://example.com/law/5'],
       ['https://murphys-laws.com/browse'],
-      ['https://murphys-laws.com/law/abc'],
+      ['https://murphys-laws.com/law/a_b'],
+      ['https://murphys-laws.com/law/0'],
     ])('rejects the url %j with 400', async (url) => {
       expect(await service.getOEmbed({ url })).toMatchObject({ ok: false, status: 400 });
     });

@@ -6,11 +6,12 @@ import {
   embedHeightForText,
   lawImageUrl
 } from '../../../shared/modules/law-embed.ts';
+import { lawRefValue, parseLawRef } from '../utils/law-slug.ts';
 import { escapeHtml } from '../../../shared/modules/html-escape.ts';
 import { buildLawSeo, isGenericLawTitle } from '../../../shared/modules/law-seo.ts';
 
 const OEMBED_HOSTS = new Set(['murphys-laws.com', 'www.murphys-laws.com']);
-const LAW_PATH = /^\/law\/(\d+)\/?$/;
+const LAW_PATH = /^\/law\/([A-Za-z0-9-]+)\/?$/;
 const CARD_CACHE_TTL_MS = 5 * 60 * 1000;
 const CARD_CACHE_MAX_ENTRIES = 500;
 
@@ -54,10 +55,10 @@ function positiveInteger(value: string | string[] | undefined): number | undefin
  * Standalone pages for the iframe embed, and the oEmbed document that lets sites unfurl a law URL.
  */
 export class EmbedService {
-  private lawService: Pick<LawService, 'getLaw' | 'getLawOfTheDay'>;
+  private lawService: Pick<LawService, 'getLaw' | 'getLawIdBySlug' | 'getLawOfTheDay'>;
   private cardCache = new Map<string, { html: string; expires: number }>();
 
-  constructor(lawService: Pick<LawService, 'getLaw' | 'getLawOfTheDay'>) {
+  constructor(lawService: Pick<LawService, 'getLaw' | 'getLawIdBySlug' | 'getLawOfTheDay'>) {
     this.lawService = lawService;
   }
 
@@ -78,8 +79,16 @@ export class EmbedService {
   }
 
   async getLawEmbedHtml(lawId: string): Promise<string | null> {
-    const id = Number(lawId);
-    if (!Number.isInteger(id) || id < 1) return null;
+    const ref = parseLawRef(lawId);
+    if (!ref) return null;
+    let id: number;
+    if ('id' in ref) {
+      id = ref.id;
+    } else {
+      const bySlug = await this.lawService.getLawIdBySlug(ref.slug);
+      if (bySlug === undefined) return null;
+      id = bySlug;
+    }
     return this.cachedCard(`law:${id}`, async () => {
       const law = await this.lawService.getLaw(id);
       if (!law) return null;
@@ -103,11 +112,12 @@ export class EmbedService {
     }
 
     const rawUrl = firstValue(request.url);
-    let lawId: number | null = null;
+    let lawId: number | string | null = null;
     try {
       const parsed = new URL(rawUrl ?? '');
       const match = LAW_PATH.exec(parsed.pathname);
-      if (OEMBED_HOSTS.has(parsed.hostname) && match) lawId = Number(match[1]);
+      const ref = match ? parseLawRef(match[1]) : null;
+      if (OEMBED_HOSTS.has(parsed.hostname) && ref) lawId = lawRefValue(ref);
     } catch {
       // Falls through to the 400 below
     }

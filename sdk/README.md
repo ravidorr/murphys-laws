@@ -56,7 +56,7 @@ new MurphysLawsClient({
 | `searchLaws(params)` | `GET /api/v1/laws` |
 | `getRandomLaw()` | `GET /api/v1/laws/random` |
 | `getLawOfTheDay()` | `GET /api/v1/law-of-day` |
-| `getLaw(idOrSlug)` | `GET /api/v1/laws/:id` |
+| `getLaw(idOrSlug)` | `GET /api/v1/laws/:id` (id or slug) |
 | `listCategories()` | `GET /api/v1/categories` |
 | `getLawsByCategory(slug, params?)` | `GET /api/v1/laws?category_slug=...` |
 | `submitLaw(input)` | `POST /api/v1/laws` |

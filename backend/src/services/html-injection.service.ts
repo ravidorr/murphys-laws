@@ -4,6 +4,7 @@ import type { LawService } from './laws.service.ts';
 import type { CategoryService } from './categories.service.ts';
 import { buildLawSeo } from '../../../shared/modules/law-seo.ts';
 import { oembedDiscoveryLink } from '../../../shared/modules/law-embed.ts';
+import { lawRefValue, parseLawRef } from '../utils/law-slug.ts';
 import { escapeHtml } from '../../../shared/modules/html-escape.ts';
 
 const SITE_URL = 'https://murphys-laws.com';
@@ -48,9 +49,11 @@ export class HtmlInjectionService {
   }
 
   async getLawHtml(lawId: string): Promise<string | null> {
-    const id = Number(lawId);
-    if (!Number.isInteger(id) || id < 1) return null;
-    const law = await this.lawService.getLaw(id);
+    // A law id or a law slug: the page is the same, and everything that names it (canonical, og:url, structured
+    // data, share links) is built from the law's id, so /law/<slug> does not become a second canonical URL.
+    const ref = parseLawRef(lawId);
+    if (!ref) return null;
+    const law = await this.lawService.getLaw(lawRefValue(ref));
     if (!law) return null;
 
     const template = await this.readTemplate();

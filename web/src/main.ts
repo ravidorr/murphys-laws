@@ -50,7 +50,7 @@ import { Footer } from './components/footer.ts';
 import { initBackToTop } from './components/back-to-top.ts';
 import { initConsentBanner } from './components/consent-banner.ts';
 import { CRANES_LAW_PAGE, HOME_PAGE_SNIPPET, SODS_LAW_VS_MURPHYS_SNIPPET, SITE_DEFAULT_SOCIAL_IMAGE, SOCIAL_IMAGE_SOD, SOCIAL_IMAGE_TOAST } from './utils/constants.ts';
-import { updatePageMetadata } from './utils/dom.ts';
+import { canonicalPathFor, updatePageMetadata } from './utils/dom.ts';
 import { Home } from './views/home.ts';
 import { Browse } from './views/browse.ts';
 import { LawDetail } from './views/law-detail.ts';
@@ -177,7 +177,7 @@ function layout(node: HTMLElement, { hideAds = false, socialImage = SITE_DEFAULT
   updatePageMetadata({
     title: document.title,
     description,
-    path: location.pathname,
+    path: canonicalPathFor(location.pathname),
     image: socialImage
   });
   const wrap = document.createElement('div');

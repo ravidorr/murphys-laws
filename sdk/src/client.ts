@@ -79,8 +79,9 @@ export class MurphysLawsClient {
     return this.get<LawOfDay>('/api/v1/law-of-day');
   }
 
-  getLaw(id: number | string): Promise<Law> {
-    return this.get<Law>(`/api/v1/laws/${encodeURIComponent(String(id))}`);
+  /** One law, by numeric id (permanent) or by slug (`getLaw('greys-law')`). Rejects with an ApiError of status 404 for an unknown one. */
+  getLaw(idOrSlug: number | string): Promise<Law> {
+    return this.get<Law>(`/api/v1/laws/${encodeURIComponent(String(idOrSlug))}`);
   }
 
   async listCategories(): Promise<Category[]> {

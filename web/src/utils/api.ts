@@ -77,18 +77,30 @@ export async function fetchAPI(
   return await response.json();
 }
 
+const LAW_SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
 /**
- * Fetches a single law by ID
- * @param {number|string} lawId - Law ID
- * @returns {Promise<Object>} Law object
+ * The path segment that names a law to the API: its numeric id, or its slug (lowercased, as the API reads it).
+ * All digits is an id; a slug is never all digits. Throws 'Invalid law ID' for anything else.
  */
-export async function fetchLaw(lawId: number | string): Promise<Law> {
+function lawPathSegment(lawId: number | string): string {
+  if (typeof lawId === 'string' && !/^\s*\d+\s*$/.test(lawId) && LAW_SLUG.test(lawId.toLowerCase())) {
+    return lawId.toLowerCase();
+  }
   const numericId = Number(lawId);
   if (!Number.isFinite(numericId) || numericId <= 0) {
     throw new Error('Invalid law ID');
   }
+  return String(numericId);
+}
 
-  const endpoint = `/api/v1/laws/${numericId}`;
+/**
+ * Fetches a single law by ID or slug
+ * @param {number|string} lawId - Law ID, or the slug of /law/<slug>
+ * @returns {Promise<Object>} Law object
+ */
+export async function fetchLaw(lawId: number | string): Promise<Law> {
+  const endpoint = `/api/v1/laws/${lawPathSegment(lawId)}`;
   const url = `${API_BASE_URL}${endpoint}`;
 
   const response = await fetch(url, {
@@ -118,17 +130,14 @@ export async function fetchLaw(lawId: number | string): Promise<Law> {
  * @returns {Promise<Object>} Response with data array of related laws and law_id
  */
 export async function fetchRelatedLaws(lawId: number | string, { limit = 5 } = {}): Promise<RelatedLawsResponse> {
-  const numericId = Number(lawId);
-  if (!Number.isFinite(numericId) || numericId <= 0) {
-    throw new Error('Invalid law ID');
-  }
+  const segment = lawPathSegment(lawId);
 
   const params: Record<string, string> = {};
   if (limit && limit !== 5) {
     params.limit = String(limit);
   }
 
-  return await fetchAPI(`/api/v1/laws/${numericId}/related`, params) as RelatedLawsResponse;
+  return await fetchAPI(`/api/v1/laws/${segment}/related`, params) as RelatedLawsResponse;
 }
 
 export async function fetchDuplicateCandidates(text: string, { limit = 5 } = {}): Promise<PaginatedResponse<Law>> {

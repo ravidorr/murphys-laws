@@ -1,27 +1,38 @@
 import { notFound } from '../utils/http-helpers.ts';
+import { parseLawRef } from '../utils/law-slug.ts';
 
 /**
  * Controller for generating Open Graph images
  */
 export class OgImageController {
   ogImageService: any;
+  lawService: { getLawIdBySlug(slug: string): Promise<number | undefined> };
 
-  constructor(ogImageService: any) {
+  constructor(ogImageService: any, lawService: { getLawIdBySlug(slug: string): Promise<number | undefined> }) {
     this.ogImageService = ogImageService;
+    this.lawService = lawService;
   }
 
   /**
    * Generate and return an OG image for a specific law
-   * GET /api/v1/og/law/:id.png
+   * GET /api/v1/og/law/:id.png, where :id is a law id or a law slug
    */
   async getLawImage(req: any, res: any, id: number | string) {
-    // Parse and validate law ID
-    const lawId = Number(id);
-    if (!Number.isInteger(lawId) || lawId <= 0) {
+    const ref = parseLawRef(id);
+    if (!ref) {
       return this.sendError(res, 400, 'Invalid law ID');
     }
 
     try {
+      // The image is cached by id, so a slug is resolved first (an id is checked by the image service itself)
+      let lawId: number;
+      if ('id' in ref) {
+        lawId = ref.id;
+      } else {
+        const bySlug = await this.lawService.getLawIdBySlug(ref.slug);
+        if (bySlug === undefined) return notFound(res, req);
+        lawId = bySlug;
+      }
       const imageBuffer = await this.ogImageService.generateLawImage(lawId);
 
       if (!imageBuffer) {
