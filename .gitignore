@@ -102,3 +102,6 @@ android/app/src/main/java/com/murphyslaws/ui/theme/Tokens.kt
 android/app/src/main/res/values/colors.xml
 android/app/src/main/res/values/dimens.xml
 android/app/src/main/res/values-night/colors.xml
+
+# Generated translation batch (XLIFF, glossary CSV): never committed
+i18n-batch/
