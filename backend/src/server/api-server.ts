@@ -116,7 +116,7 @@ export function createApiServer(options?: CreateApiServerOptions) {
   const attributionController = new AttributionController(attributionService);
   const healthController = new HealthController(db);
   const feedController = new FeedController(feedService);
-  const ogImageController = new OgImageController(ogImageService);
+  const ogImageController = new OgImageController(ogImageService, lawService);
   const htmlInjection = new HtmlInjectionService({ lawService, categoryService });
   const spaController = new SpaController(htmlInjection);
   const embedController = new EmbedController(new EmbedService(lawService));
@@ -143,11 +143,11 @@ export function createApiServer(options?: CreateApiServerOptions) {
 
   const router = new Router();
 
-  router.get(/^\/law\/(\d+)\/?$/, (req, res, lawId) => spaController.serveLaw(req, res, lawId));
+  router.get(/^\/law\/([A-Za-z0-9-]+)\/?$/, (req, res, lawId) => spaController.serveLaw(req, res, lawId));
   router.get(/^\/category\/([^/]+)\/?$/, (req, res, slug) => spaController.serveCategory(req, res, slug));
   // Embeddable law cards and the oEmbed endpoint that points at them (regex routes, so they stay
   // outside the documented /api/v1 contract; the developers page describes them)
-  router.get(/^\/embed\/law\/(\d+)\/?$/, (req, res, lawId) => embedController.serveLaw(req, res, lawId));
+  router.get(/^\/embed\/law\/([A-Za-z0-9-]+)\/?$/, (req, res, lawId) => embedController.serveLaw(req, res, lawId));
   router.get(/^\/embed\/law-of-day\/?$/, (req, res) => embedController.serveLawOfDay(req, res));
   router.get(/^\/api\/v1\/oembed\/?$/, (req, res, parsed) => embedController.oembed(req, res, parsed));
 

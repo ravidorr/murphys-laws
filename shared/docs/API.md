@@ -321,13 +321,13 @@ Find possible duplicate laws before submitting a new one.
 
 #### GET /api/v1/laws/:id
 
-Get a single law by ID.
+Get a single law by ID or slug. `GET /api/v1/laws/2375` and `GET /api/v1/laws/greys-law` return the same law. A numeric id works forever; a slug is lowercase words joined by hyphens, is never all digits, is read case-insensitively and never changes once a law has one. A reference that is neither an id nor a slug (`0`, `1.5`, `a_b`) is a `400`; an unknown slug, or a law that is not published, is a `404`. Voting stays by id.
 
 **Path Parameters:**
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
-| `id` | integer | Law ID |
+| `id` | integer or string | Law ID, or the law's slug |
 
 **Response:**
 
@@ -373,7 +373,7 @@ Get related laws from the same category(ies) as the specified law, sorted by sco
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
-| `id` | integer | Law ID |
+| `id` | integer or string | Law ID, or the law's slug; `law_id` in the response is always the numeric id |
 
 **Query Parameters:**
 

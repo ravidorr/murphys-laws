@@ -233,6 +233,7 @@ describe('api-server', () => {
       const mockLawService = {
         listLaws: vi.fn().mockResolvedValue({ data: [], total: 0 }),
         getLaw: vi.fn().mockResolvedValue({ id: 1, title: 'L', text: 'T', upvotes: 0, downvotes: 0 }),
+        getLawIdBySlug: vi.fn().mockResolvedValue(1),
         getLawOfTheDay: vi.fn().mockResolvedValue({ law: { id: 1, title: 'L' }, featured_date: '2025-01-01' }),
         getRandomLaw: vi.fn().mockResolvedValue({ id: 1, title: 'L', text: 'T' }),
         getRelatedLaws: vi.fn().mockResolvedValue([]),
@@ -334,6 +335,13 @@ describe('api-server', () => {
       await emitRequest('POST', '/api/v1/laws/1/vote', { vote_type: 'up' });
       await emitRequest('DELETE', '/api/v1/laws/1/vote');
       await emitRequest('GET', '/law/1');
+      // A slug is routed wherever an id is: the law page, the API, the image and the embed
+      await emitRequest('GET', '/law/Greys-Law');
+      await emitRequest('GET', '/law/greys-law/');
+      await emitRequest('GET', '/api/v1/laws/greys-law');
+      await emitRequest('GET', '/api/v1/laws/greys-law/related');
+      await emitRequest('GET', '/api/v1/og/law/greys-law.png');
+      const slugEmbedResponse = await emitRequest('GET', '/embed/law/greys-law');
       await emitRequest('GET', '/category/c');
       const embedResponse = await emitRequest('GET', '/embed/law/1');
       const dayEmbedResponse = await emitRequest('GET', '/embed/law-of-day');
@@ -354,6 +362,9 @@ describe('api-server', () => {
       await emitRequest('GET', '/api/v1/admin/ui');
       await emitRequest('GET', '/api/v1/admin/ui/admin.css');
 
+      expect(slugEmbedResponse.writeHead).toHaveBeenCalledWith(200, expect.objectContaining({ 'Content-Type': 'text/html; charset=utf-8' }));
+      expect(mockLawService.getLaw).toHaveBeenCalledWith('greys-law');
+      expect(mockLawService.getLawIdBySlug).toHaveBeenCalledWith('greys-law');
       expect(embedResponse.writeHead).toHaveBeenCalledWith(200, expect.objectContaining({ 'Content-Type': 'text/html; charset=utf-8' }));
       expect(dayEmbedResponse.writeHead).toHaveBeenCalledWith(200, expect.objectContaining({ 'Content-Type': 'text/html; charset=utf-8' }));
       expect(oembedResponse.writeHead).toHaveBeenCalledWith(200, expect.objectContaining({ 'Content-Type': 'application/json; charset=utf-8' }));

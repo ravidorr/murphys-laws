@@ -1,5 +1,6 @@
 import type Database from 'better-sqlite3';
 import { safeParseJsonArray } from '../utils/helpers.ts';
+import { parseLawRef } from '../utils/law-slug.ts';
 import {
   getCorollaries,
   getCorollaryOf,
@@ -423,7 +424,19 @@ export class LawService {
     }
   }
 
-  async getLaw(id: number): Promise<LawRow | undefined> {
+  /** The id of the published law that has this slug, without loading the law: the cheap step before an id-keyed cache. */
+  async getLawIdBySlug(slug: string): Promise<number | undefined> {
+    const row = this.db.prepare("SELECT id FROM laws WHERE slug = ? AND status = 'published' LIMIT 1").get(slug.toLowerCase()) as { id: number } | undefined;
+    return row?.id;
+  }
+
+  /**
+   * One published law, by id or by slug (`getLaw(2375)`, `getLaw('2375')`, `getLaw('greys-law')`). A reference that is
+   * neither an id nor a slug, a slug no law has and a law that is not published all give undefined.
+   */
+  async getLaw(ref: number | string): Promise<LawRow | undefined> {
+    const parsed = parseLawRef(ref);
+    if (!parsed) return undefined;
     const sql = `
       SELECT
         l.id,
@@ -443,13 +456,14 @@ export class LawService {
         COALESCE((SELECT COUNT(*) FROM votes v WHERE v.law_id = l.id AND v.vote_type = 'up'), 0) AS upvotes,
         COALESCE((SELECT COUNT(*) FROM votes v WHERE v.law_id = l.id AND v.vote_type = 'down'), 0) AS downvotes
       FROM laws l
-      WHERE l.id = ? AND l.status = 'published'
+      WHERE ${'id' in parsed ? 'l.id' : 'l.slug'} = ? AND l.status = 'published'
       LIMIT 1;
     `;
     const stmt = this.db.prepare(sql);
-    const law = stmt.get(id) as LawDbRow | undefined;
+    const law = stmt.get('id' in parsed ? parsed.id : parsed.slug) as LawDbRow | undefined;
 
     if (law) {
+      const id = law.id;
       law.attributions = safeParseJsonArray(law.attributions);
 
       // Add category IDs and primary category slug/title for context copy

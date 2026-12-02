@@ -1,5 +1,6 @@
 import { checkRateLimit } from '../middleware/rate-limit.ts';
 import { getVoterIdentifier, readBody, sendJson, badRequest, rateLimitExceeded, notFound, PayloadTooLargeError } from '../utils/http-helpers.ts';
+import { lawRefValue, parseLawRef } from '../utils/law-slug.ts';
 import { BodyError, parseCorollaryList } from '../utils/corollary-input.ts';
 
 // Room for the law, up to five corollaries with titles, and the contact fields, as UTF-8 text. A client that escapes
@@ -79,13 +80,13 @@ export class LawController {
     }, req);
   }
 
-  async get(req: any, res: any, id: number) {
-    const lawId = Number(id);
-    if (!Number.isInteger(lawId) || lawId <= 0) {
+  async get(req: any, res: any, id: number | string) {
+    const ref = parseLawRef(id);
+    if (!ref) {
       return badRequest(res, 'Invalid law ID', req);
     }
 
-    const law = await this.lawService.getLaw(lawId);
+    const law = await this.lawService.getLaw(lawRefValue(ref));
     if (!law) {
       return notFound(res, req);
     }
@@ -93,17 +94,18 @@ export class LawController {
     return sendJson(res, 200, law, req);
   }
 
-  async getRelated(req: any, res: any, id: number) {
-    const lawId = Number(id);
-    if (!Number.isInteger(lawId) || lawId <= 0) {
+  async getRelated(req: any, res: any, id: number | string) {
+    const ref = parseLawRef(id);
+    if (!ref) {
       return badRequest(res, 'Invalid law ID', req);
     }
 
-    // Verify the law exists before fetching related laws
-    const law = await this.lawService.getLaw(lawId);
+    // Verify the law exists before fetching related laws; a slug is resolved to the law's id here
+    const law = await this.lawService.getLaw(lawRefValue(ref));
     if (!law) {
       return notFound(res, req);
     }
+    const lawId = law.id;
 
     // Parse query parameters from URL
     const url = new URL(req.url, `http://${req.headers.host}`);

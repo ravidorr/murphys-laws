@@ -57,8 +57,20 @@ describe('API utilities', () => {
   });
 
   describe('fetchLaw', () => {
-    it('throws error for invalid law ID (non-numeric)', async () => {
-      await expect(fetchLaw('invalid')).rejects.toThrow('Invalid law ID');
+    it('throws error for invalid law ID (neither a number nor a slug)', async () => {
+      await expect(fetchLaw('not a slug')).rejects.toThrow('Invalid law ID');
+      await expect(fetchLaw('a_b')).rejects.toThrow('Invalid law ID');
+      await expect(fetchLaw('trailing-')).rejects.toThrow('Invalid law ID');
+    });
+
+    it('fetches a law by slug, lowercased, and an all-digit string as an id', async () => {
+      fetchSpy.mockResolvedValue({ ok: true, json: async () => ({ id: 2375 }) });
+
+      await fetchLaw('Greys-Law');
+      expect(fetchSpy).toHaveBeenLastCalledWith(expect.stringContaining('/api/v1/laws/greys-law'), expect.anything());
+
+      await fetchLaw('0123');
+      expect(fetchSpy).toHaveBeenLastCalledWith(expect.stringMatching(/\/api\/v1\/laws\/123$/), expect.anything());
     });
 
     it('throws error for invalid law ID (NaN)', async () => {
@@ -173,8 +185,14 @@ describe('API utilities', () => {
   });
 
   describe('fetchRelatedLaws', () => {
-    it('throws error for invalid law ID (non-numeric)', async () => {
-      await expect(fetchRelatedLaws('invalid')).rejects.toThrow('Invalid law ID');
+    it('throws error for invalid law ID (neither a number nor a slug)', async () => {
+      await expect(fetchRelatedLaws('not a slug')).rejects.toThrow('Invalid law ID');
+    });
+
+    it('fetches related laws by slug', async () => {
+      fetchSpy.mockResolvedValue({ ok: true, headers: new Headers({ 'content-type': 'application/json' }), json: async () => ({ data: [], law_id: 2375 }) });
+      await fetchRelatedLaws('greys-law');
+      expect(fetchSpy).toHaveBeenCalledWith(expect.stringContaining('/api/v1/laws/greys-law/related'), expect.anything());
     });
 
     it('throws error for invalid law ID (NaN)', async () => {

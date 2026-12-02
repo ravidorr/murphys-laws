@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { createErrorState, updateSocialMetaTags, updateMetaDescription, updatePageMetadata } from '../src/utils/dom.ts';
+import { canonicalPathFor, createErrorState, updateSocialMetaTags, updateMetaDescription, updatePageMetadata } from '../src/utils/dom.ts';
 
 describe('DOM utilities', () => {
   describe('createErrorState', () => {
@@ -222,5 +222,32 @@ describe('setRobotsMeta', () => {
     setRobotsMeta('noindex, follow');
     expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex, follow');
     document.head.innerHTML = '';
+  });
+
+  describe('canonicalPathFor', () => {
+    afterEach(() => {
+      document.head.innerHTML = '';
+    });
+
+    function setCanonical(href: string) {
+      document.head.innerHTML = `<link rel="canonical" href="${href}">`;
+    }
+
+    it('keeps the id URL the head names when a law is visited by slug', () => {
+      setCanonical('https://murphys-laws.com/law/2375');
+      expect(canonicalPathFor('/law/greys-law')).toBe('/law/2375');
+      expect(canonicalPathFor('/law/greys-law/')).toBe('/law/2375');
+    });
+
+    it('follows the address when the head names no law id, or the address is not a slug visit', () => {
+      setCanonical('https://murphys-laws.com/');
+      expect(canonicalPathFor('/law/greys-law')).toBe('/law/greys-law');
+      document.head.innerHTML = '';
+      expect(canonicalPathFor('/law/greys-law')).toBe('/law/greys-law');
+      setCanonical('https://murphys-laws.com/law/2375');
+      expect(canonicalPathFor('/law/2375')).toBe('/law/2375');
+      expect(canonicalPathFor('/browse')).toBe('/browse');
+      expect(canonicalPathFor('/law/a/b')).toBe('/law/a/b');
+    });
   });
 });

@@ -7,7 +7,7 @@ Commands:
   search <query>          Search laws by text
   random                  Print a random law
   today                   Print today's featured law
-  get <id>                Fetch a specific law by id
+  get <id|slug>           Fetch a specific law by id or slug (get 2375, get greys-law)
   categories              List all categories
   category <slug>         List laws in a category
   submit <text>           Submit a new law for review

@@ -53,10 +53,23 @@ describe('HtmlInjectionService', () => {
   });
 
   describe('getLawHtml', () => {
-    it('returns null for non-integer law id', async () => {
-      expect(await service.getLawHtml('abc')).toBeNull();
+    it('returns null for a reference that is neither an id nor a slug', async () => {
       expect(await service.getLawHtml('1.5')).toBeNull();
+      expect(await service.getLawHtml('a_b')).toBeNull();
       expect(mockLawService.getLaw).not.toHaveBeenCalled();
+    });
+
+    it('looks a slug up as a slug, and canonicalises the page to the id URL', async () => {
+      mockLawService.getLaw.mockResolvedValue({ id: 2375, slug: 'greys-law', title: "Grey's Law", text: 'Any sufficiently advanced incompetence.' });
+      const html = await service.getLawHtml('Greys-Law');
+      expect(mockLawService.getLaw).toHaveBeenCalledWith('greys-law');
+      expect(html).toContain('<link rel="canonical" href="https://murphys-laws.com/law/2375">');
+      expect(html).not.toContain('/law/greys-law');
+    });
+
+    it('returns null for an unknown slug', async () => {
+      mockLawService.getLaw.mockResolvedValue(undefined);
+      expect(await service.getLawHtml('no-such-law')).toBeNull();
     });
 
     it('returns null for zero or negative law id', async () => {

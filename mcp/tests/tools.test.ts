@@ -158,6 +158,35 @@ describe('get_law tool', () => {
     const tool = extractTool(registerGetLaw, { getLaw: async () => ({ id: 1, text: 'x' }) });
     expect(tool.name).toBe('get_law');
     expect(tool.schema).toHaveProperty('law_id');
+    expect(tool.schema).toHaveProperty('slug');
+  });
+
+  it('looks a law up by slug, lowercased, and names it in a 404', async () => {
+    let capturedId: number | string | undefined;
+    const tool = extractTool(registerGetLaw, {
+      getLaw: async (id) => {
+        capturedId = id;
+        if (id === 'no-such-law') throw new ApiError(404, 'nope');
+        return { id: 2375, text: 'the text' };
+      },
+    });
+    const found = await tool.handler({ slug: 'Greys-Law' });
+    expect(capturedId).toBe('greys-law');
+    expect(found.content[0]?.text).toContain("Murphy's Law #2375");
+    const missing = await tool.handler({ slug: 'no-such-law' });
+    expect(missing.isError).toBe(true);
+    expect(missing.content[0]?.text).toContain('Law "no-such-law" not found');
+  });
+
+  it('asks for exactly one of law_id and slug', async () => {
+    let called = false;
+    const tool = extractTool(registerGetLaw, { getLaw: async () => { called = true; return { id: 1, text: 'x' }; } });
+    for (const args of [{}, { law_id: 1, slug: 'a-b' }]) {
+      const result = await tool.handler(args);
+      expect(result.isError).toBe(true);
+      expect(result.content[0]?.text).toContain('either law_id or slug');
+    }
+    expect(called).toBe(false);
   });
 
   it('passes the id and returns formatted law', async () => {

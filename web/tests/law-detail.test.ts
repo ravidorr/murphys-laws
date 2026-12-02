@@ -413,7 +413,7 @@ describe('LawDetail view', () => {
 
   it('renders not found for an ID that cannot name a law without calling the API', async () => {
     globalThis.fetch = vi.fn();
-    const el = LawDetail({ lawId: 'nope', onNavigate: () => { } });
+    const el = LawDetail({ lawId: 'not_a_slug', onNavigate: () => { } });
     await vi.waitFor(() => expect(el.textContent).toMatch(/Law Not Found/), { timeout: 500 });
     expect(globalThis.fetch).not.toHaveBeenCalled();
   });
@@ -1739,6 +1739,53 @@ describe('LawDetail head metadata', () => {
     await vi.waitFor(() => expect(el.querySelector('[data-law-card-root]')).toBeTruthy(), { timeout: 500 });
     expect(document.title).toBe("Night vision - isn't #7 - Murphy's Law Archive");
     expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toBe('Original');
+  });
+});
+
+describe('LawDetail visited by slug', () => {
+  const law = { id: 2375, slug: 'greys-law', title: "Grey's Law", text: 'Any sufficiently advanced incompetence.', score: 0, upvotes: 0, downvotes: 0 };
+
+  afterEach(() => {
+    document.head.innerHTML = '';
+  });
+
+  it('fetches the law by its slug and names every link, vote and favorite by the law id, never the slug', async () => {
+    document.head.innerHTML = '<title>Original</title><link rel="canonical" href="https://murphys-laws.com/law/2375">';
+    const fetchSpy = vi.fn().mockResolvedValue({ ok: true, json: async () => law });
+    globalThis.fetch = fetchSpy;
+    const toggleVoteSpy = vi.spyOn(votingModule, 'toggleVote').mockResolvedValue({ upvotes: 1, downvotes: 0 });
+    const onStructuredData = vi.fn();
+
+    const el = LawDetail({ lawId: 'greys-law', onNavigate: () => { }, onStructuredData });
+    await vi.waitFor(() => expect(el.querySelector('[data-law-card-root]')).toBeTruthy(), { timeout: 500 });
+
+    expect(String(fetchSpy.mock.calls[0]![0])).toContain('/api/v1/laws/greys-law');
+    expect(onStructuredData).toHaveBeenCalledWith(law);
+    // The canonical stays the id URL the page came with
+    expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://murphys-laws.com/law/2375');
+    expect(el.querySelector('[data-favorite-btn]')?.getAttribute('data-id')).toBe('2375');
+    expect(el.querySelector('[data-vote="up"]')?.getAttribute('data-id')).toBe('2375');
+    expect(el.querySelector('[data-action="copy-link"]')?.getAttribute('data-copy-value')).toMatch(/\/law\/2375$/);
+    expect(el.innerHTML).not.toContain('/law/greys-law');
+
+    (el.querySelector('[data-vote="up"]') as HTMLElement).click();
+    await vi.waitFor(() => expect(toggleVoteSpy).toHaveBeenCalledWith('2375', 'up', 'law_detail'), { timeout: 500 });
+  });
+
+  it('points the canonical at the id URL after the load even when the head started on the slug address', async () => {
+    document.head.innerHTML = '<title>Original</title><meta name="description" content="Original"><link rel="canonical" href="https://murphys-laws.com/law/greys-law">';
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => law });
+
+    const el = LawDetail({ lawId: 'greys-law', onNavigate: () => { } });
+    await vi.waitFor(() => expect(el.querySelector('[data-law-card-root]')).toBeTruthy(), { timeout: 500 });
+
+    expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://murphys-laws.com/law/2375');
+  });
+
+  it('shows Law Not Found when no law has the slug', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: false, status: 404 });
+    const el = LawDetail({ lawId: 'no-such-law', onNavigate: () => { } });
+    await vi.waitFor(() => expect(el.textContent).toMatch(/Law Not Found/), { timeout: 500 });
   });
 });
 

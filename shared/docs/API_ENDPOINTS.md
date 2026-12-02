@@ -77,10 +77,10 @@ Fetch search suggestions for autocomplete as user types.
 ---
 
 #### GET `/api/v1/laws/{id}`
-Fetch a single law by ID.
+Fetch a single law by ID or slug (`/api/v1/laws/2375` and `/api/v1/laws/greys-law` are the same law; a slug is read case-insensitively, `400` for neither, `404` for an unknown slug or an unpublished law). Voting stays by id.
 
 **Path Parameters:**
-- `id` (number): Law ID
+- `id` (number or string): Law ID, or the law's slug
 
 **Response:**
 ```json
@@ -109,7 +109,7 @@ Fetch a single law by ID.
 Fetch related laws from the same category(ies), ranked by score, then upvotes. Corollaries of published laws are not returned. Laws with the same score and the same number of upvotes are ordered by a fixed pattern that depends on the law's id, so each law gets its own mix. The mix stays the same until votes or the published laws change.
 
 **Path Parameters:**
-- `id` (number): Law ID
+- `id` (number or string): Law ID, or the law's slug
 
 **Query Parameters:**
 - `limit` (number): Number of related laws to return (1-10, default: 5)

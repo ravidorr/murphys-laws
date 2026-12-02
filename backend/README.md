@@ -35,7 +35,7 @@ All endpoints use the `/api/v1/` prefix. See [API Documentation](../shared/docs/
 
 **Core Endpoints:**
 - `GET /api/v1/laws` - List laws (paginated, filtered)
-- `GET /api/v1/laws/{id}` - Get single law
+- `GET /api/v1/laws/{id}` - Get single law (`{id}` is a numeric id or a slug such as `greys-law`)
 - `POST /api/v1/laws` - Submit new law
 - `POST /api/v1/laws/{id}/vote` - Vote on law
 - `GET /api/v1/law-of-day` - Get law of the day

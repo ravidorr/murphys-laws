@@ -34,6 +34,19 @@ export function setRobotsMeta(content: string): void {
   document.querySelector('meta[name="robots"]')?.setAttribute('content', content);
 }
 
+/**
+ * The path a page's canonical URL, og:url and hreflang should name while it is shown at `pathname`. They follow the
+ * address, except on /law/<slug>: a law is canonical at /law/<id> (the server, or the static page, wrote that into
+ * the head), so a visit by slug keeps it instead of making the slug URL its own canonical. Until the law has loaded
+ * and the view sets /law/<id> itself, a slug visit whose head names no id keeps the address it was given.
+ */
+export function canonicalPathFor(pathname: string): string {
+  if (typeof document === 'undefined' || !/^\/law\/(?!\d+\/?$)[^/]+\/?$/.test(pathname)) return pathname;
+  const href = document.querySelector('link[rel="canonical"]')?.getAttribute('href') ?? '';
+  const named = /^https?:\/\/[^/]+(\/law\/\d+)\/?$/.exec(href);
+  return named ? named[1]! : pathname;
+}
+
 export function updatePageMetadata({ title, description, path, image = SITE_DEFAULT_SOCIAL_IMAGE, type = 'website' }: PageMetaOptions): void {
   if (typeof document === 'undefined') return;
   const canonicalUrl = `${SITE_URL}${path === '/' ? '/' : path.replace(/\/$/, '')}`;

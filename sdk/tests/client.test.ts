@@ -149,6 +149,13 @@ describe('MurphysLawsClient', () => {
     expect(calls[0]!.url).toBe('https://api.test/api/v1/laws/a%2Fb');
   });
 
+  it('getLaw takes a slug as it takes an id', async () => {
+    queue(jsonResponse(200, { id: 2375, slug: 'greys-law', text: 'hi' }));
+    const law = await clientWith().getLaw('greys-law');
+    expect(calls[0]!.url).toBe('https://api.test/api/v1/laws/greys-law');
+    expect(law.slug).toBe('greys-law');
+  });
+
   it('getLaw returns corollaries and the parent law when the API sends them', async () => {
     const corollaries = [{ id: 11, title: 'The Ignition Corollary', text: 'Restart feels slow.', upvotes: 3, downvotes: 1 }];
     queue(jsonResponse(200, { id: 5, text: 'Parent.', corollaries, corollary_of: null }));

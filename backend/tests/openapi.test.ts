@@ -209,13 +209,20 @@ describe('OpenAPI contract', () => {
       $ref: '#/components/schemas/SubmitterList',
     });
 
+    // A law is named by id or slug on every route that takes one, except voting, which stays id-only
+    for (const path of ['/api/v1/laws/{id}', '/api/v1/laws/{id}/related']) {
+      const param = (openApiPaths[path] as unknown as { get: { parameters: Array<{ name: string; schema: unknown }> } }).get.parameters[0]!;
+      expect(param.name).toBe('id');
+      expect(param.schema).toMatchObject({ oneOf: [{ type: 'integer' }, { type: 'string' }] });
+    }
+
     expect(ogImage).toMatchObject({
       operationId: 'getLawOpenGraphImage',
       parameters: [{
         name: 'id',
         in: 'path',
         required: true,
-        schema: { type: 'integer' },
+        schema: { oneOf: [{ type: 'integer', minimum: 1 }, { type: 'string', pattern: '^(?![0-9]+$)[a-z0-9]+(-[a-z0-9]+)*$' }] },
       }],
     });
     expect(ogImage!.responses['200'].content?.['image/png'].schema).toEqual({
