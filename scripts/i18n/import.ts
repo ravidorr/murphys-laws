@@ -53,7 +53,7 @@ const UNCONFIRMED_STATE = 'needs-review-translation';
  * `shared/i18n/front-matter.ts` (plumbing PR #470); import that function instead once the PR is merged.
  */
 export function quoteIfNeeded(value: string): string {
-  return value === '' || /^[\s'"[{>|*&!%@`#-]|[:#]\s|\s$|^(?:true|false|null|yes|no|~)$/i.test(value) || /\n/.test(value)
+  return value === '' || /^[\s'"[{>|*&!%@`#-]|[:#]\s|\s#|:$|\s$|^(?:true|false|null|yes|no|~)$/i.test(value) || /\n/.test(value)
     ? `"${value.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, ' ')}"`
     : value;
 }

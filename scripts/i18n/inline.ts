@@ -294,6 +294,7 @@ export function validateTags(sourceTags: TagTable, target: readonly XmlNode[]): 
           problems.push(`<ept id="${id}"> is not after its <bpt> in the same place`);
         }
       }
+      if (node.tag !== 'g' && node.children.some((child) => 'tag' in child)) problems.push(`<${node.tag} id="${id}"> must not contain other tags`);
       visit(node.children);
     }
   };

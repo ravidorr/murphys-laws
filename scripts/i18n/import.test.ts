@@ -247,6 +247,12 @@ describe('import', () => {
       assert.match(reasonsOf((u) => { u.u0001!.target = '# Hola'; }), /heading, list or quote start/);
     });
 
+    it('refuses a protected placeholder that contains another tag', () => {
+      const { options, file } = setup();
+      const report = run(file((u) => { u.u0002!.target = 'Ver <bpt id="1"><g id="2" ctype="bold">x</g></bpt>la página<ept id="1">](/x)</ept> <g id="2" ctype="bold">más</g>.'; }), options);
+      assert.match(report.refused[0]!.reasons.join('|'), /<bpt id="1"> must not contain other tags/);
+    });
+
     it('refuses empty emphasis and empty link text, and moves spaces out of the emphasis markers', () => {
       const para = (target: string) => (u: Record<string, XliffUnit>): void => { u.u0002!.target = target; };
       assert.match(reasonsOf(para('Ver <bpt id="1">[</bpt>la página<ept id="1">](/x)</ept> y <g id="2" ctype="bold"></g>.')), /<g id="2"> is empty/);
@@ -369,6 +375,9 @@ describe('quoteIfNeeded', () => {
     assert.equal(quoteIfNeeded('Ana: López'), '"Ana: López"');
     assert.equal(quoteIfNeeded('a "quoted" word # not'), '"a \\"quoted\\" word # not"');
     assert.equal(quoteIfNeeded('back\\slash: x'), '"back\\\\slash: x"');
+    assert.equal(quoteIfNeeded('Problème #451'), '"Problème #451"');
+    assert.equal(quoteIfNeeded('Attention:'), '"Attention:"');
+    assert.equal(quoteIfNeeded('C#sharp'), 'C#sharp');
     assert.equal(quoteIfNeeded('no'), '"no"');
     assert.equal(quoteIfNeeded('# hash'), '"# hash"');
     assert.equal(quoteIfNeeded('two\nlines'), '"two lines"');
