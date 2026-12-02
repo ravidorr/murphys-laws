@@ -10,8 +10,6 @@ import { hasConsent, markLoaded } from './consent.ts';
 
 export const CANONICAL_HOSTNAME = 'murphys-laws.com';
 
-/** Novus by Pendo agent key. It is public: it is part of the agent's script address. */
-const NOVUS_API_KEY = '4c5f3702-7569-4efe-8d08-5ccde6a893b7';
 const NOVUS_METHODS = ['initialize', 'identify', 'updateOptions', 'pageLoad', 'track', 'trackAgent', 'clearSession'];
 
 /** localStorage key holding this browser's random visitor id. */
@@ -176,7 +174,11 @@ export function initializeNovusAgent(
  * @returns true when the script was added.
  */
 export function loadNovusAgent(win: Window = window, doc: Document = document): boolean {
-  if (win.location.hostname !== CANONICAL_HOSTNAME) return false;
+  // The agent key comes from the build (VITE_NOVUS_API_KEY, the NOVUS_API_KEY secret in deploy.yml), not from the
+  // source, so a build without it (local, CI, previews) never loads the agent. The key still ends up in the
+  // agent's script address in the page: the secret keeps it out of the repository, it does not hide it from visitors.
+  const apiKey: string | undefined = import.meta.env.VITE_NOVUS_API_KEY;
+  if (!apiKey || win.location.hostname !== CANONICAL_HOSTNAME) return false;
   const pendo = (win.pendo = win.pendo || {}) as Record<string, unknown> & { _q?: unknown[][] };
   if (pendo._q) return false;
   pendo._q = [];
@@ -188,7 +190,7 @@ export function loadNovusAgent(win: Window = window, doc: Document = document): 
   }
   const script = doc.createElement('script');
   script.async = true;
-  script.src = `https://cdn.pendo.io/agent/static/${NOVUS_API_KEY}/pendo.js`;
+  script.src = `https://cdn.pendo.io/agent/static/${apiKey}/pendo.js`;
   doc.head.appendChild(script);
   markLoaded('analytics');
   return true;

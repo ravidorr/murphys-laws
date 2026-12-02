@@ -79,6 +79,11 @@ body.consent-bar-open {
   font-size: var(--text-sm);
 }
 
+.consent-dialog-notice {
+  margin: .5rem 0;
+  font-size: var(--text-sm);
+}
+
 .consent-option {
   display: flex;
   align-items: flex-start;

@@ -230,6 +230,11 @@ describe('consent banner', () => {
       dialog()!.querySelector<HTMLInputElement>('#consent-analytics')!.checked = false;
       dialog()!.querySelector<HTMLInputElement>('#consent-advertising')!.checked = true;
       buttonNamed(dialog()!, 'Save choices').click();
+      // The first click only warns: the reload would lose anything typed and not sent.
+      expect(pageActions.reload).not.toHaveBeenCalled();
+      expect(getConsent()).toEqual({ analytics: true, advertising: true });
+      expect(dialog()!.querySelector('[role="alert"]')?.textContent).toContain('reloads the page');
+      buttonNamed(dialog()!, 'Save choices').click();
       expect(getConsent()).toEqual({ analytics: false, advertising: true });
       expect(pageActions.reload).toHaveBeenCalledOnce();
     });

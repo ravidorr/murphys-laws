@@ -10,7 +10,7 @@
  * It exists only where tracking services can load at all (the production site), so local, preview and test
  * builds are not covered by a bar nothing needs.
  */
-import { getConsent, pageActions, setConsent, type ConsentChoice } from '../utils/consent.ts';
+import { getConsent, pageActions, setConsent, wouldReload, type ConsentChoice } from '../utils/consent.ts';
 import { shouldLoadThirdParty } from '../utils/third-party.ts';
 
 export { pageActions };
@@ -106,7 +106,17 @@ export function openConsentDialog(opener: Element | null = document.activeElemen
 
   const actions = el('div', 'consent-actions');
   const chosen = (): ConsentChoice => ({ analytics: analytics.input.checked, advertising: advertising.input.checked });
+  // Turning off a group that is already running reloads the page, which loses anything typed and not sent
+  // (a law on the Submit page, say), so the first click says so and the second one goes ahead.
+  const notice = el('p', 'consent-dialog-notice');
+  notice.setAttribute('role', 'alert');
+  let warned = false;
   const finish = (choice: ConsentChoice) => {
+    if (wouldReload(choice) && !warned) {
+      warned = true;
+      notice.textContent = 'Turning this off reloads the page, and anything you have typed and not sent is lost. Choose again to continue.';
+      return;
+    }
     save(choice);
     closeDialog(dialog);
     if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
@@ -117,7 +127,7 @@ export function openConsentDialog(opener: Element | null = document.activeElemen
     button('Reject all', 'btn consent-button', () => finish({ analytics: false, advertising: false })),
   );
 
-  form.append(title, intro, analytics.row, advertising.row, actions);
+  form.append(title, intro, analytics.row, advertising.row, notice, actions);
   dialog.append(form);
 
   // Escape, and a click on the dialog itself (its backdrop and padding), close it without changing anything.
