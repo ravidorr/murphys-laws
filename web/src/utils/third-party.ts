@@ -124,8 +124,11 @@ function triggerThirdPartyLoads(): void {
   window.dataLayer = window.dataLayer || [];
 
   if (!window.gtag) {
-    window.gtag = function gtag(...args: unknown[]) {
-      window.dataLayer?.push(args);
+    // Google's command processor reads gtag commands from `arguments` objects, not arrays: with a rest-parameter
+    // array it would download and then ignore every command (see the installation snippet in Google's docs).
+    window.gtag = function gtag() {
+      // eslint-disable-next-line prefer-rest-params
+      window.dataLayer?.push(arguments);
     };
   }
 

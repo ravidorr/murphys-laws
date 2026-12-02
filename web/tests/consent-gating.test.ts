@@ -70,6 +70,19 @@ describe('Google Analytics waits for consent', () => {
     expect(consent.wasLoaded('analytics')).toBe(true);
   });
 
+  it('queues gtag commands as Arguments objects, the form Google processes', async () => {
+    const { initAnalyticsBootstrap, ANALYTICS_CEILING_MS } = await import('../src/utils/third-party.ts');
+    const consent = await import('../src/utils/consent.ts');
+    consent.setConsent({ analytics: true, advertising: false });
+    initAnalyticsBootstrap();
+    vi.advanceTimersByTime(ANALYTICS_CEILING_MS + 1000);
+    window.gtag!('event', 'search', { q: 1 });
+
+    const last = window.dataLayer![window.dataLayer!.length - 1];
+    expect(Object.prototype.toString.call(last)).toBe('[object Arguments]');
+    expect(Array.from(last as ArrayLike<unknown>)).toEqual(['event', 'search', { q: 1 }]);
+  });
+
   it('does not send an event raised before consent once the visitor accepts', async () => {
     const { count } = await import('../src/utils/metrics.ts');
     count('search.submitted', 1);
