@@ -71,7 +71,10 @@ describe('import', () => {
   it('copies source_hash from the XLIFF, not from the current English, and reports drift', () => {
     const { options, file } = setup();
     writeFileSync(path.join(options.contentDir, 'hello.md'), `${ENGLISH}\nA new paragraph.\n`);
-    const report = run(file(), options);
+    const refused = run(file(), options);
+    assert.deepEqual(refused.written, []);
+    assert.match(refused.refused[0]!.reasons[0]!, /nothing was written \(use --allow-stale/);
+    const report = run(file(), { ...options, allowStale: true });
     assert.equal(report.written.length, 1);
     assert.match(readFileSync(report.written[0]!, 'utf8'), new RegExp(`source_hash: ${hashSourceText(ENGLISH)}`));
     assert.deepEqual(report.stale.map((s) => s.file), ['hello.md']);
@@ -141,7 +144,7 @@ describe('import', () => {
         f.skeleton = JSON.stringify([{ u: 'u0001', k: 'paragraph' }]);
         f.units = f.units.filter((u) => ['meta.title', 'meta.description', 'u0001'].includes(u.id));
       }),
-      options,
+      { ...options, allowStale: true },
     );
     assert.ok(readFileSync(report.written[0]!, 'utf8').endsWith('\n\nlinea uno\nlinea dos'));
   });
@@ -249,7 +252,7 @@ describe('import', () => {
       assert.match(reasonsOf(para('Ver <bpt id="1">[</bpt>la página<ept id="1">](/x)</ept> y <g id="2" ctype="bold"></g>.')), /<g id="2"> is empty/);
       assert.match(reasonsOf(para('Ver <bpt id="1">[</bpt>la página<ept id="1">](/x)</ept> y <g id="2" ctype="bold"> </g>.')), /<g id="2"> is empty/);
       assert.match(reasonsOf(para('Ver <bpt id="1">[</bpt><ept id="1">](/x)</ept> <g id="2" ctype="bold">más</g>.')), /link text of id="1" is empty/);
-      assert.match(reasonsOf(para('Ver <g id="2" ctype="bold">más</g> <bpt id="1">[</bpt>x')), /link text of id="1" is empty|missing/);
+      assert.match(reasonsOf(para('Ver <g id="2" ctype="bold">más</g> <bpt id="1">[</bpt>x')), /missing tag id="1"|missing closing tag of id="1"/);
       const { options, file } = setup();
       const report = run(file((u) => { u.u0002!.target = 'Ver <bpt id="1">[</bpt>la página<ept id="1">](/x)</ept> <g id="2" ctype="bold"> más </g>.'; }), options);
       assert.match(readFileSync(report.written[0]!, 'utf8'), /\[la página\]\(\/x\)  \*\*más\*\* \./);
@@ -291,6 +294,25 @@ describe('import', () => {
       assert.match(staleEmpty((u) => { u.u0002!.source = u.u0002!.source.replace('[</bpt>', '</bpt>'); }), /placeholder in the <source> is empty/);
     });
 
+    it('refuses bare web addresses a translator adds, and a page that appears twice', () => {
+      assert.match(reasonsOf((u) => { u.u0001!.target = 'Hola https://spam.example'; }), /adds a web address/);
+      assert.match(reasonsOf((u) => { u.u0001!.target = 'Hola www.spam.example'; }), /adds a web address/);
+      const { options, file } = setup();
+      const doc = file();
+      const twice = run({ ...doc, files: [doc.files[0]!, doc.files[0]!] }, options);
+      assert.equal(twice.written.length, 1);
+      assert.match(twice.refused[0]!.reasons[0]!, /appears more than once in the document/);
+    });
+
+    it('writes nothing for a stale page with hostile markup unless --allow-stale', () => {
+      const { options, file } = setup();
+      writeFileSync(path.join(options.contentDir, 'hello.md'), `${ENGLISH}New.\n`);
+      const doc = file((_u, f) => { f.skeleton = JSON.stringify(['<script>alert(1)</script>\n\n', { u: 'u0001', k: 'heading' }]); f.units = f.units.filter((u) => ['meta.title', 'meta.description', 'u0001'].includes(u.id)); });
+      const report = run(doc, options);
+      assert.deepEqual(report.written, []);
+      assert.equal(report.stale.length, 1);
+    });
+
     it('refuses units that are not part of the page, duplicates and a malformed skeleton', () => {
       assert.match(reasonsOf((_u, f) => { f.units.push({ id: 'u9999', source: 'x', target: 'y', state: 'translated', notes: [] }); }), /u9999: not part of this page/);
       assert.match(reasonsOf((_u, f) => { f.units.push({ ...f.units[2]! }); }), /u0001: appears more than once/);
@@ -322,12 +344,16 @@ describe('import', () => {
       const { options } = setup();
       const unit = (id: string): XliffUnit => ({ id, source: 'A', target: 'B', state: 'translated', notes: [] });
       const doc = (units: XliffUnit[]): XliffDocument => ({ sourceLanguage: 'en', targetLanguage: 'es', files: [{ original: 'chrome.json', datatype: 'x-json', props: [], skeleton: null, notes: [], units }] });
-      const keys = { ...options, chromeKeys: ['a', 'b'] };
+      const keys = { ...options, chromeEnglish: { a: 'A', b: 'A' } };
       assert.deepEqual(run(doc([unit('chrome.a'), unit('chrome.b')]), keys).refused, []);
       const reasons = (units: XliffUnit[]): string => run(doc(units), keys).refused.flatMap((r) => r.reasons).join('|');
       assert.match(reasons([unit('chrome.a')]), /chrome\.b: missing from the file/);
       assert.match(reasons([unit('chrome.a'), unit('chrome.b'), unit('chrome.c')]), /chrome\.c: not an English chrome string/);
       assert.match(reasons([unit('chrome.a'), unit('chrome.a'), unit('chrome.b')]), /chrome\.a: appears more than once/);
+      const changed = { ...unit('chrome.b'), source: 'Hi <ph id="1" ctype="x-placeholder">&lt;img onerror=x&gt;</ph>', target: 'Hola <ph id="1"/>' };
+      assert.match(reasons([unit('chrome.a'), changed]), /chrome\.b: the <source> differs/);
+      const noChrome = run(setup().file(), keys);
+      assert.match(noChrome.refused[0]!.reasons[0]!, /chrome strings are missing/);
     });
   });
 });

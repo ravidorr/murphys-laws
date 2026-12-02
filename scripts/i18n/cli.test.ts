@@ -37,7 +37,7 @@ function harness(env: Record<string, string | undefined> = {}, client?: LlmClien
 describe('cli', () => {
   it('prints usage for no command, help and unknown commands', async () => {
     const h = harness();
-    assert.equal(await run([], h.io), 0);
+    assert.equal(await run([], h.io), 1);
     assert.equal(await run(['help'], h.io), 0);
     assert.equal(await run(['bogus'], h.io), 1);
     assert.match(h.err[0]!, /Usage: i18n/);
@@ -54,6 +54,18 @@ describe('cli', () => {
     assert.equal(await run(['export', '--locale', 'es', '--out', path.join(h.batchDir, 'again')], h.io), 0);
     assert.match(h.out.join('\n'), /Including the chrome strings/);
     assert.match(readFileSync(path.join(h.batchDir, 'again', 'es.xlf'), 'utf8'), /chrome\.a/);
+    await assert.rejects(run(['export', '--locale', 'es,xx'], h.io), /Unknown locale/);
+    assert.ok(!existsSync(path.join(h.batchDir, 'xx.xlf')));
+    // the chrome file exists now, so an import is checked against it
+    const returned = path.join(h.batchDir, 'again', 'es.xlf');
+    const doc = parseXliff(readFileSync(returned, 'utf8'));
+    for (const f of doc.files) for (const u of f.units) { u.target = u.source; u.state = 'translated'; }
+    writeFileSync(returned, buildXliff(doc));
+    const out = tmp();
+    writeFileSync(path.join(out, 'chrome.en.json'), '{"a":"A"}');
+    h.io.paths = { ...h.io.paths, i18nDir: out };
+    assert.equal(await run(['import', returned], h.io), 0);
+    assert.equal(readFileSync(path.join(out, 'es', 'chrome.json'), 'utf8'), '{\n  "a": "A"\n}\n');
   });
 
   it('exports all eight locales by default', async () => {
@@ -118,10 +130,12 @@ describe('cli', () => {
     for (const f of doc.files) for (const u of f.units) { u.target = u.source; u.state = 'translated'; }
     writeFileSync(file, buildXliff(doc));
     const stale = harness();
-    const out3 = tmp();
-    writeFileSync(path.join(out3, 'chrome.en.json'), '{}');
-    stale.io.paths = { ...h.io.paths, i18nDir: out3, contentDir: tmp() };
+    stale.io.paths = { ...h.io.paths, i18nDir: tmp(), contentDir: tmp() };
+    assert.equal(await run(['import', file], stale.io), 1);
+    assert.match(stale.err.join('\n'), /ERROR English about\.md no longer exists/);
+    assert.match(stale.err.join('\n'), /nothing was written/);
     assert.equal(await run(['import', file, '--allow-stale'], stale.io), 0);
+    assert.match(stale.out.join('\n'), /No chrome\.en\.json/);
     assert.match(stale.err.join('\n'), /WARNING English about\.md no longer exists/);
   });
 

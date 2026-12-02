@@ -24,7 +24,10 @@ export function loadGlossary(file: string): Glossary {
   if (!isRecord(raw) || !Array.isArray(raw.do_not_translate) || !Array.isArray(raw.terms)) {
     throw new Error(`${file}: expected "do_not_translate" and "terms" lists`);
   }
-  const doNotTranslate = raw.do_not_translate.map(String);
+  if (!raw.do_not_translate.every((name: unknown) => typeof name === 'string' && name.trim() !== '')) {
+    throw new Error(`${file}: every do_not_translate entry must be a non-empty string`);
+  }
+  const doNotTranslate = raw.do_not_translate as string[];
   const terms = raw.terms.map((entry: unknown): GlossaryTerm => {
     if (!isRecord(entry) || typeof entry.id !== 'string' || typeof entry.en !== 'string' || !isRecord(entry.translations)) {
       throw new Error(`${file}: every term needs "id", "en" and "translations"`);
@@ -35,10 +38,16 @@ export function loadGlossary(file: string): Glossary {
       if (!isRecord(item) || (item.status !== 'confirmed' && item.status !== 'needs-confirmation')) {
         throw new Error(`${file}: term "${entry.id}" has no valid status for locale "${code}"`);
       }
+      if (item.status === 'confirmed' && (typeof item.text !== 'string' || item.text.trim() === '')) {
+        throw new Error(`${file}: term "${entry.id}" is confirmed for "${code}" but has no text`);
+      }
       translations[code] = typeof item.text === 'string' ? { text: item.text, status: item.status } : { status: item.status };
     }
     return { id: entry.id, en: entry.en, context: typeof entry.context === 'string' ? entry.context : '', translations };
   });
+  const ids = terms.map((term) => term.id);
+  const duplicate = ids.find((id, at) => ids.indexOf(id) !== at);
+  if (duplicate) throw new Error(`${file}: term id "${duplicate}" appears more than once`);
   return { doNotTranslate, terms };
 }
 

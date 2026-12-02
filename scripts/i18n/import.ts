@@ -1,23 +1,26 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { writeFileAtomic } from './fs.ts';
 import { hashSourceText } from './hash.ts';
 import { syntaxProblems, tagsFromXml, targetToMarkdown, validateTags, type XmlNode } from './inline.ts';
 import { BATCH_LOCALES } from './locales.ts';
-import { CHROME_FILE } from './export.ts';
-import { parsePage, renderPage, type SkeletonItem } from './segments.ts';
+import { CHROME_FILE, chromeFile } from './export.ts';
+import { parsePage, renderPage, SEGMENT_KINDS, type SkeletonItem } from './segments.ts';
 import { parseFragment } from './xml.ts';
 import { fileMeta, parseXliff, type XliffFile, type XliffUnit } from './xliff.ts';
 
 export interface ImportOptions {
-  /** Where `<code>/<slug>.md` files are written (`shared/content-i18n`). */
+  /** Where `<code>/<source_file>` pages and `<code>/chrome.json` are written (`shared/content-i18n`). */
   outDir: string;
   /** The English pages, to find out whether they changed since the export. */
   contentDir: string;
   translatedBy: string;
   reviewedBy: string;
   reviewedOn: string;
-  /** The English chrome keys, to check a returned chrome file is complete (omit to skip the check). */
-  chromeKeys?: readonly string[];
+  /** The English chrome strings: a returned chrome file must have exactly these keys and sources (omit to skip the check). */
+  chromeEnglish?: Record<string, string>;
+  /** Write pages whose English changed since the export (otherwise they are refused and nothing is written). */
+  allowStale?: boolean;
 }
 
 export interface Refusal {
@@ -42,7 +45,7 @@ export interface ImportReport {
 
 const REFUSED_STATES = new Set(['needs-translation', 'new', 'needs-adaptation', 'needs-l10n', 'needs-review-adaptation', 'needs-review-l10n']);
 const SOURCE_FILE = /^[A-Za-z0-9][\w-]*\.md$/;
-const KINDS = new Set(['heading', 'paragraph', 'list-item', 'quote', 'table-cell']);
+const KINDS = new Set<string>(SEGMENT_KINDS);
 const UNCONFIRMED_STATE = 'needs-review-translation';
 
 /**
@@ -78,7 +81,7 @@ function translate(
   if (REFUSED_STATES.has(unit.state)) return { ok: false, reasons: [`${id}: state is ${unit.state}`] };
   if (unit.target.trim() === '') return { ok: false, reasons: [`${id}: empty target`] };
   if (expectedSource !== undefined && canonical(parseFragment(unit.source)) !== canonical(parseFragment(expectedSource))) {
-    return { ok: false, reasons: [`${id}: the <source> differs from the English page that was exported`] };
+    return { ok: false, reasons: [`${id}: the <source> differs from the English page that was exported (or a link or spacing in that page changed since)`] };
   }
   const source = parseFragment(unit.source);
   const tags = tagsFromXml(source);
@@ -176,15 +179,18 @@ function importPage(file: XliffFile, localeCode: string, options: ImportOptions,
   }
 
   const body = renderPage(skeleton, markdown).replace(/^\n+/, '');
-  if (english === null) {
-    report.stale.push({ file: sourceFile, reason: 'no longer exists in shared/content' });
-  } else if (hashSourceText(english) !== sourceHash) {
-    report.stale.push({ file: sourceFile, reason: 'changed since the export (its hash differs from the one in the XLIFF)' });
+  const staleReason = english === null ? 'no longer exists in shared/content' : fresh ? '' : 'changed since the export (its hash differs from the one in the XLIFF)';
+  if (staleReason) {
+    report.stale.push({ file: sourceFile, reason: staleReason });
+    if (!options.allowStale) {
+      report.refused.push({ file: file.original, reasons: [`the English page ${staleReason}; nothing was written (use --allow-stale to import it anyway and review it)`] });
+      return;
+    }
   }
 
   const target = path.join(options.outDir, localeCode, sourceFile);
   mkdirSync(path.dirname(target), { recursive: true });
-  writeFileSync(
+  writeFileAtomic(
     target,
     `${frontMatter([
       ['locale', localeCode],
@@ -207,13 +213,14 @@ function importChrome(file: XliffFile, localeCode: string, options: ImportOption
   const strings: Record<string, string> = {};
   const ids = file.units.map((unit) => unit.id);
   for (const id of ids.filter((id, at) => ids.indexOf(id) !== at)) reasons.push(`${id}: appears more than once`);
-  if (options.chromeKeys) {
-    const wanted = new Set(options.chromeKeys.map((key) => `chrome.${key}`));
+  const english = options.chromeEnglish ? new Map(chromeFile(options.chromeEnglish).units.map((unit) => [unit.id, unit.source])) : null;
+  if (english) {
+    const wanted = new Set(english.keys());
     for (const id of wanted) if (!ids.includes(id)) reasons.push(`${id}: missing from the file`);
     for (const id of ids) if (!wanted.has(id)) reasons.push(`${id}: not an English chrome string`);
   }
   for (const unit of file.units) {
-    const result = translate(unit, unit.id, 'chrome');
+    const result = translate(unit, unit.id, 'chrome', english?.get(unit.id));
     if (!result.ok) reasons.push(...result.reasons);
     else {
       strings[unit.id.replace(/^chrome\./, '')] = result.value.text;
@@ -226,7 +233,7 @@ function importChrome(file: XliffFile, localeCode: string, options: ImportOption
   }
   const target = path.join(options.outDir, localeCode, CHROME_FILE);
   mkdirSync(path.dirname(target), { recursive: true });
-  writeFileSync(target, `${JSON.stringify(strings, null, 2)}\n`);
+  writeFileAtomic(target, `${JSON.stringify(strings, null, 2)}\n`);
   report.written.push(target);
 }
 
@@ -236,9 +243,18 @@ export function importXliff(xml: string, options: ImportOptions): ImportReport {
   const locale = BATCH_LOCALES.find((entry) => entry.xliffLanguage.toLowerCase() === doc.targetLanguage.toLowerCase());
   if (!locale) throw new Error(`Unknown target-language "${doc.targetLanguage}"`);
   const report: ImportReport = { locale: locale.code, written: [], refused: [], stale: [], unconfirmed: 0 };
+  const seen = new Set<string>();
   for (const file of doc.files) {
+    if (seen.has(file.original)) {
+      report.refused.push({ file: file.original, reasons: ['the file appears more than once in the document'] });
+      continue;
+    }
+    seen.add(file.original);
     if (file.original === CHROME_FILE) importChrome(file, locale.code, options, report);
     else importPage(file, locale.code, options, report);
+  }
+  if (options.chromeEnglish && !seen.has(CHROME_FILE)) {
+    report.refused.push({ file: CHROME_FILE, reasons: ['the chrome strings are missing from the returned document'] });
   }
   return report;
 }

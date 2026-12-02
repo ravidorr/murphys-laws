@@ -7,7 +7,8 @@ import { hasTranslatableText, parseInline, renderInline, toXliffInline, type Tag
  */
 export type SkeletonItem = string | { u: string; k: SegmentKind; cp?: string };
 
-export type SegmentKind = 'heading' | 'paragraph' | 'list-item' | 'quote' | 'table-cell';
+export const SEGMENT_KINDS = ['heading', 'paragraph', 'list-item', 'quote', 'table-cell'] as const;
+export type SegmentKind = (typeof SEGMENT_KINDS)[number];
 
 export interface Segment {
   id: string;

@@ -60,7 +60,11 @@ describe('glossary', () => {
   it('rejects malformed glossaries', () => {
     assert.throws(() => loadGlossary(write('- nope')), /expected "do_not_translate" and "terms"/);
     assert.throws(() => loadGlossary(write('do_not_translate: []\nterms: [1]')), /every term needs/);
-    assert.throws(() => loadGlossary(write('do_not_translate: []\nterms:\n  - { id: a, en: A, translations: { zh: { status: confirmed } } }')), /no valid status for locale "es"/);
+    assert.throws(() => loadGlossary(write('do_not_translate: []\nterms:\n  - { id: a, en: A, translations: { zh: { status: needs-confirmation } } }')), /no valid status for locale "es"/);
+    assert.throws(() => loadGlossary(write(translationsYaml({ status: 'confirmed', text: null }))), /confirmed for "zh" but has no text/);
+    assert.throws(() => loadGlossary(write(translationsYaml({ doNotTranslate: '[X, ~]' }))), /do_not_translate entry must be a non-empty string/);
+    const twice = translationsYaml({});
+    assert.throws(() => loadGlossary(write(`${twice}${twice.split('terms:\n')[1]}`)), /term id "a" appears more than once/);
     assert.throws(() => loadGlossary(write(translationsYaml({ status: 'maybe' }))), /no valid status/);
   });
 
@@ -69,8 +73,9 @@ describe('glossary', () => {
   });
 });
 
-function translationsYaml(options: { context?: string | null; status?: string }): string {
-  const locales = BATCH_LOCALES.map((l) => `      ${l.code}: { status: ${options.status ?? 'confirmed'} }`).join('\n');
+function translationsYaml(options: { context?: string | null; status?: string; text?: null; doNotTranslate?: string }): string {
+  const text = options.text === null ? '' : 'text: t, ';
+  const locales = BATCH_LOCALES.map((l) => `      ${l.code}: { ${text}status: ${options.status ?? 'confirmed'} }`).join('\n');
   const context = options.context === null ? '' : `    context: ${JSON.stringify(options.context ?? 'c')}\n`;
-  return `do_not_translate: [X]\nterms:\n  - id: a\n    en: A\n${context}    translations:\n${locales}\n`;
+  return `do_not_translate: ${options.doNotTranslate ?? '[X]'}\nterms:\n  - id: a\n    en: A\n${context}    translations:\n${locales}\n`;
 }

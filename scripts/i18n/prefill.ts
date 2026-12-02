@@ -1,4 +1,4 @@
-import { tagsFromXml, validateTags } from './inline.ts';
+import { syntaxProblems, tagsFromXml, validateTags } from './inline.ts';
 import { glossaryPrompt, type Glossary } from './glossary.ts';
 import { BATCH_LOCALES } from './locales.ts';
 import { parseFragment } from './xml.ts';
@@ -96,6 +96,7 @@ export async function prefillXliff(xml: string, options: PrefillOptions): Promis
     try {
       answer = extractJson(await options.client.complete({ system, prompt }));
     } catch (error) {
+      if (error instanceof ApiError && error.status >= 400 && error.status < 500 && error.status !== 429) throw error;
       for (const { key } of batch) report.failed.push(`${key}: ${(error as Error).message}`);
       options.log?.(`batch ${index + 1}/${batches.length} failed: ${(error as Error).message}`);
       continue;
@@ -108,7 +109,9 @@ export async function prefillXliff(xml: string, options: PrefillOptions): Promis
       }
       let problems: string[];
       try {
-        problems = validateTags(tagsFromXml(parseFragment(unit.source)), parseFragment(target));
+        const source = parseFragment(unit.source);
+        const parsed = parseFragment(target);
+        problems = [...validateTags(tagsFromXml(source), parsed), ...syntaxProblems(source, parsed)];
       } catch (error) {
         problems = [(error as Error).message];
       }
@@ -125,6 +128,13 @@ export async function prefillXliff(xml: string, options: PrefillOptions): Promis
     options.log?.(`batch ${index + 1}/${batches.length} done`);
   }
   return report;
+}
+
+/** A refused API request; a 4xx other than 429 will not succeed on the next batch, so the run stops. */
+export class ApiError extends Error {
+  constructor(readonly status: number, message: string) {
+    super(message);
+  }
 }
 
 export interface AnthropicClientOptions {
@@ -156,7 +166,7 @@ export function createAnthropicClient(options: AnthropicClientOptions): LlmClien
         }
         if (!response.ok) {
           const detail = (await response.text()).split(options.apiKey).join('[redacted]').slice(0, 300);
-          throw new Error(`Anthropic API request failed with status ${response.status}${detail ? `: ${detail}` : ''}`);
+          throw new ApiError(response.status, `Anthropic API request failed with status ${response.status}${detail ? `: ${detail}` : ''}`);
         }
         const body = (await response.json()) as { content?: { type: string; text?: string }[]; stop_reason?: string };
         if (body.stop_reason === 'max_tokens') throw new Error('The answer was cut off (max_tokens); use a smaller --batch-size');

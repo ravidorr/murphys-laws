@@ -1,4 +1,5 @@
-import { mkdirSync, readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, existsSync } from 'node:fs';
+import { writeFileAtomic } from './fs.ts';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { hashSourceText } from './hash.ts';
@@ -114,11 +115,12 @@ export function buildLocaleDocument(localeCode: string, pages: readonly SourcePa
 
 /** Writes `<code>.xlf` for each locale to `outDir`; returns the paths written. */
 export function exportXliff(input: ExportInput, outDir: string, localeCodes: readonly string[] = BATCH_LOCALES.map((l) => l.code)): string[] {
+  for (const code of localeCodes) findLocale(code);
   const pages = loadSourcePages(input.contentDir);
   mkdirSync(outDir, { recursive: true });
   return localeCodes.map((code) => {
     const target = path.join(outDir, `${code}.xlf`);
-    writeFileSync(target, buildXliff(buildLocaleDocument(code, pages, input.chrome)));
+    writeFileAtomic(target, buildXliff(buildLocaleDocument(code, pages, input.chrome)));
     return target;
   });
 }

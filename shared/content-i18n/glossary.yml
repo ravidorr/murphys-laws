@@ -4,6 +4,8 @@
 # status: confirmed = use exactly this rendering. needs-confirmation = a proposal, or a gap, that the translation
 # service or reviewer must settle (a term without text has no proposal yet).
 #
+# Every term must list all eight locales (an entry with only a status is fine).
+#
 # do_not_translate: keep exactly as written. In a language that does not use the Latin script, a person's name
 # takes its standard transliteration; everything else stays in Latin letters.
 version: 1

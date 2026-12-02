@@ -309,11 +309,12 @@ export function validateTags(sourceTags: TagTable, target: readonly XmlNode[]): 
 }
 
 const RISK_CHARS = ['<', '>', '[', ']', '*', '`'];
+const URL_START = /https?:\/\/|www\./gi;
 const LINE_START = /^[ \t]*(?:#{1,6}[ \t]|[-+*>][ \t]?|\d+[.)][ \t])/gm;
 
 /** How often each markdown-significant character, and each line-start construct, occurs in a text. */
 function riskCounts(text: string): number[] {
-  return [...RISK_CHARS.map((char) => text.split(char).length - 1), (text.match(LINE_START) ?? []).length];
+  return [...RISK_CHARS.map((char) => text.split(char).length - 1), (text.match(LINE_START) ?? []).length, (text.match(URL_START) ?? []).length];
 }
 
 /**
@@ -326,7 +327,10 @@ export function syntaxProblems(source: readonly XmlNode[], target: readonly XmlN
   const have = riskCounts(translatableText(source));
   const got = riskCounts(translatableText(target));
   got.forEach((count, index) => {
-    if (count > have[index]!) problems.push(index < RISK_CHARS.length ? `the text adds a "${RISK_CHARS[index]}" that the source does not have` : 'the text adds a heading, list or quote start that the source does not have');
+    if (count <= have[index]!) return;
+    if (index < RISK_CHARS.length) problems.push(`the text adds a "${RISK_CHARS[index]}" that the source does not have`);
+    else if (index === RISK_CHARS.length) problems.push('the text adds a heading, list or quote start that the source does not have');
+    else problems.push('the text adds a web address that the source does not have');
   });
   const visit = (nodes: readonly XmlNode[]): void => {
     nodes.forEach((node, at) => {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { loadGlossary, type Glossary } from './glossary.ts';
-import { createAnthropicClient, DRAFT_STATE, PREFILL_MODEL, prefillXliff, type LlmClient } from './prefill.ts';
+import { ApiError, createAnthropicClient, DRAFT_STATE, PREFILL_MODEL, prefillXliff, type LlmClient } from './prefill.ts';
 import { buildXliff, parseXliff, type XliffDocument } from './xliff.ts';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -132,6 +132,21 @@ describe('prefill', () => {
     const array = await prefillXliff(buildXliff(doc()), { glossary, client: mock(() => '[1]') });
     assert.match(array.failed.join('|'), /did not answer with a JSON object/);
     await assert.rejects(prefillXliff(buildXliff(doc()), { glossary, client: mock(() => good), batchSize: 0 }), /batch size/);
+  });
+
+  it('stops at once when the API refuses the request for good, but carries on after a server error', async () => {
+    let calls = 0;
+    const rejected: LlmClient = { async complete() { calls += 1; throw new ApiError(401, 'invalid x-api-key'); } };
+    await assert.rejects(prefillXliff(buildXliff(doc()), { glossary, client: rejected, batchSize: 1 }), /invalid x-api-key/);
+    assert.equal(calls, 1);
+    const busy: LlmClient = { async complete() { calls += 1; throw new ApiError(429, 'slow down'); } };
+    const report = await prefillXliff(buildXliff(doc()), { glossary, client: busy, batchSize: 1 });
+    assert.equal(report.failed.length, 2);
+  });
+
+  it('leaves a draft empty when it adds markup the source does not have', async () => {
+    const report = await prefillXliff(buildXliff(doc()), { glossary, client: mock(() => ({ 'a.md#u0001': 'Hola <g id="1">x</g>', 'a.md#u0002': 'ok &lt;img src=x&gt;' })) });
+    assert.match(report.failed.join('|'), /adds a "<"/);
   });
 
   it('makes no request in a dry run', async () => {
