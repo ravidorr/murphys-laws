@@ -264,6 +264,24 @@ describe('import', () => {
       assert.match(reasonsOf((_u, f) => { f.skeleton = JSON.stringify(['<script>', ...(JSON.parse(f.skeleton!) as unknown[])]); }), /skeleton differs/);
     });
 
+    it('does not let protected placeholder text excuse added HTML, and ignores attribute order in a source', () => {
+      const code = 'Use <ph id="1" ctype="x-code">`<b>x</b>`</ph> now';
+      const injected = (u: Record<string, XliffUnit>): void => {
+        u.u0001!.source = code;
+        u.u0001!.target = 'Usa <ph id="1"/> &lt;img src=x onerror=alert(1)&gt;';
+      };
+      const { options, file } = setup();
+      const doc = file(injected);
+      const f = doc.files[0]!;
+      f.skeleton = JSON.stringify([{ u: 'u0001', k: 'heading' }]);
+      f.units = f.units.filter((u) => ['meta.title', 'meta.description', 'u0001'].includes(u.id));
+      f.props = f.props.map(([key, value]) => (key === 'source_hash' ? [key, 'older-hash'] : [key, value]));
+      assert.match(run(doc, options).refused[0]!.reasons.join('|'), /adds a "<"/);
+      const reordered = setup();
+      const ok = run(reordered.file((u) => { u.u0002!.source = u.u0002!.source.replace('<bpt id="1" ctype="link">', '<bpt ctype="link" id="1">'); }), reordered.options);
+      assert.deepEqual(ok.refused, []);
+    });
+
     it('refuses an empty placeholder in the source when the English page changed', () => {
       const staleEmpty = (patch: (u: Record<string, XliffUnit>) => void): string =>
         reasonsOf((u, f) => {

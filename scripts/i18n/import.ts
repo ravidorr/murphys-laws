@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { hashSourceText } from './hash.ts';
-import { syntaxProblems, tagsFromXml, targetToMarkdown, validateTags } from './inline.ts';
+import { syntaxProblems, tagsFromXml, targetToMarkdown, validateTags, type XmlNode } from './inline.ts';
 import { BATCH_LOCALES } from './locales.ts';
 import { CHROME_FILE } from './export.ts';
 import { parsePage, renderPage, type SkeletonItem } from './segments.ts';
@@ -60,6 +60,13 @@ interface Translated {
   kind: string;
 }
 
+/** A form of parsed XML that ignores attribute order, so a tool may reorder attributes of a source tag. */
+function canonical(nodes: readonly XmlNode[]): string {
+  return JSON.stringify(
+    nodes.map((node) => ('text' in node ? node.text : [node.tag, Object.entries(node.attrs).sort(([a], [b]) => a.localeCompare(b)), canonical(node.children)])),
+  );
+}
+
 /** Validates and renders one unit's target. Returns the markdown, or the reasons it was refused. */
 function translate(
   unit: XliffUnit | undefined,
@@ -70,7 +77,7 @@ function translate(
   if (!unit) return { ok: false, reasons: [`${id}: missing from the file`] };
   if (REFUSED_STATES.has(unit.state)) return { ok: false, reasons: [`${id}: state is ${unit.state}`] };
   if (unit.target.trim() === '') return { ok: false, reasons: [`${id}: empty target`] };
-  if (expectedSource !== undefined && unit.source !== expectedSource) {
+  if (expectedSource !== undefined && canonical(parseFragment(unit.source)) !== canonical(parseFragment(expectedSource))) {
     return { ok: false, reasons: [`${id}: the <source> differs from the English page that was exported`] };
   }
   const source = parseFragment(unit.source);

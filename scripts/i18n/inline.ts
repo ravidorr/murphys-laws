@@ -323,15 +323,15 @@ function riskCounts(text: string): number[] {
  */
 export function syntaxProblems(source: readonly XmlNode[], target: readonly XmlNode[]): string[] {
   const problems: string[] = [];
-  const have = riskCounts(textOf(source));
-  const got = riskCounts(textOf(target));
+  const have = riskCounts(translatableText(source));
+  const got = riskCounts(translatableText(target));
   got.forEach((count, index) => {
     if (count > have[index]!) problems.push(index < RISK_CHARS.length ? `the text adds a "${RISK_CHARS[index]}" that the source does not have` : 'the text adds a heading, list or quote start that the source does not have');
   });
   const visit = (nodes: readonly XmlNode[]): void => {
     nodes.forEach((node, at) => {
       if (!('tag' in node)) return;
-      if (node.tag === 'g' && textOf(node.children).trim() === '' && !node.children.some((child) => 'tag' in child)) {
+      if (node.tag === 'g' && translatableText(node.children).trim() === '' && !node.children.some((child) => 'tag' in child)) {
         problems.push(`<g id="${node.attrs.id}"> is empty`);
       }
       if (node.tag === 'bpt') {
@@ -365,7 +365,11 @@ export function targetToMarkdown(sourceTags: TagTable, target: readonly XmlNode[
 
 const MARKER_BY_CTYPE = new Map(Object.entries(G_CTYPES).map(([kind, ctype]) => [ctype, G_MARKERS[kind as GKind]]));
 
-export const textOf = (nodes: readonly XmlNode[]): string => nodes.map((node) => ('text' in node ? node.text : textOf(node.children))).join('');
+/** The words a translator can write: text nodes, also inside `<g>`, but never the contents of protected placeholders. */
+export const translatableText = (nodes: readonly XmlNode[]): string =>
+  nodes.map((node) => ('text' in node ? node.text : node.tag === 'g' ? translatableText(node.children) : '')).join('');
+
+const textOf = (nodes: readonly XmlNode[]): string => nodes.map((node) => ('text' in node ? node.text : textOf(node.children))).join('');
 
 /** The tag table of a parsed `<source>`. */
 export function tagsFromXml(source: readonly XmlNode[]): TagTable {
