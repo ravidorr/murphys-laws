@@ -43,7 +43,7 @@ export function loadGlossary(file: string): Glossary {
       }
       translations[code] = typeof item.text === 'string' ? { text: item.text, status: item.status } : { status: item.status };
     }
-    return { id: entry.id, en: entry.en, context: typeof entry.context === 'string' ? entry.context : '', translations };
+    return { id: entry.id, en: entry.en, context: String(entry.context ?? ''), translations };
   });
   const ids = terms.map((term) => term.id);
   const duplicate = ids.find((id, at) => ids.indexOf(id) !== at);

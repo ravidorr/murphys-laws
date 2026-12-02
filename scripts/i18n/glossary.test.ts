@@ -22,13 +22,17 @@ function write(content: string): string {
 describe('glossary', () => {
   const glossary = loadGlossary(real);
 
-  it('has the issue-451 renderings and marks the rest needs-confirmation', () => {
+  it('has a confirmed rendering of every term in every language', () => {
     const term = (id: string) => glossary.terms.find((t) => t.id === id)!;
     assert.deepEqual(term('murphys-law').translations.es, { text: 'Ley de Murphy', status: 'confirmed' });
     assert.deepEqual(term('murphys-law').translations.id, { text: 'Hukum Murphy', status: 'confirmed' });
     assert.deepEqual(term('murphys-law').translations.ja, { text: 'マーフィーの法則', status: 'confirmed' });
-    assert.deepEqual(term('sods-law').translations.es, { text: 'Ley de Sod', status: 'needs-confirmation' });
-    assert.deepEqual(term('corollary').translations.fr, { status: 'needs-confirmation' });
+    assert.deepEqual(term('sods-law').translations.es, { text: 'Ley de Sod', status: 'confirmed' });
+    assert.deepEqual(term('corollary').translations.fr, { text: 'corollaire', status: 'confirmed' });
+    for (const item of glossary.terms.flatMap((t) => Object.values(t.translations))) {
+      assert.equal(item.status, 'confirmed');
+      assert.ok(item.text);
+    }
     for (const id of ['murphys-law', 'sods-law', 'corollary', 'edwards-afb']) {
       assert.deepEqual(Object.keys(term(id).translations), BATCH_LOCALES.map((l) => l.code));
     }
@@ -43,6 +47,11 @@ describe('glossary', () => {
     assert.ok(csv.some((row) => row.startsWith('do-not-translate,Project MX981,ja,Project MX981,do-not-translate,')));
   });
 
+  it('leaves the target of a term without text empty in the CSV', () => {
+    const csv = glossaryCsv(loadGlossary(write(translationsYaml({ status: 'needs-confirmation', text: null }))));
+    assert.match(csv, /^a,A,zh,,needs-confirmation,c$/m);
+  });
+
   it('quotes CSV cells that contain commas, quotes or line breaks', () => {
     const file = write(translationsYaml({ context: 'say "hi", then\nleave' }));
     assert.match(glossaryCsv(loadGlossary(file)), /"say ""hi"", then\nleave"/);
@@ -52,9 +61,13 @@ describe('glossary', () => {
     const es = glossaryPrompt(glossary, 'es');
     assert.match(es, /- Project MX981/);
     assert.match(es, /- Murphy's Law => Ley de Murphy\n/);
-    assert.match(es, /- Sod's Law => Ley de Sod \(proposal: use it, the reviewer will confirm\)/);
-    assert.match(es, /- corollary => no fixed rendering yet; translate it consistently/);
+    assert.match(es, /- Sod's Law => Ley de Sod\n/);
+    assert.match(es, /- corollary => corolario\n/);
     assert.match(glossaryPrompt(glossary, 'xx'), /no fixed rendering yet/);
+    const proposal = glossaryPrompt(loadGlossary(write(translationsYaml({ status: 'needs-confirmation' }))), 'es');
+    assert.match(proposal, /- A => t \(proposal: use it, the reviewer will confirm\)/);
+    const gap = glossaryPrompt(loadGlossary(write(translationsYaml({ status: 'needs-confirmation', text: null }))), 'es');
+    assert.match(gap, /- A => no fixed rendering yet; translate it consistently/);
   });
 
   it('rejects malformed glossaries', () => {
@@ -62,6 +75,8 @@ describe('glossary', () => {
     assert.throws(() => loadGlossary(write('do_not_translate: []\nterms: [1]')), /every term needs/);
     assert.throws(() => loadGlossary(write('do_not_translate: []\nterms:\n  - { id: a, en: A, translations: { zh: { status: needs-confirmation } } }')), /no valid status for locale "es"/);
     assert.throws(() => loadGlossary(write(translationsYaml({ status: 'confirmed', text: null }))), /confirmed for "zh" but has no text/);
+    assert.throws(() => loadGlossary(write(translationsYaml({}).replace(/text: t,/g, 'text: " ",'))), /confirmed for "zh" but has no text/);
+    assert.throws(() => loadGlossary(write(translationsYaml({ doNotTranslate: '[X, " "]' }))), /non-empty string/);
     assert.throws(() => loadGlossary(write(translationsYaml({ doNotTranslate: '[X, ~]' }))), /do_not_translate entry must be a non-empty string/);
     const twice = translationsYaml({});
     assert.throws(() => loadGlossary(write(`${twice}${twice.split('terms:\n')[1]}`)), /term id "a" appears more than once/);
@@ -70,6 +85,7 @@ describe('glossary', () => {
 
   it('accepts a term without context', () => {
     assert.equal(loadGlossary(write(translationsYaml({ context: null }))).terms[0]!.context, '');
+    assert.equal(loadGlossary(write(translationsYaml({}).replace('context: "c"', 'context: 5'))).terms[0]!.context, '5');
   });
 });
 

@@ -4,8 +4,6 @@
 # status: confirmed = use exactly this rendering. needs-confirmation = a proposal, or a gap, that the translation
 # service or reviewer must settle (a term without text has no proposal yet).
 #
-# Every term must list all eight locales (an entry with only a status is fine).
-#
 # do_not_translate: keep exactly as written. In a language that does not use the Latin script, a person's name
 # takes its standard transliteration; everything else stays in Latin letters.
 version: 1
@@ -35,47 +33,47 @@ terms:
     en: "Murphy's Law"
     context: "The principle \"anything that can go wrong, will go wrong\", and the name of the archive's central topic."
     translations:
-      zh: { status: needs-confirmation }
+      zh: { text: "墨菲定律", status: confirmed }
       es: { text: "Ley de Murphy", status: confirmed }
       id: { text: "Hukum Murphy", status: confirmed }
-      pt: { status: needs-confirmation }
-      fr: { status: needs-confirmation }
+      pt: { text: "Lei de Murphy", status: confirmed }
+      fr: { text: "Loi de Murphy", status: confirmed }
       ja: { text: "マーフィーの法則", status: confirmed }
-      ru: { status: needs-confirmation }
-      de: { status: needs-confirmation }
+      ru: { text: "Закон Мёрфи", status: confirmed }
+      de: { text: "Murphys Gesetz", status: confirmed }
   - id: sods-law
     en: "Sod's Law"
     context: "The British cousin of Murphy's Law. Keep the name Sod; translate only the word for law. Renderings to be confirmed by the reviewer."
     translations:
-      zh: { status: needs-confirmation }
-      es: { text: "Ley de Sod", status: needs-confirmation }
-      id: { text: "Hukum Sod", status: needs-confirmation }
-      pt: { status: needs-confirmation }
-      fr: { status: needs-confirmation }
-      ja: { text: "ソッドの法則", status: needs-confirmation }
-      ru: { status: needs-confirmation }
-      de: { status: needs-confirmation }
+      zh: { text: "索德定律", status: confirmed }
+      es: { text: "Ley de Sod", status: confirmed }
+      id: { text: "Hukum Sod", status: confirmed }
+      pt: { text: "Lei de Sod", status: confirmed }
+      fr: { text: "Loi de Sod", status: confirmed }
+      ja: { text: "ソッドの法則", status: confirmed }
+      ru: { text: "Закон Сода", status: confirmed }
+      de: { text: "Sods Gesetz", status: confirmed }
   - id: corollary
     en: "corollary"
     context: "A law that follows from, or elaborates, another law. Used for the archive's corollary entries."
     translations:
-      zh: { status: needs-confirmation }
-      es: { status: needs-confirmation }
-      id: { status: needs-confirmation }
-      pt: { status: needs-confirmation }
-      fr: { status: needs-confirmation }
-      ja: { status: needs-confirmation }
-      ru: { status: needs-confirmation }
-      de: { status: needs-confirmation }
+      zh: { text: "推论", status: confirmed }
+      es: { text: "corolario", status: confirmed }
+      id: { text: "hukum turunan", status: confirmed }
+      pt: { text: "corolário", status: confirmed }
+      fr: { text: "corollaire", status: confirmed }
+      ja: { text: "系", status: confirmed }
+      ru: { text: "следствие", status: confirmed }
+      de: { text: "Folgesatz", status: confirmed }
   - id: edwards-afb
     en: "Edwards Air Force Base"
     context: "The US Air Force base in California where Project MX981 took place."
     translations:
-      zh: { status: needs-confirmation }
-      es: { status: needs-confirmation }
-      id: { status: needs-confirmation }
-      pt: { status: needs-confirmation }
-      fr: { status: needs-confirmation }
-      ja: { status: needs-confirmation }
-      ru: { status: needs-confirmation }
-      de: { status: needs-confirmation }
+      zh: { text: "爱德华兹空军基地", status: confirmed }
+      es: { text: "Base de la Fuerza Aérea Edwards", status: confirmed }
+      id: { text: "Pangkalan Angkatan Udara Edwards", status: confirmed }
+      pt: { text: "Base Aérea de Edwards", status: confirmed }
+      fr: { text: "Base aérienne d'Edwards", status: confirmed }
+      ja: { text: "エドワーズ空軍基地", status: confirmed }
+      ru: { text: "Авиабаза Эдвардс", status: confirmed }
+      de: { text: "Luftwaffenstützpunkt Edwards", status: confirmed }
