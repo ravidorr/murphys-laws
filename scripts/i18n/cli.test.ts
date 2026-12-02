@@ -146,12 +146,15 @@ describe('cli', () => {
     const doc = parseXliff(readFileSync(file, 'utf8'));
     for (const f of doc.files) for (const u of f.units) { u.target = u.source; u.state = 'translated'; }
     doc.files[0]!.units[2]!.state = 'needs-review-translation';
+    const damaged = doc.files[2]!;
+    damaged.skeleton = JSON.stringify(['<script>', ...(JSON.parse(damaged.skeleton!) as unknown[])]);
     writeFileSync(file, buildXliff(doc));
     const ok = harness();
     ok.io.paths = { ...h.io.paths, i18nDir: path.join(tmp(), 'out') };
     assert.equal(await run(['import', file, '--reviewed-by', 'Ana', '--translated-by', 'Acme', '--reviewed-on', '2026-12-20'], ok.io), 0);
     assert.match(ok.out.join('\n'), new RegExp(`es: wrote ${PAGE_META.length} file\\(s\\), refused 0`));
     assert.match(ok.out.join('\n'), /1 unit\(s\) are still at needs-review-translation/);
+    assert.match(ok.out.join('\n'), new RegExp(`WARNING es: ${damaged.original.replace('.', '\\.')}: the returned skeleton differs`));
     const first = readFileSync(path.join(ok.io.paths.i18nDir!, 'es', 'about.md'), 'utf8');
     assert.match(first, /translated_by: Acme\nreviewed_by: Ana\nreviewed_on: 2026-12-20/);
 

@@ -276,13 +276,20 @@ describe('import', () => {
       assert.match(readFileSync(report.written[0]!, 'utf8'), /\[la página\]\(\/x\)  \*\*más\*\* \./);
     });
 
-    it('refuses a changed or emptied <source> and a changed skeleton', () => {
+    it('refuses a changed or emptied <source>, and repairs a changed skeleton with a warning', () => {
       assert.match(reasonsOf((u) => { u.u0002!.source = u.u0002!.source.replace('](/x)', '](/evil)'); }), /u0002: the <source> differs/);
       assert.match(
         reasonsOf((u) => { u.u0002!.source = u.u0002!.source.replace('ctype="link">[</bpt>', 'ctype="link"></bpt>'); }),
         /the <source> differs/,
       );
-      assert.match(reasonsOf((_u, f) => { f.skeleton = JSON.stringify(['<script>', ...(JSON.parse(f.skeleton!) as unknown[])]); }), /skeleton differs/);
+      const { options, file } = setup();
+      const doc = file(() => {});
+      const original = doc.files[0]!.skeleton!;
+      doc.files[0]!.skeleton = JSON.stringify(['<script>', ...(JSON.parse(original) as unknown[])]);
+      const report = run(doc, options);
+      assert.deepEqual(report.refused, []);
+      assert.match(report.warnings.join('|'), /returned skeleton differs.*English page's skeleton was used/);
+      assert.doesNotMatch(readFileSync(report.written[0]!, 'utf8'), /<script>/);
     });
 
     it('does not let protected placeholder text excuse added HTML, and ignores attribute order in a source', () => {

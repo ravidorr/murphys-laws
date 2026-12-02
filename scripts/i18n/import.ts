@@ -42,6 +42,8 @@ export interface ImportReport {
   stale: StalePage[];
   /** Units a translation tool left at needs-review-translation (imported, but nobody confirmed them). */
   unconfirmed: number;
+  /** Pages imported with the skeleton rebuilt from the English page because the returned one had been changed. */
+  warnings: string[];
 }
 
 const REFUSED_STATES = new Set(['needs-translation', 'new', 'needs-adaptation', 'needs-l10n', 'needs-review-adaptation', 'needs-review-l10n']);
@@ -149,8 +151,9 @@ function importPage(file: XliffFile, localeCode: string, options: ImportOptions,
   }
   if (fresh) {
     if (JSON.stringify(skeleton) !== JSON.stringify(fresh.skeleton)) {
-      report.refused.push({ file: file.original, reasons: ['the skeleton differs from the one exported for this English page'] });
-      return;
+      // The skeleton holds only code, HTML and structure that nobody translates, so the English page's own is the safe one.
+      report.warnings.push(`${file.original}: the returned skeleton differs from the exported one (a tool changed code, HTML or structure); the English page's skeleton was used`);
+      skeleton = fresh.skeleton;
     }
   } else if (!skeletonIsWellFormed(skeleton)) {
     report.refused.push({ file: file.original, reasons: ['the skeleton is damaged (and the English page changed, so it cannot be rebuilt)'] });
@@ -248,7 +251,7 @@ export function importXliff(xml: string, options: ImportOptions): ImportReport {
   const doc = parseXliff(xml);
   const locale = BATCH_LOCALES.find((entry) => entry.xliffLanguage.toLowerCase() === doc.targetLanguage.toLowerCase());
   if (!locale) throw new Error(`Unknown target-language "${doc.targetLanguage}"`);
-  const report: ImportReport = { locale: locale.code, written: [], refused: [], stale: [], unconfirmed: 0 };
+  const report: ImportReport = { locale: locale.code, written: [], refused: [], stale: [], unconfirmed: 0, warnings: [] };
   const seen = new Set<string>();
   for (const file of doc.files) {
     if (seen.has(file.original)) {

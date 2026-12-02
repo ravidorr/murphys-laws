@@ -125,6 +125,7 @@ export async function run(argv: string[], io: CliIo): Promise<number> {
         allowStale: values['allow-stale'] === true,
       });
       io.out(`${report.locale}: wrote ${report.written.length} file(s), refused ${report.refused.length}`);
+      for (const warning of report.warnings) io.out(`WARNING ${report.locale}: ${warning}`);
       if (report.unconfirmed > 0) io.out(`${report.locale}: ${report.unconfirmed} unit(s) are still at needs-review-translation`);
       for (const refusal of report.refused) {
         exit = 1;
