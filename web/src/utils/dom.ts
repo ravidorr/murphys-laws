@@ -47,6 +47,22 @@ export function canonicalPathFor(pathname: string): string {
   return named ? named[1]! : pathname;
 }
 
+/**
+ * Keeps the hreflang links in step with the canonical URL. A page without translations carries only the en and
+ * x-default pair, which both name the page itself. A page in a translation cluster carries the whole prerendered
+ * cluster (en, x-default and the translations, which name different URLs), and that stays as the server sent it
+ * while the page is shown. Once the app navigates to another page the cluster no longer applies: the translation
+ * links go and the pair follows the new URL.
+ */
+function syncHreflangAlternates(canonicalUrl: string, previousCanonical: string | null): void {
+  const alternates = Array.from(document.querySelectorAll('link[rel="alternate"][hreflang]'));
+  const isPair = (link: Element): boolean => ['en', 'x-default'].includes(link.getAttribute('hreflang')!);
+  const translations = alternates.filter((link) => !isPair(link));
+  if (translations.length > 0 && previousCanonical === canonicalUrl) return;
+  translations.forEach((link) => link.remove());
+  alternates.filter(isPair).forEach((link) => link.setAttribute('href', canonicalUrl));
+}
+
 export function updatePageMetadata({ title, description, path, image = SITE_DEFAULT_SOCIAL_IMAGE, type = 'website' }: PageMetaOptions): void {
   if (typeof document === 'undefined') return;
   const canonicalUrl = `${SITE_URL}${path === '/' ? '/' : path.replace(/\/$/, '')}`;
@@ -54,8 +70,9 @@ export function updatePageMetadata({ title, description, path, image = SITE_DEFA
   if (description) updateMetaDescription(description);
 
   const canonical = document.querySelector('link[rel="canonical"]');
+  const previousCanonical = canonical?.getAttribute('href') ?? null;
   canonical?.setAttribute('href', canonicalUrl);
-  document.querySelectorAll('link[rel="alternate"][hreflang]').forEach((link) => link.setAttribute('href', canonicalUrl));
+  syncHreflangAlternates(canonicalUrl, previousCanonical);
   document.querySelector('meta[property="og:type"]')?.setAttribute('content', type);
   updateSocialMetaTags({ title, description, url: canonicalUrl, image });
 }

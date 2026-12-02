@@ -188,3 +188,18 @@
   --dark-favorite-color: #f06292; /* Lighter pink for dark mode */
   --dark-favorite-bg: #3c1525;
 }
+
+/* Translated pages. Work Sans has no CJK or Cyrillic glyphs, so each script lists the system fonts that carry
+   it before the generic family: no web font is downloaded for it. The lang attribute comes from the locale list
+   (shared/i18n/locales.ts), so a locale of the same script reuses the rule. */
+:root:lang(zh-Hans) {
+  --font-sans: 'Work Sans', ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif;
+}
+
+:root:lang(ja) {
+  --font-sans: 'Work Sans', ui-sans-serif, system-ui, -apple-system, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', 'Noto Sans CJK JP', 'Noto Sans JP', sans-serif;
+}
+
+:root:lang(ru) {
+  --font-sans: 'Work Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'Noto Sans', sans-serif;
+}

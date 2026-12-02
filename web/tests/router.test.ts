@@ -52,6 +52,33 @@ describe('Router', () => {
     spy.mockRestore();
   });
 
+  it('parses a locale-prefixed path as a localized route, whatever the page', () => {
+    history.replaceState(null, '', '/es/examples/tech');
+    expect(currentRoute()).toEqual({ name: 'localized', param: 'es/examples/tech' });
+    history.replaceState(null, '', '/zh/about');
+    expect(currentRoute().name).toBe('localized');
+  });
+
+  it('does not treat a look-alike prefix or an English page as localized', () => {
+    history.replaceState(null, '', '/esx/about');
+    expect(currentRoute()).toEqual({ name: 'esx', param: null });
+    history.replaceState(null, '', '/examples');
+    expect(currentRoute().name).toBe('examples');
+  });
+
+  it('hands the prerendered main to a localized route on the first render', () => {
+    history.replaceState(null, '', '/de/about');
+    const root = document.createElement('div');
+    root.innerHTML = '<main><div id="static">Hallo</div></main>';
+    defineRoute('localized', ({ prerendered }) => {
+      const wrap = document.createElement('div');
+      wrap.appendChild(prerendered!.firstElementChild as HTMLElement);
+      return wrap;
+    });
+    startRouter(root);
+    expect(root.querySelector('#static')?.textContent).toBe('Hallo');
+  });
+
   it('parses category route', () => {
     history.replaceState(null, '', '/category/computers');
     const route = currentRoute();
