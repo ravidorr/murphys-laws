@@ -534,6 +534,21 @@ describe('nginx scanner defense', () => {
     '/epa/epa.html',
     '/sslmgr',
     '/sslmgr?x=1',
+    '/livewire/update',
+    '/register/livewire/update',
+    '/admin/login/livewire/update',
+    '/_darcs/prefs/binaries',
+    '/CVS/Root',
+    '/redfish/v1',
+    '/ocpp',
+    '/System/Ping',
+    '/vertex-key.json',
+    '/vertex-credentials.json',
+    '/login.action',
+    '/login.action?x=1',
+    '/System/Ping?x=1',
+    '/redfish/v1?x=1',
+    '/cvs/root',
     '/c',
     '/c?x=1',
     '/c/',
@@ -963,6 +978,16 @@ describe('nginx scanner defense', () => {
     '/sslmgrx',
     '/browse?q=epa',
     '/browse?q=sslmgr',
+    '/browse?q=livewire',
+    '/law/cvs',
+    '/category/redfish-laws',
+    '/ocpp-law',
+    '/system/ping-pong',
+    '/law/login.action',
+    '/rss',
+    '/atom.xml',
+    '/wp-sitemap.xml',
+    '/login.actions',
   ])('lets %s through', (uri) => {
     expect(isScannerPath(uri)).toBe(false);
   });
@@ -1397,6 +1422,11 @@ describe('nginx legacy URL redirects', () => {
     ['/rss.xml', '/api/v1/feed.rss'],
     // /feed is the other conventional feed path
     ['/feed', '/api/v1/feed.rss'],
+    // /rss and /atom.xml are two more guessed feed paths
+    ['/rss', '/api/v1/feed.rss'],
+    ['/atom.xml', '/api/v1/feed.rss'],
+    // WordPress's built-in sitemap path
+    ['/wp-sitemap.xml', '/sitemap.xml'],
     // /law is the parent of /law/N: the law breadcrumb is Home > Browse > Category > Law
     ['/law', '/browse'],
     // Meta's crawlers extract a null URL value from law pages and /favorites
