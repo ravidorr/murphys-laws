@@ -17,7 +17,7 @@ export function Examples({ onNavigate }: { onNavigate?: OnNavigate } = {}): HTML
 
   // Set page title and meta description
   document.title = `Murphy's Law Examples: Real-Life Situations | ${SITE_NAME}`;
-  updateMetaDescription("Discover real-life Murphy's Law examples from technology, work, travel, and everyday life. See how 'anything that can go wrong, will go wrong' applies to daily situations.");
+  updateMetaDescription("Real-life Murphy's Law examples from tech, work and travel: proof that anything that can go wrong, will go wrong.");
 
   el.innerHTML = getPageContent('examples');
   addArticleArchiveBlock(el, 'examples', onNavigate);

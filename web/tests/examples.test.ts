@@ -73,7 +73,7 @@ describe('Examples view', () => {
     localThis.el = Examples();
 
     expect(dom.updateMetaDescription).toHaveBeenCalledWith(
-      expect.stringContaining("Murphy's Law examples")
+      "Real-life Murphy's Law examples from tech, work and travel: proof that anything that can go wrong, will go wrong."
     );
   });
 
