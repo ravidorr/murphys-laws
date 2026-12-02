@@ -323,6 +323,15 @@ function riskCounts(text: string): number[] {
   return [...RISK_CHARS.map((char) => text.split(char).length - 1), (text.match(LINE_START) ?? []).length, (text.match(URL_START) ?? []).length];
 }
 
+/** How many times a text ending in `!` sits right before a link opening: Markdown would turn that link into an image. */
+function bangLinks(nodes: readonly XmlNode[]): number {
+  return nodes.reduce((count, node, at) => {
+    const next = nodes[at + 1];
+    const bang = 'text' in node && node.text.endsWith('!') && next !== undefined && 'tag' in next && next.tag === 'bpt';
+    return count + (bang ? 1 : 0) + ('tag' in node ? bangLinks(node.children) : 0);
+  }, 0);
+}
+
 /**
  * Problems of a target that would put markdown or HTML into the page that the source text does not have: a
  * translator may not add `<`, `>`, brackets, `*`, backticks or a heading, list or quote start, because the page is
@@ -338,6 +347,7 @@ export function syntaxProblems(source: readonly XmlNode[], target: readonly XmlN
     else if (index === RISK_CHARS.length) problems.push('the text adds a heading, list or quote start that the source does not have');
     else problems.push('the text adds a web address that the source does not have');
   });
+  if (bangLinks(target) > bangLinks(source)) problems.push('the text puts "!" right before a link, which would turn the link into an image');
   const visit = (nodes: readonly XmlNode[]): void => {
     nodes.forEach((node, at) => {
       if (!('tag' in node)) return;

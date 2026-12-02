@@ -247,6 +247,18 @@ describe('import', () => {
       assert.match(reasonsOf((u) => { u.u0001!.target = '# Hola'; }), /heading, list or quote start/);
     });
 
+    it('refuses a "!" placed right before a link, which would make it an image', () => {
+      const { options, file } = setup();
+      const before = readFileSync(path.join(options.contentDir, 'hello.md'), 'utf8');
+      assert.ok(before.includes('[the page]'));
+      const bad = run(file((u) => { u.u0002!.target = 'Ver!<bpt id="1">[</bpt>la página<ept id="1">](/x)</ept> <g id="2" ctype="bold">más</g>.'; }), options);
+      assert.match(bad.refused[0]!.reasons.join('|'), /right before a link/);
+      const nested = run(file((u) => { u.u0002!.target = 'Ver <g id="2" ctype="bold">más!<bpt id="1">[</bpt>la página<ept id="1">](/x)</ept></g>.'; }), options);
+      assert.match(nested.refused[0]!.reasons.join('|'), /right before a link/);
+      const fine = run(file((u) => { u.u0002!.target = '¡Ver! <bpt id="1">[</bpt>la página<ept id="1">](/x)</ept> <g id="2" ctype="bold">más</g>.'; }), options);
+      assert.deepEqual(fine.refused, []);
+    });
+
     it('refuses a protected placeholder that contains another tag', () => {
       const { options, file } = setup();
       const report = run(file((u) => { u.u0002!.target = 'Ver <bpt id="1"><g id="2" ctype="bold">x</g></bpt>la página<ept id="1">](/x)</ept> <g id="2" ctype="bold">más</g>.'; }), options);
