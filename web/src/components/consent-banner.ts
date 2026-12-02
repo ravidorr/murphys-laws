@@ -68,7 +68,10 @@ function buildSwitch(
 }
 
 function closeDialog(dialog: HTMLDialogElement): void {
-  dialog.close();
+  // Browsers without the dialog element's methods (Safari before 15.4) only have the `open` attribute.
+  if (typeof dialog.close === 'function') {
+    dialog.close();
+  }
   dialog.remove();
 }
 
@@ -143,7 +146,12 @@ export function openConsentDialog(opener: Element | null = document.activeElemen
   });
 
   document.body.appendChild(dialog);
-  dialog.showModal();
+  if (typeof dialog.showModal === 'function') {
+    dialog.showModal();
+  } else {
+    // No modal dialog support: show it in place (consent.css centres it) so the choices still work.
+    dialog.setAttribute('open', '');
+  }
   analytics.input.focus();
 }
 
