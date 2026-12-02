@@ -394,6 +394,13 @@ describe('SSG Static Route Content', () => {
     ]));
   });
 
+  it('gives the examples page a description that fits a phone result and matches the app', () => {
+    const page = CONTENT_PAGES.find((entry) => entry.slug === 'examples')!;
+    expect(page.description).toBe("Real-life Murphy's Law examples from tech, work and travel: proof that anything that can go wrong, will go wrong.");
+    expect(page.description.length).toBeLessThanOrEqual(120);
+    expect(page.description).toContain('anything that can go wrong, will go wrong');
+  });
+
   it("gives the Crane's Law page a head title and description that fit in search results", () => {
     const page = CONTENT_PAGES.find((entry) => entry.slug === 'cranes-law')!;
     expect(page).toMatchObject(CRANES_LAW_PAGE);
@@ -794,7 +801,8 @@ describe('SSG SEO output', () => {
     const law = { id: 2464, title: "Murphy's Law", text: "Night vision - isn't.", category_name: 'Military', category_slug: 'military' };
     const html = generateLawPage(law, lawTemplate);
     expect(html).toContain("<title>Night vision - isn&#039;t - Murphy&#039;s Law Archive</title>");
-    expect(html).toContain('A Murphy&#039;s Law from the Military category.');
+    expect(html).toContain('<meta name="description" content="Night vision - isn&#039;t.">');
+    expect(html).not.toContain('Law from the Military category.');
     expect(html).toContain('"headline": "Night vision - isn\'t"');
     expect(html).toContain('"@type": "BreadcrumbList"');
   });

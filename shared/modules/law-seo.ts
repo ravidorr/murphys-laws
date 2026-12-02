@@ -28,10 +28,8 @@ export function truncateTitle(title: string, suffix = " - Murphy's Law Archive")
 }
 
 const SITE_TITLE_SUFFIX = " - Murphy's Law Archive";
-const MAX_DESCRIPTION_LENGTH = 155;
-const HARD_DESCRIPTION_LIMIT = 160;
+const MAX_DESCRIPTION_LENGTH = 120;
 const MAX_TITLE_LENGTH = 60;
-const MIN_DESCRIPTION_LENGTH = 110;
 const MAX_HEADLINE_LENGTH = 110;
 const GENERIC_LAW_TITLES = new Set([
   "murphy's law",
@@ -52,7 +50,7 @@ export interface LawSeoInput {
 export interface LawSeo {
   /** Full `<title>` including the site suffix, at most 60 characters unless an id disambiguator is required. */
   title: string;
-  /** Meta description, 110 to 155 characters when the law text allows it. */
+  /** Meta description: the law text, cut to at most 120 characters (what a phone result shows). */
   description: string;
   /** Schema.org headline and breadcrumb name (at most 110 characters). */
   headline: string;
@@ -106,26 +104,17 @@ export function lawDisplayTitle(law: LawSeoInput, max = 90): string {
 }
 
 function buildLawDescription(law: LawSeoInput, disambiguate: boolean): string {
-  let description = collapseWhitespace(law.text || '');
+  // A law that is only a heading ("Gene Van Speed Law:") must not read as cut off
+  let description = collapseWhitespace(law.text || '').replace(/[:;,]+$/, '');
   if (!description) {
     description = "A Murphy's Law from the Murphy's Law Archive.";
   } else if (description.length > MAX_DESCRIPTION_LENGTH) {
     description = cutAtWord(description, MAX_DESCRIPTION_LENGTH);
-  } else if (description.length < MIN_DESCRIPTION_LENGTH) {
-    const sentence = /[.!?"')]$/.test(description) ? description : `${description.replace(/[:;,]+$/, '')}.`;
-    const category = collapseWhitespace(law.category_name || '');
-    const context = category
-      ? ` A Murphy's Law from the ${category} category.`
-      : " From the Murphy's Law Archive.";
-    const withContext = `${sentence}${context}`;
-    description = withContext.length <= HARD_DESCRIPTION_LIMIT
-      ? withContext
-      : `${sentence} From the Murphy's Law Archive.`;
   }
 
   if (disambiguate) {
     const tag = ` (Law #${law.id})`;
-    description = `${cutAtWord(description, HARD_DESCRIPTION_LIMIT - tag.length, false)}${tag}`;
+    description = `${cutAtWord(description, MAX_DESCRIPTION_LENGTH - tag.length, false)}${tag}`;
   }
   return description;
 }

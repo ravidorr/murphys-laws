@@ -170,52 +170,58 @@ describe('law SEO helpers', () => {
       expect(seo.description).toBe("A Murphy's Law from the Murphy's Law Archive.");
     });
 
-    it('pads short descriptions with the category', () => {
+    it('uses the law text alone for short laws, without a category tail', () => {
       const seo = buildLawSeo({ id: 5, text: 'Anything that can go wrong will', category_name: 'General' });
-      expect(seo.description).toBe("Anything that can go wrong will. A Murphy's Law from the General category.");
+      expect(seo.description).toBe('Anything that can go wrong will');
+      expect(seo.description).not.toContain('category');
     });
 
-    it('drops a trailing colon from derived titles and padded descriptions', () => {
+    it('names the title from the text when a law is titled generically', () => {
       const seo = buildLawSeo({ id: 10, title: 'Law', text: "Lackland's Laws:", category_name: 'War' });
       expect(seo.title).toBe("Lackland's Laws - Murphy's Law Archive");
-      expect(seo.description).toBe("Lackland's Laws. A Murphy's Law from the War category.");
+      expect(seo.description).toBe("Lackland's Laws");
     });
 
-    it('does not double a final period when padding', () => {
-      const seo = buildLawSeo({ id: 5, text: 'Anything that can go wrong will go wrong.' });
-      expect(seo.description).toBe("Anything that can go wrong will go wrong. From the Murphy's Law Archive.");
+    it('keeps a description of exactly 120 characters and cuts one of 121', () => {
+      const exact = `${'word '.repeat(23)}wordy`.slice(0, 120);
+      expect(exact).toHaveLength(120);
+      expect(buildLawSeo({ id: 7, text: exact }).description).toBe(exact);
+      const over = buildLawSeo({ id: 7, text: `${exact}x` }).description;
+      expect(over.length).toBeLessThanOrEqual(120);
+      expect(over.endsWith('...')).toBe(true);
     });
 
-    it('uses the generic context when the category makes the description too long', () => {
-      const category = 'An Extremely Long Category Name '.repeat(3).trim();
-      const text = 'Short law text that is long enough to be near the minimum but below it for sure here';
-      const seo = buildLawSeo({ id: 6, text, category_name: category });
-      expect(seo.description.length).toBeLessThanOrEqual(160);
-      expect(seo.description.endsWith("From the Murphy's Law Archive.")).toBe(true);
-    });
-
-    it('leaves mid-length descriptions untouched', () => {
-      const text = 'A'.repeat(120);
+    it('leaves short descriptions untouched', () => {
+      const text = 'A'.repeat(100);
       expect(buildLawSeo({ id: 7, text }).description).toBe(text);
     });
 
     it('truncates long descriptions at a word boundary', () => {
       const text = 'word '.repeat(60);
       const { description } = buildLawSeo({ id: 8, text });
-      expect(description.length).toBeLessThanOrEqual(155);
+      expect(description.length).toBeLessThanOrEqual(120);
       expect(description.endsWith('...')).toBe(true);
+    });
+
+    it('adds the law id to a short description without cutting it, and to the empty fallback', () => {
+      expect(buildLawSeo({ id: 12345, text: 'Short law.' }, { disambiguateDescription: true }).description).toBe('Short law. (Law #12345)');
+      const fallback = buildLawSeo({ id: 4, text: '' }, { disambiguateDescription: true }).description;
+      expect(fallback).toBe("A Murphy's Law from the Murphy's Law Archive. (Law #4)");
+      const long = buildLawSeo({ id: 12345, text: 'word '.repeat(40) }, { disambiguateDescription: true }).description;
+      expect(long.length).toBeLessThanOrEqual(120);
+      expect(long.endsWith('(Law #12345)')).toBe(true);
     });
 
     it('can disambiguate title and description with the law id', () => {
       const seo = buildLawSeo(
-        { id: 9, title: 'Corollary', text: 'Same text for two laws that is quite long enough to avoid any padding at all, honestly.' },
+        { id: 9, title: 'Corollary', text: 'Same text for two laws that is quite long and identical, honestly.' },
         { disambiguateTitle: true, disambiguateDescription: true }
       );
       expect(seo.title).toBe("Same text for two laws that is #9 - Murphy's Law Archive");
       expect(seo.title.length).toBeLessThanOrEqual(60);
       expect(seo.title).not.toContain('...');
       expect(seo.description.endsWith('(Law #9)')).toBe(true);
-      expect(seo.description.length).toBeLessThanOrEqual(160);
+      expect(seo.description.length).toBeLessThanOrEqual(120);
       expect(seo.description).not.toContain('... (Law');
     });
   });
@@ -223,8 +229,8 @@ describe('law SEO helpers', () => {
   describe('buildUniqueLawSeo', () => {
     it('keeps unique laws unchanged and disambiguates collisions', () => {
       const laws = [
-        { id: 1, title: 'Law', text: 'Identical text that is long enough to need no padding whatsoever in this fixture, really yes.' },
-        { id: 2, title: 'Corollary', text: 'Identical text that is long enough to need no padding whatsoever in this fixture, really yes.' },
+        { id: 1, title: 'Law', text: 'Identical text that is long and identical in this fixture, really yes.' },
+        { id: 2, title: 'Corollary', text: 'Identical text that is long and identical in this fixture, really yes.' },
         { id: 3, title: "Hofstadter's Law", text: 'It always takes longer than you expect, even when you take into account Hofstadter\'s Law.' }
       ];
       const result = buildUniqueLawSeo(laws);
