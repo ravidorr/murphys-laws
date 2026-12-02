@@ -19,7 +19,12 @@ function fakeDocument() {
 }
 
 describe('Novus agent loader', () => {
+  beforeEach(() => {
+    vi.stubEnv('VITE_NOVUS_API_KEY', 'test-agent-key');
+  });
+
   afterEach(() => {
+    vi.unstubAllEnvs();
     forgetConsent();
     delete (window as { pendo?: unknown }).pendo;
   });
@@ -39,7 +44,7 @@ describe('Novus agent loader', () => {
     expect(loadNovusAgent(win, doc)).toBe(true);
 
     expect(appendChild).toHaveBeenCalledTimes(1);
-    expect(script.src).toMatch(/^https:\/\/cdn\.pendo\.io\/agent\/static\/.+\/pendo\.js$/);
+    expect(script.src).toBe('https://cdn.pendo.io/agent/static/test-agent-key/pendo.js');
     expect(script.async).toBe(true);
     expect(win.pendo).toBeDefined();
   });
@@ -57,6 +62,21 @@ describe('Novus agent loader', () => {
     pendo.track!('a');
     pendo.initialize!({});
     expect(pendo._q.map((entry) => entry[0])).toEqual(['initialize', 'track']);
+  });
+
+  it('does not load the agent, or stub window.pendo, in a build without the agent key', () => {
+    vi.stubEnv('VITE_NOVUS_API_KEY', '');
+    const win = fakeWindow('murphys-laws.com');
+    const { doc, appendChild } = fakeDocument();
+
+    expect(loadNovusAgent(win, doc)).toBe(false);
+    expect(appendChild).not.toHaveBeenCalled();
+    expect(win.pendo).toBeUndefined();
+  });
+
+  it('keeps the agent key out of the source', () => {
+    expect(fs.readFileSync(path.join(root, 'src', 'utils', 'novus-agent.ts'), 'utf8')).not.toMatch(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}['"`]/);
+    expect(fs.readFileSync(path.join(root, '..', '.github', 'workflows', 'deploy.yml'), 'utf8')).toContain("VITE_NOVUS_API_KEY: ${{ secrets['NOVUS_API_KEY'] }}");
   });
 
   it('does not add the script twice', () => {

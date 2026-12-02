@@ -9,6 +9,7 @@ import {
   markLoaded,
   onConsentChange,
   pageActions,
+  wouldReload,
   resetConsentForTesting,
   setConsent,
   wasLoaded,
@@ -225,6 +226,25 @@ describe('consent', () => {
       expect(error).toHaveBeenCalled();
     });
 
+    it('removes the stale stored choice when the new one cannot be written, so a reload does not read it back', () => {
+      store({ v: CONSENT_VERSION, analytics: true, advertising: true, ts: Date.now() });
+      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+        throw new Error('quota');
+      });
+      setConsent({ analytics: false, advertising: false });
+      expect(window.localStorage.getItem(CONSENT_STORAGE_KEY)).toBeNull();
+    });
+
+    it('survives storage that can neither be written nor cleared', () => {
+      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+        throw new Error('quota');
+      });
+      vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
+        throw new Error('blocked');
+      });
+      expect(() => setConsent({ analytics: false, advertising: false })).not.toThrow();
+    });
+
     it('removes cookies of a refused group even when no earlier choice is stored', () => {
       document.cookie = '_ga=GA1.1.1; path=/';
       document.cookie = '__gads=ad; path=/';
@@ -241,6 +261,7 @@ describe('consent', () => {
     };
 
     it('stops what this page loaded when the other tab withdraws, by reloading', () => {
+      vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
       const reload = vi.spyOn(pageActions, 'reload').mockImplementation(() => undefined);
       setConsent({ analytics: true, advertising: true });
       markLoaded('advertising');
@@ -258,12 +279,43 @@ describe('consent', () => {
     });
 
     it('treats a cleared choice as no consent', () => {
+      vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
       const reload = vi.spyOn(pageActions, 'reload').mockImplementation(() => undefined);
       setConsent({ analytics: true, advertising: true });
       markLoaded('analytics');
       fromOtherTab(null);
       expect(reload).toHaveBeenCalledOnce();
       expect(getConsent()).toBeNull();
+    });
+
+    it('starts what the other tab allowed, passing the previous choice', () => {
+      const listener = vi.fn();
+      onConsentChange(listener);
+      fromOtherTab(JSON.stringify({ v: CONSENT_VERSION, analytics: true, advertising: false, ts: Date.now() }));
+      expect(listener).toHaveBeenCalledWith({ analytics: true, advertising: false }, null);
+    });
+
+    it('waits until this tab is in the background before reloading for a withdrawal', () => {
+      const reload = vi.spyOn(pageActions, 'reload').mockImplementation(() => undefined);
+      let hidden = false;
+      vi.spyOn(document, 'hidden', 'get').mockImplementation(() => hidden);
+      setConsent({ analytics: true, advertising: true });
+      markLoaded('analytics');
+      fromOtherTab(JSON.stringify({ v: CONSENT_VERSION, analytics: false, advertising: true, ts: Date.now() }));
+      expect(reload).not.toHaveBeenCalled();
+
+      document.dispatchEvent(new Event('visibilitychange'));
+      expect(reload).not.toHaveBeenCalled();
+      hidden = true;
+      document.dispatchEvent(new Event('visibilitychange'));
+      expect(reload).toHaveBeenCalledOnce();
+    });
+
+    it('says whether saving a choice would reload the page', () => {
+      expect(wouldReload({ analytics: false, advertising: false })).toBe(false);
+      markLoaded('analytics');
+      expect(wouldReload({ analytics: false, advertising: true })).toBe(true);
+      expect(wouldReload({ analytics: true, advertising: false })).toBe(false);
     });
 
     it('ignores storage changes to other keys', () => {

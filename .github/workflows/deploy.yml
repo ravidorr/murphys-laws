@@ -121,6 +121,8 @@ jobs:
           SENTRY_ORG: ${{ secrets['SENTRY_ORG'] }}
           SENTRY_PROJECT: ${{ secrets['SENTRY_PROJECT'] }}
           SENTRY_UPLOAD: 'true'
+          # Novus by Pendo agent key (the agent is only loaded when this is set; see web/src/utils/novus-agent.ts)
+          VITE_NOVUS_API_KEY: ${{ secrets['NOVUS_API_KEY'] }}
 
       # Runs whether the fetch or the build passed or failed. The copy is never uploaded (the upload step names
       # its sources) and is never kept as an artifact.

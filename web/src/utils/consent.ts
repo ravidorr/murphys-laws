@@ -38,6 +38,8 @@ export const pageActions = {
 type Listener = (choice: ConsentChoice, previous: ConsentChoice | null) => void;
 
 let memoryChoice: ConsentChoice | null = null;
+/** The last choice this page knew of, so a change made in another tab can be reported with what it replaced. */
+let lastKnownChoice: ConsentChoice | null = null;
 const listeners = new Set<Listener>();
 const loaded = new Set<ConsentCategory>();
 
@@ -53,7 +55,14 @@ function writeStorage(value: string): void {
   try {
     window.localStorage.setItem(CONSENT_STORAGE_KEY, value);
   } catch {
-    // Storage is unavailable (private mode, blocked): the choice then lasts for this page only.
+    // Storage is unavailable (private mode, blocked) or full: the choice then lasts for this page only. A
+    // stale earlier choice that is still readable must not outlive it (a reload would read it back and start
+    // tracking again), so it is removed, which leaves "no choice": nothing loads and the visitor is asked again.
+    try {
+      window.localStorage.removeItem(CONSENT_STORAGE_KEY);
+    } catch {
+      // Nothing more can be done here.
+    }
   }
 }
 
@@ -143,13 +152,12 @@ export function clearTrackingData(category: ConsentCategory): void {
  * refused cannot be unloaded from a running page, so its data is removed and `reloadNeeded` is true: the
  * caller reloads the page so it comes back without the service.
  */
-export function setConsent(choice: ConsentChoice, now: number = Date.now()): { reloadNeeded: boolean } {
-  const previous = getConsent(now);
-  const next: ConsentChoice = { analytics: choice.analytics, advertising: choice.advertising };
-  memoryChoice = next;
-  writeStorage(JSON.stringify({ v: CONSENT_VERSION, ...next, ts: now }));
+/** True when saving this choice would withdraw a group that has already loaded on this page, which reloads it. */
+export function wouldReload(choice: ConsentChoice): boolean {
+  return (['analytics', 'advertising'] as const).some((category) => !choice[category] && loaded.has(category));
+}
 
-  const reloadNeeded = withdrawRefused(next);
+function notifyListeners(next: ConsentChoice, previous: ConsentChoice | null): void {
   for (const listener of [...listeners]) {
     try {
       listener(next, previous);
@@ -158,6 +166,17 @@ export function setConsent(choice: ConsentChoice, now: number = Date.now()): { r
       console.error('A consent listener failed', error);
     }
   }
+}
+
+export function setConsent(choice: ConsentChoice, now: number = Date.now()): { reloadNeeded: boolean } {
+  const previous = getConsent(now);
+  const next: ConsentChoice = { analytics: choice.analytics, advertising: choice.advertising };
+  memoryChoice = next;
+  lastKnownChoice = next;
+  writeStorage(JSON.stringify({ v: CONSENT_VERSION, ...next, ts: now }));
+
+  const reloadNeeded = withdrawRefused(next);
+  notifyListeners(next, previous);
   return { reloadNeeded };
 }
 
@@ -177,24 +196,45 @@ function withdrawRefused(choice: ConsentChoice | null): boolean {
   return reloadNeeded;
 }
 
+/** Reloads now when this tab is in the background (the visitor is using the tab that changed the choice), else when it next is. */
+function reloadWhenHidden(): void {
+  if (document.hidden) {
+    pageActions.reload();
+    return;
+  }
+  const onVisibilityChange = () => {
+    if (!document.hidden) return;
+    document.removeEventListener('visibilitychange', onVisibilityChange);
+    pageActions.reload();
+  };
+  document.addEventListener('visibilitychange', onVisibilityChange);
+}
+
 /**
- * Another tab changed the choice: follow it here. A category this page already loaded and the choice now
- * refuses is removed and the page reloads, so a withdrawal in one tab stops tracking in every open tab.
+ * Another tab changed the choice: follow it here. A group the choice now allows is started, as if it had been
+ * allowed here. A category this page already loaded and the choice now refuses is removed and the page
+ * reloads (not while the visitor is looking at this tab, so nothing they are typing is lost), so a withdrawal
+ * in one tab stops tracking in every open tab.
  */
 function followOtherTabs(event: StorageEvent): void {
   if (event.key !== CONSENT_STORAGE_KEY && event.key !== null) return;
+  const previous = lastKnownChoice;
   const stored = parseStored(readStorage(), Date.now());
   memoryChoice = stored;
-  if (withdrawRefused(stored)) pageActions.reload();
+  lastKnownChoice = stored;
+  if (stored) notifyListeners(stored, previous);
+  if (withdrawRefused(stored)) reloadWhenHidden();
 }
 
 if (typeof window !== 'undefined') {
+  lastKnownChoice = parseStored(readStorage(), Date.now());
   window.addEventListener('storage', followOtherTabs);
 }
 
 /** For tests: forget everything held in memory. */
 export function resetConsentForTesting(): void {
   memoryChoice = null;
+  lastKnownChoice = null;
   listeners.clear();
   loaded.clear();
 }
