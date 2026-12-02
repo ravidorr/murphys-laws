@@ -76,6 +76,19 @@ describe('export', () => {
     }
   });
 
+  it('refuses a returned page whose title source was altered', () => {
+    const doc = buildLocaleDocument('es', loadSourcePages(realContent), null);
+    for (const file of doc.files) for (const unit of file.units) { unit.target = unit.source; unit.state = 'translated'; }
+    const title = doc.files[0]!.units[0]!;
+    title.source += '<ph id="9" ctype="x-placeholder">{{INJECTED}}</ph>';
+    title.target += '<ph id="9"/>';
+    const out = tmp();
+    const report = importXliff(buildXliff(doc), { outDir: out, contentDir: realContent, translatedBy: 't', reviewedBy: 'pending', reviewedOn: '' });
+    assert.equal(report.refused.length, 1);
+    assert.match(report.refused[0]!.reasons.join('|'), /meta\.title: the <source> differs/);
+    assert.equal(report.written.length, PAGE_META.length - 1);
+  });
+
   it('includes the chrome strings when given', () => {
     const doc = buildLocaleDocument('fr', [], { 'nav.home': 'Home', 'nav.count': 'Showing {count} of %s' });
     assert.equal(doc.files[0]!.original, 'chrome.json');

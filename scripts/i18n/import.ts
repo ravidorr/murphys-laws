@@ -2,9 +2,10 @@ import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { writeFileAtomic } from './fs.ts';
 import { hashSourceText } from './hash.ts';
-import { syntaxProblems, tagsFromXml, targetToMarkdown, validateTags, type XmlNode } from './inline.ts';
+import { parsePlain, syntaxProblems, tagsFromXml, targetToMarkdown, toXliffInline, validateTags, type XmlNode } from './inline.ts';
 import { BATCH_LOCALES } from './locales.ts';
 import { CHROME_FILE, chromeFile } from './export.ts';
+import { PAGE_META } from './page-meta.ts';
 import { parsePage, renderPage, SEGMENT_KINDS, type SkeletonItem } from './segments.ts';
 import { parseFragment } from './xml.ts';
 import { fileMeta, parseXliff, type XliffFile, type XliffUnit } from './xliff.ts';
@@ -141,6 +142,11 @@ function importPage(file: XliffFile, localeCode: string, options: ImportOptions,
     skeleton = fresh.skeleton;
   }
   const expected = new Map(fresh?.segments.map((segment) => [segment.id, segment.xml]));
+  const pageMeta = fresh ? PAGE_META.find((page) => page.file === sourceFile) : undefined;
+  if (pageMeta) {
+    expected.set('meta.title', toXliffInline(parsePlain(pageMeta.title)).xml);
+    expected.set('meta.description', toXliffInline(parsePlain(pageMeta.description)).xml);
+  }
   if (fresh) {
     if (JSON.stringify(skeleton) !== JSON.stringify(fresh.skeleton)) {
       report.refused.push({ file: file.original, reasons: ['the skeleton differs from the one exported for this English page'] });
