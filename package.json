@@ -1,6 +1,6 @@
 {
   "name": "murphys-laws-monorepo",
-  "version": "2.6.349",
+  "version": "2.6.350",
   "description": "Murphy's Laws - Monorepo for Web, iOS, and Android apps",
   "private": true,
   "workspaces": [
@@ -38,7 +38,7 @@
     "lint:md:fix": "markdownlint-cli2 --fix \"**/*.md\" \"#**/node_modules\" \"#backup\" \"#**/build\" \"#.migration-backup-*\" \"#CLAUDE.md\" \"#.context/**\" \"#.cursor/**\" \"#.claude/**\" \"#web/.stitch/**\"",
     "lint": "npm run lint:web && npm run lint:sdk && npm run lint:cli && npm run lint:mcp && npm run lint:md",
     "ci:backend": "cd backend && npm run typecheck && npm run lint && npm run build:db && npm run test:coverage",
-    "ci:web": "npm --prefix web run typecheck && npm --prefix web run lint && npm --prefix web run lint:css && npm --prefix web run lint:html && npm run design:check && npm --prefix web test && npm run build:web",
+    "ci:web": "npm run check:translations && npm --prefix web run typecheck && npm --prefix web run lint && npm --prefix web run lint:css && npm --prefix web run lint:html && npm run design:check && npm --prefix web test && npm run build:web",
     "ci:sdk": "cd sdk && npm run typecheck && npm run lint && npm run build && npm run test:coverage",
     "ci:cli": "cd cli && npm run typecheck && npm run lint && npm run test:coverage",
     "ci:mcp": "cd mcp && npm run typecheck && npm run lint && npm run test:coverage && npm run build",
@@ -49,6 +49,7 @@
     "validate-ports": "npx tsx backend/scripts/validate-ports.ts",
     "cleanup-ports": "npx tsx backend/scripts/cleanup-ports.ts",
     "check:versions": "tsx scripts/check-version-bumps.ts",
+    "check:translations": "tsx scripts/check-translations.ts",
     "lockfiles:sync": "tsx scripts/sync-lockfile-versions.ts",
     "audit:full": "tsx scripts/check-audit-exceptions.ts",
     "check:staged-coverage": "tsx scripts/run-coverage-guards.ts",

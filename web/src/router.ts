@@ -2,6 +2,7 @@
 // Routes map path -> render function
 import * as Sentry from '@sentry/browser';
 import { setRobotsMeta } from './utils/dom.ts';
+import { splitLocalePath } from '../../shared/i18n/locales.ts';
 import type { CleanableElement, RouteInfo, RouteRenderFn } from './types/app.d.ts';
 
 export const routes: Record<string, RouteRenderFn> = {};
@@ -46,6 +47,12 @@ export function currentRoute(): RouteInfo {
   // Home
   if (path === '/' || path === '/index.html') {
     return { name: 'home', param: null };
+  }
+
+  // A translated page ("/es/examples", prefixes from shared/i18n/locales.ts). The server prerenders it, so the
+  // route only keeps that markup; it is never an English route with a language prefix in front.
+  if (splitLocalePath(path)) {
+    return { name: 'localized', param: path.slice(1) };
   }
 
   // Specific routes. Capture group is always defined when regex matches ([^/]+).
