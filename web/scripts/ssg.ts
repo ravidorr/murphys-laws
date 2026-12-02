@@ -21,6 +21,10 @@ import { externalLinkRenderer } from '../src/utils/markdown-links.ts';
 import { insertContentFigure } from '../src/utils/content-figures.ts';
 import { CALCULATOR_META_DESCRIPTIONS, CRANES_LAW_PAGE, HOME_PAGE_SNIPPET, ORIGIN_STORY_SNIPPET, SODS_LAW_VS_MURPHYS_SNIPPET, SITE_URL, WIDGET_CARD_COUNT } from '../src/utils/constants.ts';
 import { renderCorollarySection, renderParentBanner, corollaryDisplayTitle } from '../src/utils/corollaries.ts';
+import { LOCALES } from '../../shared/i18n/locales.ts';
+import { pagePath, renderSitemapAlternates, type Alternate } from '../../shared/i18n/alternates.ts';
+import { describeSkippedTranslations, readStaleAllowlist, readTranslationFiles, resolveTranslations, type EnglishPage, type TranslationRecord } from '../../shared/i18n/translations.ts';
+import { applyHreflang, applyLocaleHead, checkLocaleOutput, planLocalePages, type TranslationSitemapEntry } from './locale-pages.ts';
 import type { Corollary, CorollaryParent, LawEditorial } from '../src/types/app.d.ts';
 import { renderLawEnrichmentSections, renderEditorialNoteFooter, hasLawOriginSection } from '../src/utils/law-enrichment.ts';
 import { buildBreadcrumbList, buildExamplesPageJsonLd, EXAMPLES_PAGE_JSONLD_ID, buildCanonicalUrl, buildUniqueLawSeo, buildLawSeo, truncateTitle } from '../src/utils/seo.ts';
@@ -97,6 +101,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const DIST_DIR = path.resolve(__dirname, '../dist');
 const SHARED_CONTENT_DIR = path.resolve(__dirname, '../../shared/content');
+// Translated pages live outside shared/content: the mobile apps copy that directory.
+const SHARED_I18N_DIR = path.resolve(__dirname, '../../shared/content-i18n');
 
 async function readContentMetadata(): Promise<Record<string, ContentMetadataEntry>> {
   try {
@@ -888,7 +894,7 @@ function generateJsonLd(data: object, id?: string): string {
  * The prerendered JSON-LD script for a content page. The examples hub is a CollectionPage (the same builder and
  * script id the app uses, so the app replaces this block in place); every other content page is an Article.
  */
-function buildContentPageJsonLd(page: { slug: string; title: string; description: string }, lastUpdated?: string): string {
+function buildContentPageJsonLd(page: { slug: string; title: string; description: string }, lastUpdated?: string, inLanguage?: string): string {
   if (page.slug === 'examples') {
     return generateJsonLd(buildExamplesPageJsonLd(), `jsonld-${EXAMPLES_PAGE_JSONLD_ID}`);
   }
@@ -900,6 +906,7 @@ function buildContentPageJsonLd(page: { slug: string; title: string; description
     'description': page.description,
     'url': contentPageUrl,
     'dateModified': lastUpdated,
+    ...(inLanguage ? { 'inLanguage': inLanguage } : {}),
     'author': {
       '@type': 'Person',
       'name': 'Raanan Avidor'
@@ -1219,6 +1226,9 @@ interface SitemapInput {
   contentPages: ContentPageMeta[];
   contentMetadata: Record<string, ContentMetadataEntry>;
   staticRoutePaths: string[];
+  /** hreflang cluster per English content slug; a slug without an entry has no translation. */
+  alternatesBySlug?: Map<string, Alternate[]>;
+  translationEntries?: TranslationSitemapEntry[];
 }
 
 function toDateOnly(value?: string | null): string | undefined {
@@ -1235,7 +1245,7 @@ function latestDate(dates: Array<string | undefined>): string | undefined {
  * law for the home, browse, categories and category pages); changefreq and priority are omitted
  * because search engines ignore them.
  */
-function buildSitemapXml({ baseUrl, laws, categories, contentPages, contentMetadata, staticRoutePaths }: SitemapInput): string {
+function buildSitemapXml({ baseUrl, laws, categories, contentPages, contentMetadata, staticRoutePaths, alternatesBySlug = new Map(), translationEntries = [] }: SitemapInput): string {
   const lawDate = (law: Law) => toDateOnly(law.updated_at || law.created_at);
   const siteDate = latestDate(laws.map(lawDate));
 
@@ -1246,13 +1256,20 @@ function buildSitemapXml({ baseUrl, laws, categories, contentPages, contentMetad
     lawDatesByCategory.set(law.category_slug, [...(lawDatesByCategory.get(law.category_slug) || []), date]);
   }
 
-  const entries: Array<{ loc: string; lastmod?: string }> = [
+  const entries: Array<{ loc: string; lastmod?: string; alternates?: readonly Alternate[] }> = [
     { loc: `${baseUrl}/`, lastmod: siteDate },
     { loc: `${baseUrl}/browse`, lastmod: siteDate },
     { loc: `${baseUrl}/categories`, lastmod: siteDate },
     ...contentPages.map((page) => ({
       loc: `${baseUrl}/${page.slug}`,
-      lastmod: contentMetadata[page.slug]?.lastUpdated
+      lastmod: contentMetadata[page.slug]?.lastUpdated,
+      alternates: alternatesBySlug.get(page.slug)
+    })),
+    // Indexable translations, each with its own lastmod and the cluster it belongs to
+    ...translationEntries.map(({ locale, slug, lastmod, alternates }) => ({
+      loc: `${baseUrl}${pagePath(slug, locale)}`,
+      lastmod,
+      alternates
     })),
     ...staticRoutePaths.map((routePath) => ({ loc: `${baseUrl}/${routePath}`, lastmod: contentMetadata[routePath]?.lastUpdated })),
     ...categorySitemapPaths(categories).map((categoryPath) => ({
@@ -1263,9 +1280,44 @@ function buildSitemapXml({ baseUrl, laws, categories, contentPages, contentMetad
   ];
 
   const urls = entries
-    .map(({ loc, lastmod }) => `  <url>\n    <loc>${loc}</loc>${lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : ''}\n  </url>`)
+    .map(({ loc, lastmod, alternates }) => `  <url>\n    <loc>${loc}</loc>${lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : ''}${alternates ? renderSitemapAlternates(alternates) : ''}\n  </url>`)
     .join('\n');
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>`;
+}
+
+/**
+ * The HTML of one translated content page. An indexable page carries the hreflang cluster of its English page; a
+ * noindex one (draft locale, review pending) carries `noindex` and no alternates. Phase 1 renders the translated
+ * card only: the archive buttons and featured laws are English interface text.
+ */
+async function renderTranslatedPage(
+  { template, record, page, archiveSize, alternates }: { template: string; record: TranslationRecord; page: ContentPageMeta; archiveSize: number; alternates: readonly Alternate[] }
+): Promise<string> {
+  const indexable = record.state === 'indexable';
+  const title = record.data['title']!;
+  const description = record.data['description']!;
+  let html = applyPageMetadata(template, {
+    title: page.fullTitle ? title : `${title} - Murphy's Law Archive`,
+    description,
+    canonicalPath: pagePath(page.slug, record.locale),
+    type: 'article',
+    robots: indexable ? undefined : 'noindex'
+  });
+  html = applyLocaleHead(html, record.locale);
+  html = applyHreflang(html, indexable ? alternates : null);
+  const markdown = record.body.replace(/\{\{\s*ARCHIVE_SIZE\s*\}\}/g, archiveSize.toLocaleString(record.locale.hreflang));
+  const cardHtml = wrapInCardStructure(enhanceMarkdownHtml(await marked.parse(markdown)));
+  const mainPattern = /<main[^>]*class="flex-1 container page"[^>]*>[\s\S]*?<\/main>/;
+  if (!mainPattern.test(html)) throw new Error(`The page shell has no <main> to fill for ${pagePath(page.slug, record.locale)}`);
+  html = html.replace(
+    mainPattern,
+    `<main id="main-content" class="flex-1 container page"><div class="container page content-page" data-locale-page="${record.locale.code}">${cardHtml.trim()}</div></main>`
+  );
+  return injectJsonLd(html, buildContentPageJsonLd(
+    { slug: `${record.locale.code}/${page.slug}`, title, description },
+    record.data['reviewed_on'] || undefined,
+    record.locale.htmlLang
+  ));
 }
 
 /**
@@ -1776,7 +1828,19 @@ async function main(): Promise<void> {
   // 3. Generate Content Pages (About, Privacy, Terms, Origin Story, Contact, Examples, long-form articles)
   // Pre-render these with actual markdown content for SEO and AdSense compliance
   console.log('Generating content pages...');
-  
+
+  // Translations: which are built, which are indexable, and the hreflang cluster of every English page
+  const englishPages: EnglishPage[] = await Promise.all(CONTENT_PAGES.map(async (page) => ({
+    slug: page.slug,
+    file: page.file,
+    raw: await fs.readFile(path.join(SHARED_CONTENT_DIR, page.file), 'utf-8')
+  })));
+  const translationFiles = readTranslationFiles(SHARED_I18N_DIR);
+  const translationContext = { locales: LOCALES, english: englishPages, allowlist: readStaleAllowlist(SHARED_I18N_DIR) };
+  for (const message of describeSkippedTranslations(translationFiles, translationContext)) console.warn(`Warning: translation ${message}`);
+  const translationRecords = resolveTranslations(translationFiles, translationContext);
+  const localePlan = planLocalePages(SITE_URL, CONTENT_PAGES.map((page) => page.slug), translationRecords);
+
   for (const page of CONTENT_PAGES) {
     const routeDir = path.join(DIST_DIR, page.slug);
     await fs.mkdir(routeDir, { recursive: true });
@@ -1802,6 +1866,7 @@ async function main(): Promise<void> {
         canonicalPath: `/${page.slug}`,
         type: 'article'
       });
+      pageHtml = applyHreflang(pageHtml, localePlan.alternatesBySlug.get(page.slug)!);
 
       // Read metadata for last updated date
       let lastUpdated = null;
@@ -1849,6 +1914,21 @@ ${articleArchive.submitAction}
     }
   }
   console.log(`Generated ${CONTENT_PAGES.length} content pages.`);
+
+  for (const record of translationRecords) {
+    const page = CONTENT_PAGES.find((candidate) => candidate.slug === record.slug)!;
+    const pageHtml = await renderTranslatedPage({
+      template,
+      record,
+      page,
+      archiveSize: laws.length,
+      alternates: localePlan.alternatesBySlug.get(page.slug)!
+    });
+    const routeDir = path.join(DIST_DIR, record.locale.code, page.slug);
+    await fs.mkdir(routeDir, { recursive: true });
+    await fs.writeFile(path.join(routeDir, 'index.html'), pageHtml);
+  }
+  console.log(`Generated ${translationRecords.length} translated pages.`);
   
   // 3b. Generate app routes that hydrate on the client but still need useful static content
   const staticAppRoutes = [
@@ -1988,7 +2068,9 @@ ${articleArchive.submitAction}
     categories,
     contentPages: CONTENT_PAGES,
     contentMetadata,
-    staticRoutePaths: staticAppRoutes.filter((route) => route.indexable !== false).map((route) => route.pathParts.join('/'))
+    staticRoutePaths: staticAppRoutes.filter((route) => route.indexable !== false).map((route) => route.pathParts.join('/')),
+    alternatesBySlug: localePlan.alternatesBySlug,
+    translationEntries: localePlan.translationEntries
   });
 
   await fs.writeFile(path.join(DIST_DIR, 'sitemap.xml'), sitemap);
@@ -2049,6 +2131,9 @@ ${articleArchive.submitAction}
   await fs.writeFile(path.join(DIST_DIR, 'image-sitemap.xml'), imageSitemap);
   console.log('Generated image-sitemap.xml');
 
+  const localeFailures = await checkLocaleOutput({ distDir: DIST_DIR, siteUrl: SITE_URL, pages: localePlan.pages, sitemapXml: sitemap, locales: LOCALES });
+  if (localeFailures.length > 0) throw new Error(`Invalid locale output:\n${localeFailures.join('\n')}`);
+
   await validateGeneratedOutput();
   console.log('Validated generated route output.');
   
@@ -2086,6 +2171,7 @@ export {
   contentPageHeadTitle,
   generateLawPage,
   buildSitemapXml,
+  renderTranslatedPage,
   validateGeneratedPage,
   injectBreadcrumbJsonLd,
   generateJsonLd,

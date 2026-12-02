@@ -192,6 +192,61 @@ describe('DOM utilities', () => {
       expect(document.querySelector('meta[property="og:type"]')?.getAttribute('content')).toBe('article');
     });
 
+    it('keeps a translation cluster as prerendered while its page is shown', () => {
+      document.head.innerHTML = `
+        <link rel="canonical" href="https://murphys-laws.com/es/about">
+        <link rel="alternate" hreflang="en" href="https://murphys-laws.com/about">
+        <link rel="alternate" hreflang="es" href="https://murphys-laws.com/es/about">
+        <link rel="alternate" hreflang="x-default" href="https://murphys-laws.com/about">
+      `;
+      updatePageMetadata({ path: '/es/about' });
+      const hrefs = Array.from(document.querySelectorAll('link[hreflang]')).map((l) => `${l.getAttribute('hreflang')} ${l.getAttribute('href')}`);
+      expect(hrefs).toEqual([
+        'en https://murphys-laws.com/about',
+        'es https://murphys-laws.com/es/about',
+        'x-default https://murphys-laws.com/about'
+      ]);
+    });
+
+    it('drops the translation links and follows the new URL once the app navigates elsewhere', () => {
+      document.head.innerHTML = `
+        <link rel="canonical" href="https://murphys-laws.com/about">
+        <link rel="alternate" hreflang="en" href="https://murphys-laws.com/about">
+        <link rel="alternate" hreflang="es" href="https://murphys-laws.com/es/about">
+        <link rel="alternate" hreflang="x-default" href="https://murphys-laws.com/about">
+      `;
+      updatePageMetadata({ path: '/browse' });
+      const hrefs = Array.from(document.querySelectorAll('link[hreflang]')).map((l) => `${l.getAttribute('hreflang')} ${l.getAttribute('href')}`);
+      expect(hrefs).toEqual(['en https://murphys-laws.com/browse', 'x-default https://murphys-laws.com/browse']);
+    });
+
+    it('drops one translation cluster when the app moves to another translated page', () => {
+      document.head.innerHTML = `
+        <link rel="canonical" href="https://murphys-laws.com/es/about">
+        <link rel="alternate" hreflang="en" href="https://murphys-laws.com/about">
+        <link rel="alternate" hreflang="es" href="https://murphys-laws.com/es/about">
+        <link rel="alternate" hreflang="x-default" href="https://murphys-laws.com/about">
+      `;
+      updatePageMetadata({ path: '/es/privacy' });
+      const hrefs = Array.from(document.querySelectorAll('link[hreflang]')).map((l) => l.getAttribute('hreflang'));
+      expect(hrefs).toEqual(['en', 'x-default']);
+    });
+
+    it('drops translation links when the page has no canonical to compare with', () => {
+      document.head.innerHTML = '<link rel="alternate" hreflang="es" href="https://murphys-laws.com/es/about">';
+      updatePageMetadata({ path: '/es/about' });
+      expect(document.querySelectorAll('link[hreflang]')).toHaveLength(0);
+    });
+
+    it('treats a trailing slash on the same translated page as no navigation', () => {
+      document.head.innerHTML = `
+        <link rel="canonical" href="https://murphys-laws.com/es/about">
+        <link rel="alternate" hreflang="es" href="https://murphys-laws.com/es/about">
+      `;
+      updatePageMetadata({ path: '/es/about/' });
+      expect(document.querySelectorAll('link[hreflang]')).toHaveLength(1);
+    });
+
     it('preserves the root URL and allows omitted title and description', () => {
       document.title = 'Existing';
       updatePageMetadata({ path: '/' });

@@ -51,6 +51,7 @@ import { initBackToTop } from './components/back-to-top.ts';
 import { initConsentBanner } from './components/consent-banner.ts';
 import { CRANES_LAW_PAGE, HOME_PAGE_SNIPPET, SODS_LAW_VS_MURPHYS_SNIPPET, SITE_DEFAULT_SOCIAL_IMAGE, SOCIAL_IMAGE_SOD, SOCIAL_IMAGE_TOAST } from './utils/constants.ts';
 import { canonicalPathFor, updatePageMetadata } from './utils/dom.ts';
+import { clearReloadMarker, prerenderedContent, reloadForPrerender, resetLocaleHead } from './utils/localized-page.ts';
 import { Home } from './views/home.ts';
 import { Browse } from './views/browse.ts';
 import { LawDetail } from './views/law-detail.ts';
@@ -173,6 +174,7 @@ setSiteStructuredData();
 
 // Layout wrapper: header + page + footer
 function layout(node: HTMLElement, { hideAds = false, socialImage = SITE_DEFAULT_SOCIAL_IMAGE } = {}): HTMLElement {
+  if (currentRoute().name !== 'localized') resetLocaleHead();
   const description = document.querySelector('meta[name="description"]')?.getAttribute('content') || '';
   updatePageMetadata({
     title: document.title,
@@ -245,6 +247,21 @@ const routesMap = {
     trackPageView();
     trackLawView();
     return layout(LawDetail({ lawId: param ?? '', onNavigate, onStructuredData: setLawStructuredData, prerendered }));
+  },
+  // A translated page: the server prerendered it (head, canonical, hreflang and body), so keep that markup. Without
+  // it (a client-side visit, or the dev server) the page is not known here, and it is a 404 rather than the English app.
+  localized: ({ prerendered }: { param?: string | null; prerendered?: HTMLElement | null }) => {
+    const content = prerenderedContent(prerendered);
+    if (content) {
+      trackPageView();
+      clearReloadMarker(location.pathname);
+      return layout(content);
+    }
+    // Without the server's markup, load the page from the server once (before any page view is counted); if that
+    // does not help, it is a 404
+    if (reloadForPrerender(location.pathname)) return document.createElement('div');
+    trackPageView();
+    return notFoundRoute();
   },
   submit: () => {
     trackPageView();

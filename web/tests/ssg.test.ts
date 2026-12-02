@@ -1033,6 +1033,33 @@ describe('SSG SEO output', () => {
       expect(xml).toContain('<loc>https://murphys-laws.com/examples</loc>\n  </url>');
     });
 
+    it('declares the xhtml namespace and adds no alternates to a page without translations', () => {
+      expect(xml).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
+      expect(xml).not.toContain('<xhtml:link');
+    });
+
+    it('lists translations with their own lastmod and the hreflang cluster on every member', () => {
+      const es = { code: 'es', nativeName: 'Español', htmlLang: 'es', ogLocale: 'es_ES', hreflang: 'es', status: 'live' as const };
+      const alternates = [
+        { hreflang: 'en', href: 'https://murphys-laws.com/about' },
+        { hreflang: 'es', href: 'https://murphys-laws.com/es/about' },
+        { hreflang: 'x-default', href: 'https://murphys-laws.com/about' }
+      ];
+      const withTranslation = buildSitemapXml({
+        baseUrl: 'https://murphys-laws.com',
+        laws: [],
+        categories: [],
+        contentPages: [{ slug: 'about', file: 'about.md', title: 'About', description: 'About' }],
+        contentMetadata: { about: { lastUpdated: '2025-03-09' } },
+        staticRoutePaths: [],
+        alternatesBySlug: new Map([['about', alternates]]),
+        translationEntries: [{ locale: es, slug: 'about', lastmod: '2026-12-01', alternates }]
+      });
+      expect(withTranslation).toContain('<loc>https://murphys-laws.com/es/about</loc>\n    <lastmod>2026-12-01</lastmod>');
+      expect(withTranslation.match(/<xhtml:link /g)).toHaveLength(6);
+      expect(withTranslation).toContain('<xhtml:link rel="alternate" hreflang="es" href="https://murphys-laws.com/es/about"/>');
+    });
+
     it('leaves lastmod out of an entry only when no date is known', () => {
       const bare = buildSitemapXml({
         baseUrl: 'https://murphys-laws.com',

@@ -69,6 +69,13 @@ declare module '@scripts/ssg' {
     contentPages: ContentPageMeta[];
     contentMetadata: Record<string, { lastUpdated?: string }>;
     staticRoutePaths: string[];
+    alternatesBySlug?: Map<string, Array<{ hreflang: string; href: string }>>;
+    translationEntries?: Array<{
+      locale: { code: string; nativeName: string; htmlLang: string; ogLocale: string; hreflang: string; status: 'draft' | 'live' };
+      slug: string;
+      lastmod?: string;
+      alternates: ReadonlyArray<{ hreflang: string; href: string }>;
+    }>;
   }): string;
   export function validateGeneratedPage(html: string, options: {
     canonicalPath: string;

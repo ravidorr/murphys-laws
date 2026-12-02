@@ -401,6 +401,14 @@ The `typography` tokens in the YAML front matter are semantic levels
 from the atomic `--text-*`, `--font-*`, and `--leading-*` primitives
 in `variables.css`.
 
+Translated pages keep Work Sans for Latin text and add per-script system
+fallbacks, scoped by the page language, because Work Sans has no CJK or
+Cyrillic glyphs: `:root:lang(zh-Hans)`, `:root:lang(ja)` and
+`:root:lang(ru)` extend `--font-sans` with the platform fonts for that
+script (no web font is downloaded for them). Chinese and Japanese lines
+use `line-break: strict` and `overflow-wrap: anywhere`, since the text has
+no spaces to break at. The language comes from `shared/i18n/locales.ts`.
+
 ## Layout
 
 Spacing follows a 4 px base unit: `space-1` (4 px) through `space-16`
