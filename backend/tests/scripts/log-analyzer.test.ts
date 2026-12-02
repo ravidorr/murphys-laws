@@ -580,6 +580,9 @@ describe('log-analyzer.sh suspicious User-Agents', () => {
     ezoicbot: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/90.0.4430.85 Safari/537.36 (compatible; EzoicBot-IntegrationCheck)',
     woxabot: 'WOXABot/1.0 (+https://woxa.com/bot; polite-niche-crawler)',
     arnorbot: 'ArnorBot/0.1 (+https://dealright.ai/bot)',
+    zoominfobot: 'ZoominfoBot (zoominfobot at zoominfo dot com)',
+    'adsbot-google': 'AdsBot-Google (+http://www.google.com/adsbot.html)',
+    'hostio-bot': 'hostio-bot/0.1 (+https://github.com/airyland/host.io; contact=bot-owner@example.test)',
   };
   // Hostile or unrecognised agents that must stay in the report, one request each.
   const UNKNOWN = [
