@@ -38,7 +38,7 @@ describe('law pages at their slug', () => {
 
   it('links a corollary page to its parent by the parent\'s slug', () => {
     const html = buildStaticLawDetailContent(law, [], { corollaries: [], parent: { id: 10, slug: 'the-parent', title: 'The Parent', text: 'Parent text.' } } as never);
-    expect(html).toContain('<li><a href="/law/the-parent">The Parent</a></li>');
+    expect(html).toContain('<a class="breadcrumb-link" href="/law/the-parent">The Parent</a></li>');
     expect(html).toContain('<a class="parent-banner" href="/law/the-parent"');
   });
 

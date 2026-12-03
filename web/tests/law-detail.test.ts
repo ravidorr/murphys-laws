@@ -3,6 +3,7 @@ import { LawDetail, describeLawLoadFailure, getReferrerDomain } from '../src/vie
 import * as votingModule from '../src/utils/voting.js';
 import { renderEditorialNoteFooter, renderLawOriginSection } from '../src/utils/law-enrichment.ts';
 import { setExportContent, clearExportContent, getExportContent, ContentType } from '../src/utils/export-context.js';
+import { buildStaticLawDetailContent } from '../scripts/ssg.ts';
 import type { CleanableElement } from '../src/types/app.js';
 
 describe('LawDetail view', () => {
@@ -2003,38 +2004,10 @@ describe('LawDetail prerendered law', () => {
   const shown = (el: HTMLElement, selector: string) => el.querySelector(selector)?.hasAttribute('hidden') === false;
   const robots = () => document.querySelector('meta[name="robots"]')?.getAttribute('content');
 
-  // The static build's main element for a law page, as the router hands it to the first render. It is shaped
-  // like buildStaticLawDetailContent output, including the heading id the view's own template repeats.
+  // The static build's main element for a law page, as the router hands it to the first render: the build's own markup
   function prerenderedMain(): HTMLElement {
     const main = document.createElement('main');
-    main.innerHTML = `
-      <div class="container page law-detail pt-0">
-        <nav class="breadcrumb" aria-label="Breadcrumb">
-          <ol>
-            <li><a href="/">Home</a></li>
-            <li><a href="/browse">Browse</a></li>
-            <li aria-current="page">Prerendered Law</li>
-          </ol>
-        </nav>
-        <article class="card card--section law-detail-card">
-          <header class="card-header">
-            <h1 class="card-title">Prerendered Law</h1>
-            <p class="small">Source status: Source not yet verified by the archive.</p>
-          </header>
-          <div class="card-body">
-            <blockquote class="law-text">Prerendered text</blockquote>
-            <div class="law-meta">
-              <p><strong>Votes:</strong> 3 up, 1 down</p>
-            </div>
-          </div>
-        </article>
-        <section class="section card card--section section-card mb-12" aria-labelledby="law-context-heading">
-          <div class="section-header">
-            <h2 id="law-context-heading" class="section-title" data-section-title="In context"><span class="accent-text">In</span> context</h2>
-          </div>
-          <div class="section-body"><p>Prerendered context</p></div>
-        </section>
-      </div>`;
+    main.innerHTML = buildStaticLawDetailContent({ id: 7, title: 'Prerendered Law', text: 'Prerendered text', upvotes: 3, downvotes: 1 });
     return main;
   }
 
@@ -2062,6 +2035,19 @@ describe('LawDetail prerendered law', () => {
     expect(el.querySelector('[data-prerendered-law] [data-action="retry-law"]')).toBeNull();
   });
 
+  it('enables the card buttons the build wrote disabled once this view owns them', async () => {
+    const main = prerenderedMain();
+    const buttons = Array.from(main.querySelectorAll<HTMLButtonElement>('.law-detail-card footer button'));
+    expect(buttons.length).toBeGreaterThan(0);
+    expect(buttons.every((button) => button.disabled)).toBe(true);
+    globalThis.fetch = vi.fn().mockReturnValue(new Promise(() => { }));
+    const el = LawDetail({ lawId: '7', onNavigate: () => { }, prerendered: main });
+
+    const shownButtons = Array.from(el.querySelectorAll<HTMLButtonElement>('[data-prerendered-law] footer button'));
+    expect(shownButtons).toHaveLength(buttons.length);
+    expect(shownButtons.every((button) => !button.disabled)).toBe(true);
+  });
+
   it('shows the loading state, not the law, when the prerendered page holds none', () => {
     globalThis.fetch = vi.fn().mockReturnValue(new Promise(() => { }));
     const el = LawDetail({ lawId: '7', onNavigate: () => { } });
@@ -2080,6 +2066,62 @@ describe('LawDetail prerendered law', () => {
     expect(shown(el, '[data-prerendered-law]')).toBe(false);
     expect(el.querySelector('[data-prerendered-law]')?.hasChildNodes()).toBe(false);
     expect(track).not.toHaveBeenCalled();
+  });
+
+  it('keeps the prerendered quote element when the loaded law has the same text, so it is not painted again', async () => {
+    const main = prerenderedMain();
+    const quote = main.querySelector('blockquote')!;
+    const law = { id: 7, title: 'Fresh Law', text: 'Prerendered text', upvotes: 1, downvotes: 0 };
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => law });
+    const el = LawDetail({ lawId: '7', onNavigate: () => { }, prerendered: main });
+
+    await vi.waitFor(() => expect(shown(el, '[data-law-content]')).toBe(true), { timeout: 500 });
+    const kept = el.querySelector('[data-law-card-container] [data-law-text]');
+    expect(kept).toBe(quote);
+    expect(kept?.textContent).toBe('Prerendered text');
+    expect(el.querySelectorAll('[data-law-card-container] blockquote[data-law-text]')).toHaveLength(1);
+  });
+
+  it('keeps the prerendered quote when the first request fails and a retry finds the law', async () => {
+    const main = prerenderedMain();
+    const quote = main.querySelector('blockquote')!;
+    const law = { id: 7, title: 'Prerendered Law', text: 'Prerendered text', upvotes: 3, downvotes: 1 };
+    globalThis.fetch = vi.fn()
+      .mockResolvedValueOnce({ ok: false, status: 503 })
+      .mockResolvedValue({ ok: true, json: async () => law });
+    const el = LawDetail({ lawId: '7', onNavigate: () => { }, prerendered: main });
+
+    await vi.waitFor(() => expect(el.querySelector('[data-action="retry-law"]')).toBeTruthy(), { timeout: 500 });
+    (el.querySelector('[data-action="retry-law"]') as HTMLElement).click();
+
+    await vi.waitFor(() => expect(shown(el, '[data-law-content]')).toBe(true), { timeout: 500 });
+    expect(el.querySelector('[data-law-card-container] blockquote[data-law-text]')).toBe(quote);
+  });
+
+  it('renders a new quote when the prerendered text differs in whitespace from the loaded law', async () => {
+    const main = prerenderedMain();
+    const quote = main.querySelector('blockquote')!;
+    const law = { id: 7, title: 'Prerendered Law', text: 'Prerendered  text\n', upvotes: 3, downvotes: 1 };
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => law });
+    const el = LawDetail({ lawId: '7', onNavigate: () => { }, prerendered: main });
+
+    await vi.waitFor(() => expect(shown(el, '[data-law-content]')).toBe(true), { timeout: 500 });
+    const rendered = el.querySelector('[data-law-card-container] blockquote[data-law-text]');
+    expect(rendered).not.toBe(quote);
+    expect(rendered?.textContent).toBe('Prerendered  text\n');
+  });
+
+  it('renders a new quote when the loaded law text differs from the prerendered one', async () => {
+    const main = prerenderedMain();
+    const quote = main.querySelector('blockquote')!;
+    const law = { id: 7, title: 'Fresh Law', text: 'Edited since the build', upvotes: 1, downvotes: 0 };
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => law });
+    const el = LawDetail({ lawId: '7', onNavigate: () => { }, prerendered: main });
+
+    await vi.waitFor(() => expect(shown(el, '[data-law-content]')).toBe(true), { timeout: 500 });
+    const rendered = el.querySelector('[data-law-card-container] [data-law-text]');
+    expect(rendered).not.toBe(quote);
+    expect(rendered?.textContent).toBe('Edited since the build');
   });
 
   it.each([

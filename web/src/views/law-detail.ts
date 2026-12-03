@@ -151,6 +151,8 @@ export function LawDetail({ lawId, onNavigate, onStructuredData, prerendered }: 
     /* v8 ignore stop */
     if (!prerenderedState.hasChildNodes()) {
       prerenderedState.append(...Array.from(prerenderedLaw.childNodes));
+      // The build writes the card's buttons disabled, since nothing answers them before the app runs; from here this view does
+      prerenderedState.querySelectorAll<HTMLButtonElement>('button[disabled]').forEach((button) => { button.disabled = false; });
       hydrateIcons(prerenderedState);
     }
     loadingState?.setAttribute('hidden', '');
@@ -238,7 +240,7 @@ export function LawDetail({ lawId, onNavigate, onStructuredData, prerendered }: 
     });
   }
 
-  function renderLawCard(law: Law) {
+  function renderLawCard(law: Law, keptQuote: Element | null = null) {
     /* v8 ignore start -- lawCardTemplate is always provided by the component template */
     if (!lawCardTemplate || !(lawCardTemplate instanceof HTMLTemplateElement)) {
       return null;
@@ -271,9 +273,17 @@ export function LawDetail({ lawId, onNavigate, onStructuredData, prerendered }: 
       }
     }
 
-    /* v8 ignore start -- textEl is always present in the law card template clone */
-    if (textEl) textEl.textContent = law.text || '';
-    /* v8 ignore stop */
+    /* v8 ignore else -- @preserve; textEl is always present in the law card template clone */
+    if (textEl) {
+      if (keptQuote) {
+        // The quote the page arrived with stays: a new element, however identical, is painted again as a later
+        // largest contentful paint, which is what a slow connection reports for this page.
+        keptQuote.setAttribute('data-law-text', '');
+        textEl.replaceWith(keptQuote);
+      } else {
+        textEl.textContent = law.text || '';
+      }
+    }
 
     const attsHtml = renderAttributionsList(law.attributions);
     const author = law.author ? String(law.author) : '';
@@ -445,6 +455,10 @@ export function LawDetail({ lawId, onNavigate, onStructuredData, prerendered }: 
       /* v8 ignore stop */
     }
 
+    // The prerendered quote, when it holds this law's text, carries over into the new card; showLaw() empties its holder
+    const prerenderedQuote = prerenderedState?.querySelector('blockquote.lod-quote-large');
+    const keptQuote = prerenderedQuote?.textContent === law.text ? prerenderedQuote : null;
+
     showLaw();
     trackExperimentOutcome(HOME_MODULE_ORDER_EXPERIMENT, 'law_detail_open');
 
@@ -462,7 +476,7 @@ export function LawDetail({ lawId, onNavigate, onStructuredData, prerendered }: 
     /* v8 ignore start -- lawCardContainer is always provided by the component template */
     if (lawCardContainer) {
     /* v8 ignore stop */
-      const lawCard = renderLawCard(law);
+      const lawCard = renderLawCard(law, keptQuote);
       /* v8 ignore start -- renderLawCard always returns non-null when template is present */
       if (lawCard) {
       /* v8 ignore stop */
