@@ -5,6 +5,8 @@ import {
   pageActions,
   resetConsentBannerForTesting,
 } from '../src/components/consent-banner.ts';
+import { QUIET_GAP_MS, noticeIsQuiet, requestNotice, releaseNotice } from '../src/utils/notices.ts';
+import { showUpdateNotification } from '../src/components/update-notification.ts';
 import { getConsent, markLoaded, resetConsentForTesting } from '../src/utils/consent.ts';
 import { getPageContent } from '../src/utils/markdown-content.ts';
 import { forgetConsent, grantConsent } from './helpers/consent.ts';
@@ -112,6 +114,74 @@ describe('consent banner', () => {
       initConsentBanner();
       expect(bar()).toBeNull();
       vi.unstubAllEnvs();
+    });
+  });
+
+  describe('one notice at a time', () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
+    it('takes the screen from the update toast, which comes back after the bar is answered and the quiet gap', () => {
+      showUpdateNotification();
+      initConsentBanner();
+      expect(document.querySelector('.pwa-notification')).toBeNull();
+      expect(bar()).not.toBeNull();
+
+      buttonNamed(bar()!, 'Reject all').click();
+      vi.advanceTimersByTime(QUIET_GAP_MS - 1);
+      expect(document.querySelector('.pwa-notification')).toBeNull();
+      vi.advanceTimersByTime(1);
+      expect(document.querySelector('.pwa-notification')).not.toBeNull();
+    });
+
+    it('leaves an update toast that arrives later waiting until the bar is answered', () => {
+      initConsentBanner();
+      expect(showUpdateNotification()).toBeNull();
+      buttonNamed(bar()!, 'Accept all').click();
+      vi.advanceTimersByTime(QUIET_GAP_MS);
+      expect(document.querySelector('.pwa-notification')).not.toBeNull();
+    });
+
+    it('is not shown a second time while it is already up', () => {
+      initConsentBanner();
+      initConsentBanner();
+      expect(document.querySelectorAll('#consent-bar')).toHaveLength(1);
+    });
+
+    it('lets the privacy choices dialog take the screen from the update toast and hold it back until it closes', () => {
+      showUpdateNotification();
+      openConsentDialog();
+      expect(document.querySelector('.pwa-notification')).toBeNull();
+      expect(noticeIsQuiet()).toBe(false);
+
+      buttonNamed(dialog()!, 'Reject all').click();
+      vi.advanceTimersByTime(QUIET_GAP_MS);
+      expect(document.querySelector('.pwa-notification')).not.toBeNull();
+    });
+
+    it('shows the dialog in place when the browser refuses to open it as a modal', () => {
+      HTMLDialogElement.prototype.showModal = function showModal() {
+        throw new DOMException('already open', 'InvalidStateError');
+      };
+      openConsentDialog();
+      expect(dialog()!.hasAttribute('open')).toBe(true);
+      expect(document.activeElement).toBe(dialog()!.querySelector('#consent-analytics'));
+      buttonNamed(dialog()!, 'Reject all').click();
+      expect(noticeIsQuiet()).toBe(false);
+    });
+
+    it('frees the screen when the dialog is closed with Escape, and copes with a dialog already out of the page', () => {
+      requestNotice('update', { grant: () => {} });
+      openConsentDialog();
+      dialog()!.dispatchEvent(new Event('cancel', { cancelable: true }));
+      expect(dialog()).toBeNull();
+
+      openConsentDialog();
+      const gone = dialog()!;
+      gone.remove();
+      gone.dispatchEvent(new Event('cancel', { cancelable: true }));
+      releaseNotice('update');
+      expect(dialog()).toBeNull();
     });
   });
 

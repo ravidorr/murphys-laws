@@ -12,7 +12,7 @@ export const BACK_TO_TOP_THRESHOLD = 600;
 const BUTTON_CLASS = 'back-to-top';
 const VISIBLE_CLASS = 'back-to-top--visible';
 const SUPPRESSED_CLASS = 'back-to-top--suppressed';
-const BLOCKING_UI_SELECTOR = '.install-prompt-visible, .pwa-notification:not(.pwa-notification--exiting)';
+const BLOCKING_UI_SELECTOR = '.consent-bar, .install-prompt-visible, .pwa-notification';
 
 function prefersReducedMotion(): boolean {
   return typeof window.matchMedia === 'function'
@@ -59,7 +59,7 @@ export function initBackToTop(): HTMLButtonElement | null {
   window.addEventListener('scroll', update, { passive: true });
   update();
 
-  // Hide the button while the install prompt or update/offline toast is shown, since they
+  // Hide the button while the consent bar, install prompt or update toast is shown, since they
   // share the bottom edge. Done in script rather than with `:has()`, which the older
   // browsers this app still supports (see the legacy build targets) do not understand.
   const syncSuppressed = () => {

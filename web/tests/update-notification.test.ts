@@ -1,388 +1,270 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { describe, it, expect, beforeEach, afterEach, vi, type Mock } from 'vitest';
-import { showUpdateNotification, showUpdateAvailable, showOfflineReady } from '../src/components/update-notification.js';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { showUpdateNotification, showUpdateAvailable } from '../src/components/update-notification.js';
+import { releaseNotice, requestNotice, resetNotices, QUIET_GAP_MS } from '../src/utils/notices.ts';
 
-interface UpdateNotificationTestContext {
-  notification?: HTMLElement | null;
-  title?: Element | null;
-  updateBtn?: Element | null;
-  dismissBtn?: Element | null;
-  notifications?: NodeListOf<Element>;
-  onUpdate?: (() => void) | Mock<() => void>;
-  onDismiss?: (() => void) | Mock<() => void>;
-  updateSW?: ((reloadPage?: boolean) => void) | Mock<(reloadPage?: boolean) => void>;
+function toast(): HTMLElement | null {
+  return document.querySelector<HTMLElement>('.pwa-notification');
 }
 
 describe('Update Notification Component', () => {
   beforeEach(() => {
-    // Clear any existing notifications
-    document.querySelectorAll('.pwa-notification').forEach(el => el.remove());
+    document.body.innerHTML = '<main id="main-content"></main>';
+    resetNotices();
     vi.useFakeTimers();
   });
 
   afterEach(() => {
-    document.querySelectorAll('.pwa-notification').forEach(el => el.remove());
     vi.useRealTimers();
+    resetNotices();
+    document.body.innerHTML = '';
   });
 
   describe('showUpdateNotification', () => {
-    it('creates a notification element with update type', () => {
-      const localThis: UpdateNotificationTestContext = {};
-      localThis.notification = showUpdateNotification({ type: 'update' });
+    it('creates the notification and returns it', () => {
+      const notification = showUpdateNotification();
 
-      expect(localThis.notification).toBeTruthy();
-      expect(localThis.notification.classList.contains('pwa-notification')).toBe(true);
-      expect(document.querySelector('.pwa-notification')).toBeTruthy();
+      expect(notification).toBe(toast());
+      expect(notification!.classList.contains('pwa-notification')).toBe(true);
     });
 
-    it('creates a notification element with offline type', () => {
-      const localThis: UpdateNotificationTestContext = {};
-      localThis.notification = showUpdateNotification({ type: 'offline' });
+    it('fills the title and message one frame after it is in the page', () => {
+      showUpdateNotification();
+      expect(document.querySelector('.pwa-notification-title')).toBeNull();
 
-      expect(localThis.notification).toBeTruthy();
-      expect(localThis.notification.classList.contains('pwa-notification')).toBe(true);
+      vi.advanceTimersByTime(50);
+
+      expect(document.querySelector('.pwa-notification-title')!.textContent).toBe('Update Available');
+      expect(document.querySelector('.pwa-notification-message')!.textContent).toBe('A new version is available. Refresh to update.');
     });
 
-    it('shows "Update Available" title for update type', () => {
-      showUpdateNotification({ type: 'update' });
+    it('does not fill the text when the toast was removed before the frame', () => {
+      showUpdateNotification();
+      toast()!.remove();
 
-      const localThis: UpdateNotificationTestContext = {};
-      localThis.title = document.querySelector('.pwa-notification-title');
-      expect(localThis.title!).toBeTruthy();
-      expect(localThis.title!.textContent).toBe('Update Available');
+      vi.advanceTimersByTime(50);
+
+      expect(document.querySelector('.pwa-notification-title')).toBeNull();
     });
 
-    it('shows "Ready for Offline" title for offline type', () => {
-      showUpdateNotification({ type: 'offline' });
+    it('has a polite status region around the text only', () => {
+      const notification = showUpdateNotification()!;
 
-      const localThis: UpdateNotificationTestContext = {};
-      localThis.title = document.querySelector('.pwa-notification-title');
-      expect(localThis.title!).toBeTruthy();
-      expect(localThis.title!.textContent).toBe('Ready for Offline');
+      expect(notification.getAttribute('role')).toBeNull();
+      expect(notification.getAttribute('aria-live')).toBeNull();
+      expect(notification.querySelector('.pwa-notification-text')!.getAttribute('role')).toBe('status');
+      expect(notification.querySelector('.pwa-notification-actions [role]')).toBeNull();
     });
 
-    it('shows Refresh button for update type', () => {
-      showUpdateNotification({ type: 'update' });
+    it('has a Refresh and a Later button', () => {
+      showUpdateNotification();
 
-      const localThis: UpdateNotificationTestContext = {};
-      localThis.updateBtn = document.querySelector('[data-action="update"]');
-      expect(localThis.updateBtn).toBeTruthy();
-      expect(localThis.updateBtn!.textContent).toBe('Refresh');
+      expect(document.querySelector('[data-action="update"]')!.textContent).toBe('Refresh');
+      expect(document.querySelector('[data-action="dismiss"]')!.textContent).toBe('Later');
     });
 
-    it('does not show Refresh button for offline type', () => {
-      showUpdateNotification({ type: 'offline' });
-
-      const localThis: UpdateNotificationTestContext = {};
-      localThis.updateBtn = document.querySelector('[data-action="update"]');
-      expect(localThis.updateBtn).toBeFalsy();
+    it('stays until the visitor answers', () => {
+      showUpdateNotification();
+      vi.advanceTimersByTime(60_000);
+      expect(toast()).toBeTruthy();
     });
 
-    it('has correct accessibility attributes', () => {
-      const localThis: UpdateNotificationTestContext = {};
-      localThis.notification = showUpdateNotification({ type: 'update' });
-
-      expect(localThis.notification!).toBeTruthy();
-      expect(localThis.notification!.getAttribute('role')).toBe('alert');
-      expect(localThis.notification!.getAttribute('aria-live')).toBe('polite');
-    });
-
-    it('removes existing notification before showing new one', () => {
-      showUpdateNotification({ type: 'update' });
-      showUpdateNotification({ type: 'offline' });
-
-      const localThis: UpdateNotificationTestContext = {};
-      localThis.notifications = document.querySelectorAll('.pwa-notification');
-      expect(localThis.notifications.length).toBe(1);
-    });
-
-    it('does not schedule auto-dismiss for update type', () => {
-      showUpdateNotification({ type: 'update' });
-      vi.advanceTimersByTime(6000);
-      const notification = document.querySelector('.pwa-notification');
-      expect(notification).toBeTruthy();
-    });
-
-    it('calls onUpdate callback when Refresh button is clicked', () => {
-      const localThis: UpdateNotificationTestContext = {};
-      localThis.onUpdate = vi.fn<() => void>() as Mock<() => void>;
-      showUpdateNotification({ type: 'update', onUpdate: localThis.onUpdate });
-
-      const updateBtn = document.querySelector<HTMLElement>('[data-action="update"]');
-      updateBtn?.click();
-
-      expect(localThis.onUpdate).toHaveBeenCalledTimes(1);
-    });
-
-    it('removes notification when Refresh button is clicked', () => {
-      const localThis: UpdateNotificationTestContext = {};
-      localThis.onUpdate = vi.fn<() => void>() as Mock<() => void>;
-      showUpdateNotification({ type: 'update', onUpdate: localThis.onUpdate });
-
-      const updateBtn = document.querySelector<HTMLElement>('[data-action="update"]');
-      updateBtn?.click();
-
-      expect(document.querySelector('.pwa-notification')).toBeFalsy();
-    });
-
-    it('removes notification when dismiss button is clicked', () => {
-      showUpdateNotification({ type: 'update' });
-
-      const dismissBtn = document.querySelector<HTMLElement>('[data-action="dismiss"]');
-      dismissBtn?.click();
-
-      expect(document.querySelector('.pwa-notification')).toBeFalsy();
-    });
-
-    it('calls onDismiss callback when dismiss button is clicked', () => {
-      const localThis: UpdateNotificationTestContext = {};
-      localThis.onDismiss = vi.fn<() => void>() as Mock<() => void>;
-      showUpdateNotification({ type: 'update', onDismiss: localThis.onDismiss });
-
-      const dismissBtn = document.querySelector<HTMLElement>('[data-action="dismiss"]');
-      dismissBtn?.click();
-
-      expect(localThis.onDismiss).toHaveBeenCalledTimes(1);
-    });
-
-    it('adds notification element to DOM', () => {
-      showUpdateNotification({ type: 'update' });
-
-      const notification = document.querySelector('.pwa-notification');
-      expect(notification).toBeTruthy();
-      expect(notification?.tagName).toBe('DIV');
-    });
-
-    it('does not add duplicate notification when showing twice', () => {
-      showUpdateNotification({ type: 'update' });
-      showUpdateNotification({ type: 'offline' });
-
-      const notifications = document.querySelectorAll('.pwa-notification');
-      expect(notifications.length).toBe(1);
-    });
-
-    it('shows "Later" dismiss button text for update type', () => {
-      showUpdateNotification({ type: 'update' });
-
-      const localThis: UpdateNotificationTestContext = {};
-      localThis.dismissBtn = document.querySelector('[data-action="dismiss"]');
-      expect(localThis.dismissBtn).toBeTruthy();
-      expect(localThis.dismissBtn!.textContent).toBe('Later');
-    });
-
-    it('shows "Got it" dismiss button text for offline type', () => {
-      showUpdateNotification({ type: 'offline' });
-
-      const localThis: UpdateNotificationTestContext = {};
-      localThis.dismissBtn = document.querySelector('[data-action="dismiss"]');
-      expect(localThis.dismissBtn).toBeTruthy();
-      expect(localThis.dismissBtn!.textContent).toBe('Got it');
-    });
-
-    it('auto-dismisses offline notification after 5 seconds', () => {
-      showUpdateNotification({ type: 'offline' });
-
-      const localThis: UpdateNotificationTestContext = {};
-      localThis.notification = document.querySelector('.pwa-notification') as HTMLElement | null;
-      expect(localThis.notification).toBeTruthy();
-
-      // Fast-forward 5 seconds
-      vi.advanceTimersByTime(5000);
-
-      // Notification should start animating out (still in DOM, with the exit class applied)
-      localThis.notification = document.querySelector('.pwa-notification') as HTMLElement | null;
-      if (localThis.notification) {
-        expect(localThis.notification.classList.contains('pwa-notification--exiting')).toBe(true);
-      }
-    });
-
-    it('setTimeout callback sets animation when notification has parentNode (L77)', () => {
-      const notification = showUpdateNotification({ type: 'offline' });
-      expect(notification.parentNode).toBe(document.body);
-      vi.advanceTimersByTime(5000);
-      expect(notification.classList.contains('pwa-notification--exiting')).toBe(true);
-    });
-
-    it('setTimeout callback does nothing when notification already removed (L77 false branch)', () => {
-      const notification = showUpdateNotification({ type: 'offline' });
-      notification.remove();
-      expect(notification.parentNode).toBeNull();
-      vi.advanceTimersByTime(5000);
-      expect(notification.classList.contains('pwa-notification--exiting')).toBe(false);
-    });
-
-    it('does not schedule another removal when the notification is already exiting', () => {
-      const notification = showUpdateNotification({ type: 'offline' });
-      notification.classList.add('pwa-notification--exiting');
-
-      vi.advanceTimersByTime(5000);
-
-      expect(vi.getTimerCount()).toBe(0);
-    });
-
-    it('does not auto-dismiss update notification', () => {
-      showUpdateNotification({ type: 'update' });
-
-      const localThis: UpdateNotificationTestContext = {};
-      localThis.notification = document.querySelector('.pwa-notification') as HTMLElement | null;
-      expect(localThis.notification).toBeTruthy();
-
-      // Fast-forward 10 seconds
-      vi.advanceTimersByTime(10000);
-
-      localThis.notification = document.querySelector('.pwa-notification') as HTMLElement | null;
-      expect(localThis.notification).toBeTruthy();
-    });
-
-    it('removes offline notification after auto-dismiss even when animationend never fires', () => {
-      showUpdateNotification({ type: 'offline' });
-
-      // Browsers can skip animationend (and jsdom never fires it), so the fallback timer must remove it
-      vi.advanceTimersByTime(5000 + 400);
-
-      expect(document.querySelector('.pwa-notification')).toBeNull();
-    });
-
-    it('removes offline notification when the exit animation ends, then ignores the fallback timer', () => {
-      const localThis: UpdateNotificationTestContext = {};
-      localThis.notification = showUpdateNotification({ type: 'offline' });
-
-      vi.advanceTimersByTime(5000);
-      expect(localThis.notification.classList.contains('pwa-notification--exiting')).toBe(true);
-
-      localThis.notification.dispatchEvent(new Event('animationend'));
-      expect(document.querySelector('.pwa-notification')).toBeNull();
-
-      expect(() => vi.advanceTimersByTime(400)).not.toThrow();
-      expect(document.querySelector('.pwa-notification')).toBeNull();
-    });
-
-    it('dismisses when Got it is clicked through a translated label', () => {
-      const localThis: UpdateNotificationTestContext = {};
-      localThis.onDismiss = vi.fn<() => void>() as Mock<() => void>;
-      showUpdateNotification({ type: 'offline', onDismiss: localThis.onDismiss });
-
-      // Page translation wraps button text in <font> elements, so the click lands on the inner <font>
-      localThis.dismissBtn = document.querySelector('[data-action="dismiss"]');
-      localThis.dismissBtn!.innerHTML = '<font><font>Got it</font></font>';
-      localThis.dismissBtn!.querySelector<HTMLElement>('font font')!.click();
-
-      expect(document.querySelector('.pwa-notification')).toBeNull();
-      expect(localThis.onDismiss).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe('showUpdateAvailable', () => {
-    it('shows update notification with correct type', () => {
-      const localThis: UpdateNotificationTestContext = {};
-      localThis.updateSW = vi.fn<(reloadPage?: boolean) => void>() as Mock<(reloadPage?: boolean) => void>;
-      showUpdateAvailable(localThis.updateSW);
-
-      const title = document.querySelector('.pwa-notification-title');
-      expect(title).toBeTruthy();
-      expect(title!.textContent).toBe('Update Available');
-    });
-
-    it('calls updateSW with true when Refresh is clicked', () => {
-      const localThis: UpdateNotificationTestContext = {};
-      localThis.updateSW = vi.fn<(reloadPage?: boolean) => void>() as Mock<(reloadPage?: boolean) => void>;
-      showUpdateAvailable(localThis.updateSW);
-
-      const updateBtn = document.querySelector<HTMLElement>('[data-action="update"]');
-      updateBtn?.click();
-
-      expect(localThis.updateSW).toHaveBeenCalledWith(true);
-    });
-  });
-
-  describe('showOfflineReady', () => {
-    it('shows offline notification with correct type', () => {
-      showOfflineReady();
-
-      const localThis: UpdateNotificationTestContext = {};
-      localThis.title = document.querySelector('.pwa-notification-title');
-      expect(localThis.title).toBeTruthy();
-      expect(localThis.title!.textContent).toBe('Ready for Offline');
-    });
-
-    it('does not have update button', () => {
-      showOfflineReady();
-
-      const localThis: UpdateNotificationTestContext = {};
-      localThis.updateBtn = document.querySelector('[data-action="update"]');
-      expect(localThis.updateBtn).toBeFalsy();
-    });
-  });
-
-  describe('edge cases', () => {
-    it('handles click on non-HTMLElement target', () => {
-      const localThis: UpdateNotificationTestContext = {};
-      localThis.notification = showUpdateNotification({ type: 'update' });
-
-      // Create a synthetic event with a non-HTMLElement target
-      const event = new Event('click', { bubbles: true });
-      Object.defineProperty(event, 'target', { value: null });
-
-      expect(() => localThis.notification!.dispatchEvent(event)).not.toThrow();
-    });
-
-    it('handles click on element without data-action', () => {
-      showUpdateNotification({ type: 'update' });
-
-      const localThis: UpdateNotificationTestContext = {};
-      localThis.notification = document.querySelector('.pwa-notification') as HTMLElement | null;
-      expect(localThis.notification).toBeTruthy();
-      localThis.notification!.click();
-
-      // Notification should still be there
-      expect(document.querySelector('.pwa-notification')).toBeTruthy();
-    });
-
-    it('keeps the notification when Refresh is clicked without an onUpdate callback', () => {
-      showUpdateNotification({ type: 'update' });
+    it('calls onUpdate and removes the notification when Refresh is clicked', () => {
+      const onUpdate = vi.fn();
+      showUpdateNotification({ onUpdate });
 
       document.querySelector<HTMLElement>('[data-action="update"]')!.click();
 
-      expect(document.querySelector('.pwa-notification')).toBeTruthy();
+      expect(onUpdate).toHaveBeenCalledTimes(1);
+      expect(toast()).toBeNull();
     });
 
-    it('ignores data-action on elements outside the notification', () => {
-      const localThis: UpdateNotificationTestContext = {};
-      localThis.onDismiss = vi.fn<() => void>() as Mock<() => void>;
-      showUpdateNotification({ type: 'update', onDismiss: localThis.onDismiss });
+    it('keeps the notification when Refresh is clicked without an onUpdate callback', () => {
+      showUpdateNotification();
+
+      document.querySelector<HTMLElement>('[data-action="update"]')!.click();
+
+      expect(toast()).toBeTruthy();
+    });
+
+    it('removes the notification and calls onDismiss when Later is clicked', () => {
+      const onDismiss = vi.fn();
+      showUpdateNotification({ onDismiss });
+
+      document.querySelector<HTMLElement>('[data-action="dismiss"]')!.click();
+
+      expect(toast()).toBeNull();
+      expect(onDismiss).toHaveBeenCalledTimes(1);
+    });
+
+    it('dismisses without an onDismiss callback', () => {
+      showUpdateNotification();
+      document.querySelector<HTMLElement>('[data-action="dismiss"]')!.click();
+      expect(toast()).toBeNull();
+    });
+
+    it('moves focus to the main landmark when the button that had it is used, and cleans up after', () => {
+      showUpdateNotification();
+      const later = document.querySelector<HTMLElement>('[data-action="dismiss"]')!;
+      later.focus();
+
+      later.click();
+
+      const main = document.getElementById('main-content')!;
+      expect(document.activeElement).toBe(main);
+      expect(main.getAttribute('tabindex')).toBe('-1');
+      main.blur();
+      expect(main.hasAttribute('tabindex')).toBe(false);
+    });
+
+    it('leaves focus alone when it was not inside the toast', () => {
+      showUpdateNotification();
+      const input = document.createElement('input');
+      document.body.append(input);
+      input.focus();
+
+      document.querySelector<HTMLElement>('[data-action="dismiss"]')!.click();
+
+      expect(document.activeElement).toBe(input);
+    });
+
+    it('does not fail without a main landmark, and keeps the landmark tabindex it already had', () => {
+      document.body.innerHTML = '';
+      showUpdateNotification();
+      const later = document.querySelector<HTMLElement>('[data-action="dismiss"]')!;
+      later.focus();
+      expect(() => later.click()).not.toThrow();
+
+      document.body.innerHTML = '<main id="main-content" tabindex="0"></main>';
+      resetNotices();
+      showUpdateNotification();
+      const again = document.querySelector<HTMLElement>('[data-action="dismiss"]')!;
+      again.focus();
+      again.click();
+      expect(document.getElementById('main-content')!.getAttribute('tabindex')).toBe('0');
+    });
+
+    it('works when the click lands on a child of the button', () => {
+      const onUpdate = vi.fn();
+      showUpdateNotification({ onUpdate });
+      const label = document.createElement('font');
+      const button = document.querySelector<HTMLElement>('[data-action="update"]')!;
+      button.append(label);
+
+      label.click();
+
+      expect(onUpdate).toHaveBeenCalledTimes(1);
+    });
+
+    it('ignores a click whose target is not an element', () => {
+      const onDismiss = vi.fn();
+      showUpdateNotification({ onDismiss });
+      const event = new Event('click', { bubbles: true });
+      Object.defineProperty(event, 'target', { value: document.createTextNode('translated') });
+      toast()!.dispatchEvent(event);
+      expect(toast()).toBeTruthy();
+      expect(onDismiss).not.toHaveBeenCalled();
+    });
+
+    it('ignores clicks that are not on an action', () => {
+      const onDismiss = vi.fn();
+      showUpdateNotification({ onDismiss });
       document.body.dataset.action = 'dismiss';
-
       try {
-        document.querySelector<HTMLElement>('.pwa-notification-title')!.click();
-
-        expect(document.querySelector('.pwa-notification')).toBeTruthy();
-        expect(localThis.onDismiss).not.toHaveBeenCalled();
+        document.querySelector<HTMLElement>('.pwa-notification-content')!.click();
+        toast()!.dispatchEvent(new Event('click', { bubbles: true }));
+        expect(toast()).toBeTruthy();
+        expect(onDismiss).not.toHaveBeenCalled();
       } finally {
         delete document.body.dataset.action;
       }
     });
   });
 
-  describe('exit animation CSS', () => {
+  describe('one notice at a time', () => {
+    it('waits behind another notice and shows after it closes and the quiet gap passes', () => {
+      requestNotice('consent', { grant: () => {}, preempt: () => {} });
+
+      expect(showUpdateNotification()).toBeNull();
+      expect(toast()).toBeNull();
+
+      releaseNotice('consent');
+      vi.advanceTimersByTime(QUIET_GAP_MS - 1);
+      expect(toast()).toBeNull();
+      vi.advanceTimersByTime(1);
+      expect(toast()).toBeTruthy();
+    });
+
+    it('takes the screen from the language card at once', () => {
+      const preempt = vi.fn();
+      requestNotice('language', { grant: () => {}, preempt });
+
+      expect(showUpdateNotification()).toBeTruthy();
+      expect(preempt).toHaveBeenCalledTimes(1);
+    });
+
+    it('lets the next notice in the line show after the toast is answered and the gap passes', () => {
+      showUpdateNotification();
+      document.querySelector<HTMLElement>('[data-action="dismiss"]')!.click();
+
+      expect(showUpdateNotification()).toBeNull();
+      vi.advanceTimersByTime(QUIET_GAP_MS);
+      expect(toast()).toBeTruthy();
+    });
+
+    it('goes back in line when the consent bar takes the screen from it', () => {
+      showUpdateNotification();
+      requestNotice('consent', { grant: () => {}, preempt: () => {} });
+      expect(toast()).toBeNull();
+
+      releaseNotice('consent');
+      vi.advanceTimersByTime(QUIET_GAP_MS);
+      expect(toast()).toBeTruthy();
+    });
+  });
+
+  describe('showUpdateAvailable', () => {
+    it('shows the notification', () => {
+      showUpdateAvailable(vi.fn());
+      expect(toast()).toBeTruthy();
+    });
+
+    it('reloads through the callback when Refresh is clicked', () => {
+      const updateSW = vi.fn();
+      showUpdateAvailable(updateSW);
+
+      document.querySelector<HTMLElement>('[data-action="update"]')!.click();
+
+      expect(updateSW).toHaveBeenCalledWith(true);
+    });
+  });
+
+  describe('stylesheet', () => {
     const css = fs.readFileSync(path.resolve(__dirname, '../styles/partials/update-notification.css'), 'utf8');
-    const keyframeNames = [...css.matchAll(/@keyframes\s+([\w-]+)/g)].map((match) => match[1]);
 
-    // Name of the @keyframes animation set by the top-level rule for `selector`
-    function animationNameFor(selector: string): string | undefined {
-      const rule = css.split(`\n${selector} {`)[1]?.split('}')[0] ?? '';
-      const values = /animation(?:-name)?\s*:([^;]+);/.exec(rule)?.[1]?.trim().split(/\s+/) ?? [];
-      return values.find((value) => keyframeNames.includes(value));
-    }
+    it('uses the theme tokens that flip in dark mode, not the surface tokens', () => {
+      const rule = css.split('\n.pwa-notification {')[1]!.split('}')[0]!;
+      expect(rule).toContain('background: var(--bg)');
+      expect(rule).toContain('color: var(--fg)');
+      expect(rule).toContain('border: 1px solid var(--border)');
+      expect(css).not.toContain('--surface');
+    });
 
-    it('uses distinct keyframes for the exit animation', () => {
-      // This source-level contract keeps the entrance and exit animation names distinct.
-      const entrance = animationNameFor('.pwa-notification');
-      const exit = animationNameFor('.pwa-notification--exiting');
+    it('uses the dark link colour for the icon and the focus ring in both dark mechanisms', () => {
+      expect(css).toMatch(/prefers-color-scheme: dark[\s\S]*:root:not\(\[data-theme="light"\]\) \.pwa-notification-icon[\s\S]*var\(--dark-link\)/);
+      expect(css).toMatch(/:root\[data-theme="dark"\] \.pwa-notification-icon \{\s*color: var\(--dark-link\)/);
+      expect(css).toMatch(/:root\[data-theme="dark"\] \.pwa-notification :focus-visible \{\s*outline-color: var\(--dark-link\)/);
+    });
 
-      expect(entrance).toBeTruthy();
-      expect(exit).toBeTruthy();
-      expect(exit).not.toBe(entrance);
+    it('is sized with its padding inside the width, so it fits a narrow screen', () => {
+      expect(css.split('\n.pwa-notification {')[1]!.split('}')[0]!).toContain('box-sizing: border-box');
+    });
+
+    it('has high contrast and forced colours rules, and no exit animation', () => {
+      expect(css).toContain('prefers-contrast: more');
+      expect(css).toContain('forced-colors: active');
+      expect(css).not.toContain('exiting');
     });
   });
 });

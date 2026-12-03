@@ -6,7 +6,7 @@ import { serializeFrontMatter, type TranslationFrontMatter } from '../../shared/
 import type { Locale } from '../../shared/i18n/locales.ts';
 import { hashSourceText } from '../../shared/i18n/source-hash.ts';
 import { checkTranslations, resolveTranslations, type EnglishPage, type TranslationFile, type TranslationRecord } from '../../shared/i18n/translations.ts';
-import { buildLinkTargets, buildLocaleManifest, applyHreflang, applyLocaleHead, checkLocaleOutput, checkManifestEverywhere, injectJsonScript, planLocalePages } from '../scripts/locale-pages.ts';
+import { buildLinkTargets, buildLocaleManifest, applyHreflang, applyLocaleHead, checkLocaleOutput, buildSuggestCatalog, checkManifestEverywhere, checkSuggestCatalog, injectJsonScript, planLocalePages } from '../scripts/locale-pages.ts';
 import { applyPageMetadata, buildSitemapXml, readLocaleChrome, renderLocaleHub, renderTranslatedPage } from '../scripts/ssg.ts';
 import { createTranslator } from '../../shared/i18n/chrome.ts';
 import { chromeSourceHashes } from '../../shared/i18n/chrome-files.ts';
@@ -229,6 +229,50 @@ describe('checkManifestEverywhere', () => {
       expect((await checkManifestEverywhere(dist, entry)).sort()).toEqual([
         '404.html: carries the language switcher data 0 times, expected once',
         `${path.join('browse', 'index.html')}: carries the language switcher data 2 times, expected once`
+      ]);
+    } finally {
+      await fs.rm(dist, { recursive: true, force: true });
+    }
+  });
+});
+
+const FIVE = { 'suggest.message_page': 'a', 'suggest.message_hub': 'b', 'suggest.action': 'c', 'suggest.dismiss': 'd', 'suggest.region_label': 'e' };
+const SUGGEST_MANIFEST = { locales: [{ code: 'de', nativeName: 'Deutsch', htmlLang: 'de', hreflang: 'de' }, { code: 'fr', nativeName: 'Français', htmlLang: 'fr', hreflang: 'fr' }], pages: {} };
+
+describe('buildSuggestCatalog', () => {
+  it('is null without a manifest or without a qualifying locale', () => {
+    expect(buildSuggestCatalog(null, () => FIVE)).toBeNull();
+    expect(buildSuggestCatalog(SUGGEST_MANIFEST, () => undefined)).toBeNull();
+  });
+
+  it('keeps exactly the five keys of the locales that have them all, non-empty', () => {
+    const catalog = buildSuggestCatalog(SUGGEST_MANIFEST, (code) => (code === 'de' ? { ...FIVE, other: 'x' } : { ...FIVE, 'suggest.action': '' }));
+    expect(catalog).toEqual({ de: FIVE });
+  });
+});
+
+describe('checkSuggestCatalog', () => {
+  it('passes with no manifest, and when every locale has its five strings', async () => {
+    const dist = await fs.mkdtemp(path.join(os.tmpdir(), 'dist-'));
+    try {
+      expect(await checkSuggestCatalog(dist, null)).toEqual([]);
+      await fs.writeFile(path.join(dist, 'locale-suggest.json'), JSON.stringify({ de: FIVE, fr: FIVE }));
+      expect(await checkSuggestCatalog(dist, SUGGEST_MANIFEST)).toEqual([]);
+    } finally {
+      await fs.rm(dist, { recursive: true, force: true });
+    }
+  });
+
+  it('fails for a missing file, invalid JSON, a missing locale and a missing or empty string', async () => {
+    const dist = await fs.mkdtemp(path.join(os.tmpdir(), 'dist-'));
+    try {
+      expect(await checkSuggestCatalog(dist, SUGGEST_MANIFEST)).toEqual(['locale-suggest.json: missing, so no visitor would be offered a language']);
+      await fs.writeFile(path.join(dist, 'locale-suggest.json'), 'not json');
+      expect((await checkSuggestCatalog(dist, SUGGEST_MANIFEST))[0]).toMatch(/^locale-suggest\.json: not valid JSON/);
+      await fs.writeFile(path.join(dist, 'locale-suggest.json'), JSON.stringify({ de: { ...FIVE, 'suggest.dismiss': '' } }));
+      expect(await checkSuggestCatalog(dist, SUGGEST_MANIFEST)).toEqual([
+        'locale-suggest.json: de lacks suggest.dismiss',
+        'locale-suggest.json: fr lacks suggest.message_page, suggest.message_hub, suggest.action, suggest.dismiss, suggest.region_label'
       ]);
     } finally {
       await fs.rm(dist, { recursive: true, force: true });

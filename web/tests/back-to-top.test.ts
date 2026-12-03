@@ -124,7 +124,7 @@ describe('back-to-top', () => {
     document.body.appendChild(toast);
     await flush();
     expect(button.classList.contains('back-to-top--suppressed')).toBe(true);
-    toast.classList.add('pwa-notification--exiting');
+    toast.remove();
     await flush();
     expect(button.classList.contains('back-to-top--suppressed')).toBe(false);
   });
