@@ -35,7 +35,7 @@ export interface LawEditorial {
 
 export interface Law {
   id: number;
-  /** Permanent, unique URL slug (for example `greys-law`). On list rows and single-law reads; `getLaw` accepts it in place of the id. */
+  /** Permanent, unique URL slug (for example `greys-law`). On every read of a law (lists, one law, random, law of the day, related, suggestions, corollaries); `getLaw` accepts it in place of the id. */
   slug?: string | null;
   title?: string | null;
   text: string;
@@ -63,6 +63,7 @@ export interface Law {
 /** A corollary listed under its parent law. */
 export interface Corollary {
   id: number;
+  slug?: string | null;
   title: string | null;
   text: string;
   upvotes: number;
@@ -72,6 +73,7 @@ export interface Corollary {
 /** The law a corollary belongs to. */
 export interface CorollaryParent {
   id: number;
+  slug?: string | null;
   title: string | null;
   text: string;
 }

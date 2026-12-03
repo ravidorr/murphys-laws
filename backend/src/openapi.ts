@@ -335,6 +335,7 @@ export const OPENAPI_SPEC = {
                         type: 'object',
                         properties: {
                           id: { type: 'integer' },
+                          slug: { type: 'string', nullable: true, pattern: '^[a-z0-9]+(-[a-z0-9]+)*$' },
                           text: { type: 'string' },
                           title: { type: 'string', nullable: true },
                           score: { type: 'integer' },
@@ -727,7 +728,7 @@ export const OPENAPI_SPEC = {
             type: 'string',
             nullable: true,
             pattern: '^[a-z0-9]+(-[a-z0-9]+)*$',
-            description: 'Permanent, unique URL slug of the law (for example "greys-law"). Null only for a law published by hand that the next deploy has not reached yet. Returned on list rows and on a single-law read; law pages still live at /law/{id} for now.',
+            description: 'Permanent, unique URL slug of the law (for example "greys-law"). Null only for a law published by hand that the next deploy has not reached yet. Returned on every read of a law: lists, a single law, the random law, the law of the day, related laws, suggestions and corollaries; law pages still live at /law/{id} for now.',
           },
           title: { type: 'string', nullable: true },
           text: { type: 'string' },
@@ -763,6 +764,7 @@ export const OPENAPI_SPEC = {
             required: ['id', 'title', 'text'],
             properties: {
               id: { type: 'integer' },
+              slug: { type: 'string', nullable: true, pattern: '^[a-z0-9]+(-[a-z0-9]+)*$' },
               title: { type: 'string', nullable: true },
               text: { type: 'string' },
             },
@@ -775,6 +777,7 @@ export const OPENAPI_SPEC = {
               required: ['id', 'title', 'text', 'upvotes', 'downvotes'],
               properties: {
                 id: { type: 'integer' },
+                slug: { type: 'string', nullable: true, pattern: '^[a-z0-9]+(-[a-z0-9]+)*$' },
                 title: { type: 'string', nullable: true },
                 text: { type: 'string' },
                 upvotes: { type: 'integer' },
