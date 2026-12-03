@@ -6,7 +6,7 @@ import { serializeFrontMatter, type TranslationFrontMatter } from '../../shared/
 import type { Locale } from '../../shared/i18n/locales.ts';
 import { hashSourceText } from '../../shared/i18n/source-hash.ts';
 import { checkTranslations, resolveTranslations, type EnglishPage, type TranslationFile, type TranslationRecord } from '../../shared/i18n/translations.ts';
-import { buildLocaleManifest, applyHreflang, applyLocaleHead, checkLocaleOutput, checkManifestEverywhere, injectJsonScript, planLocalePages } from '../scripts/locale-pages.ts';
+import { buildLinkTargets, buildLocaleManifest, applyHreflang, applyLocaleHead, checkLocaleOutput, checkManifestEverywhere, injectJsonScript, planLocalePages } from '../scripts/locale-pages.ts';
 import { applyPageMetadata, buildSitemapXml, readLocaleChrome, renderLocaleHub, renderTranslatedPage } from '../scripts/ssg.ts';
 import { createTranslator } from '../../shared/i18n/chrome.ts';
 import { chromeSourceHashes } from '../../shared/i18n/chrome-files.ts';
@@ -271,6 +271,18 @@ describe('renderTranslatedPage', () => {
     await expect(renderTranslatedPage({ template, record: record('Reviewer'), page, archiveSize: 5, alternates })).rejects.toThrow('no <main> to fill');
   });
 
+  it('points links to pages the locale has at the locale, and every other link at the English page', async () => {
+    const withLinks = { ...record('Reviewer'), body: `Ver [la guia](/examples/tech), [el origen](${SITE}/origin-story), [inicio](/) y [explorar](/browse).\n\n\`\`\`\nGET ${SITE}/examples/tech\n\`\`\`\n` };
+    const html = await renderTranslatedPage({ template: shell, record: withLinks, page, archiveSize: 1, alternates, translatedSlugs: new Set(['about', 'examples/tech']) });
+    expect(html).toContain('<a href="/xx/examples/tech">la guia</a>');
+    expect(html).toContain(`<a href="${SITE}/origin-story">el origen</a>`);
+    expect(html).toContain('<a href="/">inicio</a>');
+    expect(html).toContain('<a href="/browse">explorar</a>');
+    expect(html).toContain(`GET ${SITE}/examples/tech`);
+    const unchanged = await renderTranslatedPage({ template: shell, record: withLinks, page, archiveSize: 1, alternates });
+    expect(unchanged).toContain('<a href="/examples/tech">la guia</a>');
+  });
+
   it('renders a noindex page without alternates, formats the archive size for the locale and honours fullTitle', async () => {
     const draftRecord = { ...record('pending'), body: '# Hola\n\n{{ARCHIVE_SIZE}} leyes\n' };
     const html = await renderTranslatedPage({ template: shell, record: draftRecord, page: { ...page, fullTitle: true }, archiveSize: 1234, alternates });
@@ -279,6 +291,22 @@ describe('renderTranslatedPage', () => {
     expect(html).toContain('<title>Titulo</title>');
     expect(html).toContain(`${(1234).toLocaleString('xx-Latn')} leyes`);
     expect(html).not.toContain('{{ARCHIVE_SIZE}}');
+  });
+});
+
+describe('the pages a translated page links to in its own language', () => {
+  const records = resolveTranslations([translation(xx, english[0]!), translation(xx, english[1]!, 'pending'), translation(yy, english[0]!)], { locales: [xx, yy], english });
+  const targets = buildLinkTargets(records);
+  const of = (code: string, slug: string) => records.find((r) => r.locale.code === code && r.slug === slug)!;
+
+  it('gives an indexable page only the indexable pages of its locale', () => {
+    expect(targets(of('xx', 'about'))).toEqual(new Set(['about']));
+    expect(targets(of('yy', 'about'))).toEqual(new Set(['about']));
+  });
+
+  it('gives a noindex page every built page of its locale', () => {
+    expect(of('xx', 'examples/tech').state).toBe('noindex');
+    expect(targets(of('xx', 'examples/tech'))).toEqual(new Set(['about', 'examples/tech']));
   });
 });
 

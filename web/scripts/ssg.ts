@@ -25,8 +25,9 @@ import { LOCALES, type Locale } from '../../shared/i18n/locales.ts';
 import { createTranslator, type Translator } from '../../shared/i18n/chrome.ts';
 import { chromeStatus, effectiveChromeStrings, readChromeEnglish, readChromeFiles } from '../../shared/i18n/chrome-files.ts';
 import { pagePath, renderSitemapAlternates, type Alternate } from '../../shared/i18n/alternates.ts';
+import { localizeLinks } from '../../shared/i18n/localize-links.ts';
 import { describeSkippedTranslations, readStaleAllowlist, readTranslationFiles, resolveTranslations, type EnglishPage, type TranslationRecord } from '../../shared/i18n/translations.ts';
-import { applyHreflang, applyLocaleHead, buildLocaleManifest, checkLocaleOutput, checkManifestEverywhere, injectJsonScript, planLocalePages, type LocalePlan, type TranslationSitemapEntry } from './locale-pages.ts';
+import { applyHreflang, applyLocaleHead, buildLinkTargets, buildLocaleManifest, checkLocaleOutput, checkManifestEverywhere, injectJsonScript, planLocalePages, type LocalePlan, type TranslationSitemapEntry } from './locale-pages.ts';
 import type { Corollary, CorollaryParent, LawEditorial } from '../src/types/app.d.ts';
 import { renderLawEnrichmentSections, renderEditorialNoteFooter, hasLawOriginSection } from '../src/utils/law-enrichment.ts';
 import { buildBreadcrumbList, buildExamplesPageJsonLd, EXAMPLES_PAGE_JSONLD_ID, buildCanonicalUrl, buildUniqueLawSeo, buildLawSeo, truncateTitle } from '../src/utils/seo.ts';
@@ -1338,9 +1339,12 @@ const LEGAL_SLUGS: readonly string[] = ['privacy', 'terms'];
  * noindex one (draft locale, review pending) carries `noindex` and no alternates. The translated card comes with
  * the notice that the laws stay in English; the archive buttons and featured laws are English interface text.
  * The title's site-name suffix and the notices are interface strings of the locale (English where it has none).
+ * An internal link in the text to a page the locale has (`translatedSlugs`) points at that translation, so a reader
+ * stays in the language; a link to any other page opens the English one. The build passes only indexable pages to an
+ * indexable page, so it never links to a noindex one.
  */
 async function renderTranslatedPage(
-  { template, record, page, archiveSize, alternates, chrome = englishChrome(defaultEnglishChrome()) }: { template: string; record: TranslationRecord; page: ContentPageMeta; archiveSize: number; alternates: readonly Alternate[]; chrome?: LocaleChrome }
+  { template, record, page, archiveSize, alternates, chrome = englishChrome(defaultEnglishChrome()), translatedSlugs = new Set<string>() }: { template: string; record: TranslationRecord; page: ContentPageMeta; archiveSize: number; alternates: readonly Alternate[]; chrome?: LocaleChrome; translatedSlugs?: ReadonlySet<string> }
 ): Promise<string> {
   const indexable = record.state === 'indexable';
   const title = record.data['title']!;
@@ -1356,7 +1360,7 @@ async function renderTranslatedPage(
   html = applyHreflang(html, indexable ? alternates : null);
   if (Object.keys(chrome.strings).length > 0) html = injectJsonScript(html, 'chrome-strings', chrome.strings);
   const markdown = record.body.replace(/\{\{\s*ARCHIVE_SIZE\s*\}\}/g, archiveSize.toLocaleString(record.locale.hreflang));
-  const cardHtml = wrapInCardStructure(enhanceMarkdownHtml(await marked.parse(markdown)));
+  const cardHtml = wrapInCardStructure(localizeLinks(enhanceMarkdownHtml(await marked.parse(markdown)), record.locale, translatedSlugs, SITE_URL));
   const mainPattern = /<main[^>]*class="flex-1 container page"[^>]*>[\s\S]*?<\/main>/;
   if (!mainPattern.test(html)) throw new Error(`The page shell has no <main> to fill for ${pagePath(page.slug, record.locale)}`);
   const notices = [chrome.t('notice.laws_in_english'), ...(LEGAL_SLUGS.includes(page.slug) ? [chrome.t('notice.legal_english')] : [])]
@@ -2015,6 +2019,7 @@ ${articleArchive.submitAction}
   }
   console.log(`Generated ${CONTENT_PAGES.length} content pages.`);
 
+  const linkTargets = buildLinkTargets(translationRecords);
   for (const record of translationRecords) {
     const page = CONTENT_PAGES.find((candidate) => candidate.slug === record.slug)!;
     const pageHtml = await renderTranslatedPage({
@@ -2023,7 +2028,8 @@ ${articleArchive.submitAction}
       page,
       archiveSize: laws.length,
       alternates: localePlan.alternatesBySlug.get(page.slug)!,
-      chrome: localeChrome.byLocale.get(record.locale.code)!
+      chrome: localeChrome.byLocale.get(record.locale.code)!,
+      translatedSlugs: linkTargets(record)
     });
     const routeDir = path.join(DIST_DIR, record.locale.code, page.slug);
     await fs.mkdir(routeDir, { recursive: true });
