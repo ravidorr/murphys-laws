@@ -46,8 +46,9 @@ export function parseFrontMatter(raw: string): ParsedDocument {
   return { data, body: text.slice(match[0].length), hasFrontMatter: true };
 }
 
-function quoteIfNeeded(value: string): string {
-  return value === '' || /^[\s'"[{>|*&!%@`#-]|[:#]\s|\s$|^(?:true|false|null|yes|no|~)$/i.test(value) || /\n/.test(value)
+/** A front matter value, quoted when a plain one would be misread (a comment start, a trailing colon, a reserved word). */
+export function quoteIfNeeded(value: string): string {
+  return value === '' || /^[\s'"[{>|*&!%@`#-]|[:#]\s|\s#|:$|\s$|^(?:true|false|null|yes|no|~)$/i.test(value) || /\n/.test(value)
     ? `"${value.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, ' ')}"`
     : value;
 }

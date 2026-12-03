@@ -43,7 +43,7 @@ terms:
       de: { text: "Murphys Gesetz", status: confirmed }
   - id: sods-law
     en: "Sod's Law"
-    context: "The British cousin of Murphy's Law. Keep the name Sod; translate only the word for law. Renderings to be confirmed by the reviewer."
+    context: "The British cousin of Murphy's Law. Keep the name Sod; translate only the word for law. \"Sod\" is British slang, a mild insult for an unlucky or annoying person (\"the poor sod\"), and here it is part of a proper name: do not translate it by its other meaning, a patch of turf, and do not soften or localise it. In a language that does not use the Latin script it takes its standard transliteration."
     translations:
       zh: { text: "索德定律", status: confirmed }
       es: { text: "Ley de Sod", status: confirmed }

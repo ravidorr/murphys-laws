@@ -25,7 +25,7 @@ This document outlines additional tasks and potential improvements for the Murph
 
 - [ ] **Move the rest of the English interface text into `shared/content-i18n/chrome.en.json` before the English freeze (issue #451, phase 3 follow-up):** the header, the footer links, the theme labels, the language switcher, the page-title pattern and the language hub are done. Still English-only in code: the home, browse, category, categories, favorites, calculator, submit and contact views, search suggestions and empty or error states, the 404 page, breadcrumbs, the back-to-top and install prompts, the consent bar, and the footer licence sentence (it holds links and two images, so it needs a placeholder-with-markup design). Whatever is added must be in the catalog before `npm run i18n:export`.
 
-- [ ] **Run the translation batch (issue #451):** after the English freeze, `npm run i18n:export`, `npm run i18n:prefill`, send the eight `.xlf` files and `npm run i18n:glossary-export`'s CSV to the translation service in one batch, then `npm run i18n:import` the returned files. The steps are in `shared/content-i18n/README.md`. Settle the `needs-confirmation` glossary terms first.
+- [ ] **Run the translation batch (issue #451):** after the English freeze, `npm run i18n:export`, `npm run i18n:prefill`, send the eight `.xlf` files and `npm run i18n:glossary-export`'s CSV to the translation service in one batch, then `npm run i18n:import` the returned files. The steps are in `shared/content-i18n/README.md`.
 
 ## Law URLs
 
