@@ -10,6 +10,7 @@ declare module '@scripts/ssg' {
 
   export interface StaticLaw {
     id: number;
+    slug?: string | null;
     title?: string;
     text?: string;
     attributions?: { name?: string; contact_type?: string; contact_value?: string; note?: string }[];

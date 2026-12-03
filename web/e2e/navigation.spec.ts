@@ -43,7 +43,7 @@ test('home law click -> law detail and back via button', async ({ page }) => {
   const firstLaw = page.locator('[data-law-id]').first();
   await firstLaw.waitFor({ state: 'visible', timeout: 10000 });
   await firstLaw.click();
-  await expect(page).toHaveURL(/\/law\/\d+/);
+  await expect(page).toHaveURL(/\/law\/[a-z0-9]+(-[a-z0-9]+)*$/);
   await expect(page.getByRole('button', { name: 'Upvote this law' }).first()).toBeVisible();
 
   await page.getByRole('main').getByRole('button', { name: 'Browse All Laws' }).click();

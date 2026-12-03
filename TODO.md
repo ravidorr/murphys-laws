@@ -30,11 +30,10 @@ This document outlines additional tasks and potential improvements for the Murph
 
 ## Law URLs
 
-- [ ] **Move law pages from `/law/<id>` to `/law/<slug>`** (step 1, the permanent slugs and `slug` in the API, is done). Step 2: `GET /api/v1/laws/<slug>`
-  and nginx accept slugs, and the SDK, CLI and MCP server follow. Step 3: the static build emits slug pages, canonical and the sitemap use
-  slugs, and `/law/<id>` answers 301 forever. Step 4: emails, push, feeds and share links use slugs. Also give `slug` to the random, law
-  of the day and related reads, and run `assignPublishedLawSlugs` from `scripts/review-laws.ts` (a law published there waits for the next
-  migrate).
+- [ ] **Move law pages from `/law/<id>` to `/law/<slug>`, last step** (permanent slugs, `slug` in every read, the API and nginx accepting
+  slugs, and the flip itself are done). Left: emails, push, feeds (item `id`/`guid` stay the id URL), embed links, CLI and MCP source URLs,
+  the Android share URL and docs use slug links, and `scripts/review-laws.ts` assigns the slug at publish (a law published there waits for
+  the next migrate and is served at `/law/<id>` until then).
 
 ## Performance
 
@@ -55,7 +54,6 @@ This document outlines additional tasks and potential improvements for the Murph
 
 ## Site data
 
-- [ ] **Decide what `/law/<id>` serves for an id that has no law:** `/law/929`, `/law/1919` and `/law/1920` return 200 (a page shell) while `/api/v1/laws/<id>` and `/api/v1/oembed?url=.../law/<id>` return 404, and `/law/99999999` returns 404. Real mobile browsers hit the API 404 from `/law/1920`, and the Meta crawler asks for oEmbed of 37 distinct missing ids (218 oEmbed 404s in the retained logs). Options: return a real 404 or 410 for ids in the gaps, keep the shell and show a not-found state, or redirect to `/browse`.
 - [ ] **Let a visitor add a corollary to a law that is already published:** the submit form only creates a new law
   together with its corollaries, so the "submit a law" link in the corollaries section of a law page opens that form. Attaching one to an
   existing law needs a parent field on the submit API, the same moderation path as the other corollaries, and a rule
@@ -65,14 +63,13 @@ This document outlines additional tasks and potential improvements for the Murph
   committed on 2025-11-16 (1,229 contact addresses in `attributions.contact_value` and the vote identifiers). It is
   untracked now, but only a history rewrite and a force-push remove it, which is the owner's decision.
 
-- [ ] **Stop serving prerendered pages for laws that are no longer published:** `/law/1719` and `/law/848` (and about 36
-  more `web/dist/law/*` directories untouched since 9 November) still answer 200 with `index, follow` from the deploy's
-  staging copy, while `/api/v1/laws/1719` and `/848` return 404 and the sitemap omits them (Baidu's renderer hit both
-  APIs, found in the 13 November 404 report). Likely cause, not yet confirmed: the deploy uploads `web/dist` into
-  `~/deploy/murphys-laws` without deleting, and `rsync -a --delete` then copies the stale staging files into the web
-  root, so removing them from the web root alone would not last. Fix the deploy so staging mirrors the build, then
-  decide whether a removed law should answer 410 or 404.
-
+- [ ] **Stop serving prerendered pages for laws that are no longer published:** `web/dist/law/<slug>/` directories of laws
+  that were unpublished after a build still answer 200 with `index, follow` from the deploy's staging copy, while
+  `/api/v1/laws/<id>` returns 404 and the sitemap omits them (the old `/law/<id>` examples, `/law/1719` and `/848`, now
+  go to the backend and 404). Likely cause, not yet confirmed: the deploy uploads `web/dist` into `~/deploy/murphys-laws`
+  without deleting, and `rsync -a --delete` then copies the stale staging files into the web root, so removing them from
+  the web root alone would not last. Fix the deploy so staging mirrors the build, then decide whether a removed law
+  should answer 410 or 404.
 - [ ] **Decide on `/public-api-get-software`:** 6 requests in two days from two addresses with a desktop Chrome user
   agent (13 November 404 report). It matches no known exploit or route, so it was left as a plain 404; block it only if
   more of that sweep shows up.

@@ -10,6 +10,7 @@ import { hydrateIcons, createIcon } from '../utils/icons.ts';
 import { createLoading } from './loading.ts';
 import { isFavoritesEnabled } from '../utils/feature-flags.ts';
 import { isFavorite, toggleFavorite } from '../utils/favorites.ts';
+import { lawPath } from '@shared/modules/law-path.ts';
 import { copyToClipboard } from '../utils/clipboard.ts';
 import { trackPendoEvent, getPagePath } from '../utils/pendo.ts';
 import type { Law, OnNavigate } from '../types/app.d.ts';
@@ -53,7 +54,7 @@ export function LawOfTheDay({ law, onNavigate }: { law: Law | null; onNavigate: 
 
   const bodyEl = el.querySelector('#lod-body')!;
   bodyEl.innerHTML = `
-      <a href="/law/${law.id}" class="lod-link" data-law-id="${law.id}" aria-label="Read full law details">
+      <a href="${lawPath(law)}" class="lod-link" data-law-id="${law.id}" aria-label="Read full law details">
         <blockquote class="lod-quote-large">${lawDisplay}</blockquote>
       </a>
       <p class="lod-attrib">${attribution}</p>
@@ -154,7 +155,7 @@ export function LawOfTheDay({ law, onNavigate }: { law: Law | null; onNavigate: 
     const copyLinkBtn = t.closest('[data-action="copy-link"]');
     if (copyLinkBtn) {
       e.stopPropagation();
-      const linkToCopy = copyLinkBtn.getAttribute('data-copy-value') || `${window.location.origin}/law/${law.id}`;
+      const linkToCopy = copyLinkBtn.getAttribute('data-copy-value') || `${window.location.origin}${lawPath(law)}`;
       await copyToClipboard(linkToCopy, 'Link copied to clipboard!');
       trackLawCopied('copy_link');
       return;

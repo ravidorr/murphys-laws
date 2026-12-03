@@ -3,6 +3,7 @@
 
 import templateHtml from '@views/templates/submit-law-section.html?raw';
 import { showError } from './notification.ts';
+import { lawPath } from '@shared/modules/law-path.ts';
 import { fetchAPI, fetchDuplicateCandidates } from '../utils/api.ts';
 import { apiPost } from '../utils/request.ts';
 import { hydrateIcons } from '@utils/icons.ts';
@@ -461,7 +462,7 @@ export function SubmitLawSection({ initialText, initialCategorySlug }: SubmitLaw
       const exact = ranked.filter((candidate) => candidate.match_type === 'exact');
       const fuzzy = ranked.filter((candidate) => candidate.match_type === 'fuzzy');
       candidateContainer.innerHTML = ranked.length > 0
-        ? `${exact.length > 0 ? '<p class="small"><strong>Already in the archive:</strong></p>' : '<p class="small"><strong>Possible duplicates:</strong></p>'}<ul>${[...exact, ...fuzzy].map((law) => `<li><a href="/law/${law.id}">${escapeHtml(law.title || law.text)}</a>${law.match_type === 'fuzzy' ? ` <span class="small text-muted-fg">${Math.round(law.similarity * 100)}% similar</span>` : ''}</li>`).join('')}</ul>`
+        ? `${exact.length > 0 ? '<p class="small"><strong>Already in the archive:</strong></p>' : '<p class="small"><strong>Possible duplicates:</strong></p>'}<ul>${[...exact, ...fuzzy].map((law) => `<li><a href="${escapeHtml(lawPath(law))}">${escapeHtml(law.title || law.text)}</a>${law.match_type === 'fuzzy' ? ` <span class="small text-muted-fg">${Math.round(law.similarity * 100)}% similar</span>` : ''}</li>`).join('')}</ul>`
         : '';
       const topMatch = ranked[0];
       if (topMatch) {

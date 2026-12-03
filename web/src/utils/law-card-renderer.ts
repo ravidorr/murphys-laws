@@ -8,6 +8,7 @@ import { isFavorite } from './favorites.ts';
 import { isFavoritesEnabled } from './feature-flags.ts';
 import { renderShareButtonsHTML } from '../components/social-share.ts';
 import { renderButtonHTML } from './button.ts';
+import { lawPath } from '@shared/modules/law-path.ts';
 import type { Law } from '../types/app.d.ts';
 
 /**
@@ -61,8 +62,9 @@ export function renderLawCard(law: Law, options: LawCardOptions = {}) {
     safeText = highlightSearchTerm(law.text, searchQuery);
   }
 
-  const lawHref = `/law/${safeId}`;
-  const lawLinkAttrs = `href="${lawHref}" class="law-card-link" data-nav="law" data-param="${safeId}"`;
+  const lawHref = escapeHtml(lawPath(law));
+  const lawParam = lawHref.slice('/law/'.length);
+  const lawLinkAttrs = `href="${lawHref}" class="law-card-link" data-nav="law" data-param="${lawParam}"`;
   const titleText = safeTitle ? `<strong>${safeTitle}:</strong> ${safeText}` : safeText;
   const titleContent = `<a ${lawLinkAttrs}>${titleText}</a>`;
 
@@ -78,7 +80,7 @@ export function renderLawCard(law: Law, options: LawCardOptions = {}) {
   const shareButtonsHtml = renderShareButtonsHTML({
     lawId: safeId,
     lawText: law.text || '',
-    url: `${window.location.origin}/law/${safeId}`
+    url: `${window.location.origin}${lawHref}`
   });
 
   // Generate favorite button HTML (only if feature enabled)
@@ -106,7 +108,7 @@ export function renderLawCard(law: Law, options: LawCardOptions = {}) {
   // belongs to. Related laws are not promised because a law page can have none yet.
   const lawPageCueText = law.corollary_of_id ? 'See the law this corollary belongs to' : 'Read the full law';
   const lawPageCue = showLawPageCue
-    ? `<p class="law-card-more"><a href="${lawHref}" class="law-card-more-link" data-nav="law" data-param="${safeId}">${lawPageCueText}</a></p>`
+    ? `<p class="law-card-more"><a href="${lawHref}" class="law-card-more-link" data-nav="law" data-param="${lawParam}">${lawPageCueText}</a></p>`
     : '';
 
   // Return HTML string with keyboard accessibility (WCAG 2.1.1)

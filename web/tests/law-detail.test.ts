@@ -1749,8 +1749,8 @@ describe('LawDetail visited by slug', () => {
     document.head.innerHTML = '';
   });
 
-  it('fetches the law by its slug and names every link, vote and favorite by the law id, never the slug', async () => {
-    document.head.innerHTML = '<title>Original</title><link rel="canonical" href="https://murphys-laws.com/law/2375">';
+  it('fetches the law by its slug, names the page by the slug and every vote and favorite by the law id', async () => {
+    document.head.innerHTML = '<title>Original</title><link rel="canonical" href="https://murphys-laws.com/law/greys-law">';
     const fetchSpy = vi.fn().mockResolvedValue({ ok: true, json: async () => law });
     globalThis.fetch = fetchSpy;
     const toggleVoteSpy = vi.spyOn(votingModule, 'toggleVote').mockResolvedValue({ upvotes: 1, downvotes: 0 });
@@ -1761,25 +1761,101 @@ describe('LawDetail visited by slug', () => {
 
     expect(String(fetchSpy.mock.calls[0]![0])).toContain('/api/v1/laws/greys-law');
     expect(onStructuredData).toHaveBeenCalledWith(law);
-    // The canonical stays the id URL the page came with
-    expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://murphys-laws.com/law/2375');
+    expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://murphys-laws.com/law/greys-law');
     expect(el.querySelector('[data-favorite-btn]')?.getAttribute('data-id')).toBe('2375');
     expect(el.querySelector('[data-vote="up"]')?.getAttribute('data-id')).toBe('2375');
-    expect(el.querySelector('[data-action="copy-link"]')?.getAttribute('data-copy-value')).toMatch(/\/law\/2375$/);
-    expect(el.innerHTML).not.toContain('/law/greys-law');
+    expect(el.querySelector('[data-action="copy-link"]')?.getAttribute('data-copy-value')).toMatch(/\/law\/greys-law$/);
 
     (el.querySelector('[data-vote="up"]') as HTMLElement).click();
     await vi.waitFor(() => expect(toggleVoteSpy).toHaveBeenCalledWith('2375', 'up', 'law_detail'), { timeout: 500 });
   });
 
-  it('points the canonical at the id URL after the load even when the head started on the slug address', async () => {
-    document.head.innerHTML = '<title>Original</title><meta name="description" content="Original"><link rel="canonical" href="https://murphys-laws.com/law/greys-law">';
+  it('points the canonical at the slug after the load when the head started on another address', async () => {
+    document.head.innerHTML = '<title>Original</title><meta name="description" content="Original"><link rel="canonical" href="https://murphys-laws.com/law/2375">';
     globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => law });
 
     const el = LawDetail({ lawId: 'greys-law', onNavigate: () => { } });
     await vi.waitFor(() => expect(el.querySelector('[data-law-card-root]')).toBeTruthy(), { timeout: 500 });
 
-    expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://murphys-laws.com/law/2375');
+    expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://murphys-laws.com/law/greys-law');
+  });
+
+  describe('the address bar', () => {
+    afterEach(() => {
+      history.replaceState(null, '', '/');
+    });
+
+    it('replaces the id address with the slug address, keeping the query string and the hash, without a new history entry', async () => {
+      history.replaceState({ name: 'law', param: '2375' }, '', '/law/2375?utm_source=mail#reviews');
+      const before = history.length;
+      globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => law });
+
+      const el = LawDetail({ lawId: '2375', onNavigate: () => { } });
+      await vi.waitFor(() => expect(el.querySelector('[data-law-card-root]')).toBeTruthy(), { timeout: 500 });
+
+      expect(location.pathname + location.search + location.hash).toBe('/law/greys-law?utm_source=mail#reviews');
+      expect(history.length).toBe(before);
+    });
+
+    it('leaves the address alone when it already is the slug address, with or without a trailing slash', async () => {
+      history.replaceState(null, '', '/law/greys-law/');
+      globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => law });
+
+      const el = LawDetail({ lawId: 'greys-law', onNavigate: () => { } });
+      await vi.waitFor(() => expect(el.querySelector('[data-law-card-root]')).toBeTruthy(), { timeout: 500 });
+
+      expect(location.pathname).toBe('/law/greys-law/');
+    });
+
+    it('does not pull the address back to the law after the reader has opened another page', async () => {
+      history.replaceState(null, '', '/law/2375');
+      let resolve!: (value: unknown) => void;
+      globalThis.fetch = vi.fn().mockReturnValue(new Promise((done) => { resolve = done; }));
+      const el = LawDetail({ lawId: '2375', onNavigate: () => { } });
+
+      history.replaceState(null, '', '/browse');
+      resolve({ ok: true, json: async () => law });
+      await vi.waitFor(() => expect(el.querySelector('[data-law-card-root]')).toBeTruthy(), { timeout: 500 });
+
+      expect(location.pathname).toBe('/browse');
+    });
+
+    it('does not rewrite the address once the view has been cleaned up, even if the address still looks like its own', async () => {
+      history.replaceState(null, '', '/law/2375');
+      let resolve!: (value: unknown) => void;
+      globalThis.fetch = vi.fn().mockReturnValue(new Promise((done) => { resolve = done; }));
+      const el = LawDetail({ lawId: '2375', onNavigate: () => { } });
+
+      (el as unknown as { cleanup: () => void }).cleanup();
+      resolve({ ok: true, json: async () => law });
+      await vi.waitFor(() => expect(el.querySelector('[data-law-card-root]')).toBeTruthy(), { timeout: 500 });
+
+      expect(location.pathname).toBe('/law/2375');
+    });
+
+    it('still renders the law when the browser refuses to change the address', async () => {
+      history.replaceState(null, '', '/law/2375');
+      const refuse = vi.spyOn(history, 'replaceState').mockImplementation(() => { throw new DOMException('refused', 'SecurityError'); });
+      globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => law });
+
+      const el = LawDetail({ lawId: '2375', onNavigate: () => { } });
+      await vi.waitFor(() => expect(el.querySelector('[data-law-card-root]')).toBeTruthy(), { timeout: 500 });
+
+      expect(refuse).toHaveBeenCalled();
+      refuse.mockRestore();
+    });
+
+    it('keeps the id address for a law that has no slug yet', async () => {
+      history.replaceState(null, '', '/law/2375');
+      document.head.innerHTML = '<title>Original</title><link rel="canonical" href="https://murphys-laws.com/">';
+      globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ ...law, slug: null }) });
+
+      const el = LawDetail({ lawId: '2375', onNavigate: () => { } });
+      await vi.waitFor(() => expect(el.querySelector('[data-law-card-root]')).toBeTruthy(), { timeout: 500 });
+
+      expect(location.pathname).toBe('/law/2375');
+      expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://murphys-laws.com/law/2375');
+    });
   });
 
   it('shows Law Not Found when no law has the slug', async () => {

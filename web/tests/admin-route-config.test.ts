@@ -20,7 +20,7 @@ describe('admin UI route configuration', () => {
   });
 
   it('nginx still redirects /admin/ to /admin before location matching', () => {
-    expect(read('nginx.conf')).toContain('rewrite ^/(.+)/$ /$1 permanent;');
+    expect(read('nginx.conf')).toContain('rewrite ^/(?!law/\\d+/$)(.+)/$ /$1 permanent;');
   });
 
   it('robots.txt keeps crawlers out of /admin for all agents', () => {

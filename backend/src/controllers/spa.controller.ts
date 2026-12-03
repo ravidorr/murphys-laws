@@ -10,7 +10,18 @@ export class SpaController {
 
   async serveLaw(req: IncomingMessage, res: ServerResponse, lawId: string): Promise<void> {
     try {
-      const html = await this.htmlInjection.getLawHtml(lawId);
+      const url = new URL(req.url ?? '/', 'http://localhost');
+      const page = await this.htmlInjection.getLawPage(lawId, url.pathname.length > 1 && url.pathname.endsWith('/'));
+      if (page && 'redirectTo' in page) {
+        // Permanent: /law/<id> is answered with the slug address for ever, query string kept (utm_*, ref)
+        res.writeHead(301, {
+          Location: `${page.redirectTo}${url.search}`,
+          'Cache-Control': 'public, max-age=86400',
+        });
+        res.end();
+        return;
+      }
+      const html = page?.html;
       if (!html) {
         res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
         res.end('<!DOCTYPE html><html><body><h1>Not Found</h1><p>Law not found.</p></body></html>');
