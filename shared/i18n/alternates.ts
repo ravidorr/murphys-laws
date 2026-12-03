@@ -11,9 +11,10 @@ export interface TranslatedPageRef {
   slug: string;
 }
 
-/** The path of a page: "/examples" in English, "/es/examples" for a locale. */
+/** The path of a page: "/examples" in English, "/es/examples" for a locale. The empty slug is the home page, "/", or a language hub, "/es". */
 export function pagePath(slug: string, locale?: Locale): string {
-  return locale ? `/${locale.code}/${slug}` : `/${slug}`;
+  if (!locale) return `/${slug}`;
+  return slug === '' ? `/${locale.code}` : `/${locale.code}/${slug}`;
 }
 
 /**

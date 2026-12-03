@@ -6,6 +6,7 @@ import { after, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { load } from 'js-yaml';
 import { buildLocaleDocument, exportXliff, loadSourcePages, readChromeStrings } from './export.ts';
+import { chromeSourceHashes } from '../../shared/i18n/chrome-files.ts';
 import { hashSourceText } from '../../shared/i18n/source-hash.ts';
 import { importXliff } from './import.ts';
 import { BATCH_LOCALES, findLocale } from './locales.ts';
@@ -14,6 +15,7 @@ import { buildXliff, parseXliff, propValue } from './xliff.ts';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const realContent = path.join(root, 'shared/content');
+const realChrome = path.join(root, 'shared/content-i18n/chrome.en.json');
 const dirs: string[] = [];
 const tmp = (): string => {
   const dir = mkdtempSync(path.join(tmpdir(), 'i18n-'));
@@ -130,7 +132,8 @@ describe('export', () => {
 describe('acceptance: export, then import with target = source, reproduces the English files', () => {
   it('for every file in shared/content, in every locale', () => {
     const out = tmp();
-    exportXliff({ contentDir: realContent, chrome: { 'nav.home': 'Home' } }, out);
+    const chromeEnglish = readChromeStrings(realChrome)!;
+    exportXliff({ contentDir: realContent, chrome: chromeEnglish }, out);
     for (const locale of BATCH_LOCALES) {
       const doc = parseXliff(readFileSync(path.join(out, `${locale.code}.xlf`), 'utf8'));
       for (const file of doc.files) {
@@ -140,10 +143,10 @@ describe('acceptance: export, then import with target = source, reproduces the E
         }
       }
       const i18nDir = path.join(tmp(), 'content-i18n');
-      const report = importXliff(buildXliff(doc), { outDir: i18nDir, contentDir: realContent, translatedBy: 'test', reviewedBy: 'pending', reviewedOn: '' });
+      const report = importXliff(buildXliff(doc), { outDir: i18nDir, contentDir: realContent, chromeEnglish, translatedBy: 'test', reviewedBy: 'pending', reviewedOn: '' });
       assert.deepEqual(report.refused, []);
       assert.deepEqual(report.stale, []);
-      assert.equal(report.written.length, 20);
+      assert.equal(report.written.length, 21);
       for (const meta of PAGE_META) {
         const imported = readFileSync(path.join(i18nDir, locale.code, meta.file), 'utf8');
         const [, front, body] = /^---\n([\s\S]*?)\n---\n\n([\s\S]*)$/.exec(imported)!;
@@ -159,7 +162,9 @@ describe('acceptance: export, then import with target = source, reproduces the E
         assert.equal(fields.reviewed_by, 'pending');
         assert.equal(fields.reviewed_on, null);
       }
-      assert.deepEqual(JSON.parse(readFileSync(path.join(i18nDir, locale.code, 'chrome.json'), 'utf8')), { 'nav.home': 'Home' });
+      // The English catalog survives the round trip byte for byte, and each string records the English it came from
+      assert.equal(readFileSync(path.join(i18nDir, locale.code, 'chrome.json'), 'utf8'), readFileSync(realChrome, 'utf8'));
+      assert.deepEqual(JSON.parse(readFileSync(path.join(i18nDir, locale.code, 'chrome.sources.json'), 'utf8')), chromeSourceHashes(chromeEnglish));
     }
   });
 

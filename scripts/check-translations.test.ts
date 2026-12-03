@@ -5,6 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { chromeSourceHashes } from '../shared/i18n/chrome-files.ts';
+import { formatChromeJson } from '../shared/i18n/chrome.ts';
 import { hashSourceText } from '../shared/i18n/source-hash.ts';
 import { LOCALES } from '../shared/i18n/locales.ts';
 import { main, readEnglishPages, runCheck } from './check-translations.ts';
@@ -84,4 +86,41 @@ test('main exits 0 when consistent and 1 with a report when not', () => {
 test('runs as a script and exits 0 on the repository', () => {
   const result = spawnSync('npx', ['tsx', 'scripts/check-translations.ts'], { cwd: rootDirectory, encoding: 'utf8', timeout: 60_000 });
   assert.equal(result.status, 0, result.stderr);
+});
+
+// The interface strings: a stale or missing string is reported like a stale page
+function withChrome(root: string, files: { english?: Record<string, string>; strings?: Record<string, string>; sources?: Record<string, string> }): string {
+  const dir = path.join(root, 'shared/content-i18n');
+  if (files.english) fs.writeFileSync(path.join(dir, 'chrome.en.json'), formatChromeJson(files.english));
+  if (files.strings) fs.writeFileSync(path.join(dir, 'es/chrome.json'), formatChromeJson(files.strings));
+  if (files.sources) fs.writeFileSync(path.join(dir, 'es/chrome.sources.json'), formatChromeJson(files.sources));
+  return root;
+}
+const englishChrome = { 'nav.home': 'Home', 'nav.browse': 'Browse' };
+
+test('accepts a complete, current chrome catalog and ignores a locale without one', () => {
+  assert.deepEqual(runCheck(withChrome(scratch(good), { english: englishChrome })), []);
+  assert.deepEqual(runCheck(withChrome(scratch(good), { english: englishChrome, strings: { 'nav.home': 'Inicio', 'nav.browse': 'Explorar' }, sources: chromeSourceHashes(englishChrome) })), []);
+});
+
+test('reports a missing and a stale chrome string like a stale page', () => {
+  const sources = { ...chromeSourceHashes(englishChrome), 'nav.home': 'old' };
+  const messages = runCheck(withChrome(scratch(good), { english: englishChrome, strings: { 'nav.home': 'Inicio' }, sources })).map((p) => `${p.file}: ${p.message}`);
+  assert.ok(messages.some((m) => m.startsWith('es/chrome.json: string "nav.browse" is missing')));
+  assert.ok(messages.some((m) => m.startsWith('es/chrome.json: stale: the English text of 1 string(s) changed (nav.home)')));
+});
+
+test('accepts an allowlisted stale chrome catalog, and the allowlist may name it', () => {
+  const root = withChrome(scratch(good), {
+    english: englishChrome,
+    strings: { 'nav.home': 'Inicio', 'nav.browse': 'Explorar' },
+    sources: { ...chromeSourceHashes(englishChrome), 'nav.home': 'old' }
+  });
+  fs.writeFileSync(path.join(root, 'shared/content-i18n/stale-allowlist.json'), JSON.stringify({ 'es/chrome.json': new Date().toISOString().slice(0, 10) }));
+  assert.deepEqual(runCheck(root), []);
+});
+
+test('the English chrome catalog of the repository is in the canonical form', () => {
+  const file = path.join(rootDirectory, 'shared/content-i18n/chrome.en.json');
+  assert.equal(fs.readFileSync(file, 'utf8'), formatChromeJson(JSON.parse(fs.readFileSync(file, 'utf8')) as Record<string, string>));
 });

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkChrome, readChromeEnglish, readChromeFiles, CHROME_FILE } from '../shared/i18n/chrome-files.ts';
 import { LOCALES } from '../shared/i18n/locales.ts';
 import { checkTranslations, readStaleAllowlist, readTranslationFiles, type EnglishPage, type TranslationProblem } from '../shared/i18n/translations.ts';
 
@@ -28,12 +29,18 @@ export function readEnglishPages(root: string = rootDirectory): EnglishPage[] {
 
 export function runCheck(root: string = rootDirectory, today: string = new Date().toISOString().slice(0, 10)): TranslationProblem[] {
   const i18nRoot = path.join(root, 'shared/content-i18n');
-  return checkTranslations(readTranslationFiles(i18nRoot), {
-    locales: LOCALES,
-    english: readEnglishPages(root),
-    allowlist: readStaleAllowlist(i18nRoot),
-    today
-  });
+  const allowlist = readStaleAllowlist(i18nRoot);
+  const chromeFiles = readChromeFiles(i18nRoot, LOCALES.map((locale) => locale.code));
+  return [
+    ...checkTranslations(readTranslationFiles(i18nRoot), {
+      locales: LOCALES,
+      english: readEnglishPages(root),
+      allowlist,
+      today,
+      extraKnown: chromeFiles.filter((entry) => entry.raw !== null).map((entry) => `${entry.dir}/${CHROME_FILE}`)
+    }),
+    ...checkChrome({ locales: LOCALES, english: readChromeEnglish(i18nRoot), files: chromeFiles, allowlist, today })
+  ];
 }
 
 export function main(root: string = rootDirectory): number {

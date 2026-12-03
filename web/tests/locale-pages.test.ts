@@ -1,13 +1,15 @@
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { serializeFrontMatter, type TranslationFrontMatter } from '../../shared/i18n/front-matter.ts';
 import type { Locale } from '../../shared/i18n/locales.ts';
 import { hashSourceText } from '../../shared/i18n/source-hash.ts';
 import { checkTranslations, resolveTranslations, type EnglishPage, type TranslationFile, type TranslationRecord } from '../../shared/i18n/translations.ts';
-import { applyHreflang, applyLocaleHead, checkLocaleOutput, planLocalePages } from '../scripts/locale-pages.ts';
-import { applyPageMetadata, buildSitemapXml, renderTranslatedPage } from '../scripts/ssg.ts';
+import { buildLocaleManifest, applyHreflang, applyLocaleHead, checkLocaleOutput, injectJsonScript, planLocalePages } from '../scripts/locale-pages.ts';
+import { applyPageMetadata, buildSitemapXml, readLocaleChrome, renderLocaleHub, renderTranslatedPage } from '../scripts/ssg.ts';
+import { createTranslator } from '../../shared/i18n/chrome.ts';
+import { chromeSourceHashes } from '../../shared/i18n/chrome-files.ts';
 import { renderHreflangLinks } from '../../shared/i18n/alternates.ts';
 
 const SITE = 'https://murphys-laws.com';
@@ -32,6 +34,8 @@ const template = `<!doctype html>
 </head>
 <body><main></main></body>
 </html>`;
+
+const shell = template.replace('<main></main>', '<main id="main-content" class="flex-1 container page"></main>');
 
 // Fixture locales that are not in the real list: the whole pipeline has to work from the list it is given.
 const xx: Locale = { code: 'xx', nativeName: 'Xxish', htmlLang: 'xx-Latn', ogLocale: 'xx_XX', hreflang: 'xx-Latn', status: 'live' };
@@ -74,10 +78,14 @@ describe('planLocalePages', () => {
     const plan = planLocalePages(SITE, english.map((p) => p.slug), records);
     expect(plan.alternatesBySlug.get('about')!.map((a) => a.hreflang)).toEqual(['en', 'xx-Latn', 'x-default']);
     expect(plan.alternatesBySlug.get('examples/tech')!.map((a) => a.hreflang)).toEqual(['en', 'x-default']);
-    expect(plan.translationEntries).toEqual([{ locale: xx, slug: 'about', lastmod: '2026-12-01', alternates: plan.alternatesBySlug.get('about') }]);
-    expect(plan.pages.map((p) => `${p.path}:${p.indexable}`)).toEqual([
-      '/about:true', '/xx/about:true', '/yy/about:false', '/examples/tech:true', '/xx/examples/tech:false'
+    expect(plan.translationEntries).toEqual([
+      { locale: xx, slug: 'about', lastmod: '2026-12-01', alternates: plan.alternatesBySlug.get('about') },
+      { locale: xx, slug: '', alternates: [] }
     ]);
+    expect(plan.pages.map((p) => `${p.path}:${p.indexable}`)).toEqual([
+      '/about:true', '/xx/about:true', '/yy/about:false', '/examples/tech:true', '/xx/examples/tech:false', '/xx:true', '/yy:false'
+    ]);
+    expect(plan.hubs.map((hub) => `${hub.locale.code}:${hub.indexable}:${hub.records.length}`)).toEqual(['xx:true:2', 'yy:false:1']);
     expect(plan.pages.find((p) => p.path === '/yy/about')!.alternates).toEqual([]);
   });
 
@@ -87,6 +95,8 @@ describe('planLocalePages', () => {
     expect(planLocalePages(SITE, ['about'], records).translationEntries[0]!.lastmod).toBeUndefined();
   });
 });
+
+const contentPages = english.map((p) => ({ slug: p.slug, file: p.file, title: p.slug, description: p.slug }));
 
 describe('a fixture locale goes through the whole pipeline', () => {
   let dist: string;
@@ -101,6 +111,7 @@ describe('a fixture locale goes through the whole pipeline', () => {
       await fs.mkdir(path.join(dist, route), { recursive: true });
       await fs.writeFile(path.join(dist, route, 'index.html'), html);
     };
+    await write('', template);
     for (const page of english) {
       const url = `/${page.slug}`;
       await write(page.slug, applyHreflang(applyPageMetadata(template, { title: 'E', description: 'e', canonicalPath: url }), plan.alternatesBySlug.get(page.slug)!));
@@ -111,13 +122,16 @@ describe('a fixture locale goes through the whole pipeline', () => {
       html = applyHreflang(applyLocaleHead(html, record.locale), indexable ? plan.alternatesBySlug.get(record.slug)! : null);
       await write(`${record.locale.code}/${record.slug}`, html);
     }
+    const chrome = { t: createTranslator({}), strings: {} };
+    for (const hub of plan.hubs) await write(hub.locale.code, await renderLocaleHub({ template: shell, hub, pages: contentPages, chrome }));
+    const manifest = buildLocaleManifest(records);
     const sitemap = buildSitemapXml({
       baseUrl: SITE, laws: [], categories: [], contentMetadata: {}, staticRoutePaths: [],
-      contentPages: english.map((p) => ({ slug: p.slug, file: p.file, title: p.slug, description: p.slug })),
+      contentPages,
       alternatesBySlug: plan.alternatesBySlug, translationEntries: plan.translationEntries
     });
     return {
-      failures: await checkLocaleOutput({ distDir: dist, siteUrl: SITE, pages: plan.pages, sitemapXml: sitemap, locales }),
+      failures: await checkLocaleOutput({ distDir: dist, siteUrl: SITE, pages: plan.pages, sitemapXml: sitemap, locales, manifest }),
       sitemap,
       problems: checkTranslations(files, context).map((p) => p.message)
     };
@@ -205,7 +219,6 @@ describe('checkLocaleOutput read errors', () => {
 });
 
 describe('renderTranslatedPage', () => {
-  const shell = template.replace('<main></main>', '<main id="main-content" class="flex-1 container page"></main>');
   const page = { slug: 'about', file: 'about.md', title: 'About', description: 'About' };
   const record = (reviewedBy: string, locale: Locale = xx): TranslationRecord => resolveTranslations([translation(locale, english[0]!, reviewedBy)], { locales: [xx, yy], english })[0]!;
   const alternates = [{ hreflang: 'en', href: `${SITE}/about` }, { hreflang: 'xx-Latn', href: `${SITE}/xx/about` }, { hreflang: 'x-default', href: `${SITE}/about` }];
@@ -239,5 +252,117 @@ describe('renderTranslatedPage', () => {
     expect(html).toContain('<title>Titulo</title>');
     expect(html).toContain(`${(1234).toLocaleString('xx-Latn')} leyes`);
     expect(html).not.toContain('{{ARCHIVE_SIZE}}');
+  });
+});
+
+describe('the language switcher data', () => {
+  const live = (...codes: string[]) => resolveTranslations(codes.flatMap((code) => [translation(code === 'xx' ? xx : yy, english[0]!), translation(code === 'xx' ? xx : yy, english[1]!, 'pending')]), { locales: [xx, yy], english });
+
+  it('lists live locales with their pages, and the hub under the empty slug', () => {
+    expect(buildLocaleManifest(live('xx'))).toEqual({
+      locales: [{ code: 'xx', nativeName: 'Xxish', htmlLang: 'xx-Latn', hreflang: 'xx-Latn' }],
+      pages: { '': ['xx'], about: ['xx'], 'examples/tech': ['xx'] }
+    });
+  });
+
+  it('never lists a draft locale, and is null when no live locale has a page', () => {
+    expect(buildLocaleManifest(live('xx', 'yy'))!.locales.map((locale) => locale.code)).toEqual(['xx']);
+    expect(buildLocaleManifest(live('xx', 'yy'))!.pages['about']).toEqual(['xx']);
+    expect(buildLocaleManifest(live('yy'))).toBeNull();
+    expect(buildLocaleManifest([])).toBeNull();
+  });
+
+  it('puts JSON in the head with every < escaped', () => {
+    const html = injectJsonScript('<head>\n</head>', 'locale-pages', { a: '</script><b>' });
+    expect(html).toBe('<head>\n  <script type="application/json" id="locale-pages">{"a":"\\u003c/script>\\u003cb>"}</script>\n</head>');
+  });
+
+  it('is checked against dist: a draft locale and a missing target are failures', async () => {
+    const dist = await fs.mkdtemp(path.join(os.tmpdir(), 'dist-'));
+    try {
+      await fs.mkdir(path.join(dist, 'xx/about'), { recursive: true });
+      await fs.writeFile(path.join(dist, 'xx/about/index.html'), 'x');
+      const manifest = { locales: [], pages: { about: ['xx', 'yy', 'zz'], other: [] } };
+      const failures = await checkLocaleOutput({ distDir: dist, siteUrl: SITE, pages: [], sitemapXml: '', locales: [xx, yy], manifest });
+      expect(failures).toEqual(['switcher: "yy" is not a live locale', 'switcher: "zz" is not a live locale', 'switcher: /about is not in dist']);
+    } finally {
+      await fs.rm(dist, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('interface strings in the build', () => {
+  const record = (slug: string, reviewedBy = 'Reviewer'): TranslationRecord => {
+    const file = english.find((p) => p.slug === slug) ?? { slug, file: `${slug}.md`, raw: '# X\n\nT\n' };
+    return resolveTranslations([translation(xx, file, reviewedBy)], { locales: [xx], english: [file] })[0]!;
+  };
+  const chrome = (strings: Record<string, string>) => ({ t: createTranslator({ 'seo.page_title': '{title} - Site', 'notice.laws_in_english': 'Laws are English', 'notice.legal_english': 'English is legal', 'hub.heading': 'Hub', 'hub.description': 'Hub desc', 'hub.intro': 'Intro', 'hub.articles_heading': 'Articles', 'hub.browse_english': 'Browse (English)' }, strings), strings });
+  const page = { slug: 'about', file: 'about.md', title: 'About', description: 'About' };
+  const alternates = [{ hreflang: 'en', href: `${SITE}/about` }, { hreflang: 'x-default', href: `${SITE}/about` }];
+
+  it('takes the title suffix and the notice from the locale, with English as the fallback', async () => {
+    const translated = await renderTranslatedPage({ template: shell, record: record('about'), page, archiveSize: 1, alternates, chrome: chrome({ 'seo.page_title': '{title} | Sitio', 'notice.laws_in_english': 'Las leyes están en inglés' }) });
+    expect(translated).toContain('<title>Titulo | Sitio</title>');
+    expect(translated).toContain('<p class="small">Las leyes están en inglés</p>');
+    expect(translated).toContain('<script type="application/json" id="chrome-strings">');
+    const fallback = await renderTranslatedPage({ template: shell, record: record('about'), page, archiveSize: 1, alternates, chrome: chrome({}) });
+    expect(fallback).toContain('<title>Titulo - Site</title>');
+    expect(fallback).toContain('Laws are English');
+    expect(fallback).not.toContain('chrome-strings');
+  });
+
+  it('adds the legal-text notice to the privacy policy and the terms only', async () => {
+    const legal = await renderTranslatedPage({ template: shell, record: record('privacy'), page: { ...page, slug: 'privacy' }, archiveSize: 1, alternates, chrome: chrome({}) });
+    expect(legal).toContain('English is legal');
+    const other = await renderTranslatedPage({ template: shell, record: record('about'), page, archiveSize: 1, alternates, chrome: chrome({}) });
+    expect(other).not.toContain('English is legal');
+  });
+
+  it('renders a hub that lists the built pages, marks the English link and carries no cluster', async () => {
+    const records = resolveTranslations([translation(xx, english[0]!), translation(xx, english[1]!, 'pending')], { locales: [xx], english });
+    const [hub] = planLocalePages(SITE, english.map((p) => p.slug), records).hubs;
+    const html = await renderLocaleHub({ template: shell, hub: hub!, pages: contentPages, chrome: chrome({ 'hub.heading': 'Hub <b>' }) });
+    expect(html).toContain('<h1>Hub &lt;b&gt;</h1>');
+    expect(html).toContain('<title>Hub &lt;b&gt; - Site</title>');
+    expect(html).toContain('<meta name="robots" content="index, follow">');
+    expect(html).toContain(`<link rel="canonical" href="${SITE}/xx">`);
+    expect(html).toContain('<html lang="xx-Latn"');
+    expect(html).toContain('data-locale-page="xx"');
+    expect(html).toContain('<li><a href="/xx/about">Titulo</a></li>');
+    expect(html).toContain('<li><a href="/xx/examples/tech">Titulo</a></li>');
+    expect(html).toContain('<a href="/" hreflang="en">Browse (English)</a>');
+    expect(html).not.toContain('hreflang="xx');
+    await expect(renderLocaleHub({ template, hub: hub!, pages: contentPages, chrome: chrome({}) })).rejects.toThrow('no <main> to fill');
+  });
+
+  it('keeps a hub noindex until one of its pages is indexable', async () => {
+    const records = resolveTranslations([translation(xx, english[0]!, 'pending')], { locales: [xx], english });
+    const [hub] = planLocalePages(SITE, ['about'], records).hubs;
+    expect(await renderLocaleHub({ template: shell, hub: hub!, pages: contentPages, chrome: chrome({}) })).toContain('<meta name="robots" content="noindex">');
+  });
+
+  it('reads the strings a locale may use: current keys only, English where the file is missing or broken', async () => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'chrome-'));
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const english = { a: 'One', b: 'Two' };
+      await fs.writeFile(path.join(root, 'chrome.en.json'), JSON.stringify(english));
+      for (const code of ['xx', 'yy']) await fs.mkdir(path.join(root, code));
+      await fs.writeFile(path.join(root, 'xx/chrome.json'), JSON.stringify({ a: 'Uno', b: 'Dos' }));
+      await fs.writeFile(path.join(root, 'xx/chrome.sources.json'), JSON.stringify({ ...chromeSourceHashes(english), b: 'old' }));
+      await fs.writeFile(path.join(root, 'yy/chrome.json'), '{');
+      const read = readLocaleChrome(root, [xx, yy, { ...xx, code: 'zz' }], {});
+      expect(read.byLocale.get('xx')!.strings).toEqual({ a: 'Uno' });
+      expect(read.byLocale.get('xx')!.t('b')).toBe('Two');
+      expect(read.byLocale.get('yy')!.strings).toEqual({});
+      expect(read.byLocale.get('zz')!.t('a')).toBe('One');
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('yy/chrome.json'));
+      expect(readLocaleChrome(root, [xx], { 'xx/chrome.json': '2026-12-01' }).byLocale.get('xx')!.strings).toEqual({ a: 'Uno', b: 'Dos' });
+      await fs.rm(path.join(root, 'chrome.en.json'));
+      expect(() => readLocaleChrome(root, [xx], {})).toThrow('chrome.en.json is missing');
+    } finally {
+      warn.mockRestore();
+      await fs.rm(root, { recursive: true, force: true });
+    }
   });
 });

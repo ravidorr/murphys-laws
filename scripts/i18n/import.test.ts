@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, describe, it } from 'node:test';
+import { chromeSourceHashes } from '../../shared/i18n/chrome-files.ts';
 import { hashSourceText } from '../../shared/i18n/source-hash.ts';
 import { importXliff, quoteIfNeeded, type ImportOptions } from './import.ts';
 import { buildXliff, META_NOTE_PREFIX, type XliffDocument, type XliffFile, type XliffUnit } from './xliff.ts';
@@ -219,6 +220,16 @@ describe('import', () => {
       const report = run(chromeDoc(), options);
       assert.deepEqual(JSON.parse(readFileSync(report.written[0]!, 'utf8')), { 'nav.home': 'Inicio', count: 'Mostrando {n}' });
       assert.equal(report.unconfirmed, 1);
+      assert.match(report.warnings[0]!, /no chrome\.en\.json, so chrome\.sources\.json was not written/);
+    });
+
+    it('records the English each string was made from, when the English catalog is known', () => {
+      const { options } = setup();
+      const english = { 'nav.home': 'Home', count: 'Showing {n}' };
+      const report = run(chromeDoc(), { ...options, chromeEnglish: english });
+      assert.deepEqual(report.written.map((file) => path.basename(file)), ['chrome.json', 'chrome.sources.json']);
+      assert.deepEqual(JSON.parse(readFileSync(report.written[1]!, 'utf8')), chromeSourceHashes(english));
+      assert.deepEqual(report.warnings, []);
     });
 
     it('refuses the chrome file when a string is untranslated', () => {
