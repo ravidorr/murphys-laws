@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Barthélemy
+native_reviewed_on: 2026-12-03
 title: Les meilleures lois de Murphy
 description: Une sélection des meilleures lois de Murphy pour commencer.
 ---

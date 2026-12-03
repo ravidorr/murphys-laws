@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Filipe
+native_reviewed_on: 2026-12-03
 title: "Origem da Lei de Murphy: quem a criou e quando (1949)"
 description: Edward A. Murphy Jr. criou a frase em 1949 no Project MX981, depois de 16 sensores serem mal montados. Leia a história e a cronologia.
 ---

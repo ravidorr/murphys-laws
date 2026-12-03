@@ -7,6 +7,8 @@ source_version: 1.0.1
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Barthélemy
+native_reviewed_on: 2026-12-03
 title: Pourquoi l'univers déteste votre tartine
 description: "Biais de négativité, heuristique de disponibilité, biais de confirmation : pourquoi la Loi de Murphy paraît vraie et comment prévoir l'inévitable."
 ---

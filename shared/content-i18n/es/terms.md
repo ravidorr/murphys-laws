@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Santiago
+native_reviewed_on: 2026-12-03
 title: Condiciones de uso
 description: Condiciones de uso de Murphy's Law Archive, con pautas de uso y acuerdos legales para nuestra comunidad.
 ---

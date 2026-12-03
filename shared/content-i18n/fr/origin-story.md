@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Barthélemy
+native_reviewed_on: 2026-12-03
 title: "L'origine de la Loi de Murphy : qui l'a formulée en 1949 ?"
 description: Le capitaine Edward A. Murphy Jr. formule la loi en 1949, lors du Project MX981, après le mauvais montage des 16 accéléromètres. Récit et chronologie.
 ---

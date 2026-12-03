@@ -7,6 +7,8 @@ source_version: 1.3.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Petrus
+native_reviewed_on: 2026-12-03
 title: Datenschutzerklärung
 description: Hier erfährst du, welche Daten Murphy's Law Archive erhebt, wie wir sie verwenden und wie wir sie schützen.
 ---

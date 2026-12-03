@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Yohanes
+native_reviewed_on: 2026-12-03
 title: "Hukum Sod dan Hukum Murphy: Apa Bedanya?"
 description: Hukum Sod adalah kerabat Hukum Murphy dari Inggris yang menyoroti waktu yang buruk dan gangguan sehari-hari. Lihat bedanya, lalu uji keberuntungan.
 ---

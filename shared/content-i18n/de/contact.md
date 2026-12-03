@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Petrus
+native_reviewed_on: 2026-12-03
 title: Kontakt zu Murphy's Law Archive
 description: Schreib Murphy's Law Archive, wenn du ein Gesetz teilen, ein Problem melden oder einfach Hallo sagen möchtest.
 ---

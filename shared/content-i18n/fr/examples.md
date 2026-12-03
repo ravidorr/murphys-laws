@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Barthélemy
+native_reviewed_on: 2026-12-03
 title: Exemples de la Loi de Murphy
 description: Des exemples concrets de la Loi de Murphy, en technologie, au travail et en voyage. La preuve que tout ce qui peut mal tourner finira par mal tourner.
 ---

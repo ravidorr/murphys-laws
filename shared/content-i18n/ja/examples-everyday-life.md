@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: トマス
+native_reviewed_on: 2026-12-03
 title: 日常に見るマーフィーの法則
 description: 日常で起きるマーフィーの法則の実例と、関連する法則、リスクを減らす具体策を紹介します。
 ---

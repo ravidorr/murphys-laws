@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Матфей
+native_reviewed_on: 2026-12-03
 title: Примеры Закона Мёрфи
 description: Примеры Закона Мёрфи в технике, на работе и в поездках. Доказательства того, что всё, что может пойти не так, пойдёт не так.
 ---

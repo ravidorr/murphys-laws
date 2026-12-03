@@ -48,7 +48,8 @@ const english: EnglishPage[] = [
 function translation(locale: Locale, page: EnglishPage, reviewedBy = 'Reviewer'): TranslationFile {
   const data: TranslationFrontMatter = {
     locale: locale.code, slug: page.slug, source_file: page.file, source_hash: hashSourceText(page.raw), source_version: '1',
-    translated_by: 'Agency', reviewed_by: reviewedBy, reviewed_on: reviewedBy === 'pending' ? '' : '2026-12-01', title: 'Titulo', description: 'Desc'
+    translated_by: 'Agency', reviewed_by: reviewedBy, reviewed_on: reviewedBy === 'pending' ? '' : '2026-12-01', title: 'Titulo', description: 'Desc',
+    ...(locale.status === 'live' ? { native_reviewed_by: 'Native', native_reviewed_on: '2026-12-02' } : {})
   };
   return { dir: locale.code, fileName: page.file, raw: `${serializeFrontMatter(data)}# Hola\n` };
 }

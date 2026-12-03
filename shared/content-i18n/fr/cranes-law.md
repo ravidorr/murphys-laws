@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Barthélemy
+native_reviewed_on: 2026-12-03
 title: "Loi de Crane : rien n'est gratuit"
 description: La loi de Crane dit que rien n'est gratuit. D'où viennent le nom et le dicton né dans les saloons, et quel est leur lien avec la Loi de Murphy ?
 ---

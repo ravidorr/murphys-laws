@@ -7,6 +7,8 @@ source_version: 1.1.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Santiago
+native_reviewed_on: 2026-12-03
 title: Acerca de Murphy's Law Archive
 description: Conoce Murphy's Law Archive, que desde finales de los noventa reúne historias en torno a la máxima más célebre sobre los contratiempos inevitables.
 ---

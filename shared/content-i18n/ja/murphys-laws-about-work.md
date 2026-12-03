@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: トマス
+native_reviewed_on: 2026-12-03
 title: 仕事のマーフィーの法則
 description: 仕事、オフィス、会議、プロジェクトにまつわるマーフィーの法則。
 ---

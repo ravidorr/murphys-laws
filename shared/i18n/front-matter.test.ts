@@ -3,7 +3,7 @@ import { FRONT_MATTER_FIELDS, parseFrontMatter, quoteIfNeeded, serializeFrontMat
 
 const sample: TranslationFrontMatter = {
   locale: 'es', slug: 'examples', source_file: 'examples.md', source_hash: 'abc', source_version: '1.2.0',
-  translated_by: 'Agency', reviewed_by: 'pending', reviewed_on: '', title: 'Ejemplos: leyes', description: 'It\'s a "quoted" one'
+  translated_by: 'Agency', reviewed_by: 'pending', reviewed_on: '', native_reviewed_by: 'Native', native_reviewed_on: '2026-12-02', title: 'Ejemplos: leyes', description: 'It\'s a "quoted" one'
 };
 
 describe('front matter', () => {
@@ -27,6 +27,13 @@ describe('front matter', () => {
     const written = serializeFrontMatter(sample);
     expect(written.split('\n').slice(1, 1 + FRONT_MATTER_FIELDS.length).map((line) => line.split(':')[0])).toEqual([...FRONT_MATTER_FIELDS]);
     expect(parseFrontMatter(`${written}Body`).data).toEqual(sample);
+  });
+
+  it('leaves the native reader out of a page that has none', () => {
+    const { native_reviewed_by: _by, native_reviewed_on: _on, ...draft } = sample;
+    const written = serializeFrontMatter(draft);
+    expect(written).not.toContain('native_reviewed');
+    expect(parseFrontMatter(`${written}Body`).data).toEqual(draft);
   });
 
   it('quotes values that would be misread', () => {

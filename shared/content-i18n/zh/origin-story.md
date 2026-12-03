@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: 安得烈
+native_reviewed_on: 2026-12-03
 title: 墨菲定律的起源：谁在 1949 年提出了它？
 description: 1949 年，Project MX981 的火箭滑车上有 16 个加速度计，个个装反。小爱德华·A·墨菲上尉由此说出了那句话。来看看来龙去脉。
 ---

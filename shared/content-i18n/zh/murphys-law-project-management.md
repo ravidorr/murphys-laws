@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: 安得烈
+native_reviewed_on: 2026-12-03
 title: 项目管理对抗宇宙：生存指南
 description: 为失败做准备，管住不断扩张的项目范围，做好话被误解的准备。把墨菲定律用在项目管理中。
 ---

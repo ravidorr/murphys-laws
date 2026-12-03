@@ -25,14 +25,14 @@ export interface Locale {
 }
 
 export const LOCALES: readonly Locale[] = [
-  { code: 'zh', nativeName: '简体中文', htmlLang: 'zh-Hans', ogLocale: 'zh_CN', hreflang: 'zh-Hans', status: 'draft' },
-  { code: 'es', nativeName: 'Español', htmlLang: 'es', ogLocale: 'es_ES', hreflang: 'es', status: 'draft' },
-  { code: 'id', nativeName: 'Bahasa Indonesia', htmlLang: 'id', ogLocale: 'id_ID', hreflang: 'id', status: 'draft' },
-  { code: 'pt', nativeName: 'Português', htmlLang: 'pt', ogLocale: 'pt_BR', hreflang: 'pt', status: 'draft' },
-  { code: 'fr', nativeName: 'Français', htmlLang: 'fr', ogLocale: 'fr_FR', hreflang: 'fr', status: 'draft' },
-  { code: 'ja', nativeName: '日本語', htmlLang: 'ja', ogLocale: 'ja_JP', hreflang: 'ja', status: 'draft' },
-  { code: 'ru', nativeName: 'Русский', htmlLang: 'ru', ogLocale: 'ru_RU', hreflang: 'ru', status: 'draft' },
-  { code: 'de', nativeName: 'Deutsch', htmlLang: 'de', ogLocale: 'de_DE', hreflang: 'de', status: 'draft' }
+  { code: 'zh', nativeName: '简体中文', htmlLang: 'zh-Hans', ogLocale: 'zh_CN', hreflang: 'zh-Hans', status: 'live' },
+  { code: 'es', nativeName: 'Español', htmlLang: 'es', ogLocale: 'es_ES', hreflang: 'es', status: 'live' },
+  { code: 'id', nativeName: 'Bahasa Indonesia', htmlLang: 'id', ogLocale: 'id_ID', hreflang: 'id', status: 'live' },
+  { code: 'pt', nativeName: 'Português', htmlLang: 'pt', ogLocale: 'pt_BR', hreflang: 'pt', status: 'live' },
+  { code: 'fr', nativeName: 'Français', htmlLang: 'fr', ogLocale: 'fr_FR', hreflang: 'fr', status: 'live' },
+  { code: 'ja', nativeName: '日本語', htmlLang: 'ja', ogLocale: 'ja_JP', hreflang: 'ja', status: 'live' },
+  { code: 'ru', nativeName: 'Русский', htmlLang: 'ru', ogLocale: 'ru_RU', hreflang: 'ru', status: 'live' },
+  { code: 'de', nativeName: 'Deutsch', htmlLang: 'de', ogLocale: 'de_DE', hreflang: 'de', status: 'live' }
 ];
 
 export function localeCodes(locales: readonly Locale[] = LOCALES): string[] {

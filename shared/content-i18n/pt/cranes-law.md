@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Filipe
+native_reviewed_on: 2026-12-03
 title: "Lei de Crane: não há almoço grátis"
 description: A Lei de Crane diz que não há almoço grátis. Conheça a origem do nome, a história dos bares que serviam almoço e a relação com a Lei de Murphy.
 ---

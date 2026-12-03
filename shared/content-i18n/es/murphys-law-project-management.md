@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Santiago
+native_reviewed_on: 2026-12-03
 title: La gestión de proyectos contra el universo
 description: Prevé fallos, controla el alcance y cuenta con los malentendidos. Una guía para aplicar la Ley de Murphy a la gestión de proyectos.
 ---

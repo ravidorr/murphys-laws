@@ -7,6 +7,8 @@ source_version: 1.1.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: 安得烈
+native_reviewed_on: 2026-12-03
 title: 关于 Murphy's Law Archive
 description: 自 20 世纪 90 年代末以来，Murphy's Law Archive 一直在收集和分享那条人人爱说的定律，以及那些注定要出的小岔子。
 ---

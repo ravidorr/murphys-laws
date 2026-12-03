@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Матфей
+native_reviewed_on: 2026-12-03
 title: "Закон Сода и Закон Мёрфи: в чём разница?"
 description: Закон Сода - британский родственник Закона Мёрфи. Он о неудачном моменте и житейских неприятностях. Сравните законы и испытайте удачу.
 ---

@@ -7,6 +7,8 @@ source_version: 1.1.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Матфей
+native_reviewed_on: 2026-12-03
 title: О Murphy's Law Archive
 description: Узнайте о Murphy's Law Archive, где с конца 1990-х собирают и берегут самую популярную в мире истину о неизбежных неприятностях.
 ---

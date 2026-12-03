@@ -7,6 +7,8 @@ source_version: 1.3.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Матфей
+native_reviewed_on: 2026-12-03
 title: Политика конфиденциальности
 description: Какие данные собирает Murphy's Law Archive, зачем они нужны и как мы их защищаем.
 ---

@@ -4,9 +4,9 @@ import { LOCALES, findLocale, localeCodes, localePathPattern, splitLocalePath, t
 const xx: Locale = { code: 'xx', nativeName: 'Xxish', htmlLang: 'xx-Latn', ogLocale: 'xx_XX', hreflang: 'xx-Latn', status: 'live' };
 
 describe('locales list', () => {
-  it('lists the eight launch locales, all draft', () => {
+  it('lists the eight launch locales, all live', () => {
     expect(localeCodes()).toEqual(['zh', 'es', 'id', 'pt', 'fr', 'ja', 'ru', 'de']);
-    expect(LOCALES.every((locale) => locale.status === 'draft')).toBe(true);
+    expect(LOCALES.every((locale) => locale.status === 'live')).toBe(true);
   });
 
   it('maps Chinese to zh-Hans and keeps one neutral Portuguese', () => {

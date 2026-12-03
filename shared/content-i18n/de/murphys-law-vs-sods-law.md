@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Petrus
+native_reviewed_on: 2026-12-03
 title: Sods Gesetz und Murphys Gesetz im Vergleich
 description: Sods Gesetz ist der britische Verwandte von Murphys Gesetz. Es geht um schlechtes Timing und Alltagsärger. Lies den Vergleich und teste dein Glück.
 ---

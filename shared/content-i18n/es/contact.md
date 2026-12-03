@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Santiago
+native_reviewed_on: 2026-12-03
 title: Contacto con Murphy's Law Archive
 description: Ponte en contacto con Murphy's Law Archive para compartir una ley, informar de un problema o simplemente saludar.
 ---

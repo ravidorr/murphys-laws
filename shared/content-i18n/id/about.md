@@ -7,6 +7,8 @@ source_version: 1.1.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Yohanes
+native_reviewed_on: 2026-12-03
 title: Tentang Murphy's Law Archive
 description: Sejak akhir 1990-an, Murphy's Law Archive merawat pepatah paling populer di dunia tentang kejadian buruk yang tak terelakkan.
 ---

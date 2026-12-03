@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Santiago
+native_reviewed_on: 2026-12-03
 title: "Ley de Crane: nada sale gratis"
 description: La Ley de Crane dice que no hay almuerzos gratis. Descubre de dónde viene el nombre, cómo nació el dicho y qué tiene que ver con la Ley de Murphy.
 ---

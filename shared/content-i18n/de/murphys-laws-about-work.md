@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Petrus
+native_reviewed_on: 2026-12-03
 title: Murphys Gesetze im Beruf
 description: Murphys Gesetze für den Berufsalltag, fürs Büro, für Meetings und Projekte.
 ---

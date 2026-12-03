@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: トマス
+native_reviewed_on: 2026-12-03
 title: マーフィーの法則の実例
 description: 技術、仕事、旅行にまつわるマーフィーの法則の実例。失敗する可能性があることは、必ず失敗します。
 ---

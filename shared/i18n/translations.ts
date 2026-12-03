@@ -101,7 +101,8 @@ export function internalLinks(markdown: string): string[] {
  *  withdrawn: not built at all (unknown locale or page, no front matter, or stale and not allowlisted), so the
  *             English page stands alone and /<code>/<slug> is a real 404.
  *  noindex:   built with noindex, no sitemap entry, no hreflang alternate (draft locale or review pending).
- *  indexable: built, canonical to itself, in the sitemap and in the hreflang cluster.
+ *  indexable: built, canonical to itself, in the sitemap and in the hreflang cluster. Needs a live locale, a reviewer
+ *             (`reviewed_by`, the service's QA) and a native reader (`native_reviewed_by` and `native_reviewed_on`).
  */
 export function resolveTranslation(file: TranslationFile, context: TranslationContext): TranslationRecord | null {
   const locale = findLocale(file.dir, context.locales);
@@ -117,6 +118,7 @@ export function resolveTranslation(file: TranslationFile, context: TranslationCo
   if (locale.status !== 'live') return { ...base, state: 'noindex', reason: `locale ${locale.code} is ${locale.status}` };
   const reviewer = (data['reviewed_by'] ?? '').trim();
   if (reviewer === '' || reviewer.toLowerCase() === 'pending') return { ...base, state: 'noindex', reason: 'review pending' };
+  if (!data['native_reviewed_by']?.trim() || !data['native_reviewed_on']?.trim()) return { ...base, state: 'noindex', reason: 'native review pending' };
   return { ...base, state: 'indexable' };
 }
 
@@ -191,6 +193,14 @@ export function checkTranslations(files: readonly TranslationFile[], context: Tr
     if (data['locale'] !== undefined && data['locale'] !== locale.code) report(`locale "${data['locale']}" does not match its directory "${locale.code}"`);
     if (data['reviewed_on'] && !/^\d{4}-\d{2}-\d{2}$/.test(data['reviewed_on'])) report('reviewed_on must be YYYY-MM-DD or empty');
     if (data['reviewed_by'] && data['reviewed_by'].toLowerCase() !== 'pending' && !data['reviewed_on']) report('a reviewed page needs reviewed_on');
+    if (data['native_reviewed_on'] && !/^\d{4}-\d{2}-\d{2}$/.test(data['native_reviewed_on'])) report('native_reviewed_on must be YYYY-MM-DD or empty');
+    if (data['native_reviewed_by'] && !data['native_reviewed_on']) report('a page read by a native speaker needs native_reviewed_on');
+    if (data['native_reviewed_on'] && !data['native_reviewed_by']) report('native_reviewed_on needs native_reviewed_by');
+    if (locale.status === 'live') {
+      for (const field of ['native_reviewed_by', 'native_reviewed_on'] as const) {
+        if (!data[field]) report(`a page of the live locale ${locale.code} needs ${field}`);
+      }
+    }
 
     const page = context.english.find((candidate) => candidate.file === (data['source_file'] ?? ''));
     if (!page) {

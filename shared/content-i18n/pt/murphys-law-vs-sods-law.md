@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Filipe
+native_reviewed_on: 2026-12-03
 title: "Lei de Sod e Lei de Murphy: qual é a diferença?"
 description: A Lei de Sod é a prima britânica da Lei de Murphy e trata do azar na pior hora e dos contratempos do dia a dia. Compare as duas e teste a sua sorte.
 ---

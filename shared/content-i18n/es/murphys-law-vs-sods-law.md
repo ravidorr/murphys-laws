@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Santiago
+native_reviewed_on: 2026-12-03
 title: "La Ley de Sod y la Ley de Murphy: ¿en qué se diferencian?"
 description: La Ley de Sod es la prima británica de la Ley de Murphy. Trata del mal momento y el fastidio cotidiano. Descubre las diferencias y prueba tu suerte.
 ---

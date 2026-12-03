@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Petrus
+native_reviewed_on: 2026-12-03
 title: Murphys lustigste Gesetze
 description: Komische Varianten von Murphys Gesetz, in denen du vertraute Pannen wiedererkennst.
 ---

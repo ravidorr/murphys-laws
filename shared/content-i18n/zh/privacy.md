@@ -7,6 +7,8 @@ source_version: 1.3.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: 安得烈
+native_reviewed_on: 2026-12-03
 title: 隐私政策
 description: 了解 Murphy's Law Archive 收集哪些信息、如何使用，以及我们如何保护这些信息。
 ---

@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Barthélemy
+native_reviewed_on: 2026-12-03
 title: La gestion de projet contre l'univers
 description: Anticipez les pannes, maîtrisez la dérive du périmètre et attendez-vous aux malentendus. Un guide de la Loi de Murphy en gestion de projet.
 ---

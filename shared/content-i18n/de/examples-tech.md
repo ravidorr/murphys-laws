@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Petrus
+native_reviewed_on: 2026-12-03
 title: Murphys Gesetz in der Technik
 description: Beispiele für Murphys Gesetz in der Technik, mit Links zu passenden Gesetzen und praktischen Tipps, um Risiken zu senken.
 ---

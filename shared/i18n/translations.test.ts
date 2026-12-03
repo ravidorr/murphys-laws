@@ -23,7 +23,7 @@ const english: EnglishPage[] = [
 function frontMatter(overrides: Partial<TranslationFrontMatter> = {}, page: EnglishPage = english[0]!): TranslationFrontMatter {
   return {
     locale: 'xx', slug: page.slug, source_file: page.file, source_hash: hashSourceText(page.raw), source_version: '1.0.0',
-    translated_by: 'Agency', reviewed_by: 'Reviewer', reviewed_on: '2026-12-01', title: 'Titulo', description: 'Descripcion',
+    translated_by: 'Agency', reviewed_by: 'Reviewer', reviewed_on: '2026-12-01', native_reviewed_by: 'Native', native_reviewed_on: '2026-12-02', title: 'Titulo', description: 'Descripcion',
     ...overrides
   };
 }
@@ -57,6 +57,9 @@ describe('resolveTranslation', () => {
 
   it('keeps a live page noindex while review is pending or the reviewer is blank', () => {
     expect(resolveTranslation(file({ reviewed_by: 'pending' }), context())).toMatchObject({ state: 'noindex', reason: 'review pending' });
+    for (const missing of [{ native_reviewed_by: undefined }, { native_reviewed_on: undefined }, { native_reviewed_by: ' ' }]) {
+      expect(resolveTranslation(file(missing), context())).toMatchObject({ state: 'noindex', reason: 'native review pending' });
+    }
     expect(resolveTranslation(file({ reviewed_by: 'PENDING' }), context())?.state).toBe('noindex');
     expect(resolveTranslation(file({ reviewed_by: '' }), context())?.state).toBe('noindex');
   });
@@ -128,6 +131,28 @@ describe('checkTranslations', () => {
     expect(messages([file({ locale: 'yy' })])).toContain('xx/about.md: locale "yy" does not match its directory "xx"');
     expect(messages([file({ reviewed_on: '01/12/2026' })])).toContain('xx/about.md: reviewed_on must be YYYY-MM-DD or empty');
     expect(messages([file({ reviewed_on: '' })])).toContain('xx/about.md: a reviewed page needs reviewed_on');
+  });
+
+  it('requires the native reader, with a date, on every page of a live locale', () => {
+    expect(messages([file({ native_reviewed_by: undefined, native_reviewed_on: undefined })])).toEqual([
+      'xx/about.md: a page of the live locale xx needs native_reviewed_by',
+      'xx/about.md: a page of the live locale xx needs native_reviewed_on'
+    ]);
+    expect(messages([file({ native_reviewed_by: '' })])).toEqual([
+      'xx/about.md: native_reviewed_on needs native_reviewed_by',
+      'xx/about.md: a page of the live locale xx needs native_reviewed_by'
+    ]);
+    expect(messages([file({ native_reviewed_on: '' })])).toEqual([
+      'xx/about.md: a page read by a native speaker needs native_reviewed_on',
+      'xx/about.md: a page of the live locale xx needs native_reviewed_on'
+    ]);
+    expect(messages([file({ native_reviewed_on: '02/12/2026' })])).toEqual(['xx/about.md: native_reviewed_on must be YYYY-MM-DD or empty']);
+  });
+
+  it('does not ask a draft locale for the native reader, but checks one that is given', () => {
+    const draftFile = (overrides: Partial<TranslationFrontMatter> = {}) => file({ locale: 'yy', native_reviewed_by: undefined, native_reviewed_on: undefined, ...overrides }, '# Hola\n', 'yy');
+    expect(messages([draftFile()])).toEqual([]);
+    expect(messages([draftFile({ native_reviewed_by: 'Native' })])).toEqual(['yy/about.md: a page read by a native speaker needs native_reviewed_on']);
   });
 
   it('reports an unknown source file, a wrong file name and a wrong slug', () => {

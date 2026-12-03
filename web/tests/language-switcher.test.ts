@@ -199,7 +199,7 @@ describe('remembering the choice', () => {
 describe('a fixture locale in the footer', () => {
   const files = english.map((page) => ({
     dir: 'xx', fileName: page.file,
-    raw: `${serializeFrontMatter({ locale: 'xx', slug: page.slug, source_file: page.file, source_hash: hashSourceText(page.raw), source_version: '1', translated_by: 'A', reviewed_by: 'R', reviewed_on: '2026-12-01', title: 'T', description: 'D' })}# Hola\n`
+    raw: `${serializeFrontMatter({ locale: 'xx', slug: page.slug, source_file: page.file, source_hash: hashSourceText(page.raw), source_version: '1', translated_by: 'A', reviewed_by: 'R', reviewed_on: '2026-12-01', native_reviewed_by: 'N', native_reviewed_on: '2026-12-02', title: 'T', description: 'D' })}# Hola\n`
   }));
   const built = buildLocaleManifest(resolveTranslations(files, { locales: [xx], english }))!;
 

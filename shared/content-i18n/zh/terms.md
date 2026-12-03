@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: 安得烈
+native_reviewed_on: 2026-12-03
 title: 服务条款
 description: Murphy's Law Archive 的服务条款，包括网站使用规范和社区法律约定。
 ---
