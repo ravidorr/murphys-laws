@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { releaseNotice, requestNotice } from '../src/utils/notices.ts';
 import {
   isRunningStandalone,
   isIOS,
@@ -1506,6 +1507,49 @@ describe('Install Prompt Component', () => {
 
       // Should NOT show because dismissed this session
       expect(document.querySelector('.install-prompt')).toBeFalsy();
+    });
+  });
+
+  describe('one notice at a time', () => {
+    const deferred = () =>
+      ({
+        preventDefault: vi.fn(),
+        prompt: vi.fn(),
+        userChoice: Promise.resolve({ outcome: 'dismissed' as const, platform: 'web' })
+      }) as unknown as DeferredPrompt;
+
+    it('does not open behind the consent bar, and keeps its one chance for later', () => {
+      window.matchMedia = vi.fn().mockReturnValue({ matches: false });
+      _setDeferredPromptForTesting(deferred());
+      requestNotice('consent', { grant: () => {} });
+
+      showInstallPrompt();
+      expect(document.querySelector('.install-prompt')).toBeNull();
+
+      releaseNotice('consent');
+      showInstallPrompt();
+      expect(document.querySelector('.install-prompt')).not.toBeNull();
+    });
+
+    it('keeps the iOS instructions back the same way', () => {
+      window.matchMedia = vi.fn().mockReturnValue({ matches: false });
+      requestNotice('consent', { grant: () => {} });
+
+      showIOSInstallInstructions();
+      expect(document.querySelector('.install-prompt')).toBeNull();
+
+      releaseNotice('consent');
+      showIOSInstallInstructions();
+      expect(document.querySelector('.install-prompt')).not.toBeNull();
+    });
+
+    it('is removed when the consent bar takes the screen, and frees it when hidden', () => {
+      window.matchMedia = vi.fn().mockReturnValue({ matches: false });
+      _setDeferredPromptForTesting(deferred());
+      showInstallPrompt();
+      requestNotice('consent', { grant: () => {} });
+      hideInstallPrompt();
+      expect(document.querySelector('.install-prompt-visible')).toBeNull();
     });
   });
 

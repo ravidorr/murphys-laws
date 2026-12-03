@@ -11,6 +11,7 @@
  * builds are not covered by a bar nothing needs.
  */
 import { getConsent, pageActions, setConsent, wouldReload, type ConsentChoice } from '../utils/consent.ts';
+import { claimModal, releaseModal, releaseNotice, requestNotice, resetNotices } from '../utils/notices.ts';
 import { shouldLoadThirdParty } from '../utils/third-party.ts';
 
 export { pageActions };
@@ -21,6 +22,7 @@ const DIALOG_ID = 'consent-dialog';
 function removeBar(): void {
   document.getElementById(BAR_ID)?.remove();
   document.body.classList.remove('consent-bar-open');
+  releaseNotice('consent');
 }
 
 function save(choice: ConsentChoice): void {
@@ -72,6 +74,7 @@ function closeDialog(dialog: HTMLDialogElement): void {
   if (typeof dialog.close === 'function') {
     dialog.close();
   }
+  if (dialog.isConnected) releaseModal();
   dialog.remove();
 }
 
@@ -145,10 +148,18 @@ export function openConsentDialog(opener: Element | null = document.activeElemen
     }
   });
 
+  claimModal();
   document.body.appendChild(dialog);
-  if (typeof dialog.showModal === 'function') {
-    dialog.showModal();
-  } else {
+  let modal = typeof dialog.showModal === 'function';
+  if (modal) {
+    try {
+      dialog.showModal();
+    } catch {
+      // The browser refused to open it as a modal: show it in place, like the no-support case below
+      modal = false;
+    }
+  }
+  if (!modal) {
     // No modal dialog support: show it in place (consent.css centres it) so the choices still work.
     dialog.setAttribute('open', '');
   }
@@ -203,18 +214,23 @@ export function initConsentBanner(): void {
 
   if (getConsent() !== null || document.getElementById(BAR_ID)) return;
 
-  // Placed right after the skip link so keyboard and screen reader users reach it early; it is fixed to the
-  // bottom of the viewport, so its place in the document does not move any content.
-  const bar = buildBar();
-  const skipLink = document.querySelector('.skip-link');
-  if (skipLink?.parentNode) {
-    skipLink.parentNode.insertBefore(bar, skipLink.nextSibling);
-  } else {
-    document.body.prepend(bar);
-  }
-  // The bar is fixed, so the page gets bottom padding (see consent.css) that keeps its last lines and footer
-  // links reachable while the bar is shown.
-  document.body.classList.add('consent-bar-open');
+  // The consent bar has the highest priority: any other notice on screen leaves for it (see utils/notices.ts).
+  requestNotice('consent', {
+    grant: () => {
+      // Placed right after the skip link so keyboard and screen reader users reach it early; it is fixed to the
+      // bottom of the viewport, so its place in the document does not move any content.
+      const bar = buildBar();
+      const skipLink = document.querySelector('.skip-link');
+      if (skipLink?.parentNode) {
+        skipLink.parentNode.insertBefore(bar, skipLink.nextSibling);
+      } else {
+        document.body.prepend(bar);
+      }
+      // The bar is fixed, so the page gets bottom padding (see consent.css) that keeps its last lines and footer
+      // links reachable while the bar is shown.
+      document.body.classList.add('consent-bar-open');
+    },
+  });
 }
 
 /** For tests. */
@@ -222,4 +238,5 @@ export function resetConsentBannerForTesting(): void {
   delegationInstalled = false;
   removeBar();
   document.getElementById(DIALOG_ID)?.remove();
+  resetNotices();
 }

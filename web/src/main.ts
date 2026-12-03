@@ -18,20 +18,35 @@ initTelemetry();
 
 // Register PWA service worker for offline support
 import { registerServiceWorker } from './utils/service-worker-registration.ts';
-import { showUpdateAvailable, showOfflineReady } from './components/update-notification.ts';
+import { showUpdateAvailable } from './components/update-notification.ts';
+import { handleNeedRefresh, handleRegistered } from './utils/update-policy.ts';
 import { scheduleServiceWorkerUpdateCheck } from './utils/service-worker-update.ts';
+
+function safeStorage(): Storage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
 
 const updateSW = registerServiceWorker({
   onNeedRefresh() {
-    // Show notification when new content is available
-    showUpdateAvailable(updateSW);
-  },
-  onOfflineReady() {
-    // Show notification when app is ready for offline use
-    showOfflineReady();
+    // New content is available: the toast shows only for a tab open, or a version waiting, for a week
+    handleNeedRefresh(
+      {
+        storage: safeStorage(),
+        now: () => Date.now(),
+        pageAgeMs: () => performance.now(),
+        setTimeout: (callback, ms) => window.setTimeout(callback, ms),
+      },
+      showUpdateAvailable,
+      (reload) => updateSW(reload),
+    );
   },
   onRegisteredSW(swUrl, registration) {
     if (registration) {
+      handleRegistered(registration, safeStorage());
       scheduleServiceWorkerUpdateCheck(registration);
     }
   },
@@ -48,6 +63,7 @@ import { defineRoute, navigate, startRouter, forceRender, currentRoute } from '.
 import { Header } from './components/header.ts';
 import { Footer } from './components/footer.ts';
 import { initBackToTop } from './components/back-to-top.ts';
+import { startLanguageSuggest } from './components/language-suggest.ts';
 import { initConsentBanner } from './components/consent-banner.ts';
 import { CRANES_LAW_PAGE, HOME_PAGE_SNIPPET, SODS_LAW_VS_MURPHYS_SNIPPET, SITE_DEFAULT_SOCIAL_IMAGE, SOCIAL_IMAGE_SOD, SOCIAL_IMAGE_TOAST } from './utils/constants.ts';
 import { updatePageMetadata } from './utils/dom.ts';
@@ -423,6 +439,8 @@ initKeyboardShortcuts();
 initInstallPrompt();
 initBackToTop();
 initConsentBanner();
+// A suggestion of the visitor's browser language, once per page view, never with another notice
+startLanguageSuggest();
 
 // Share menu actions (system share sheet, embed code) work on every law card
 initShareActions();

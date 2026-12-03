@@ -190,16 +190,17 @@
 }
 
 /* Translated pages. Work Sans has no CJK or Cyrillic glyphs, so each script lists the system fonts that carry
-   it before the generic family: no web font is downloaded for it. The lang attribute comes from the locale list
-   (shared/i18n/locales.ts), so a locale of the same script reuses the rule. */
-:root:lang(zh-Hans) {
+   it before the generic family: no web font is downloaded for it. The selectors are not tied to the root, so a lang
+   attribute on any element (the language suggestion card on an English page) gets the list too. The lang attribute
+   comes from the locale list (shared/i18n/locales.ts), so a locale of the same script reuses the rule. */
+:lang(zh-Hans) {
   --font-sans: 'Work Sans', ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif;
 }
 
-:root:lang(ja) {
+:lang(ja) {
   --font-sans: 'Work Sans', ui-sans-serif, system-ui, -apple-system, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', 'Noto Sans CJK JP', 'Noto Sans JP', sans-serif;
 }
 
-:root:lang(ru) {
+:lang(ru) {
   --font-sans: 'Work Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'Noto Sans', sans-serif;
 }
