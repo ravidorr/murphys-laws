@@ -90,7 +90,7 @@
           var body = document.querySelector('[data-home-zone="law-of-day"][data-prerendered] .section-body');
           if (!body) return;
           var link = document.createElement('a');
-          link.href = '/law/' + law.id;
+          link.href = '/law/' + (law.slug || law.id);
           link.className = 'lod-link';
           link.setAttribute('data-law-id', String(law.id));
           link.setAttribute('aria-label', 'Read full law details');

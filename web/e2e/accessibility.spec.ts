@@ -90,7 +90,7 @@ test.describe('Accessibility - WCAG AA Compliance', () => {
     await expect(firstLawCard).toBeFocused();
 
     await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(/\/law\/\d+/);
+    await expect(page).toHaveURL(/\/law\/[a-z0-9]+(-[a-z0-9]+)*$/);
   });
 
   test('focus moves to main content on route change', async ({ page }) => {

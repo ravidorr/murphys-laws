@@ -11,7 +11,9 @@ async function fetchResponse(url) {
 async function expectRedirect(url, location) {
   const response = await fetchResponse(url);
   assert(response.status === 301, `${url}: expected 301, received ${response.status}`);
-  assert(response.headers.get('location') === location, `${url}: expected Location ${location}, received ${response.headers.get('location')}`);
+  // The backend answers with a relative Location (/law/<slug>), which is as valid as an absolute one
+  const received = response.headers.get('location');
+  assert(received !== null && new URL(received, url).href === location, `${url}: expected Location ${location}, received ${received}`);
 }
 
 async function expectPage(route, { forbidMailto = false } = {}) {
@@ -53,7 +55,11 @@ await expectPage('/categories');
 await expectPage('/submit');
 await expectPage('/calculator/sods-law');
 await expectPage('/category/murphys-technology-laws', { forbidMailto: true });
-await expectPage('/law/1354', { forbidMailto: true });
+// A law lives at its slug; its old /law/<id> address is a permanent redirect, with the query string kept
+await expectPage('/law/empty-guns-arent', { forbidMailto: true });
+await expectRedirect(`${canonicalOrigin}/law/1354`, `${canonicalOrigin}/law/empty-guns-arent`);
+await expectRedirect(`${canonicalOrigin}/law/1354?utm_source=smoke`, `${canonicalOrigin}/law/empty-guns-arent?utm_source=smoke`);
+await expectNotFound('/law/no-such-law-slug');
 await expectNotFound('/definitely-not-a-real-page');
 
 const api = await fetchResponse(`${canonicalOrigin}/api/v1/laws?limit=1`);

@@ -10,7 +10,7 @@ vi.mock('../src/utils/metrics.ts', () => ({
 }));
 
 const laws: Law[] = [
-  { id: 1, title: 'Murphy', text: 'If anything can go wrong, it will.', upvotes: 9, downvotes: 1, category_slug: 'murphys-laws', category_name: "Murphy's Laws" },
+  { id: 1, slug: 'murphy', title: 'Murphy', text: 'If anything can go wrong, it will.', upvotes: 9, downvotes: 1, category_slug: 'murphys-laws', category_name: "Murphy's Laws" },
   { id: 2, text: 'Nothing is as easy as it looks.', upvotes: 5, downvotes: 0 },
   { id: 3, text: 'Everything takes longer than you think.', upvotes: 4, downvotes: 0 },
   { id: 4, text: 'A fourth law that should not be shown.', upvotes: 1, downvotes: 0 }
@@ -55,7 +55,7 @@ describe('ArticleFeaturedLaws component', () => {
     });
     expect(el.hidden).toBe(false);
     expect(el.textContent).not.toContain('A fourth law');
-    expect(el.querySelector('a.law-card-link')?.getAttribute('data-param')).toBe('1');
+    expect(el.querySelector('a.law-card-link')?.getAttribute('data-param')).toBe('murphy');
     expect(el.querySelector('button[data-vote="up"]')).not.toBeNull();
 
     const actions = el.querySelectorAll<HTMLAnchorElement>('.card-footer a.article-cta');
@@ -220,7 +220,7 @@ describe('addArticleArchiveBlock', () => {
     submit.addEventListener('click', (e) => e.preventDefault());
     submit.click();
 
-    expect(localThis.track).toHaveBeenCalledWith('article_cta_clicked', { article: 'examples', target: '/law/1', position: 'featured_laws' });
+    expect(localThis.track).toHaveBeenCalledWith('article_cta_clicked', { article: 'examples', target: '/law/murphy', position: 'featured_laws' });
     expect(localThis.track).toHaveBeenCalledWith('article_cta_clicked', { article: 'examples', target: '/submit', position: 'featured_laws' });
   });
 
@@ -239,12 +239,25 @@ describe('addArticleArchiveBlock', () => {
     expect(onNavigate).not.toHaveBeenCalled();
 
     card.querySelector<HTMLElement>('.law-card-text')!.click();
-    expect(onNavigate).toHaveBeenCalledWith('law', '1');
+    expect(onNavigate).toHaveBeenCalledWith('law', 'murphy');
     expect(localThis.track).toHaveBeenCalledWith('article_cta_clicked', {
       article: 'murphys-law-vs-sods-law',
-      target: '/law/1',
+      target: '/law/murphy',
       position: 'featured_laws'
     });
+  });
+
+  it('falls back to the law id when a featured card has no link to take its address from', async () => {
+    const onNavigate = vi.fn();
+    localThis.el = renderArticle('murphys-law-vs-sods-law', onNavigate);
+    await vi.waitFor(() => {
+      expect(localThis.el!.querySelector('.article-featured-laws .law-card-mini')).not.toBeNull();
+    });
+    const card = localThis.el.querySelector<HTMLElement>('.article-featured-laws .law-card-mini')!;
+    card.querySelector('a.law-card-link')!.remove();
+
+    card.querySelector<HTMLElement>('.law-card-text')!.click();
+    expect(onNavigate).toHaveBeenCalledWith('law', '1');
   });
 
   it('ignores card clicks without a navigation callback, outside cards, and from non-element targets', async () => {

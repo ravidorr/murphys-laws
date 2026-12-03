@@ -1030,7 +1030,7 @@ describe('nginx scanner defense', () => {
     const drop = conf.indexOf('if ($block_request) {');
     expect(drop).toBeGreaterThan(-1);
     expect(conf.slice(drop, conf.indexOf('}', drop))).toContain('return 444;');
-    expect(drop).toBeLessThan(conf.indexOf('rewrite ^/(.+)/$ /$1 permanent;'));
+    expect(drop).toBeLessThan(conf.indexOf('rewrite ^/(?!law/\\d+/$)(.+)/$ /$1 permanent;'));
   });
 
   it('keeps blocked hits out of the main access log and in scanner.log', () => {
@@ -1355,7 +1355,7 @@ describe('nginx legacy /murphy/ pages', () => {
 
   it('routes /murphy/ and /murphy/murphy-laws.html/ through the trailing-slash rewrite, which strips the slash before location matching', () => {
     // A rewrite nested in a location would not run before location selection, so it must sit at server level
-    expect(apex).toMatch(/^ {4}rewrite \^\/\(\.\+\)\/\$ \/\$1 permanent;$/m);
+    expect(apex).toMatch(/^ {4}rewrite \^\/\(\?!law\/\\d\+\/\$\)\(\.\+\)\/\$ \/\$1 permanent;$/m);
     expect(selectLocation('/murphy')).toBe('= /murphy');
     expect(selectLocation('/murphy/murphy-laws.html')).toBe('= /murphy/murphy-laws.html');
   });
@@ -1461,13 +1461,13 @@ describe('nginx legacy URL redirects', () => {
   });
 
   it('sends an old /murphy/ link home in two hops: the trailing-slash rewrite, then the exact redirect', () => {
-    expect(conf).toMatch(/^\s*rewrite \^\/\(\.\+\)\/\$ \/\$1 permanent;$/m);
+    expect(conf).toMatch(/^\s*rewrite \^\/\(\?!law\/\\d\+\/\$\)\(\.\+\)\/\$ \/\$1 permanent;$/m);
     expect('/murphy/'.replace(/^\/(.+)\/$/, '/$1')).toBe('/murphy');
     expect(conf).toContain('location = /murphy {');
   });
 
   it('sends /security/ to the security.txt file in two hops: the trailing-slash rewrite, then the exact redirect', () => {
-    expect(conf).toMatch(/^\s*rewrite \^\/\(\.\+\)\/\$ \/\$1 permanent;$/m);
+    expect(conf).toMatch(/^\s*rewrite \^\/\(\?!law\/\\d\+\/\$\)\(\.\+\)\/\$ \/\$1 permanent;$/m);
     expect('/security/'.replace(/^\/(.+)\/$/, '/$1')).toBe('/security');
     expect(conf).toContain('location = /security {');
     expect(isScannerPath('/security/')).toBe(false);

@@ -821,10 +821,19 @@ describe('SSG SEO output', () => {
 
     it('indexes children under their parent in id order and the parent under each child', () => {
       expect(index.get(10)?.corollaries.map((child) => child.id)).toEqual([11, 12]);
-      expect(index.get(10)?.corollaries[1]).toEqual({ id: 12, title: 'Corollary', text: second.text, upvotes: 2, downvotes: 1 });
+      expect(index.get(10)?.corollaries[1]).toEqual({ id: 12, slug: null, title: 'Corollary', text: second.text, upvotes: 2, downvotes: 1 });
       expect(index.get(10)?.parent).toBeNull();
-      expect(index.get(11)?.parent).toEqual({ id: 10, title: 'The Start-Stop Synchronicity', text: parent.text });
+      expect(index.get(11)?.parent).toEqual({ id: 10, slug: null, title: 'The Start-Stop Synchronicity', text: parent.text });
       expect(index.get(11)?.corollaries).toEqual([]);
+    });
+
+    it('carries the slug of a child and of its parent, so their links name the slug', () => {
+      const slugged = buildCorollaryIndex([
+        { id: 1, slug: 'parent-law', title: 'P', text: 'p' },
+        { id: 2, slug: 'child-law', title: 'C', text: 'c', corollary_of_id: 1 }
+      ]);
+      expect(slugged.get(1)?.corollaries[0]?.slug).toBe('child-law');
+      expect(slugged.get(2)?.parent?.slug).toBe('parent-law');
     });
 
     it('ignores laws that are not corollaries', () => {
@@ -837,8 +846,8 @@ describe('SSG SEO output', () => {
 
     it('fills in missing fields on a child and its parent', () => {
       const sparse = buildCorollaryIndex([{ id: 1 }, { id: 2, corollary_of_id: 1 }]);
-      expect(sparse.get(1)?.corollaries).toEqual([{ id: 2, title: null, text: '', upvotes: 0, downvotes: 0 }]);
-      expect(sparse.get(2)?.parent).toEqual({ id: 1, title: null, text: '' });
+      expect(sparse.get(1)?.corollaries).toEqual([{ id: 2, slug: null, title: null, text: '', upvotes: 0, downvotes: 0 }]);
+      expect(sparse.get(2)?.parent).toEqual({ id: 1, slug: null, title: null, text: '' });
     });
 
     it('renders the Corollaries section into a parent page, above Related laws', () => {

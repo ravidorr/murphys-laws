@@ -15,7 +15,8 @@ function locationRegex(prefix: string): RegExp {
 }
 
 describe('nginx law routes', () => {
-  const lawPage = locationRegex('^/law/');
+  const lawPage = locationRegex('^/law/(');
+  const lawId = locationRegex('^/law/\\d+');
   const lawEmbed = locationRegex('^/embed/');
   const ogImage = locationRegex('^/api/v1/og/law/');
 
@@ -27,6 +28,32 @@ describe('nginx law routes', () => {
     expect(lawPage.test(uri)).toBe(false);
   });
 
+  it.each(['/law/2375', '/law/2375/', '/law/0123'])('sends the old address %s to the backend for its redirect, ahead of the slug block', (uri) => {
+    expect(lawId.test(uri)).toBe(true);
+    expect(apex.indexOf('location ~ ^/law/\\d+')).toBeLessThan(apex.indexOf('location ~ ^/law/('));
+  });
+
+  it.each(['/law/greys-law', '/law/law-123', '/law/2375/related', '/law/2375x', '/law/'])('does not send %s to the id block', (uri) => {
+    expect(lawId.test(uri)).toBe(false);
+  });
+
+  it('answers the old address from the backend alone: no try_files, so a stale prerendered /law/<id> never answers 200', () => {
+    const start = apex.indexOf('location ~ ^/law/\\d+');
+    const block = apex.slice(start, apex.indexOf('\n    }\n', start));
+    expect(block).toContain('proxy_pass http://127.0.0.1:8787;');
+    expect(block).toContain('proxy_intercept_errors on;');
+    expect(block).not.toContain('try_files');
+  });
+
+  it('leaves /law/<id>/ to the backend, so it reaches the slug in one hop, and strips the slash from every other path', () => {
+    expect(apex).toContain('rewrite ^/(?!law/\\d+/$)(.+)/$ /$1 permanent;');
+    const rewrite = /^\/(?!law\/\d+\/$)(.+)\/$/;
+    expect(rewrite.test('/law/2375/')).toBe(false);
+    expect(rewrite.test('/law/greys-law/')).toBe(true);
+    expect(rewrite.test('/browse/')).toBe(true);
+    expect(rewrite.test('/law/2375/x/')).toBe(true);
+  });
+
   it('keeps the exact /law and /law/null redirects, which win over the regex', () => {
     expect(apex).toContain('location = /law {');
     expect(apex).toContain('location = /law/null {');
@@ -34,7 +61,7 @@ describe('nginx law routes', () => {
   });
 
   it('falls back to the API for a law the static build does not have, and 404s an unknown slug there', () => {
-    const block = apex.slice(apex.indexOf('location ~ ^/law/'), apex.indexOf('location ~ ^/category/'));
+    const block = apex.slice(apex.indexOf('location ~ ^/law/('), apex.indexOf('location ~ ^/category/'));
     expect(block).toContain('try_files $uri/index.html @law-detail;');
     const named = apex.slice(apex.indexOf('location @law-detail {'));
     expect(named.slice(0, named.indexOf('}'))).toContain('proxy_intercept_errors on;');

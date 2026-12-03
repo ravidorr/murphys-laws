@@ -20,7 +20,7 @@ export interface PageInfo {
   h1Count: number;
   jsonLdTypes: string[];
   words: number;
-  /** Law paths (/law/123) this page links to, other than itself. */
+  /** Law paths (/law/greys-law) this page links to, other than itself. */
   lawLinks: string[];
 }
 
@@ -64,11 +64,11 @@ function match(html: string, pattern: RegExp): string {
   return decodeEntities((pattern.exec(html)?.[1] || '').trim());
 }
 
-/** Distinct /law/N paths a page links to (relative or absolute), not counting a link to the page itself. */
+/** Distinct /law/<slug> or /law/<id> paths a page links to (relative or absolute), not counting a link to the page itself. */
 function lawLinks(url: string, html: string): string[] {
   const own = url.replace(SITE_ORIGIN, '');
   const paths = new Set<string>();
-  for (const found of html.matchAll(/href="(?:https:\/\/murphys-laws\.com)?(\/law\/\d+)\/?"/g)) {
+  for (const found of html.matchAll(/href="(?:https:\/\/murphys-laws\.com)?(\/law\/[a-z0-9]+(?:-[a-z0-9]+)*)\/?"/g)) {
     if (found[1] !== own) paths.add(found[1] as string);
   }
   return [...paths];

@@ -52,6 +52,41 @@ describe('HtmlInjectionService', () => {
     });
   });
 
+  describe('getLawPage', () => {
+    const law = { id: 2375, slug: 'greys-law', title: "Grey's Law", text: 'Any sufficiently advanced incompetence.' };
+
+    it('serves the page at the slug address', async () => {
+      mockLawService.getLaw.mockResolvedValue(law);
+      const page = await service.getLawPage('greys-law');
+      expect(page).toEqual({ html: expect.stringContaining('<link rel="canonical" href="https://murphys-laws.com/law/greys-law">') });
+    });
+
+    it('redirects the id, a zero-padded id and a differently cased slug to the lowercase slug', async () => {
+      mockLawService.getLaw.mockResolvedValue(law);
+      for (const ref of ['2375', '02375', 'Greys-Law', 'GREYS-LAW']) {
+        expect(await service.getLawPage(ref)).toEqual({ redirectTo: '/law/greys-law' });
+      }
+    });
+
+    it('redirects the slug address with a trailing slash to the one without', async () => {
+      mockLawService.getLaw.mockResolvedValue(law);
+      expect(await service.getLawPage('greys-law', true)).toEqual({ redirectTo: '/law/greys-law' });
+    });
+
+    it('serves a law without a slug at its id and redirects only the odd spellings of the id', async () => {
+      mockLawService.getLaw.mockResolvedValue({ ...law, slug: null });
+      expect(await service.getLawPage('2375')).toEqual({ html: expect.stringContaining('/law/2375') });
+      expect(await service.getLawPage('02375')).toEqual({ redirectTo: '/law/2375' });
+    });
+
+    it('is null for a reference that is no law, so the caller answers 404', async () => {
+      expect(await service.getLawPage('a_b')).toBeNull();
+      mockLawService.getLaw.mockResolvedValue(undefined);
+      expect(await service.getLawPage('2375')).toBeNull();
+      expect(await service.getLawPage('no-such-law')).toBeNull();
+    });
+  });
+
   describe('getLawHtml', () => {
     it('returns null for a reference that is neither an id nor a slug', async () => {
       expect(await service.getLawHtml('1.5')).toBeNull();
@@ -59,12 +94,19 @@ describe('HtmlInjectionService', () => {
       expect(mockLawService.getLaw).not.toHaveBeenCalled();
     });
 
-    it('looks a slug up as a slug, and canonicalises the page to the id URL', async () => {
+    it('looks a slug up as a slug, and names the page by its slug everywhere but the image and the oEmbed link', async () => {
       mockLawService.getLaw.mockResolvedValue({ id: 2375, slug: 'greys-law', title: "Grey's Law", text: 'Any sufficiently advanced incompetence.' });
       const html = await service.getLawHtml('Greys-Law');
       expect(mockLawService.getLaw).toHaveBeenCalledWith('greys-law');
-      expect(html).toContain('<link rel="canonical" href="https://murphys-laws.com/law/2375">');
-      expect(html).not.toContain('/law/greys-law');
+      expect(html).toContain('<link rel="canonical" href="https://murphys-laws.com/law/greys-law">');
+      expect(html).toContain('<meta property="og:url" content="https://murphys-laws.com/law/greys-law">');
+      expect(extractJsonLd(html!)!['url']).toBe('https://murphys-laws.com/law/greys-law');
+      expect(html).not.toContain('murphys-laws.com/law/2375');
+    });
+
+    it('keeps the id address for a law that has no slug yet', async () => {
+      mockLawService.getLaw.mockResolvedValue({ id: 2375, slug: null, title: "Grey's Law", text: 'Any sufficiently advanced incompetence.' });
+      expect(await service.getLawHtml('2375')).toContain('<link rel="canonical" href="https://murphys-laws.com/law/2375">');
     });
 
     it('returns null for an unknown slug', async () => {
@@ -263,7 +305,7 @@ describe('HtmlInjectionService', () => {
       expect(schema!['url']).toContain('/law/10');
     });
 
-    it('declares a canonical URL without a trailing slash, because nginx redirects /law/N/ to /law/N', async () => {
+    it('declares a canonical URL without a trailing slash, because /law/N/ is redirected to /law/N', async () => {
       mockLawService.getLaw.mockResolvedValue({
         id: 2513,
         title: 'Test Law',

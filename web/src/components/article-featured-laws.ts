@@ -88,7 +88,9 @@ export function addArticleArchiveBlock(el: HTMLElement, page: ContentPage, onNav
     // As in other law lists, clicking a featured card outside its links and buttons opens the law
     const lawId = t.closest<HTMLElement>('.article-featured-laws .law-card-mini')?.dataset.lawId;
     if (!lawId || !onNavigate || t.closest('a, button, .share-wrapper')) return;
-    trackArticleCtaClick(page, `/law/${lawId}`, 'featured_laws');
-    onNavigate('law', lawId);
+    // The card's own link carries the law's address (its slug)
+    const param = t.closest('.law-card-mini')?.querySelector('a.law-card-link')?.getAttribute('data-param') ?? lawId;
+    trackArticleCtaClick(page, `/law/${param}`, 'featured_laws');
+    onNavigate('law', param);
   });
 }

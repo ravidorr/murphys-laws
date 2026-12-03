@@ -3,18 +3,18 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { SpaController } from '../../src/controllers/spa.controller.ts';
 
 describe('SpaController', () => {
-  let mockHtmlInjection: { getLawHtml: ReturnType<typeof vi.fn>; getCategoryHtml: ReturnType<typeof vi.fn> };
+  let mockHtmlInjection: { getLawPage: ReturnType<typeof vi.fn>; getCategoryHtml: ReturnType<typeof vi.fn> };
   let controller: SpaController;
   let mockReq: IncomingMessage;
   let mockRes: ServerResponse;
 
   beforeEach(() => {
     mockHtmlInjection = {
-      getLawHtml: vi.fn(),
+      getLawPage: vi.fn(),
       getCategoryHtml: vi.fn(),
     };
     controller = new SpaController(mockHtmlInjection as never);
-    mockReq = {} as IncomingMessage;
+    mockReq = { url: '/law/1' } as IncomingMessage;
     mockRes = {
       writeHead: vi.fn(),
       end: vi.fn(),
@@ -22,13 +22,13 @@ describe('SpaController', () => {
   });
 
   describe('serveLaw', () => {
-    it('returns 200 with HTML when getLawHtml returns content', async () => {
+    it('returns 200 with HTML when getLawPage returns content', async () => {
       const html = '<!DOCTYPE html><html><body>Law content</body></html>';
-      mockHtmlInjection.getLawHtml.mockResolvedValue(html);
+      mockHtmlInjection.getLawPage.mockResolvedValue({ html });
 
       await controller.serveLaw(mockReq, mockRes, '1');
 
-      expect(mockHtmlInjection.getLawHtml).toHaveBeenCalledWith('1');
+      expect(mockHtmlInjection.getLawPage).toHaveBeenCalledWith('1', false);
       expect(mockRes.writeHead).toHaveBeenCalledWith(200, {
         'Content-Type': 'text/html; charset=utf-8',
         'Cache-Control': 'public, max-age=60',
@@ -36,8 +36,41 @@ describe('SpaController', () => {
       expect(mockRes.end).toHaveBeenCalledWith(html);
     });
 
-    it('returns 404 when getLawHtml returns null', async () => {
-      mockHtmlInjection.getLawHtml.mockResolvedValue(null);
+    it('answers a permanent redirect to the slug address and keeps the query string', async () => {
+      mockHtmlInjection.getLawPage.mockResolvedValue({ redirectTo: '/law/greys-law' });
+      mockReq = { url: '/law/2375?utm_source=mail&ref=x' } as IncomingMessage;
+
+      await controller.serveLaw(mockReq, mockRes, '2375');
+
+      expect(mockRes.writeHead).toHaveBeenCalledWith(301, {
+        Location: '/law/greys-law?utm_source=mail&ref=x',
+        'Cache-Control': 'public, max-age=86400',
+      });
+      expect(mockRes.end).toHaveBeenCalledWith();
+    });
+
+    it('tells the service when the address had a trailing slash, and redirects without a query when there is none', async () => {
+      mockHtmlInjection.getLawPage.mockResolvedValue({ redirectTo: '/law/greys-law' });
+      mockReq = { url: '/law/greys-law/' } as IncomingMessage;
+
+      await controller.serveLaw(mockReq, mockRes, 'greys-law');
+
+      expect(mockHtmlInjection.getLawPage).toHaveBeenCalledWith('greys-law', true);
+      expect(mockRes.writeHead).toHaveBeenCalledWith(301, expect.objectContaining({ Location: '/law/greys-law' }));
+    });
+
+    it('treats a missing request url as the root', async () => {
+      mockHtmlInjection.getLawPage.mockResolvedValue(null);
+      mockReq = {} as IncomingMessage;
+
+      await controller.serveLaw(mockReq, mockRes, '999');
+
+      expect(mockHtmlInjection.getLawPage).toHaveBeenCalledWith('999', false);
+      expect(mockRes.writeHead).toHaveBeenCalledWith(404, expect.anything());
+    });
+
+    it('returns 404 when getLawPage returns null', async () => {
+      mockHtmlInjection.getLawPage.mockResolvedValue(null);
 
       await controller.serveLaw(mockReq, mockRes, '999');
 
@@ -47,9 +80,9 @@ describe('SpaController', () => {
       );
     });
 
-    it('returns 500 when getLawHtml throws', async () => {
+    it('returns 500 when getLawPage throws', async () => {
       const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-      mockHtmlInjection.getLawHtml.mockRejectedValue(new Error('read failed'));
+      mockHtmlInjection.getLawPage.mockRejectedValue(new Error('read failed'));
 
       await controller.serveLaw(mockReq, mockRes, '1');
 
