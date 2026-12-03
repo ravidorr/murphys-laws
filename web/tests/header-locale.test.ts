@@ -78,6 +78,7 @@ describe('the language menu in the header', () => {
     expect(navDropdown.classList.contains('open')).toBe(false);
     expect(navToggle.getAttribute('aria-expanded')).toBe('false');
 
+    expect(localePanel.hidden).toBe(false);
     exportToggle.click();
     expect(exportDropdown.hidden).toBe(false);
     expect(localePanel.hidden).toBe(true);

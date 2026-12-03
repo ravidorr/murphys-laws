@@ -47,6 +47,20 @@ test('the menu sits between the download button and the theme toggle', async ({ 
   expect(ids).toEqual(['export-menu-container', 'locale-menu-container', 'theme-toggle']);
 });
 
+test('the theme toggle keeps its own resting style next to the language button', async ({ page }) => {
+  await page.goto('/examples');
+  const rest = await page.locator('#theme-toggle').evaluate((element) => {
+    const style = getComputedStyle(element);
+    const icon = getComputedStyle(element.querySelector('.icon')!);
+    return { transform: style.transform, outline: style.outlineStyle, iconFill: icon.fill };
+  });
+  expect(rest.transform).toBe('none');
+  expect(rest.outline).not.toBe('solid');
+  expect(rest.iconFill).toBe('none');
+  const sizes = await page.locator('#theme-toggle, #locale-toggle').evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().width));
+  expect(sizes[0]).toBe(sizes[1]);
+});
+
 test('opens on click and lists English and the eight languages as links', async ({ page }) => {
   await page.goto('/examples');
   const toggle = page.getByRole('button', { name: 'Language: English' });

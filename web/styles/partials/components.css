@@ -294,7 +294,7 @@ button[data-tooltip]:disabled {
   flex-shrink: 0;
 }
 
-.theme-toggle,
+.theme-toggle .icon,
 .locale-toggle .icon {
   width: var(--component-icon-size);
   height: var(--component-icon-size);
@@ -303,18 +303,18 @@ button[data-tooltip]:disabled {
   fill: none;
 }
 
-.theme-toggle,
+.theme-toggle:hover,
 .locale-toggle:hover {
   background: color-mix(in oklab, var(--bg) 90%, var(--fg) 10%);
   border-color: color-mix(in oklab, var(--border) 70%, var(--btn-primary-bg) 30%);
 }
 
-.theme-toggle,
+.theme-toggle:active,
 .locale-toggle:active {
   transform: scale(0.95);
 }
 
-.theme-toggle,
+.theme-toggle:focus-visible,
 .locale-toggle:focus-visible {
   outline: 3px solid var(--btn-primary-bg);
   outline-offset: 2px;
