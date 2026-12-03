@@ -5,7 +5,7 @@ import path from 'node:path';
 import { after, describe, it } from 'node:test';
 import { chromeSourceHashes } from '../../shared/i18n/chrome-files.ts';
 import { hashSourceText } from '../../shared/i18n/source-hash.ts';
-import { importXliff, quoteIfNeeded, type ImportOptions } from './import.ts';
+import { importXliff, type ImportOptions } from './import.ts';
 import { buildXliff, META_NOTE_PREFIX, type XliffDocument, type XliffFile, type XliffUnit } from './xliff.ts';
 import { parsePage } from './segments.ts';
 
@@ -419,27 +419,5 @@ describe('import', () => {
       const noChrome = run(setup().file(), keys);
       assert.match(noChrome.refused[0]!.reasons[0]!, /chrome strings are missing/);
     });
-  });
-});
-
-describe('quoteIfNeeded', () => {
-  it('quotes what a plain front matter value could not hold', () => {
-    assert.equal(quoteIfNeeded('es'), 'es');
-    assert.equal(quoteIfNeeded('examples/work'), 'examples/work');
-    assert.equal(quoteIfNeeded('1.2.0'), '1.2.0');
-    assert.equal(quoteIfNeeded('2026-12-20'), '2026-12-20');
-    assert.equal(quoteIfNeeded('Murphy\'s Law Examples'), 'Murphy\'s Law Examples');
-    assert.equal(quoteIfNeeded('Ana López'), 'Ana López');
-    assert.equal(quoteIfNeeded('Ana: López'), '"Ana: López"');
-    assert.equal(quoteIfNeeded('a "quoted" word # not'), '"a \\"quoted\\" word # not"');
-    assert.equal(quoteIfNeeded('back\\slash: x'), '"back\\\\slash: x"');
-    assert.equal(quoteIfNeeded('Problème #451'), '"Problème #451"');
-    assert.equal(quoteIfNeeded('Attention:'), '"Attention:"');
-    assert.equal(quoteIfNeeded('C#sharp'), 'C#sharp');
-    assert.equal(quoteIfNeeded('no'), '"no"');
-    assert.equal(quoteIfNeeded('# hash'), '"# hash"');
-    assert.equal(quoteIfNeeded('two\nlines'), '"two lines"');
-    assert.equal(quoteIfNeeded('trailing '), '"trailing "');
-    assert.equal(quoteIfNeeded(''), '""');
   });
 });

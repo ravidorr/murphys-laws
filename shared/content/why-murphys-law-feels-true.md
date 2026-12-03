@@ -20,7 +20,7 @@ Think of your memory like a movie trailer: it only keeps the high-octane explosi
 
 ## Confirmation Bias: Creating the Prophecy
 
-Once you start believing that "if it can go wrong, it will," you begin to actively *if unconsciously* look for proof. This is **confirmation bias** in its purest form.
+Once you start believing that "if it can go wrong, it will," you begin to actively, *if unconsciously*, look for proof. This is **confirmation bias** in its purest form.
 
 When you have a "cursed" day, you treat every red light, slow-loading webpage, or dropped pen as a fresh piece of evidence for the prosecution. Meanwhile, you ignore the fact that your car started perfectly, your house didn't burn down, and the sun rose exactly where it was supposed to. We ignore the "quiet successes" and highlight the "loud failures," creating a pattern of random noise.
 
@@ -30,7 +30,7 @@ When you have a "cursed" day, you treat every red light, slow-loading webpage, o
 
 Recognizing these biases doesn't mean we should ignore Murphy's Law; it means we should use it as a tool rather than a curse.
 
-The real value of the law isn't that the universe is out to get you-it's a reminder to **design for the inevitable.** If you know your brain will obsess over a failure, build a system where a single failure doesn't ruin the day.
+The real value of the law isn't that the universe is out to get you - it's a reminder to **design for the inevitable.** If you know your brain will obsess over a failure, build a system where a single failure doesn't ruin the day.
 
 > **The takeaway:** Pack the extra shirt, save the file in two places, and leave five minutes early.
 

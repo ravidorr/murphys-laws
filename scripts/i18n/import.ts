@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { writeFileAtomic } from './fs.ts';
+import { serializeFrontMatter } from '../../shared/i18n/front-matter.ts';
 import { hashSourceText } from '../../shared/i18n/source-hash.ts';
 import { parsePlain, syntaxProblems, tagsFromXml, targetToMarkdown, toXliffInline, validateTags, type XmlNode } from './inline.ts';
 import { BATCH_LOCALES } from './locales.ts';
@@ -53,16 +54,6 @@ const SOURCE_FILE = /^[A-Za-z0-9][\w-]*\.md$/;
 const KINDS = new Set<string>(SEGMENT_KINDS);
 const UNCONFIRMED_STATE = 'needs-review-translation';
 
-/**
- * A front matter value, quoted when a plain one would be misread. The same rule as `serializeFrontMatter` in
- * `shared/i18n/front-matter.ts` (plumbing PR #470); import that function instead once the PR is merged.
- */
-export function quoteIfNeeded(value: string): string {
-  return value === '' || /^[\s'"[{>|*&!%@`#-]|[:#]\s|\s#|:$|\s$|^(?:true|false|null|yes|no|~)$/i.test(value) || /\n/.test(value)
-    ? `"${value.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, ' ')}"`
-    : value;
-}
-
 interface Translated {
   text: string;
   kind: string;
@@ -100,10 +91,6 @@ function translate(
   text = (unit.source.includes('\n') ? text : text.replace(/\s*\n\s*/g, ' ')).trim();
   if (kind === 'table-cell' && /(?<!\\)\|/.test(text)) return { ok: false, reasons: [`${id}: a table cell must not contain "|"`] };
   return { ok: true, value: { text, kind } };
-}
-
-function frontMatter(fields: [string, string][]): string {
-  return `---\n${fields.map(([key, value]) => (value === '' ? `${key}:` : `${key}: ${quoteIfNeeded(value)}`)).join('\n')}\n---\n`;
 }
 
 function skeletonIsWellFormed(skeleton: unknown): skeleton is SkeletonItem[] {
@@ -203,18 +190,18 @@ function importPage(file: XliffFile, localeCode: string, options: ImportOptions,
   mkdirSync(path.dirname(target), { recursive: true });
   writeFileAtomic(
     target,
-    `${frontMatter([
-      ['locale', localeCode],
-      ['slug', slug],
-      ['source_file', sourceFile],
-      ['source_hash', sourceHash],
-      ['source_version', sourceVersion],
-      ['translated_by', options.translatedBy],
-      ['reviewed_by', options.reviewedBy],
-      ['reviewed_on', options.reviewedOn],
-      ['title', title],
-      ['description', description],
-    ])}\n${body}`,
+    `${serializeFrontMatter({
+      locale: localeCode,
+      slug,
+      source_file: sourceFile,
+      source_hash: sourceHash,
+      source_version: sourceVersion,
+      translated_by: options.translatedBy,
+      reviewed_by: options.reviewedBy,
+      reviewed_on: options.reviewedOn,
+      title,
+      description,
+    })}\n${body}`,
   );
   report.written.push(target);
 }

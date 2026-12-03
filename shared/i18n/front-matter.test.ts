@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FRONT_MATTER_FIELDS, parseFrontMatter, serializeFrontMatter, type TranslationFrontMatter } from './front-matter.ts';
+import { FRONT_MATTER_FIELDS, parseFrontMatter, quoteIfNeeded, serializeFrontMatter, type TranslationFrontMatter } from './front-matter.ts';
 
 const sample: TranslationFrontMatter = {
   locale: 'es', slug: 'examples', source_file: 'examples.md', source_hash: 'abc', source_version: '1.2.0',
@@ -36,5 +36,23 @@ describe('front matter', () => {
     expect(back['description']).toBe('two lines');
     expect(back['translated_by']).toBe('true');
     expect(back['source_version']).toBe('a #b');
+  });
+});
+
+describe('quoteIfNeeded', () => {
+  it('quotes what a plain front matter value could not hold', () => {
+    for (const plain of ['es', 'examples/work', '1.2.0', '2026-12-20', "Murphy's Law Examples", 'Ana López', 'C#sharp']) {
+      expect(quoteIfNeeded(plain)).toBe(plain);
+    }
+    expect(quoteIfNeeded('Ana: López')).toBe('"Ana: López"');
+    expect(quoteIfNeeded('a "quoted" word # not')).toBe('"a \\"quoted\\" word # not"');
+    expect(quoteIfNeeded('back\\slash: x')).toBe('"back\\\\slash: x"');
+    expect(quoteIfNeeded('Problème #451')).toBe('"Problème #451"');
+    expect(quoteIfNeeded('Attention:')).toBe('"Attention:"');
+    expect(quoteIfNeeded('no')).toBe('"no"');
+    expect(quoteIfNeeded('# hash')).toBe('"# hash"');
+    expect(quoteIfNeeded('two\nlines')).toBe('"two lines"');
+    expect(quoteIfNeeded('trailing ')).toBe('"trailing "');
+    expect(quoteIfNeeded('')).toBe('""');
   });
 });
