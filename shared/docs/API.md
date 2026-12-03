@@ -269,7 +269,7 @@ Get search suggestions for autocomplete. Returns top matching laws based on sear
 **Response Fields:**
 
 - `id` (integer): Law ID
-- `slug` (string, nullable): The law's permanent URL slug (null only for a law published by hand that the next migrate has not reached)
+- `slug` (string, nullable): The law's permanent URL slug (null only for a law set to published directly in SQL that the next migrate has not reached)
 - `text` (string): Law text
 - `title` (string, nullable): Law title (if available)
 - `score` (integer): Law score (upvotes - downvotes)
@@ -732,7 +732,7 @@ Search display-safe submitter names for typeahead controls.
 
 #### GET /api/v1/feed.rss
 
-RSS 2.0 feed containing the Law of the Day and 10 most recent laws.
+RSS 2.0 feed containing the Law of the Day and 10 most recent laws. Each item's `<link>` is the law page (`/law/<slug>`); its `<guid>` stays `law-<id>`, so a reader that already has the item does not show it again.
 
 **Response:**
 
@@ -751,7 +751,7 @@ RSS 2.0 feed containing the Law of the Day and 10 most recent laws.
     <atom:link href="https://murphys-laws.com/api/v1/feed.rss" rel="self" type="application/rss+xml"/>
     <item>
       <title>[Law of the Day] Murphy's Law</title>
-      <link>https://murphys-laws.com/#/law:1</link>
+      <link>https://murphys-laws.com/law/murphys-law</link>
       <description>Anything that can go wrong will go wrong.</description>
       <pubDate>Mon, 15 Jan 2024 00:00:00 GMT</pubDate>
       <guid isPermaLink="false">law-1</guid>
@@ -766,7 +766,7 @@ RSS 2.0 feed containing the Law of the Day and 10 most recent laws.
 
 #### GET /api/v1/feed.atom
 
-Atom 1.0 feed containing the Law of the Day and 10 most recent laws.
+Atom 1.0 feed containing the Law of the Day and 10 most recent laws. Each entry's `<link>` is the law page (`/law/<slug>`); its `<id>` stays `https://murphys-laws.com/law/<id>`, which never changes, so a reader that already has the entry does not show it again.
 
 **Response:**
 
@@ -784,7 +784,7 @@ Atom 1.0 feed containing the Law of the Day and 10 most recent laws.
   <updated>2024-01-15T12:00:00.000Z</updated>
   <entry>
     <title>[Law of the Day] Murphy's Law</title>
-    <link href="https://murphys-laws.com/#/law:1" rel="alternate"/>
+    <link href="https://murphys-laws.com/law/murphys-law" rel="alternate"/>
     <id>https://murphys-laws.com/law/1</id>
     <updated>2024-01-15T00:00:00.000Z</updated>
     <content type="text">Anything that can go wrong will go wrong.</content>

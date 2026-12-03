@@ -9,6 +9,11 @@ describe('buildPushPayload', () => {
     expect(payload.url).toBe('https://murphys-laws.com/law/7');
   });
 
+  it('links the law at its slug, and at its id while it has none', () => {
+    expect(JSON.parse(buildPushPayload({ id: 7, slug: 'sods-law', title: 'Sod\'s Law', text: 'x' })).url).toBe('https://murphys-laws.com/law/sods-law');
+    expect(JSON.parse(buildPushPayload({ id: 7, slug: null, title: 'Sod\'s Law', text: 'x' })).url).toBe('https://murphys-laws.com/law/7');
+  });
+
   it('falls back to a plain title when the law has none', () => {
     expect(JSON.parse(buildPushPayload({ id: 1, text: 'x' })).title).toBe('Murphy\'s Law of the Day');
     expect(JSON.parse(buildPushPayload({ id: 1, title: '   ', text: 'x' })).title).toBe('Murphy\'s Law of the Day');

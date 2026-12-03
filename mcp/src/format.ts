@@ -66,7 +66,7 @@ export function formatLaw(law: Law): string {
     }
   }
 
-  lines.push(`Source: https://murphys-laws.com/law/${law.id}`);
+  lines.push(`Source: https://murphys-laws.com/law/${law.slug || law.id}`);
 
   return lines.join('\n');
 }

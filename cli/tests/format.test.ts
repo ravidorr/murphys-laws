@@ -27,6 +27,10 @@ describe('formatLaw', () => {
     expect(out).toContain('Source: https://murphys-laws.com/law/1');
   });
 
+  it('names the source by the law slug when it has one', () => {
+    expect(formatLaw({ id: 1, slug: 'greys-law', text: 'Text', upvotes: 0, downvotes: 0 } as Law, PLAIN)).toContain('Source: https://murphys-laws.com/law/greys-law');
+  });
+
   it('lists the corollaries of a law with their ids and titles', () => {
     const out = formatLaw(
       {

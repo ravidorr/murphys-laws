@@ -3,15 +3,18 @@
  * email templates: the repository prohibits inline CSS and email clients cannot load app CSS.
  */
 
+import { lawPath } from './law-path.ts';
+
 type Escapable = string | number | boolean | null | undefined;
 
 export interface LawApprovalEmailData {
   id: number | string;
+  slug?: string | null;
   title?: string | null;
   text: string;
   name?: string | null;
   /** The corollaries that were published with the law; rejected ones are left out. */
-  corollaries?: { id: number | string; title?: string | null; text: string }[];
+  corollaries?: { id: number | string; slug?: string | null; title?: string | null; text: string }[];
 }
 
 /** Production origin; callers pass their own (the backend uses SITE_URL from its constants). */
@@ -49,8 +52,8 @@ export function createLawApprovalEmailSubject(): string {
   return 'Your Murphy\'s Law is now published';
 }
 
-export function getLawUrl(id: number | string, siteUrl = DEFAULT_SITE_URL): string {
-  return `${siteUrl.replace(/\/+$/, '')}/law/${encodeURIComponent(String(id))}`;
+export function getLawUrl(law: { id: number | string; slug?: string | null }, siteUrl = DEFAULT_SITE_URL): string {
+  return `${siteUrl.replace(/\/+$/, '')}${lawPath(law)}`;
 }
 
 function corollaryTextBlock(corollaries: LawApprovalEmailData['corollaries'], siteUrl: string): string {
@@ -58,7 +61,7 @@ function corollaryTextBlock(corollaries: LawApprovalEmailData['corollaries'], si
     return '';
   }
   const items = corollaries
-    .map((corollary) => `- ${corollary.title ? `${corollary.title}: ` : ''}${corollary.text}\n  ${getLawUrl(corollary.id, siteUrl)}`)
+    .map((corollary) => `- ${corollary.title ? `${corollary.title}: ` : ''}${corollary.text}\n  ${getLawUrl(corollary, siteUrl)}`)
     .join('\n');
   return `\nPublished with it ${corollaries.length === 1 ? 'as a corollary' : 'as corollaries'}:\n\n${items}\n`;
 }
@@ -67,7 +70,7 @@ export function createLawApprovalEmailText(
   lawData: LawApprovalEmailData,
   siteUrl = DEFAULT_SITE_URL,
 ): string {
-  const { id, title, text, name, corollaries } = lawData;
+  const { id, slug, title, text, name, corollaries } = lawData;
   const heading = title ? `${title}\n` : '';
 
   return `Hi ${greetingName(name)},
@@ -76,7 +79,7 @@ Thank you for submitting a law to Murphy's Laws. We reviewed it and it is now pu
 
 ${heading}${text}
 ${corollaryTextBlock(corollaries, siteUrl)}
-See it on the site: ${getLawUrl(id, siteUrl)}
+See it on the site: ${getLawUrl({ id, slug }, siteUrl)}
 
 Thanks for contributing, and keep the laws coming.
 
@@ -91,18 +94,18 @@ export function createLawApprovalEmailHtml(
   lawData: LawApprovalEmailData,
   siteUrl = DEFAULT_SITE_URL,
 ): string {
-  const { id, title, text, name, corollaries } = lawData;
+  const { id, slug, title, text, name, corollaries } = lawData;
   const corollaryItems = (corollaries ?? [])
     .map(
       (corollary) =>
-        `<li>${corollary.title ? `<strong>${escapeHtml(corollary.title)}</strong>: ` : ''}${escapeHtml(corollary.text)} (<a href="${escapeHtml(getLawUrl(corollary.id, siteUrl))}">see it</a>)</li>`,
+        `<li>${corollary.title ? `<strong>${escapeHtml(corollary.title)}</strong>: ` : ''}${escapeHtml(corollary.text)} (<a href="${escapeHtml(getLawUrl(corollary, siteUrl))}">see it</a>)</li>`,
     )
     .join('\n      ');
   const corollaryList = corollaryItems
     ? `<p>Published with it ${corollaries && corollaries.length === 1 ? 'as a corollary' : 'as corollaries'}:</p>\n    <ul>\n      ${corollaryItems}\n    </ul>`
     : '';
   const safeTitle = escapeHtml(title);
-  const safeLawUrl = escapeHtml(getLawUrl(id, siteUrl));
+  const safeLawUrl = escapeHtml(getLawUrl({ id, slug }, siteUrl));
   const safeSiteUrl = escapeHtml(siteUrl);
 
   return `

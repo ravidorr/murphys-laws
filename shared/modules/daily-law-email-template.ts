@@ -3,6 +3,7 @@
  * Both use the shared branded layout in email-layout.ts (table layout, inline styles, dark mode) and send a
  * plain-text alternative alongside the HTML.
  */
+import { lawPath } from './law-path.ts';
 import { escapeHtml } from './html-escape.ts';
 import {
   emailButton,
@@ -19,6 +20,8 @@ import {
 
 export interface DailyLawEmailData {
   id: number | string;
+  /** Permanent slug; the link names the law by it, and by the id for a law that has none yet. */
+  slug?: string | null;
   title?: string | null;
   text: string;
   /** Primary category, when the law has one. Anything but a non-empty string is ignored. */
@@ -68,8 +71,8 @@ export function createDailyLawSubject(law: DailyLawEmailData): string {
   return label ? `Law of the Day: ${label}` : 'Murphy\'s Law of the Day';
 }
 
-function lawUrl(id: number | string, siteUrl: string): string {
-  return siteLink(siteUrl, `/law/${encodeURIComponent(String(id))}`);
+function lawUrl(law: { id: number | string; slug?: string | null }, siteUrl: string): string {
+  return siteLink(siteUrl, lawPath(law));
 }
 
 function cleanString(value: unknown): string {
@@ -110,7 +113,7 @@ export function createDailyLawText(law: DailyLawEmailData, siteUrl: string, unsu
 
 ${heading}${law.text}
 ${details ? `\n${details}\n` : ''}
-Read, vote and share: ${lawUrl(law.id, siteUrl)}
+Read, vote and share: ${lawUrl(law, siteUrl)}
 
 Unsubscribe: ${unsubscribeUrl}
 `;
@@ -138,7 +141,7 @@ export function createDailyLawHtml(law: DailyLawEmailData, siteUrl: string, unsu
       : '',
     emailRow(emailQuote(law.text), 'padding-top:20px;'),
     details ? emailRow(emailDetails(details), 'padding-top:16px;') : '',
-    emailRow(emailButton('Read, vote and share', lawUrl(law.id, siteUrl)), 'padding-top:28px;padding-bottom:32px;'),
+    emailRow(emailButton('Read, vote and share', lawUrl(law, siteUrl)), 'padding-top:28px;padding-bottom:32px;'),
   ].filter(Boolean).join('\n');
 
   return renderEmailLayout({

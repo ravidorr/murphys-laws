@@ -52,7 +52,7 @@ export class HtmlInjectionService {
   /**
    * The law page for `/law/<id-or-slug>`, or what to do instead. A law that has its permanent slug lives at
    * `/law/<slug>` only: the id form, a differently cased slug and a trailing slash answer with the slug address
-   * (the caller sends a 301, for ever), so one law is one URL. A law without a slug yet (one published by hand
+   * (the caller sends a 301, for ever), so one law is one URL. A law without a slug yet (one set to published directly in SQL
    * that the next migrate has not reached) is served at its id. null: no such published law.
    */
   async getLawPage(rawRef: string, trailingSlash = false): Promise<{ html: string } | { redirectTo: string } | null> {

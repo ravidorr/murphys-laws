@@ -46,7 +46,7 @@ export interface CreateCorollaryChildrenOptions {
 /** A law as the relation reads return it. */
 export interface RelatedLaw extends CorollaryChildInput {
   id: number;
-  /** Permanent URL slug; null only for a law published by hand that the next migrate has not reached yet (and for a corollary just created, which is not published). */
+  /** Permanent URL slug; null only for a law set to published directly in SQL that the next migrate has not reached yet (and for a corollary just created, which is not published). */
   slug?: string | null;
 }
 

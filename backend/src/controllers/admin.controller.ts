@@ -109,7 +109,7 @@ export class AdminController {
         console.error(`Thank-you for law ID ${law.id} will not list its corollaries: ${error instanceof Error ? error.message : 'lookup failed'}`);
       }
       Promise.resolve(
-        this.emailService.sendLawApprovedEmail(attribution.contact_value, { id: law.id, title: law.title, text: law.text, name: attribution.name, corollaries }),
+        this.emailService.sendLawApprovedEmail(attribution.contact_value, { id: law.id, slug: law.slug, title: law.title, text: law.text, name: attribution.name, corollaries }),
       )
         .then((outcome: { status: string }) => {
           if (outcome.status === 'sent') {

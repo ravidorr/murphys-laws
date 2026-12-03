@@ -30,10 +30,9 @@ This document outlines additional tasks and potential improvements for the Murph
 
 ## Law URLs
 
-- [ ] **Move law pages from `/law/<id>` to `/law/<slug>`, last step** (permanent slugs, `slug` in every read, the API and nginx accepting
-  slugs, and the flip itself are done). Left: emails, push, feeds (item `id`/`guid` stay the id URL), embed links, CLI and MCP source URLs,
-  the Android share URL and docs use slug links, and `scripts/review-laws.ts` assigns the slug at publish (a law published there waits for
-  the next migrate and is served at `/law/<id>` until then).
+- [ ] **Share the slug address from the Android app:** `HomeScreen.kt` and `LawDetailScreen.kt` build the share link as
+  `/law/<id>`, which the 301 resolves, but the app's `Law` model carries no `slug`. Add the field (DTO, mapper, model) and
+  share `/law/<slug>`; do it where the Android toolchain runs, then drop this item.
 
 ## Performance
 

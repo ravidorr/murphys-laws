@@ -1,3 +1,4 @@
+import { lawPath } from '../../../shared/modules/law-path.ts';
 import type { LawService } from './laws.service.ts';
 import {
   EMBED_DEFAULT_WIDTH,
@@ -94,7 +95,7 @@ export class EmbedService {
       if (!law) return null;
       // Name the card after the law when it has a real title, so the label says more than "Murphy's Law"
       const label = isGenericLawTitle(law.title) ? "Murphy's Law" : String(law.title);
-      return this.renderCard({ id: law.id, title: law.title, text: String(law.text ?? ''), label });
+      return this.renderCard({ id: law.id, slug: law.slug, title: law.title, text: String(law.text ?? ''), label });
     });
   }
 
@@ -102,7 +103,7 @@ export class EmbedService {
     return this.cachedCard('law-of-day', async () => {
       const featured = await this.lawService.getLawOfTheDay();
       if (!featured) return null;
-      return this.renderCard({ id: featured.law.id, title: featured.law.title, text: String(featured.law.text ?? ''), label: 'Law of the Day' });
+      return this.renderCard({ id: featured.law.id, slug: featured.law.slug, title: featured.law.title, text: String(featured.law.text ?? ''), label: 'Law of the Day' });
     });
   }
 
@@ -155,8 +156,8 @@ export class EmbedService {
     };
   }
 
-  private renderCard({ id, title: lawTitle, text, label }: { id: number; title?: string | null; text: string; label: string }): string {
-    const lawUrl = `${EMBED_ORIGIN}/law/${id}`;
+  private renderCard({ id, slug, title: lawTitle, text, label }: { id: number; slug?: string | null; title?: string | null; text: string; label: string }): string {
+    const lawUrl = `${EMBED_ORIGIN}${lawPath({ id, slug })}`;
     const title = buildLawSeo({ id, title: lawTitle, text }).headline;
     return `<!DOCTYPE html>
 <html lang="en">

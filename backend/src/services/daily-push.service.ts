@@ -1,3 +1,4 @@
+import { lawPath } from '../../../shared/modules/law-path.ts';
 import type { LawRow } from './laws.service.ts';
 import type { PushSubscriptionService } from './push-subscriptions.service.ts';
 import { SITE_URL } from '../utils/constants.ts';
@@ -29,7 +30,7 @@ export function buildPushPayload(law: LawRow): string {
   return JSON.stringify({
     title: cutAtWord(title, 80),
     body: cutAtWord(law.text, 140),
-    url: `${SITE_URL}/law/${law.id}`,
+    url: `${SITE_URL}${lawPath(law)}`,
   });
 }
 

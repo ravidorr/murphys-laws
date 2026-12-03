@@ -293,7 +293,7 @@ describe('AdminController', () => {
       const approved = (attributions: unknown[], over: Record<string, unknown> = {}, lawOver: Record<string, unknown> = {}) => ({
         outcome: 'updated',
         previousStatus: 'in_review',
-        law: { id: 5, title: 'T', text: 'Law text of enough length', status: 'published', approval_email_sent_at: null, attributions, ...lawOver },
+        law: { id: 5, slug: 'greys-law', title: 'T', text: 'Law text of enough length', status: 'published', approval_email_sent_at: null, attributions, ...lawOver },
         ...over,
       });
       const ann = { name: 'Ann', contact_type: 'email', contact_value: 'ann@example.com' };
@@ -307,6 +307,7 @@ describe('AdminController', () => {
 
         expect(emailService.sendLawApprovedEmail).toHaveBeenCalledWith('ann@example.com', {
           id: 5,
+          slug: 'greys-law',
           title: 'T',
           text: 'Law text of enough length',
           name: 'Ann',

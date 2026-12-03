@@ -101,7 +101,8 @@ interface SlugCandidate {
  * never touched, so it is safe to run again: after the first run it finds nothing.
  *
  * - Only published laws get one. A submission in review or a rejected one may never be shown, and its text is not
- *   final, so it takes a slug when it is published: the admin approve and split paths call this, and so does every `npm run migrate`, which also catches a law published by hand (the local `scripts/review-laws.ts` tool updates the status directly).
+ *   final, so it takes a slug when it is published: the admin approve and split paths call this, and so does the local `scripts/review-laws.ts` tool when it publishes a law.
+ *   Every `npm run migrate` also catches a law whose status was set to published directly in SQL.
  * - Laws with a real title are named first, then the rest, each group in id order, so a title is not pushed to
  *   `-2` by an untitled law's opening words, and the result for a given database does not depend on anything else.
  * - Ids differ between databases (the archive build numbers laws differently from production), so a collision can

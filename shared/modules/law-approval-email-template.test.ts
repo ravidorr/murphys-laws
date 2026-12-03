@@ -8,8 +8,19 @@ describe('law approval email template', () => {
   });
 
   it('builds law URLs, tolerating trailing slashes and odd ids', () => {
-    expect(template.getLawUrl(42)).toBe('https://murphys-laws.com/law/42');
-    expect(template.getLawUrl('4 2', 'https://example.com//')).toBe('https://example.com/law/4%202');
+    expect(template.getLawUrl({ id: 42 })).toBe('https://murphys-laws.com/law/42');
+    expect(template.getLawUrl({ id: '4 2' }, 'https://example.com//')).toBe('https://example.com/law/4%202');
+  });
+
+  it('links a law and its corollaries at their slug, and at the id when a law has none yet', () => {
+    expect(template.getLawUrl({ id: 42, slug: 'greys-law' })).toBe('https://murphys-laws.com/law/greys-law');
+    const text = template.createLawApprovalEmailText({ id: 1, slug: 'parent-law', text: 'Parent.', corollaries: [{ id: 2, slug: 'child-law', text: 'Child.' }, { id: 3, slug: null, text: 'Third.' }] });
+    expect(text).toContain('See it on the site: https://murphys-laws.com/law/parent-law');
+    expect(text).toContain('https://murphys-laws.com/law/child-law');
+    expect(text).toContain('https://murphys-laws.com/law/3');
+    const html = template.createLawApprovalEmailHtml({ id: 1, slug: 'parent-law', text: 'Parent.', corollaries: [{ id: 2, slug: 'child-law', text: 'Child.' }] });
+    expect(html).toContain('href="https://murphys-laws.com/law/parent-law"');
+    expect(html).toContain('href="https://murphys-laws.com/law/child-law"');
   });
 
   it('writes a text thank-you with the law and its link', () => {

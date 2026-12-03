@@ -40,7 +40,7 @@ export interface ListLawsParams {
 /** Law shape returned by getLaw / getLawOfTheDay; compatible with IFeedLawService */
 export interface LawRow {
   id: number;
-  /** Permanent URL slug; null only for a law published by hand that the next migrate has not reached yet. */
+  /** Permanent URL slug; null only for a law set to published directly in SQL that the next migrate has not reached yet. */
   slug?: string | null;
   title?: string | null;
   text: string;
