@@ -33,6 +33,7 @@
   "footer.advertisement": "Iklan",
   "footer.version": "Versi: {version}",
   "language.label": "Bahasa",
+  "language.menu_button": "Bahasa: {language}",
   "seo.page_title": "{title} – Murphy's Law Archive",
   "notice.laws_in_english": "Halaman ini telah diterjemahkan. Hukum dalam arsip tersedia dalam bahasa Inggris.",
   "notice.legal_english": "Teks bahasa Inggris berlaku secara hukum. Terjemahan ini hanya untuk informasi.",

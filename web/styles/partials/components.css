@@ -276,8 +276,9 @@ button[data-tooltip]:disabled {
   border-right-color: var(--tooltip-bg-inverse);
 }
 
-/* Theme toggle button */
-.theme-toggle {
+/* Theme toggle button (the language menu button of locale-menu.css looks the same) */
+.theme-toggle,
+.locale-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -293,7 +294,8 @@ button[data-tooltip]:disabled {
   flex-shrink: 0;
 }
 
-.theme-toggle .icon {
+.theme-toggle .icon,
+.locale-toggle .icon {
   width: var(--component-icon-size);
   height: var(--component-icon-size);
 
@@ -301,16 +303,19 @@ button[data-tooltip]:disabled {
   fill: none;
 }
 
-.theme-toggle:hover {
+.theme-toggle:hover,
+.locale-toggle:hover {
   background: color-mix(in oklab, var(--bg) 90%, var(--fg) 10%);
   border-color: color-mix(in oklab, var(--border) 70%, var(--btn-primary-bg) 30%);
 }
 
-.theme-toggle:active {
+.theme-toggle:active,
+.locale-toggle:active {
   transform: scale(0.95);
 }
 
-.theme-toggle:focus-visible {
+.theme-toggle:focus-visible,
+.locale-toggle:focus-visible {
   outline: 3px solid var(--btn-primary-bg);
   outline-offset: 2px;
 }

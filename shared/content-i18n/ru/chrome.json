@@ -33,6 +33,7 @@
   "footer.advertisement": "Реклама",
   "footer.version": "Версия: {version}",
   "language.label": "Язык",
+  "language.menu_button": "Язык: {language}",
   "seo.page_title": "{title} — Murphy's Law Archive",
   "notice.laws_in_english": "Эта страница переведена. Законы в архиве доступны на английском.",
   "notice.legal_english": "Юридическую силу имеет текст на английском языке. Перевод дан для ознакомления.",

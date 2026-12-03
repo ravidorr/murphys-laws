@@ -33,6 +33,7 @@
   "footer.advertisement": "Publicidade",
   "footer.version": "Versão: {version}",
   "language.label": "Idioma",
+  "language.menu_button": "Idioma: {language}",
   "seo.page_title": "{title} – Murphy's Law Archive",
   "notice.laws_in_english": "Esta página está traduzida. As leis do arquivo estão em inglês.",
   "notice.legal_english": "O texto em inglês é o que tem valor jurídico. Esta tradução é informativa.",
