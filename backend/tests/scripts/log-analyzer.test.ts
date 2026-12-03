@@ -490,8 +490,8 @@ describe('log-analyzer.sh XSS and path traversal detection', () => {
 describe('log-analyzer.sh suspicious User-Agents', () => {
   // One realistic User-Agent per KNOWN_BOT_REGEX entry. Each carries `bot`, `crawler` or `spider` (in its name,
   // its info URL or, for PublisherRadar, `robots.txt`), as the real one does, so the generic filter would list it without the exclusion.
-  // The exception is facebookexternalhit: its User-Agent has none of those words, so it only reaches the exclusion when the
-  // request line carries one (a /robots.txt fetch); the 'facebookexternalhit' test below covers that.
+  // The exceptions are facebookexternalhit and elevenlabsdatasetresearch: their User-Agents have none of those words, so they
+  // only reach the exclusion when the request line carries one (a /robots.txt fetch); the tests below cover that.
   const KNOWN_BOTS: Record<string, string> = {
     applebot: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/17.4 Safari/605.1.15 (Applebot/0.1; +http://www.apple.com/go/applebot)',
     googlebot: 'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) Chrome/157.0.8103.78 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
@@ -583,6 +583,8 @@ describe('log-analyzer.sh suspicious User-Agents', () => {
     zoominfobot: 'ZoominfoBot (zoominfobot at zoominfo dot com)',
     'adsbot-google': 'AdsBot-Google (+http://www.google.com/adsbot.html)',
     'hostio-bot': 'hostio-bot/0.1 (+https://github.com/airyland/host.io; contact=bot-owner@example.test)',
+    trainingdatafoundationbot: 'TrainingDataFoundationBot/1.0 (+https://huggingface.co/datasets/Battam/training-data-foundation/discussions; page metadata for an index of public files, no page body kept)',
+    elevenlabsdatasetresearch: 'ElevenLabsDatasetResearch/1.0 (https://elevenlabs.io; one request per second) python-requests/2.34.2',
   };
   // Hostile or unrecognised agents that must stay in the report, one request each.
   const UNKNOWN = [
@@ -618,6 +620,11 @@ describe('log-analyzer.sh suspicious User-Agents', () => {
     'Mozilla/5.0 (compatible; fresh-domain-watch/1.0; +mailto:crawler-optout-8fcf75@euploading.com; opt-out: email UNSUB CRAWLER yourdomain.com)',
     // 1 December 2026: SecureAIBot names only a domain (secureai.one), no info page, and a web search finds no owner, so unknown.
     'Mozilla/5.0 (compatible; SecureAIBot/0.1; search index for secureai.one)',
+    // 3 December 2026: researchbot is a generic name with only a small site as owner and PlumBot names only `+staging`.
+    // (TestUserAgent, which may be the owner's own test, the Safari 8 `(Gort)`, QIHU 360EE and python-httpx agents have no
+    // bot word and only reach the report through /robots.txt, so they are not pinned here.)
+    'researchbot/0.1 (+https://www.datainsights.nl/research/)',
+    'PlumBot/0.1 (+staging)',
   ];
 
   // Agents with no `bot`, `crawler` or `spider` in them whose name says `scan`: only the `scan` rule lists them.
@@ -649,6 +656,11 @@ describe('log-analyzer.sh suspicious User-Agents', () => {
 
   it('skips facebookexternalhit when the request line, not its User-Agent, trips the generic filter', () => {
     const line = nginxLine('/robots.txt', { userAgent: KNOWN_BOTS.facebookexternalhit });
+    expect(agentRows(runAnalyzer(sandbox(), [line]))).toEqual([]);
+  });
+
+  it('skips elevenlabsdatasetresearch when the request line, not its User-Agent, trips the generic filter', () => {
+    const line = nginxLine('/robots.txt', { userAgent: KNOWN_BOTS.elevenlabsdatasetresearch });
     expect(agentRows(runAnalyzer(sandbox(), [line]))).toEqual([]);
   });
 
