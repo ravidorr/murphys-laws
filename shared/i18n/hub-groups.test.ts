@@ -7,7 +7,7 @@ const groups: HubGroup[] = [
 ];
 
 describe('groupHubRecords', () => {
-  it('arranges records in group order, then slug order, and drops empty groups', () => {
+  it('arranges records in group order, then the order listed in the group, and drops empty groups', () => {
     const result = groupHubRecords([{ slug: 'three' }, { slug: 'two' }, { slug: 'one' }], groups);
     expect(result.map(({ group, items }) => [group.id, items.map((i) => i.slug)])).toEqual([['a', ['one', 'two']], ['b', ['three']]]);
     expect(groupHubRecords([{ slug: 'three' }], groups).map(({ group }) => group.id)).toEqual(['b']);

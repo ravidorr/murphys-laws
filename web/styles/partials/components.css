@@ -1761,8 +1761,10 @@ kbd {
 }
 
 .locale-hub-links a {
-  display: inline-block;
-  padding-block: var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  min-width: var(--component-control-min-size);
+  min-height: var(--component-control-min-size);
 }
 
 .locale-hub-english {
