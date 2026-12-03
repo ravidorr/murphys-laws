@@ -268,6 +268,22 @@ describe('markdown-content.js', () => {
       expect(html.indexOf('Start</span> Exploring')).toBeLessThan(html.indexOf('Edward</span> A. Murphy Jr.'));
     });
 
+    it('opens the Sod\'s Law explainer with a two-sentence definition ahead of every heading', () => {
+      const html = getPageContent('murphys-law-vs-sods-law');
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const h1 = doc.querySelector('h1');
+      const first = doc.body.querySelector('p');
+
+      expect(first!.textContent).toBe(
+        "Sod's Law is the British saying that if something can go wrong, it probably will, usually at the worst possible moment. " +
+        "Murphy's Law is the related saying that anything that can go wrong will go wrong."
+      );
+      expect(h1!.compareDocumentPosition(first!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(first!.compareDocumentPosition(doc.querySelector('h2')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(first!.querySelector('a')).toBeNull();
+      expect(first!.classList.contains('lead')).toBe(true);
+    });
+
     it('links the Sod\'s Law explainer straight to the archive', () => {
       const html = getPageContent('murphys-law-vs-sods-law');
 
