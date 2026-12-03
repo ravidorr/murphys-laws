@@ -21,10 +21,12 @@ import { externalLinkRenderer } from '../src/utils/markdown-links.ts';
 import { insertContentFigure } from '../src/utils/content-figures.ts';
 import { CALCULATOR_META_DESCRIPTIONS, CRANES_LAW_PAGE, HOME_PAGE_SNIPPET, ORIGIN_STORY_SNIPPET, SODS_LAW_VS_MURPHYS_SNIPPET, SITE_URL, WIDGET_CARD_COUNT } from '../src/utils/constants.ts';
 import { renderCorollarySection, renderParentBanner, corollaryDisplayTitle } from '../src/utils/corollaries.ts';
-import { LOCALES } from '../../shared/i18n/locales.ts';
+import { LOCALES, type Locale } from '../../shared/i18n/locales.ts';
+import { createTranslator, type Translator } from '../../shared/i18n/chrome.ts';
+import { chromeStatus, effectiveChromeStrings, readChromeEnglish, readChromeFiles } from '../../shared/i18n/chrome-files.ts';
 import { pagePath, renderSitemapAlternates, type Alternate } from '../../shared/i18n/alternates.ts';
 import { describeSkippedTranslations, readStaleAllowlist, readTranslationFiles, resolveTranslations, type EnglishPage, type TranslationRecord } from '../../shared/i18n/translations.ts';
-import { applyHreflang, applyLocaleHead, checkLocaleOutput, planLocalePages, type TranslationSitemapEntry } from './locale-pages.ts';
+import { applyHreflang, applyLocaleHead, buildLocaleManifest, checkLocaleOutput, checkManifestEverywhere, injectJsonScript, planLocalePages, type LocalePlan, type TranslationSitemapEntry } from './locale-pages.ts';
 import type { Corollary, CorollaryParent, LawEditorial } from '../src/types/app.d.ts';
 import { renderLawEnrichmentSections, renderEditorialNoteFooter, hasLawOriginSection } from '../src/utils/law-enrichment.ts';
 import { buildBreadcrumbList, buildExamplesPageJsonLd, EXAMPLES_PAGE_JSONLD_ID, buildCanonicalUrl, buildUniqueLawSeo, buildLawSeo, truncateTitle } from '../src/utils/seo.ts';
@@ -103,6 +105,12 @@ const DIST_DIR = path.resolve(__dirname, '../dist');
 const SHARED_CONTENT_DIR = path.resolve(__dirname, '../../shared/content');
 // Translated pages live outside shared/content: the mobile apps copy that directory.
 const SHARED_I18N_DIR = path.resolve(__dirname, '../../shared/content-i18n');
+/** The English interface strings: what a translated page reads when its locale has no string for a key. Read when used, and a missing catalog is an error, never an empty one. */
+function defaultEnglishChrome(): Record<string, string> {
+  const english = readChromeEnglish(SHARED_I18N_DIR);
+  if (!english) throw new Error(`${path.join(SHARED_I18N_DIR, 'chrome.en.json')} is missing`);
+  return english;
+}
 
 async function readContentMetadata(): Promise<Record<string, ContentMetadataEntry>> {
   try {
@@ -1285,19 +1293,60 @@ function buildSitemapXml({ baseUrl, laws, categories, contentPages, contentMetad
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>`;
 }
 
+/** The interface strings of one locale: the translator the build reads, and the strings the app gets inlined in the page. */
+export interface LocaleChrome {
+  t: Translator;
+  /** Current strings of the locale (a stale or missing key is left out, so the app falls back to English for it). */
+  strings: Record<string, string>;
+}
+
+const ENGLISH_CHROME_FILE = 'chrome.en.json';
+
+/** The English translator, for a build without locale strings. */
+function englishChrome(english: Record<string, string>): LocaleChrome {
+  return { t: createTranslator(english), strings: {} };
+}
+
+/** Reads the chrome catalog and, for each locale, the strings the build may use (see effectiveChromeStrings). */
+function readLocaleChrome(i18nRoot: string, locales: readonly Locale[], allowlist: Record<string, string>): { english: Record<string, string>; byLocale: Map<string, LocaleChrome> } {
+  const english = readChromeEnglish(i18nRoot);
+  if (!english) throw new Error(`${path.join(i18nRoot, ENGLISH_CHROME_FILE)} is missing`);
+  const byLocale = new Map<string, LocaleChrome>();
+  for (const files of readChromeFiles(i18nRoot, locales.map((locale) => locale.code))) {
+    const live = locales.find((locale) => locale.code === files.dir)?.status === 'live';
+    if (files.error) {
+      // A live locale must not silently ship English chrome because its file is broken
+      if (live) throw new Error(`${files.dir}/chrome.json: ${files.error}`);
+      console.warn(`Warning: ${files.dir}/chrome.json: ${files.error}; its pages use English interface text`);
+    } else if (files.strings !== null) {
+      const { missing, stale, extra } = chromeStatus(english, files);
+      if (missing.length + stale.length + extra.length > 0) {
+        console.warn(`Warning: ${files.dir}/chrome.json: ${missing.length} missing, ${stale.length} stale, ${extra.length} extra string(s); those keys use English`);
+      }
+    }
+    const strings = effectiveChromeStrings(english, files, allowlist[`${files.dir}/chrome.json`] !== undefined);
+    byLocale.set(files.dir, { t: createTranslator(english, strings), strings });
+  }
+  return { english, byLocale };
+}
+
+/** Slugs of the pages whose English text is the legal text (their translation says so). */
+const LEGAL_SLUGS: readonly string[] = ['privacy', 'terms'];
+
 /**
  * The HTML of one translated content page. An indexable page carries the hreflang cluster of its English page; a
- * noindex one (draft locale, review pending) carries `noindex` and no alternates. Phase 1 renders the translated
- * card only: the archive buttons and featured laws are English interface text.
+ * noindex one (draft locale, review pending) carries `noindex` and no alternates. The translated card comes with
+ * the notice that the laws stay in English; the archive buttons and featured laws are English interface text.
+ * The title's site-name suffix and the notices are interface strings of the locale (English where it has none).
  */
 async function renderTranslatedPage(
-  { template, record, page, archiveSize, alternates }: { template: string; record: TranslationRecord; page: ContentPageMeta; archiveSize: number; alternates: readonly Alternate[] }
+  { template, record, page, archiveSize, alternates, chrome = englishChrome(defaultEnglishChrome()) }: { template: string; record: TranslationRecord; page: ContentPageMeta; archiveSize: number; alternates: readonly Alternate[]; chrome?: LocaleChrome }
 ): Promise<string> {
   const indexable = record.state === 'indexable';
   const title = record.data['title']!;
   const description = record.data['description']!;
   let html = applyPageMetadata(template, {
-    title: page.fullTitle ? title : `${title} - Murphy's Law Archive`,
+    title: page.fullTitle ? title : chrome.t('seo.page_title', { title }),
     description,
     canonicalPath: pagePath(page.slug, record.locale),
     type: 'article',
@@ -1305,19 +1354,66 @@ async function renderTranslatedPage(
   });
   html = applyLocaleHead(html, record.locale);
   html = applyHreflang(html, indexable ? alternates : null);
+  if (Object.keys(chrome.strings).length > 0) html = injectJsonScript(html, 'chrome-strings', chrome.strings);
   const markdown = record.body.replace(/\{\{\s*ARCHIVE_SIZE\s*\}\}/g, archiveSize.toLocaleString(record.locale.hreflang));
   const cardHtml = wrapInCardStructure(enhanceMarkdownHtml(await marked.parse(markdown)));
   const mainPattern = /<main[^>]*class="flex-1 container page"[^>]*>[\s\S]*?<\/main>/;
   if (!mainPattern.test(html)) throw new Error(`The page shell has no <main> to fill for ${pagePath(page.slug, record.locale)}`);
+  const notices = [chrome.t('notice.laws_in_english'), ...(LEGAL_SLUGS.includes(page.slug) ? [chrome.t('notice.legal_english')] : [])]
+    .map((notice) => `<p class="small">${escapeHtml(notice)}</p>`).join('');
   html = html.replace(
     mainPattern,
-    `<main id="main-content" class="flex-1 container page"><div class="container page content-page" data-locale-page="${record.locale.code}">${cardHtml.trim()}</div></main>`
+    () => `<main id="main-content" class="flex-1 container page"><div class="container page content-page" data-locale-page="${record.locale.code}">${notices}${cardHtml.trim()}</div></main>`
   );
   return injectJsonLd(html, buildContentPageJsonLd(
     { slug: `${record.locale.code}/${page.slug}`, title, description },
     record.data['reviewed_on'] || undefined,
     record.locale.htmlLang
   ));
+}
+
+/**
+ * The hub page of a locale (/<code>): every translated page that was built, and a plainly marked link to the English
+ * archive. Noindex unless the locale is live and one of its pages is indexable, and it carries no hreflang cluster.
+ */
+async function renderLocaleHub(
+  { template, hub, pages, chrome }: { template: string; hub: LocalePlan['hubs'][number]; pages: readonly ContentPageMeta[]; chrome: LocaleChrome }
+): Promise<string> {
+  const { locale, indexable, records } = hub;
+  const heading = chrome.t('hub.heading');
+  let html = applyPageMetadata(template, {
+    title: chrome.t('seo.page_title', { title: heading }),
+    description: chrome.t('hub.description'),
+    canonicalPath: pagePath('', locale),
+    type: 'website',
+    robots: indexable ? undefined : 'noindex'
+  });
+  html = applyLocaleHead(html, locale);
+  html = applyHreflang(html, null);
+  if (Object.keys(chrome.strings).length > 0) html = injectJsonScript(html, 'chrome-strings', chrome.strings);
+  const items = pages
+    .flatMap((page) => records.filter((record) => record.slug === page.slug))
+    .map((record) => `<li><a href="${pagePath(record.slug, locale)}">${escapeHtml(record.data['title']!)}</a></li>`);
+  // A translation of a page that is not in CONTENT_PAGES would silently be left off the hub
+  if (items.length !== records.length) throw new Error(`The hub ${pagePath('', locale)} would leave out ${records.length - items.length} translated page(s) that are not in CONTENT_PAGES`);
+  const mainPattern = /<main[^>]*class="flex-1 container page"[^>]*>[\s\S]*?<\/main>/;
+  if (!mainPattern.test(html)) throw new Error(`The page shell has no <main> to fill for ${pagePath('', locale)}`);
+  return html.replace(mainPattern, () => `<main id="main-content" class="flex-1 container page"><div class="container page content-page" data-locale-page="${locale.code}">
+        <article class="card card--content content-card">
+          <header class="card-header content-header">
+            <h1>${escapeHtml(heading)}</h1>
+            <p class="lead">${escapeHtml(chrome.t('hub.intro'))}</p>
+          </header>
+          <div class="card-body">
+            <p class="small">${escapeHtml(chrome.t('notice.laws_in_english'))}</p>
+            <h2>${escapeHtml(chrome.t('hub.articles_heading'))}</h2>
+            <ul>
+            ${items.join('\n            ')}
+            </ul>
+            <p><a href="/" hreflang="en">${escapeHtml(chrome.t('hub.browse_english'))}</a></p>
+          </div>
+        </article>
+      </div></main>`);
 }
 
 /**
@@ -1633,6 +1729,22 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
+  // Translations: which are built, which are indexable, and the hreflang cluster of every English page
+  const englishPages: EnglishPage[] = await Promise.all(CONTENT_PAGES.map(async (page) => ({
+    slug: page.slug,
+    file: page.file,
+    raw: await fs.readFile(path.join(SHARED_CONTENT_DIR, page.file), 'utf-8')
+  })));
+  const translationFiles = readTranslationFiles(SHARED_I18N_DIR);
+  const translationContext = { locales: LOCALES, english: englishPages, allowlist: readStaleAllowlist(SHARED_I18N_DIR) };
+  for (const message of describeSkippedTranslations(translationFiles, translationContext)) console.warn(`Warning: translation ${message}`);
+  const translationRecords = resolveTranslations(translationFiles, translationContext);
+  const localePlan = planLocalePages(SITE_URL, CONTENT_PAGES.map((page) => page.slug), translationRecords);
+  const localeChrome = readLocaleChrome(SHARED_I18N_DIR, LOCALES, translationContext.allowlist);
+  // Which live locales have which page: read before any page is generated, so every page carries it and the language switcher works from any route
+  const localeManifest = buildLocaleManifest(translationRecords);
+  if (localeManifest) template = injectJsonScript(template, 'locale-pages', localeManifest);
+
   const laws = await mergeReviewedLawDetails(await fetchAllLaws());
   const categories = await fetchAllCategories();
   // A law in a category that has no page would be prerendered and listed in the sitemap, yet linked from no list page
@@ -1829,18 +1941,6 @@ async function main(): Promise<void> {
   // Pre-render these with actual markdown content for SEO and AdSense compliance
   console.log('Generating content pages...');
 
-  // Translations: which are built, which are indexable, and the hreflang cluster of every English page
-  const englishPages: EnglishPage[] = await Promise.all(CONTENT_PAGES.map(async (page) => ({
-    slug: page.slug,
-    file: page.file,
-    raw: await fs.readFile(path.join(SHARED_CONTENT_DIR, page.file), 'utf-8')
-  })));
-  const translationFiles = readTranslationFiles(SHARED_I18N_DIR);
-  const translationContext = { locales: LOCALES, english: englishPages, allowlist: readStaleAllowlist(SHARED_I18N_DIR) };
-  for (const message of describeSkippedTranslations(translationFiles, translationContext)) console.warn(`Warning: translation ${message}`);
-  const translationRecords = resolveTranslations(translationFiles, translationContext);
-  const localePlan = planLocalePages(SITE_URL, CONTENT_PAGES.map((page) => page.slug), translationRecords);
-
   for (const page of CONTENT_PAGES) {
     const routeDir = path.join(DIST_DIR, page.slug);
     await fs.mkdir(routeDir, { recursive: true });
@@ -1922,13 +2022,20 @@ ${articleArchive.submitAction}
       record,
       page,
       archiveSize: laws.length,
-      alternates: localePlan.alternatesBySlug.get(page.slug)!
+      alternates: localePlan.alternatesBySlug.get(page.slug)!,
+      chrome: localeChrome.byLocale.get(record.locale.code)!
     });
     const routeDir = path.join(DIST_DIR, record.locale.code, page.slug);
     await fs.mkdir(routeDir, { recursive: true });
     await fs.writeFile(path.join(routeDir, 'index.html'), pageHtml);
   }
-  console.log(`Generated ${translationRecords.length} translated pages.`);
+  for (const hub of localePlan.hubs) {
+    const hubHtml = await renderLocaleHub({ template, hub, pages: CONTENT_PAGES, chrome: localeChrome.byLocale.get(hub.locale.code)! });
+    const hubDir = path.join(DIST_DIR, hub.locale.code);
+    await fs.mkdir(hubDir, { recursive: true });
+    await fs.writeFile(path.join(hubDir, 'index.html'), hubHtml);
+  }
+  console.log(`Generated ${translationRecords.length} translated pages and ${localePlan.hubs.length} language hubs.`);
   
   // 3b. Generate app routes that hydrate on the client but still need useful static content
   const staticAppRoutes = [
@@ -2131,7 +2238,10 @@ ${articleArchive.submitAction}
   await fs.writeFile(path.join(DIST_DIR, 'image-sitemap.xml'), imageSitemap);
   console.log('Generated image-sitemap.xml');
 
-  const localeFailures = await checkLocaleOutput({ distDir: DIST_DIR, siteUrl: SITE_URL, pages: localePlan.pages, sitemapXml: sitemap, locales: LOCALES });
+  const localeFailures = [
+    ...await checkLocaleOutput({ distDir: DIST_DIR, siteUrl: SITE_URL, pages: localePlan.pages, sitemapXml: sitemap, locales: LOCALES, manifest: localeManifest }),
+    ...await checkManifestEverywhere(DIST_DIR, localeManifest)
+  ];
   if (localeFailures.length > 0) throw new Error(`Invalid locale output:\n${localeFailures.join('\n')}`);
 
   await validateGeneratedOutput();
@@ -2172,6 +2282,8 @@ export {
   generateLawPage,
   buildSitemapXml,
   renderTranslatedPage,
+  renderLocaleHub,
+  readLocaleChrome,
   validateGeneratedPage,
   injectBreadcrumbJsonLd,
   generateJsonLd,

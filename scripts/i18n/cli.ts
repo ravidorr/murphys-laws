@@ -124,6 +124,10 @@ export async function run(argv: string[], io: CliIo): Promise<number> {
         chromeEnglish: chromeEnglish ?? undefined,
         allowStale: values['allow-stale'] === true,
       });
+      if (!chromeEnglish && report.written.some((written) => path.basename(written) === 'chrome.json')) {
+        exit = 1;
+        io.err(`${report.locale}: the chrome strings were written without chrome.en.json, so nothing checked them: restore shared/content-i18n/chrome.en.json and import again`);
+      }
       io.out(`${report.locale}: wrote ${report.written.length} file(s), refused ${report.refused.length}`);
       for (const warning of report.warnings) io.out(`WARNING ${report.locale}: ${warning}`);
       if (report.unconfirmed > 0) io.out(`${report.locale}: ${report.unconfirmed} unit(s) are still at needs-review-translation`);

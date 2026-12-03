@@ -1,0 +1,39 @@
+/* Language switcher (see components/language-switcher.ts): a labelled list of links in the footer */
+
+.language-switcher {
+  margin: 0 0 var(--space-4);
+}
+
+.language-switcher-list {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.language-switcher a {
+  display: inline-flex;
+  align-items: center;
+
+  /* The design contract's 44px target */
+  min-height: var(--component-control-min-size);
+  padding: 0 var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--muted-fg);
+}
+
+.language-switcher a:hover,
+.language-switcher a:focus-visible {
+  color: var(--fg);
+  text-decoration: underline;
+}
+
+.language-switcher a.is-current {
+  color: var(--fg);
+  font-weight: var(--font-semibold);
+  text-decoration: underline;
+}

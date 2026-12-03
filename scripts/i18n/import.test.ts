@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, describe, it } from 'node:test';
+import { chromeSourceHashes } from '../../shared/i18n/chrome-files.ts';
 import { hashSourceText } from '../../shared/i18n/source-hash.ts';
 import { importXliff, quoteIfNeeded, type ImportOptions } from './import.ts';
 import { buildXliff, META_NOTE_PREFIX, type XliffDocument, type XliffFile, type XliffUnit } from './xliff.ts';
@@ -219,6 +220,44 @@ describe('import', () => {
       const report = run(chromeDoc(), options);
       assert.deepEqual(JSON.parse(readFileSync(report.written[0]!, 'utf8')), { 'nav.home': 'Inicio', count: 'Mostrando {n}' });
       assert.equal(report.unconfirmed, 1);
+      assert.match(report.warnings[0]!, /no chrome\.en\.json, so chrome\.sources\.json was removed/);
+    });
+
+    it('records the English each string was made from, when the English catalog is known', () => {
+      const { options } = setup();
+      const english = { 'nav.home': 'Home', count: 'Showing {n}' };
+      const report = run(chromeDoc(), { ...options, chromeEnglish: english });
+      assert.deepEqual(report.written.map((file) => path.basename(file)), ['chrome.json', 'chrome.sources.json']);
+      assert.deepEqual(JSON.parse(readFileSync(report.written[1]!, 'utf8')), chromeSourceHashes(english));
+      assert.deepEqual(report.warnings, []);
+    });
+
+    it('removes an older sidecar when there is no English catalog, so it cannot vouch for new strings', () => {
+      const { options } = setup();
+      const english = { 'nav.home': 'Home', count: 'Showing {n}' };
+      const first = run(chromeDoc(), { ...options, chromeEnglish: english });
+      const sidecar = first.written[1]!;
+      assert.ok(existsSync(sidecar));
+      run(chromeDoc(), options);
+      assert.ok(!existsSync(sidecar));
+    });
+
+    it('refuses a translation that changes the {placeholders} of the English text', () => {
+      const { options } = setup();
+      const english = { 'nav.home': 'Home', count: 'Showing {n}' };
+      const report = run(chromeDoc((units) => { units[1]!.target += ' {extra}'; }), { ...options, chromeEnglish: english });
+      assert.match(report.refused[0]!.reasons.join('|'), /chrome\.count: does not keep the \{placeholders\} of the English text/);
+    });
+
+    it('refuses a chrome file whose <source> differs from the current chrome.en.json, and writes nothing, the sidecar included', () => {
+      const { options } = setup();
+      const english = { 'nav.home': 'Home (edited since the export)', count: 'Showing {n}' };
+      const report = run(chromeDoc(), { ...options, chromeEnglish: english });
+      assert.equal(report.refused.length, 1);
+      assert.match(report.refused[0]!.reasons.join('|'), /chrome\.nav\.home: the <source> differs/);
+      assert.deepEqual(report.written, []);
+      assert.ok(!existsSync(path.join(options.outDir, 'es', 'chrome.json')));
+      assert.ok(!existsSync(path.join(options.outDir, 'es', 'chrome.sources.json')));
     });
 
     it('refuses the chrome file when a string is untranslated', () => {

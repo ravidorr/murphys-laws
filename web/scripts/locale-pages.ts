@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { buildAlternates, pagePath, renderHreflangLinks, type Alternate } from '../../shared/i18n/alternates.ts';
 import type { TranslationRecord } from '../../shared/i18n/translations.ts';
+import { SAFE_PATH, type LocalePagesManifest } from '../src/components/language-switcher.ts';
 import { splitLocalePath, type Locale } from '../../shared/i18n/locales.ts';
 
 const HREFLANG_LINK = /[ \t]*<link rel="alternate" hreflang="[^"]*" href="[^"]*">\n?/g;
@@ -27,10 +28,38 @@ export function applyLocaleHead(html: string, locale: Locale): string {
     .replace(/([ \t]*)(<meta property="og:url" )/, `$1<meta property="og:locale" content="${locale.ogLocale}">\n$1$2`);
 }
 
+/** Puts JSON data in a script element of the head, for the app to read (`<` is escaped so the text can never close the script). */
+export function injectJsonScript(html: string, id: string, data: unknown): string {
+  const json = JSON.stringify(data).replace(/</g, '\\u003c');
+  if (!html.includes('</head>')) throw new Error(`Cannot add the "${id}" data: the template has no </head>`);
+  return html.replace('</head>', () => `  <script type="application/json" id="${id}">${json}</script>\n</head>`);
+}
+
+/**
+ * Which live locales have which page, for the language switcher. A draft locale is never listed, and neither is a page
+ * that is built noindex (review pending, not yet reviewed): the switcher never links to a page search engines are told
+ * to skip. The empty slug is the home page and the language hubs; a locale is on it once one of its pages is. Null when
+ * no live locale has an indexable page, so nothing is added to the pages.
+ */
+export function buildLocaleManifest(records: readonly TranslationRecord[]): LocalePagesManifest | null {
+  const live = records.filter((record) => record.locale.status === 'live' && record.state === 'indexable');
+  if (live.length === 0) return null;
+  const pages: Record<string, string[]> = { '': [] };
+  const codes = new Set<string>();
+  for (const { locale, slug } of live) {
+    (pages[slug] ??= []).push(locale.code);
+    codes.add(locale.code);
+  }
+  pages[''] = [...codes];
+  const locales = [...new Map(live.map(({ locale }) => [locale.code, locale])).values()]
+    .map(({ code, nativeName, htmlLang, hreflang }) => ({ code, nativeName, htmlLang, hreflang }));
+  return { locales, pages };
+}
+
 export interface PlannedPage {
-  /** Slug of the English page. */
+  /** Slug of the English page; empty for a language hub. */
   slug: string;
-  /** Absolute path of the page: "/examples" or "/es/examples". */
+  /** Absolute path of the page: "/examples", "/es/examples" or, for a hub, "/es". */
   path: string;
   alternates: readonly Alternate[];
   indexable: boolean;
@@ -55,10 +84,11 @@ async function readPage(distDir: string, pagePathname: string): Promise<string |
 /**
  * Build-time assertions on the locale output. Returns the failures (an empty list means the build is consistent):
  * every hreflang target exists in dist, the cluster is reciprocal, each translation is its own canonical, the sitemap
- * alternates match files, and no noindex page is in the sitemap or in a cluster.
+ * alternates match files, no noindex page is in the sitemap or in a cluster, and every language switcher link
+ * (the manifest) goes to a live locale and to a page that exists.
  */
 export async function checkLocaleOutput(
-  { distDir, siteUrl, pages, sitemapXml, locales }: { distDir: string; siteUrl: string; pages: readonly PlannedPage[]; sitemapXml: string; locales: readonly Locale[] }
+  { distDir, siteUrl, pages, sitemapXml, locales, manifest = null }: { distDir: string; siteUrl: string; pages: readonly PlannedPage[]; sitemapXml: string; locales: readonly Locale[]; manifest?: LocalePagesManifest | null }
 ): Promise<string[]> {
   const failures: string[] = [];
   const toPath = (url: string): string => url.slice(siteUrl.length);
@@ -101,9 +131,46 @@ export async function checkLocaleOutput(
   for (const loc of sitemapLocs) {
     if (splitLocalePath(loc, locales) && !indexable.has(loc)) failures.push(`sitemap: ${loc} is not an indexable page of the plan`);
   }
+  for (const [slug, codes] of Object.entries(manifest?.pages ?? {})) {
+    for (const code of codes) {
+      const locale = locales.find((candidate) => candidate.code === code);
+      if (!locale || locale.status !== 'live') failures.push(`switcher: "${code}" is not a live locale`);
+      else {
+        if (!manifest!.locales.some((entry) => entry.code === code)) failures.push(`switcher: "${code}" has pages but no entry in the manifest's locales`);
+        // The switcher drops a link that is not a same-site path at runtime; a build that would produce one must fail instead
+        if (!SAFE_PATH.test(pagePath(slug, locale))) failures.push(`switcher: ${pagePath(slug, locale)} is not a same-site path`);
+        if (await readPage(distDir, pagePath(slug, locale)) === null) failures.push(`switcher: ${pagePath(slug, locale)} is not in dist`);
+      }
+    }
+    if (codes.length > 0 && !SAFE_PATH.test(pagePath(slug))) failures.push(`switcher: ${pagePath(slug)} is not a same-site path`);
+    if (codes.length > 0 && await readPage(distDir, pagePath(slug)) === null) failures.push(`switcher: ${pagePath(slug)} is not in dist`);
+  }
   return failures;
 }
 
+/** Static pages that are copied as they are, not generated from the template. */
+const STATIC_PAGES = new Set(['offline.html']);
+
+/**
+ * With a manifest, every page generated from the template (the home page, the law and category pages, the 404 page, ...)
+ * carries it exactly once, because the language switcher works from whichever route the visitor lands on.
+ */
+export async function checkManifestEverywhere(distDir: string, manifest: LocalePagesManifest | null): Promise<string[]> {
+  if (!manifest) return [];
+  const failures: string[] = [];
+  const walk = async (dir: string): Promise<void> => {
+    for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) await walk(full);
+      else if (entry.name.endsWith('.html') && !(dir === distDir && STATIC_PAGES.has(entry.name))) {
+        const count = (await fs.readFile(full, 'utf-8')).split('id="locale-pages"').length - 1;
+        if (count !== 1) failures.push(`${path.relative(distDir, full)}: carries the language switcher data ${count} times, expected once`);
+      }
+    }
+  };
+  await walk(distDir);
+  return failures;
+}
 
 export interface TranslationSitemapEntry {
   locale: Locale;
@@ -116,12 +183,16 @@ export interface LocalePlan {
   alternatesBySlug: Map<string, Alternate[]>;
   pages: PlannedPage[];
   translationEntries: TranslationSitemapEntry[];
+  /** The locales that get a hub page (/<code>): the ones with at least one built translation. */
+  hubs: { locale: Locale; indexable: boolean; records: TranslationRecord[] }[];
 }
 
 /**
  * Plans every page of the locale output from the resolved translations: the hreflang cluster of each English slug
  * (only indexable translations join it), a PlannedPage for each English and translated page, and the sitemap
- * entries of the indexable translations (lastmod is the review date).
+ * entries of the indexable translations (lastmod is the review date). Each locale with a built translation also gets a
+ * hub (/<code>) that lists them: indexable when the locale is live and one of its pages is, with no hreflang cluster
+ * (the hub has no English counterpart to pair with).
  */
 export function planLocalePages(siteUrl: string, englishSlugs: readonly string[], records: readonly TranslationRecord[]): LocalePlan {
   const alternatesBySlug = new Map<string, Alternate[]>();
@@ -139,5 +210,12 @@ export function planLocalePages(siteUrl: string, englishSlugs: readonly string[]
       if (isIndexable) translationEntries.push({ locale: record.locale, slug, lastmod: record.data['reviewed_on'] || undefined, alternates });
     }
   }
-  return { alternatesBySlug, pages, translationEntries };
+  const hubs = [...new Map(records.map(({ locale }) => [locale.code, locale])).values()].map((locale) => {
+    const own = records.filter((record) => record.locale.code === locale.code);
+    const indexable = own.some((record) => record.state === 'indexable');
+    pages.push({ slug: '', path: pagePath('', locale), alternates: [], indexable, locale });
+    if (indexable) translationEntries.push({ locale, slug: '', alternates: [] });
+    return { locale, indexable, records: own };
+  });
+  return { alternatesBySlug, pages, translationEntries, hubs };
 }
