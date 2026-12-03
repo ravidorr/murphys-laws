@@ -470,7 +470,7 @@ describe('SSG Static Route Content', () => {
 
     expect(html).toContain('Anything tested can fail.');
     expect(html).toContain('QA Engineer');
-    expect(html).toMatch(/Source status/i);
+    expect(html).toContain('aria-labelledby="law-provenance-heading"');
     expect(html).toMatch(/In context/i);
     expect(html).toMatch(/Related laws/i);
     expect(html).toContain('card--section law-detail-card');
@@ -848,7 +848,8 @@ describe('SSG SEO output', () => {
       expect(html).toContain('<a href="/law/11" data-corollary-link data-law-id="11">The Ignition Corollary</a>');
       expect(html).toContain('<a href="/law/12" data-corollary-link data-law-id="12">The light stays green just long enough to miss it</a>');
       expect(html).toContain('2 up, 1 down');
-      expect(html).not.toContain('<button');
+      // Only the law's own card has buttons; the corollary cards under it are links
+      expect(html.slice(html.indexOf('class="corollary-list'))).not.toContain('<button');
       expect(html).not.toContain('class="parent-banner"');
       expect(html.indexOf('corollary-list')).toBeLessThan(html.indexOf('related-laws-heading'));
     });
@@ -881,15 +882,15 @@ describe('SSG SEO output', () => {
       const html = buildStaticLawDetailContent({ ...first, category_slug: 'cars', category_name: 'Cars' }, [], index.get(11));
       expect(html).toContain('<a class="parent-banner" href="/law/10"');
       expect(html).toContain('Corollary of');
-      expect(html).toContain('<li><a href="/law/10">The Start-Stop Synchronicity</a></li>');
-      expect(html).toContain('<li aria-current="page">The Ignition Corollary</li>');
+      expect(html).toContain('<a class="breadcrumb-link" href="/law/10">The Start-Stop Synchronicity</a></li>');
+      expect(html).toContain('<span class="breadcrumb-current" aria-current="page">The Ignition Corollary</span>');
       expect(html).not.toContain('class="corollary-list');
     });
 
     it('names a generic-title corollary from its text in the breadcrumb', () => {
       const html = buildStaticLawDetailContent({ ...second }, [], index.get(12));
-      expect(html).toContain('<li aria-current="page">The light stays green just long enough to miss it</li>');
-      expect(html).toContain('<h1 class="card-title">Corollary</h1>');
+      expect(html).toContain('<span class="breadcrumb-current" aria-current="page">The light stays green just long enough to miss it</span>');
+      expect(html).toContain('<h1 class="card-title section-title">Corollary</h1>');
     });
 
     it('escapes the parent title in the static breadcrumb and banner', () => {
@@ -898,7 +899,7 @@ describe('SSG SEO output', () => {
         [],
         { corollaries: [], parent: { id: 10, title: '<b>x</b>', text: 'Parent text that is long enough.' } }
       );
-      expect(html).toContain('<li><a href="/law/10">&lt;b&gt;x&lt;/b&gt;</a></li>');
+      expect(html).toContain('<a class="breadcrumb-link" href="/law/10">&lt;b&gt;x&lt;/b&gt;</a></li>');
       expect(html).toContain('<span class="parent-banner-title">&lt;b&gt;x&lt;/b&gt;</span>');
       expect(html).not.toContain('<b>x');
     });
@@ -924,7 +925,7 @@ describe('SSG SEO output', () => {
         }
       });
 
-      expect(html).not.toContain('Source status:');
+      expect(html).not.toContain('law-provenance-heading');
       expect(html).toContain('origin-status--unknown">Origin unknown<');
       expect(html).toContain('data-law-origin');
       expect(html).toContain('data-law-sources');
@@ -953,13 +954,13 @@ describe('SSG SEO output', () => {
       expect(reviewed).not.toContain('by an assistant');
     });
 
-    it('keeps the source status line of a law with sources but no origin text', () => {
+    it('keeps the source status section of a law with sources but no origin text', () => {
       const html = buildStaticLawDetailContent({
         id: 6, title: 'Sources only', text: 'A law.',
         editorial: { explanation: 'e', practical_example: 'p', source_label: 's', source_url: 'https://example.com', reviewed_at: '2026-12-01', sources: [{ label: 'A source', url: 'https://example.com/a' }] }
       });
 
-      expect(html).toContain('Source status: Source not yet verified by the archive.');
+      expect(html).toContain('<p>Source not yet verified by the archive.</p>');
       expect(html).toContain('data-law-sources');
       expect(html).not.toContain('data-law-origin');
     });
@@ -973,14 +974,14 @@ describe('SSG SEO output', () => {
       expect(html).toContain('law-editorial-heading');
       expect(html).not.toContain('data-law-origin');
       expect(html).not.toContain('data-law-sources');
-      expect(html).toContain('Source status: Source not yet verified by the archive.');
+      expect(html).toContain('<p>Source not yet verified by the archive.</p>');
     });
 
     it('renders no corollary markup for a law without any', () => {
       const html = buildStaticLawDetailContent({ id: 20, title: 'Plain', text: 'A plain law.' });
       expect(html).not.toContain('corollary');
       expect(html).not.toContain('parent-banner');
-      expect(html).toContain('<li aria-current="page">Plain</li>');
+      expect(html).toContain('<span class="breadcrumb-current" aria-current="page">Plain</span>');
     });
 
     it('keeps the self-canonical and adds no new structured data on a corollary page', () => {
