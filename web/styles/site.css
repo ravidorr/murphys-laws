@@ -15,6 +15,7 @@
   - Install prompt (PWA install banner)
   - Update notification (PWA update/offline toast)
   - Back to top (floating scroll button)
+  - Language switcher (footer links to a page's translations)
   - Theme (dark mode overrides)
 
   Fonts:
@@ -36,5 +37,6 @@
 @import url('./partials/consent.css');
 @import url('./partials/update-notification.css');
 @import url('./partials/back-to-top.css');
+@import url('./partials/language-switcher.css');
 @import url('./partials/theme.css');
 @import url('./partials/print.css');

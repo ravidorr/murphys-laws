@@ -66,6 +66,11 @@ describe('cli', () => {
     h.io.paths = { ...h.io.paths, i18nDir: out };
     assert.equal(await run(['import', returned], h.io), 0);
     assert.equal(readFileSync(path.join(out, 'es', 'chrome.json'), 'utf8'), '{\n  "a": "A"\n}\n');
+    // Chrome strings returned while chrome.en.json is missing are written but nothing checked them: that is a failure, not a warning
+    const unchecked = harness();
+    unchecked.io.paths = { ...h.io.paths, i18nDir: tmp() };
+    assert.equal(await run(['import', returned], unchecked.io), 1);
+    assert.match(unchecked.err.join('\n'), /written without chrome\.en\.json/);
   });
 
   it('exports all eight locales by default', async () => {

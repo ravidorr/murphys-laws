@@ -4,6 +4,8 @@ import { ensureAdsense, scheduleWhenIdle, canLoad } from '@utils/third-party.ts'
 import { onConsentChange } from '@utils/consent.ts';
 import { hasMinimumContent } from '@utils/ads.ts';
 import { hydrateIcons } from '@utils/icons.ts';
+import { localizeTree, t } from '@utils/i18n.ts';
+import { LanguageSwitcher } from './language-switcher.ts';
 import { isKindleBrowser } from '@utils/legacy-display.ts';
 import type { OnNavigate } from '../types/app.d.ts';
 
@@ -29,9 +31,14 @@ export function Footer({ onNavigate, hideAds = false }: { onNavigate: OnNavigate
   footer.className = 'footer';
 
   footer.innerHTML = templateHtml;
+  localizeTree(footer);
 
   const versionElement = footer.querySelector<HTMLElement>('[data-app-version]')!;
-  versionElement.textContent = `Version: ${APP_VERSION}`;
+  versionElement.textContent = t('footer.version', { version: APP_VERSION });
+
+  // Only a page with a translation offers it: the language names link to the real URLs of the page
+  const switcher = LanguageSwitcher();
+  if (switcher) footer.querySelector('nav[aria-label]')!.after(switcher);
 
   // Hydrate icons (for RSS icon)
   hydrateIcons(footer);
