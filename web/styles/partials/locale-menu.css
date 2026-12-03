@@ -16,6 +16,9 @@
 .locale-toggle[aria-expanded="true"]::after {
   visibility: hidden;
   opacity: 0;
+
+  /* Hide at once: the tooltip fades in on focus, and a fade-out would leave it over the panel for 150ms */
+  transition: none;
 }
 
 .locale-panel {

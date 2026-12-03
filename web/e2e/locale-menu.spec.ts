@@ -117,7 +117,10 @@ test('the tooltip does not cover the open panel', async ({ page }) => {
   await page.goto('/examples');
   const toggle = page.getByRole('button', { name: 'Language: English' });
   await toggle.focus();
+  // Worst case, always: the tooltip has finished fading in when the panel opens, so it must go at once, not fade out over the panel
+  await expect.poll(() => toggle.evaluate((element) => getComputedStyle(element, '::after').opacity)).toBe('1');
   await page.keyboard.press('Enter');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   const hidden = await toggle.evaluate((element) => ['::before', '::after'].every((pseudo) => getComputedStyle(element, pseudo).visibility === 'hidden' || getComputedStyle(element, pseudo).opacity === '0'));
   expect(hidden).toBe(true);
 });
