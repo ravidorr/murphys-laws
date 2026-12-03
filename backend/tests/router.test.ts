@@ -142,6 +142,19 @@ describe('Router', () => {
     expect(deleteHandler).toHaveBeenCalled();
   });
 
+  it('should answer a HEAD request with the GET route, and keep POST routes off HEAD', async () => {
+    const router = new Router();
+    const getHandler = vi.fn();
+    const postHandler = vi.fn();
+    router.get('/law/:id', getHandler);
+    router.post('/law/:id', postHandler);
+
+    await router.handle(mockReq({ method: 'HEAD', url: '/law/2375' }), mockRes());
+
+    expect(getHandler).toHaveBeenCalledTimes(1);
+    expect(postHandler).not.toHaveBeenCalled();
+  });
+
   it('should reject a public route without a matching OpenAPI operation', () => {
     const router = new Router();
 

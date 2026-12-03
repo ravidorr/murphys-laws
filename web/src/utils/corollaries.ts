@@ -5,6 +5,7 @@
 // The DOM-free escape: the static site generator runs this module in Node, where sanitize.ts cannot be used because
 // it needs `document`.
 import { escapeHtml } from '@shared/modules/html-escape.ts';
+import { lawPath } from '@shared/modules/law-path.ts';
 import { cutAtWord, isGenericLawTitle, lawDisplayTitle } from './seo.ts';
 import { getUserVote } from './voting.ts';
 import { renderButtonHTML } from './button.ts';
@@ -17,6 +18,7 @@ const PARENT_EXCERPT_MAX = 110;
 
 interface TitledLaw {
   id: number;
+  slug?: string | null;
   title?: string | null;
   text: string;
 }
@@ -85,7 +87,7 @@ export function renderCorollaryCards(corollaries: readonly Corollary[], { intera
     return `
     <article class="corollary-card" data-law-id="${safeId}">
       <div class="corollary-card-body">
-        <h3 class="corollary-card-title"><a href="/law/${safeId}" data-corollary-link data-law-id="${safeId}">${title}</a></h3>${text}
+        <h3 class="corollary-card-title"><a href="${escapeHtml(lawPath(corollary))}" data-corollary-link data-law-id="${safeId}">${title}</a></h3>${text}
       </div>
       ${votes}
     </article>`;
@@ -112,7 +114,7 @@ export function renderParentBanner(parent: CorollaryParent): string {
   const excerpt = showsTextBelowTitle(parent)
     ? `<span class="parent-banner-excerpt">${escapeHtml(cutAtWord(parent.text, PARENT_EXCERPT_MAX))}</span>`
     : '';
-  return `<a class="parent-banner" href="/law/${safeId}" data-parent-link data-law-id="${safeId}">
+  return `<a class="parent-banner" href="${escapeHtml(lawPath(parent))}" data-parent-link data-law-id="${safeId}">
       <span class="parent-banner-label">Corollary of</span>
       <span class="parent-banner-title">${title}</span>
       ${excerpt}

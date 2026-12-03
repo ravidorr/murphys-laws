@@ -34,6 +34,7 @@ export interface Law {
 /** A corollary as listed on its parent's law page. */
 export interface Corollary {
   id: number;
+  slug?: string | null;
   title: string | null;
   text: string;
   upvotes: number;
@@ -43,6 +44,7 @@ export interface Corollary {
 /** The law a corollary belongs to, as shown in the corollary's banner and breadcrumb. */
 export interface CorollaryParent {
   id: number;
+  slug?: string | null;
   title: string | null;
   text: string;
 }

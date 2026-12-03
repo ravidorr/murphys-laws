@@ -136,7 +136,8 @@ export class Router {
     const pathname = parsed.pathname || '';
 
     for (const route of this.routes) {
-      if (route.method === req.method) {
+      // A HEAD request gets the headers its GET route would send; Node drops the body of a HEAD response
+      if (route.method === req.method || (req.method === 'HEAD' && route.method === 'GET')) {
         const match = pathname.match(route.path);
         if (match) {
           const args = match.slice(1);

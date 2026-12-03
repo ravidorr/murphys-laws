@@ -5,6 +5,7 @@ import type { CategoryService } from './categories.service.ts';
 import { buildLawSeo } from '../../../shared/modules/law-seo.ts';
 import { oembedDiscoveryLink } from '../../../shared/modules/law-embed.ts';
 import { lawRefValue, parseLawRef } from '../utils/law-slug.ts';
+import { lawPath } from '../../../shared/modules/law-path.ts';
 import { escapeHtml } from '../../../shared/modules/html-escape.ts';
 
 const SITE_URL = 'https://murphys-laws.com';
@@ -48,14 +49,23 @@ export class HtmlInjectionService {
     }
   }
 
-  async getLawHtml(lawId: string): Promise<string | null> {
-    // A law id or a law slug: the page is the same, and everything that names it (canonical, og:url, structured
-    // data, share links) is built from the law's id, so /law/<slug> does not become a second canonical URL.
-    const ref = parseLawRef(lawId);
+  /**
+   * The law page for `/law/<id-or-slug>`, or what to do instead. A law that has its permanent slug lives at
+   * `/law/<slug>` only: the id form, a differently cased slug and a trailing slash answer with the slug address
+   * (the caller sends a 301, for ever), so one law is one URL. A law without a slug yet (one published by hand
+   * that the next migrate has not reached) is served at its id. null: no such published law.
+   */
+  async getLawPage(rawRef: string, trailingSlash = false): Promise<{ html: string } | { redirectTo: string } | null> {
+    const ref = parseLawRef(rawRef);
     if (!ref) return null;
     const law = await this.lawService.getLaw(lawRefValue(ref));
     if (!law) return null;
+    const path = lawPath(law);
+    if (`/law/${rawRef}` !== path || trailingSlash) return { redirectTo: path };
+    return { html: await this.renderLaw(law) };
+  }
 
+  private async renderLaw(law: NonNullable<Awaited<ReturnType<LawService['getLaw']>>>): Promise<string> {
     const template = await this.readTemplate();
     const title = (law.title ?? law.text ?? "Murphy's Law").toString();
     // Same title, description and headline as the static site build, so a law published after the
@@ -67,8 +77,8 @@ export class HtmlInjectionService {
       category_name: typeof law.category_name === 'string' ? law.category_name : null
     });
     const description = seo.description;
-    // No trailing slash: nginx redirects /law/N/ to /law/N, so a canonical with one points at a redirect
-    const lawUrl = `${SITE_URL}/law/${law.id}`;
+    // The page's own address: /law/<slug>, or /law/<id> for a law that has no slug yet. No trailing slash: nginx redirects a slug path that has one, and getLawPage a law id that has one
+    const lawUrl = `${SITE_URL}${lawPath(law)}`;
     const ogImageUrl = `${SITE_URL}/api/v1/og/law/${law.id}.png`;
 
     let html = template;

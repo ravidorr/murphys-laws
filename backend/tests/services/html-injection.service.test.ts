@@ -35,6 +35,13 @@ vi.mock('node:fs/promises', () => ({
   },
 }));
 
+/** The page's HTML for a reference that is already the law's own address (a redirect here is a test mistake). */
+async function lawHtml(svc: HtmlInjectionService, ref: string): Promise<string | null> {
+  const page = await svc.getLawPage(ref);
+  if (page && 'redirectTo' in page) throw new Error(`unexpected redirect to ${page.redirectTo}`);
+  return page ? page.html : null;
+}
+
 describe('HtmlInjectionService', () => {
   let mockLawService: { getLaw: ReturnType<typeof vi.fn> };
   let mockCategoryService: { getCategoryBySlug: ReturnType<typeof vi.fn> };
@@ -52,35 +59,80 @@ describe('HtmlInjectionService', () => {
     });
   });
 
-  describe('getLawHtml', () => {
+  describe('getLawPage', () => {
+    const law = { id: 2375, slug: 'greys-law', title: "Grey's Law", text: 'Any sufficiently advanced incompetence.' };
+
+    it('serves the page at the slug address', async () => {
+      mockLawService.getLaw.mockResolvedValue(law);
+      const page = await service.getLawPage('greys-law');
+      expect(page).toEqual({ html: expect.stringContaining('<link rel="canonical" href="https://murphys-laws.com/law/greys-law">') });
+    });
+
+    it('redirects the id, a zero-padded id and a differently cased slug to the lowercase slug', async () => {
+      mockLawService.getLaw.mockResolvedValue(law);
+      const lookups: Array<[string, number | string]> = [['2375', 2375], ['02375', 2375], ['Greys-Law', 'greys-law'], ['GREYS-LAW', 'greys-law']];
+      for (const [ref, looked] of lookups) {
+        mockLawService.getLaw.mockClear();
+        expect(await service.getLawPage(ref)).toEqual({ redirectTo: '/law/greys-law' });
+        expect(mockLawService.getLaw).toHaveBeenCalledWith(looked);
+      }
+    });
+
+    it('redirects the slug address with a trailing slash to the one without', async () => {
+      mockLawService.getLaw.mockResolvedValue(law);
+      expect(await service.getLawPage('greys-law', true)).toEqual({ redirectTo: '/law/greys-law' });
+    });
+
+    it('serves a law without a slug at its id and redirects only the odd spellings of the id', async () => {
+      mockLawService.getLaw.mockResolvedValue({ ...law, slug: null });
+      expect(await service.getLawPage('2375')).toEqual({ html: expect.stringContaining('<link rel="canonical" href="https://murphys-laws.com/law/2375">') });
+      expect(await service.getLawPage('02375')).toEqual({ redirectTo: '/law/2375' });
+    });
+
+    it('is null for a reference that is no law, so the caller answers 404', async () => {
+      expect(await service.getLawPage('a_b')).toBeNull();
+      mockLawService.getLaw.mockResolvedValue(undefined);
+      expect(await service.getLawPage('2375')).toBeNull();
+      expect(await service.getLawPage('no-such-law')).toBeNull();
+    });
+  });
+
+  describe('the law page markup', () => {
     it('returns null for a reference that is neither an id nor a slug', async () => {
-      expect(await service.getLawHtml('1.5')).toBeNull();
-      expect(await service.getLawHtml('a_b')).toBeNull();
+      expect(await lawHtml(service, '1.5')).toBeNull();
+      expect(await lawHtml(service, 'a_b')).toBeNull();
       expect(mockLawService.getLaw).not.toHaveBeenCalled();
     });
 
-    it('looks a slug up as a slug, and canonicalises the page to the id URL', async () => {
+    it('looks a slug up as a slug, and names the page by its slug everywhere but the image and the oEmbed link', async () => {
       mockLawService.getLaw.mockResolvedValue({ id: 2375, slug: 'greys-law', title: "Grey's Law", text: 'Any sufficiently advanced incompetence.' });
-      const html = await service.getLawHtml('Greys-Law');
+      const html = await lawHtml(service, 'greys-law');
       expect(mockLawService.getLaw).toHaveBeenCalledWith('greys-law');
-      expect(html).toContain('<link rel="canonical" href="https://murphys-laws.com/law/2375">');
-      expect(html).not.toContain('/law/greys-law');
+      expect(html).toContain('<link rel="canonical" href="https://murphys-laws.com/law/greys-law">');
+      expect(html).toContain('<meta property="og:url" content="https://murphys-laws.com/law/greys-law">');
+      expect(extractJsonLd(html!)!['url']).toBe('https://murphys-laws.com/law/greys-law');
+      expect(html).not.toContain('murphys-laws.com/law/2375');
+    });
+
+    it('keeps the id address for a law that has no slug yet', async () => {
+      mockLawService.getLaw.mockResolvedValue({ id: 2375, slug: null, title: "Grey's Law", text: 'Any sufficiently advanced incompetence.' });
+      expect(await lawHtml(service, '2375')).toContain('<link rel="canonical" href="https://murphys-laws.com/law/2375">');
     });
 
     it('returns null for an unknown slug', async () => {
       mockLawService.getLaw.mockResolvedValue(undefined);
-      expect(await service.getLawHtml('no-such-law')).toBeNull();
+      expect(await lawHtml(service, 'no-such-law')).toBeNull();
     });
 
     it('returns null for zero or negative law id', async () => {
-      expect(await service.getLawHtml('0')).toBeNull();
-      expect(await service.getLawHtml('-1')).toBeNull();
+      expect(await lawHtml(service, '0')).toBeNull();
+      expect(await lawHtml(service, '-1')).toBeNull();
       expect(mockLawService.getLaw).not.toHaveBeenCalled();
     });
 
     it('returns null when law does not exist', async () => {
       mockLawService.getLaw.mockResolvedValue(null);
-      expect(await service.getLawHtml('999')).toBeNull();
+      expect(await lawHtml(service, '999')).toBeNull();
       expect(mockLawService.getLaw).toHaveBeenCalledWith(999);
     });
 
@@ -92,7 +144,7 @@ describe('HtmlInjectionService', () => {
         attributions: [],
       });
 
-      const html = await service.getLawHtml('1');
+      const html = await lawHtml(service, '1');
       expect(html).not.toBeNull();
       expect(html).toContain("Murphy's Law");
       expect(html).toContain('If it can go wrong, it will.');
@@ -108,7 +160,7 @@ describe('HtmlInjectionService', () => {
         attributions: [],
       });
 
-      const html = await service.getLawHtml('7');
+      const html = await lawHtml(service, '7');
       expect(html).not.toBeNull();
       expect(html).toContain('When in doubt, it will go wrong.');
     });
@@ -121,7 +173,7 @@ describe('HtmlInjectionService', () => {
         attributions: [],
       });
 
-      const html = await service.getLawHtml('8');
+      const html = await lawHtml(service, '8');
 
       expect(html).toContain('<title>Murphy&#39;s Law #8 - Murphy&#39;s Law Archive</title>');
     });
@@ -135,7 +187,7 @@ describe('HtmlInjectionService', () => {
         attributions: [],
       });
 
-      const html = await service.getLawHtml('9');
+      const html = await lawHtml(service, '9');
 
       expect(html).toContain("<title>Night vision - isn&#39;t - Murphy&#39;s Law Archive</title>");
       expect(html).toContain('<meta name="description" content="Night vision - isn&#39;t.">');
@@ -153,7 +205,7 @@ describe('HtmlInjectionService', () => {
         attributions: [],
       });
 
-      const html = await service.getLawHtml('10');
+      const html = await lawHtml(service, '10');
 
       expect(html).toContain("<title>Hofstadter&#39;s Law - Murphy&#39;s Law Archive</title>");
     });
@@ -161,7 +213,7 @@ describe('HtmlInjectionService', () => {
     it('advertises the oEmbed endpoint for the law', async () => {
       mockLawService.getLaw.mockResolvedValue({ id: 11, title: 'Test Law', text: 'Test text.', attributions: [] });
 
-      const html = await service.getLawHtml('11');
+      const html = await lawHtml(service, '11');
 
       expect(html).toContain('<link rel="alternate" type="application/json+oembed" href="https://murphys-laws.com/api/v1/oembed?url=https%3A%2F%2Fmurphys-laws.com%2Flaw%2F11"');
     });
@@ -174,7 +226,7 @@ describe('HtmlInjectionService', () => {
         attributions: [{ name: 'John Doe' }],
       });
 
-      const html = await service.getLawHtml('2');
+      const html = await lawHtml(service, '2');
       expect(html).not.toBeNull();
       expect(html).toContain('John Doe');
     });
@@ -187,7 +239,7 @@ describe('HtmlInjectionService', () => {
         attributions: [],
       });
 
-      const html = await service.getLawHtml('3');
+      const html = await lawHtml(service, '3');
       expect(html).not.toBeNull();
       expect(html).not.toContain('<script>');
       expect(html).toContain('&lt;script&gt;');
@@ -203,7 +255,7 @@ describe('HtmlInjectionService', () => {
         attributions: [],
       });
 
-      const html = await service.getLawHtml('4');
+      const html = await lawHtml(service, '4');
       expect(html).not.toBeNull();
       expect(html).toContain('<blockquote class="law-text"></blockquote>');
     });
@@ -216,7 +268,7 @@ describe('HtmlInjectionService', () => {
         attributions: null,
       });
 
-      const html = await service.getLawHtml('5');
+      const html = await lawHtml(service, '5');
       expect(html).not.toBeNull();
       expect(html).not.toContain('<p class="attribution">');
     });
@@ -229,7 +281,7 @@ describe('HtmlInjectionService', () => {
         attributions: [{}],
       });
 
-      const html = await service.getLawHtml('6');
+      const html = await lawHtml(service, '6');
       expect(html).not.toBeNull();
       expect(html).not.toContain('<p class="attribution">');
     });
@@ -242,7 +294,7 @@ describe('HtmlInjectionService', () => {
         attributions: [],
       });
 
-      const html = await service.getLawHtml('1');
+      const html = await lawHtml(service, '1');
       expect(html).toContain('<script type="application/ld+json">');
     });
 
@@ -254,7 +306,7 @@ describe('HtmlInjectionService', () => {
         attributions: [],
       });
 
-      const html = await service.getLawHtml('10');
+      const html = await lawHtml(service, '10');
       const schema = extractJsonLd(html!);
       expect(schema).not.toBeNull();
       expect(schema!['@context']).toBe('https://schema.org');
@@ -263,7 +315,7 @@ describe('HtmlInjectionService', () => {
       expect(schema!['url']).toContain('/law/10');
     });
 
-    it('declares a canonical URL without a trailing slash, because nginx redirects /law/N/ to /law/N', async () => {
+    it('declares a canonical URL without a trailing slash, because /law/N/ is redirected to /law/N', async () => {
       mockLawService.getLaw.mockResolvedValue({
         id: 2513,
         title: 'Test Law',
@@ -271,7 +323,7 @@ describe('HtmlInjectionService', () => {
         attributions: [],
       });
 
-      const html = await service.getLawHtml('2513');
+      const html = await lawHtml(service, '2513');
       const url = /<link rel="canonical" href="([^"]*)">/.exec(html!)?.[1];
       expect(url).toMatch(/\/law\/2513$/);
       expect(html).toContain(`<meta property="og:url" content="${url}">`);
@@ -289,7 +341,7 @@ describe('HtmlInjectionService', () => {
         attributions: [{ name: 'Edward Murphy' }],
       });
 
-      const html = await service.getLawHtml('11');
+      const html = await lawHtml(service, '11');
       const schema = extractJsonLd(html!);
       expect(schema).not.toBeNull();
       expect((schema!['author'] as { name: string }).name).toBe('Edward Murphy');
@@ -303,7 +355,7 @@ describe('HtmlInjectionService', () => {
         attributions: [],
       });
 
-      const html = await service.getLawHtml('12');
+      const html = await lawHtml(service, '12');
       const schema = extractJsonLd(html!);
       expect(schema).not.toBeNull();
       expect(schema!['author']).toBeUndefined();
@@ -317,7 +369,7 @@ describe('HtmlInjectionService', () => {
         attributions: [],
       });
 
-      const html = await service.getLawHtml('14');
+      const html = await lawHtml(service, '14');
       const schema = extractJsonLd(html!);
 
       expect(schema!['datePublished']).toBeUndefined();
@@ -332,7 +384,7 @@ describe('HtmlInjectionService', () => {
         attributions: [],
       });
 
-      const html = await service.getLawHtml('15');
+      const html = await lawHtml(service, '15');
       const schema = extractJsonLd(html!);
 
       expect(schema!['datePublished']).toBe('2026-10-08T00:00:00.000Z');
@@ -346,7 +398,7 @@ describe('HtmlInjectionService', () => {
         attributions: [],
       });
 
-      const html = await service.getLawHtml('13');
+      const html = await lawHtml(service, '13');
       expect(html).not.toContain('</script><script>alert(1)');
       expect(html).toContain('\\u003c/script>');
       // Structured data must still be valid JSON after unescaping
@@ -510,15 +562,15 @@ describe('HtmlInjectionService', () => {
 
       mockLawService.getLaw.mockResolvedValue({ id: 1, title: 'L', text: 'T', attributions: [] });
 
-      await expect(badService.getLawHtml('1')).rejects.toThrow(/Could not read index.html/);
+      await expect(lawHtml(badService, '1')).rejects.toThrow(/Could not read index.html/);
     });
 
     it('caches template after first read', async () => {
       const fs = await import('node:fs/promises');
       vi.mocked(fs.default.readFile).mockClear();
       mockLawService.getLaw.mockResolvedValue({ id: 1, title: 'L', text: 'T', attributions: [] });
-      await service.getLawHtml('1');
-      await service.getLawHtml('1');
+      await lawHtml(service, '1');
+      await lawHtml(service, '1');
       expect(fs.default.readFile).toHaveBeenCalledTimes(1);
     });
 
@@ -533,7 +585,7 @@ describe('HtmlInjectionService', () => {
         lawService: mockLawService as unknown as LawService,
         categoryService: mockCategoryService as unknown as CategoryService,
       });
-      const html = await svc.getLawHtml('1');
+      const html = await lawHtml(svc, '1');
       expect(html).not.toBeNull();
       expect(fs.default.readFile).toHaveBeenCalledWith(
         expect.stringContaining('index.html'),
@@ -553,7 +605,7 @@ describe('HtmlInjectionService', () => {
         lawService: mockLawService as unknown as LawService,
         categoryService: mockCategoryService as unknown as CategoryService,
       });
-      const html = await svc.getLawHtml('1');
+      const html = await lawHtml(svc, '1');
       expect(html).not.toBeNull();
       expect(fs.default.readFile).toHaveBeenCalledWith(
         expect.stringMatching(/web[/\\]dist[/\\]index\.html$/),

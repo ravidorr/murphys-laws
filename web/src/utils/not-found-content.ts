@@ -1,4 +1,5 @@
 import { DEFAULT_NOT_FOUND_LINE } from './not-found-lines.ts';
+import { lawPath } from '@shared/modules/law-path.ts';
 
 /** The few law fields the 404 cards need. Both the app and SSG law types satisfy it. */
 export interface NotFoundLaw {
@@ -34,7 +35,7 @@ export function renderNotFoundLaws(laws: readonly NotFoundLaw[]): string {
         ? `<p class="not-found-law-meta">- ${escapeHtml(attribution)}</p>`
         : '';
       return `<article class="not-found-law">
-          <p class="not-found-law-text"><a href="/law/${escapeHtml(String(law.id))}">${text}</a></p>
+          <p class="not-found-law-text"><a href="${escapeHtml(lawPath(law))}">${text}</a></p>
           ${meta}
         </article>`;
     })

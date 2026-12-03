@@ -69,6 +69,11 @@ describe('seo-audit helpers', () => {
     expect(parsePage(`${ORIGIN}/law/7`, html).lawLinks.sort()).toEqual(['/law/1', '/law/2']);
   });
 
+  it('collects slug links, with or without a trailing slash, and ignores a link that is not a lowercase slug', () => {
+    const html = `<body><a href="/law/greys-law">a</a><a href="${ORIGIN}/law/law-123/">b</a><a href="/law/Greys-Law">c</a><a href="/law/greys-law/x">d</a></body>`;
+    expect(parsePage(`${ORIGIN}/law/other`, html).lawLinks.sort()).toEqual(['/law/greys-law', '/law/law-123']);
+  });
+
   it('returns empty fields for a page with no head metadata', () => {
     const info = parsePage(`${ORIGIN}/y`, '<body>nothing</body>');
     expect(info).toMatchObject({ title: '', description: '', canonical: '', robots: '', h1Count: 0, jsonLdTypes: [], lawLinks: [] });

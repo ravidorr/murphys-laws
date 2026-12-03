@@ -35,19 +35,6 @@ export function setRobotsMeta(content: string): void {
 }
 
 /**
- * The path a page's canonical URL, og:url and hreflang should name while it is shown at `pathname`. They follow the
- * address, except on /law/<slug>: a law is canonical at /law/<id> (the server, or the static page, wrote that into
- * the head), so a visit by slug keeps it instead of making the slug URL its own canonical. Until the law has loaded
- * and the view sets /law/<id> itself, a slug visit whose head names no id keeps the address it was given.
- */
-export function canonicalPathFor(pathname: string): string {
-  if (typeof document === 'undefined' || !/^\/law\/(?!\d+\/?$)[^/]+\/?$/.test(pathname)) return pathname;
-  const href = document.querySelector('link[rel="canonical"]')?.getAttribute('href') ?? '';
-  const named = /^https?:\/\/[^/]+(\/law\/\d+)\/?$/.exec(href);
-  return named ? named[1]! : pathname;
-}
-
-/**
  * Keeps the hreflang links in step with the canonical URL. A page without translations carries only the en and
  * x-default pair, which both name the page itself. A page in a translation cluster carries the whole prerendered
  * cluster (en, x-default and the translations, which name different URLs), and that stays as the server sent it

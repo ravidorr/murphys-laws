@@ -1,5 +1,6 @@
 import { CALCULATOR_META_DESCRIPTIONS, SITE_NAME, SITE_URL, SITE_DEFAULT_DESCRIPTION, SITE_DEFAULT_SOCIAL_IMAGE, SOCIAL_IMAGE_SOD, SOCIAL_IMAGE_TOAST } from '@utils/constants.ts';
 import { buildBreadcrumbList as buildBreadcrumbListFromTrail, buildLawSeo, type BreadcrumbItem } from '@utils/seo.ts';
+import { lawPath } from '@shared/modules/law-path.ts';
 import type { Law } from '../types/app.d.ts';
 
 const JSONLD_PREFIX = 'jsonld-';
@@ -191,7 +192,7 @@ export function setBrowseStructuredData(): void {
 export function setLawStructuredData(law: Law): void {
   if (!law) return;
   clearPageStructuredData();
-  const lawUrl = `${SITE_URL}/law/${law.id}`;
+  const lawUrl = `${SITE_URL}${lawPath(law)}`;
   setJsonLd('law-article', {
     '@context': 'https://schema.org',
     '@type': ['Article', 'Quotation'],
@@ -425,7 +426,7 @@ export function setCategoryItemListSchema({ categoryTitle, categorySlug, laws }:
       '@type': 'Quotation',
       'name': buildLawSeo(law).headline,
       'text': law.text,
-      'url': `${SITE_URL}/law/${law.id}`
+      'url': `${SITE_URL}${lawPath(law)}`
     }
   }));
   

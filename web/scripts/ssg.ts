@@ -33,6 +33,7 @@ import { renderLawEnrichmentSections, renderEditorialNoteFooter, hasLawOriginSec
 import { buildBreadcrumbList, buildExamplesPageJsonLd, EXAMPLES_PAGE_JSONLD_ID, buildCanonicalUrl, buildUniqueLawSeo, buildLawSeo, truncateTitle } from '../src/utils/seo.ts';
 import type { BreadcrumbItem, LawSeo } from '../src/utils/seo.ts';
 import { oembedDiscoveryLink } from '../../shared/modules/law-embed.ts';
+import { lawPath } from '../../shared/modules/law-path.ts';
 import type { ContentPage } from '../src/utils/markdown-content.ts';
 
 // External citations open in a new tab, matching the client renderer
@@ -41,6 +42,8 @@ marked.use(externalLinkRenderer);
 interface LawAttribution { name?: string; contact_type?: string; contact_value?: string; note?: string }
 interface Law {
   id: number;
+  /** Permanent URL slug: the law's page is /law/<slug> (the list reports it; a law without one is built at its id). */
+  slug?: string | null;
   title?: string;
   text?: string;
   attributions?: LawAttribution[];
@@ -562,7 +565,7 @@ function renderLawLinkList(laws: Law[], seoById: Map<string, LawSeo>): string {
   if (laws.length === 0) return '';
   const items = laws.map((law) => {
     const label = seoById.get(String(law.id))?.headline ?? buildLawSeo(law).headline;
-    return `<li><a href="/law/${law.id}">${escapeHtml(label)}</a></li>`;
+    return `<li><a href="${lawPath(law)}">${escapeHtml(label)}</a></li>`;
   });
   return `<ul class="internal-link-list">${items.join('')}</ul>`;
 }
@@ -631,7 +634,7 @@ function renderStaticLawCards(laws: Law[], baseUrl: string = SITE_URL): string {
       : '';
     const up = Number.isFinite(law.upvotes) ? law.upvotes : 0;
     const down = Number.isFinite(law.downvotes) ? law.downvotes : 0;
-    const lawUrl = `${baseUrl}/law/${law.id}`;
+    const lawUrl = `${baseUrl}${lawPath(law)}`;
     const ariaLabel = title ? `${title}: ${text}` : text;
     return `
     <article class="law-card-mini" data-law-id="${safeId}" tabindex="0" role="article" aria-label="${ariaLabel}">
@@ -738,12 +741,13 @@ function buildCorollaryIndex(laws: Law[]): Map<number, CorollaryContext> {
     }
     contextFor(parent.id).corollaries.push({
       id: child.id,
+      slug: child.slug ?? null,
       title: child.title ?? null,
       text: child.text ?? '',
       upvotes: child.upvotes ?? 0,
       downvotes: child.downvotes ?? 0
     });
-    contextFor(child.id).parent = { id: parent.id, title: parent.title ?? null, text: parent.text ?? '' };
+    contextFor(child.id).parent = { id: parent.id, slug: parent.slug ?? null, title: parent.title ?? null, text: parent.text ?? '' };
   }
   return index;
 }
@@ -773,7 +777,7 @@ function buildStaticLawDetailContent(law: Law, relatedLaws: Law[] = [], corollar
           <li><a href="/">Home</a></li>
           <li><a href="/browse">Browse</a></li>
           ${categorySlug ? `<li><a href="/category/${escapeHtml(categorySlug)}">${escapeHtml(categoryName)}</a></li>` : ''}
-          ${parent ? `<li><a href="/law/${parent.id}">${escapeHtml(corollaryDisplayTitle(parent))}</a></li>` : ''}
+          ${parent ? `<li><a href="${lawPath(parent)}">${escapeHtml(corollaryDisplayTitle(parent))}</a></li>` : ''}
           <li aria-current="page">${escapeHtml(parent ? corollaryDisplayTitle({ ...law, text: law.text ?? '' }) : title)}</li>
         </ol>
       </nav>
@@ -1135,13 +1139,13 @@ function generateLawPage(law: Law, template: string, relatedLaws: Law[] = [], se
   
   const title = seo.headline;
   const description = seo.description;
-  const lawUrl = `${SITE_URL}/law/${law.id}`;
+  const lawUrl = `${SITE_URL}${lawPath(law)}`;
   const ogImageUrl = `${SITE_URL}/api/v1/og/law/${law.id}.png`;
   
   pageHtml = applyPageMetadata(pageHtml, {
     title: seo.title,
     description,
-    canonicalPath: `/law/${law.id}`,
+    canonicalPath: lawPath(law),
     image: ogImageUrl,
     type: 'article'
   });
@@ -1285,7 +1289,7 @@ function buildSitemapXml({ baseUrl, laws, categories, contentPages, contentMetad
       loc: `${baseUrl}${categoryPath}`,
       lastmod: latestDate(lawDatesByCategory.get(categoryPath.replace('/category/', '')) || [])
     })),
-    ...laws.map((law) => ({ loc: `${baseUrl}/law/${law.id}`, lastmod: lawDate(law) }))
+    ...laws.map((law) => ({ loc: `${baseUrl}${lawPath(law)}`, lastmod: lawDate(law) }))
   ];
 
   const urls = entries
@@ -1344,7 +1348,7 @@ const LEGAL_SLUGS: readonly string[] = ['privacy', 'terms'];
  * indexable page, so it never links to a noindex one.
  */
 async function renderTranslatedPage(
-  { template, record, page, archiveSize, alternates, chrome = englishChrome(defaultEnglishChrome()), translatedSlugs = new Set<string>() }: { template: string; record: TranslationRecord; page: ContentPageMeta; archiveSize: number; alternates: readonly Alternate[]; chrome?: LocaleChrome; translatedSlugs?: ReadonlySet<string> }
+  { template, record, page, archiveSize, alternates, chrome = englishChrome(defaultEnglishChrome()), translatedSlugs = new Set<string>(), lawSlugs = new Map<number, string>() }: { template: string; record: TranslationRecord; page: ContentPageMeta; archiveSize: number; alternates: readonly Alternate[]; chrome?: LocaleChrome; translatedSlugs?: ReadonlySet<string>; lawSlugs?: ReadonlyMap<number, string> }
 ): Promise<string> {
   const indexable = record.state === 'indexable';
   const title = record.data['title']!;
@@ -1360,7 +1364,7 @@ async function renderTranslatedPage(
   html = applyHreflang(html, indexable ? alternates : null);
   if (Object.keys(chrome.strings).length > 0) html = injectJsonScript(html, 'chrome-strings', chrome.strings);
   const markdown = record.body.replace(/\{\{\s*ARCHIVE_SIZE\s*\}\}/g, archiveSize.toLocaleString(record.locale.hreflang));
-  const cardHtml = wrapInCardStructure(localizeLinks(enhanceMarkdownHtml(await marked.parse(markdown)), record.locale, translatedSlugs, SITE_URL));
+  const cardHtml = wrapInCardStructure(rewriteLawLinks(localizeLinks(enhanceMarkdownHtml(await marked.parse(markdown)), record.locale, translatedSlugs, SITE_URL), lawSlugs));
   const mainPattern = /<main[^>]*class="flex-1 container page"[^>]*>[\s\S]*?<\/main>/;
   if (!mainPattern.test(html)) throw new Error(`The page shell has no <main> to fill for ${pagePath(page.slug, record.locale)}`);
   const notices = [chrome.t('notice.laws_in_english'), ...(LEGAL_SLUGS.includes(page.slug) ? [chrome.t('notice.legal_english')] : [])]
@@ -1429,6 +1433,62 @@ function wrapFirstWordWithAccent(text: string): string {
     return `<span class="accent-text">${words[0]}</span> ${words.slice(1).join(' ')}`;
   }
   return `<span class="accent-text">${text}</span>`;
+}
+
+/** A law slug as the build may write it into a directory name and a URL. */
+const LAW_SLUG_SHAPE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+/**
+ * The slug of each law that has one, by id. The build stops on a slug that is not URL-safe or is used twice: the slug
+ * is a directory name under dist/law and the one address of the law, so a bad one must never reach the output.
+ */
+function buildLawSlugIndex(laws: readonly Pick<Law, 'id' | 'slug'>[]): Map<number, string> {
+  const slugById = new Map<number, string>();
+  const owner = new Map<string, number>();
+  for (const law of laws) {
+    // As `lawPath`: a missing or blank slug means the law is addressed by its id
+    if (typeof law.slug !== 'string' || law.slug.trim() === '') continue;
+    if (!LAW_SLUG_SHAPE.test(law.slug)) throw new Error(`Law ${law.id} has the slug "${law.slug}", which is not a valid URL slug.`);
+    if (owner.has(law.slug)) throw new Error(`Laws ${owner.get(law.slug)} and ${law.id} share the slug "${law.slug}".`);
+    owner.set(law.slug, law.id);
+    slugById.set(law.id, law.slug);
+  }
+  return slugById;
+}
+
+/**
+ * Points each link to /law/<id> in page text (the content pages and their translations are written with ids) at the
+ * law's slug address, so no page sends a reader or a crawler through the permanent redirect. The text of the pages
+ * stays as written, which keeps every translation current. A law without a slug keeps its id link.
+ */
+function rewriteLawLinks(html: string, slugById: ReadonlyMap<number, string>): string {
+  return html.replace(/href="((?:https:\/\/murphys-laws\.com)?)\/law\/(\d+)\/?(?=["?#])/g, (link, origin: string, id: string) => {
+    const slug = slugById.get(Number(id));
+    return slug ? `href="${origin}/law/${slug}` : link;
+  });
+}
+
+/** Where a built file names a law by its id although the law has a slug: a link, a canonical, a structured-data url or a sitemap entry. */
+const ID_LAW_REFERENCE = /(?:(?:href|content)="|<loc>|"(?:url|@id)":\s*")(?:https:\/\/murphys-laws\.com)?\/law\/(\d+)\/?(?=["<?#])/g;
+
+/**
+ * The build's own check that the output speaks of laws by slug: every .html and .xml file under (structured data is inside the html) `directory` that
+ * links to, canonicalises or lists /law/<id> for a law that has a slug. An empty list means the move is complete.
+ */
+async function findIdLawReferences(directory: string, slugById: ReadonlyMap<number, string>): Promise<string[]> {
+  const failures: string[] = [];
+  for (const entry of await fs.readdir(directory, { withFileTypes: true })) {
+    const full = path.join(directory, entry.name);
+    if (entry.isDirectory()) {
+      failures.push(...await findIdLawReferences(full, slugById));
+    } else if (/\.(html|xml)$/.test(entry.name)) {
+      const text = await fs.readFile(full, 'utf-8');
+      for (const match of text.matchAll(ID_LAW_REFERENCE)) {
+        if (slugById.has(Number(match[1]))) failures.push(`${path.relative(DIST_DIR, full)} names /law/${match[1]}, whose address is /law/${slugById.get(Number(match[1]))}`);
+      }
+    }
+  }
+  return failures;
 }
 
 /**
@@ -1750,6 +1810,9 @@ async function main(): Promise<void> {
   if (localeManifest) template = injectJsonScript(template, 'locale-pages', localeManifest);
 
   const laws = await mergeReviewedLawDetails(await fetchAllLaws());
+  const lawSlugById = buildLawSlugIndex(laws);
+  // An API that has not been deployed with slugs would build every law at /law/<id>, which nginx redirects to slug pages the build never wrote
+  if (laws.length > 0 && lawSlugById.size === 0) throw new Error('No law has a slug: refusing to build the law pages at their ids.');
   const categories = await fetchAllCategories();
   // A law in a category that has no page would be prerendered and listed in the sitemap, yet linked from no list page
   const categorySlugs = new Set(categories.map((category) => category.slug));
@@ -1959,7 +2022,7 @@ async function main(): Promise<void> {
       let htmlContent = await marked.parse(mdContent);
       
       // Apply styling enhancements
-      htmlContent = enhanceMarkdownHtml(htmlContent);
+      htmlContent = rewriteLawLinks(enhanceMarkdownHtml(htmlContent), lawSlugById);
       
       // Build page HTML
       let pageHtml = template;
@@ -2029,7 +2092,8 @@ ${articleArchive.submitAction}
       archiveSize: laws.length,
       alternates: localePlan.alternatesBySlug.get(page.slug)!,
       chrome: localeChrome.byLocale.get(record.locale.code)!,
-      translatedSlugs: linkTargets(record)
+      translatedSlugs: linkTargets(record),
+      lawSlugs: lawSlugById
     });
     const routeDir = path.join(DIST_DIR, record.locale.code, page.slug);
     await fs.mkdir(routeDir, { recursive: true });
@@ -2135,7 +2199,7 @@ ${articleArchive.submitAction}
   await fs.mkdir(lawDir, { recursive: true });
 
   for (const law of laws) {
-    const lawPageDir = path.join(lawDir, String(law.id));
+    const lawPageDir = path.join(lawDir, lawPath(law).slice('/law/'.length));
     await fs.mkdir(lawPageDir, { recursive: true });
     
     const relatedLaws = relatedLawsForPage(law, lawsByCategorySlug);
@@ -2230,7 +2294,7 @@ ${articleArchive.submitAction}
     const lawTitle = law.title || `Murphy's Law #${law.id}`;
     imageSitemap += `
   <url>
-    <loc>${baseUrl}/law/${law.id}</loc>
+    <loc>${baseUrl}${lawPath(law)}</loc>
     <image:image>
       <image:loc>${baseUrl}/api/v1/og/law/${law.id}.png</image:loc>
       <image:title>${escapeHtml(lawTitle)}</image:title>
@@ -2249,6 +2313,11 @@ ${articleArchive.submitAction}
     ...await checkManifestEverywhere(DIST_DIR, localeManifest)
   ];
   if (localeFailures.length > 0) throw new Error(`Invalid locale output:\n${localeFailures.join('\n')}`);
+
+  const idLawReferences = await findIdLawReferences(DIST_DIR, lawSlugById);
+  if (idLawReferences.length > 0) {
+    throw new Error(`The build still names laws by id where they have a slug (${idLawReferences.length}):\n${idLawReferences.slice(0, 20).join('\n')}`);
+  }
 
   await validateGeneratedOutput();
   console.log('Validated generated route output.');
@@ -2271,6 +2340,9 @@ export {
   buildHomeWebSiteJsonLd,
   wrapFirstWordWithAccent,
   enhanceMarkdownHtml,
+  buildLawSlugIndex,
+  rewriteLawLinks,
+  findIdLawReferences,
   wrapInCardStructure,
   buildStaticFavoritesContent,
   buildStaticSubmitContent,

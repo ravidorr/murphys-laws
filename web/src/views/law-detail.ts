@@ -7,6 +7,7 @@ import { getRandomLoadingMessage, SITE_URL } from '../utils/constants.ts';
 import { SocialShare, initSharePopovers } from '../components/social-share.ts';
 import { setRobotsMeta, updatePageMetadata } from '../utils/dom.ts';
 import { buildLawSeo } from '../utils/seo.ts';
+import { lawPath } from '@shared/modules/law-path.ts';
 // Note: law-detail uses template-based loading with getRandomLoadingMessage()
 // for text replacement, which is compatible with the unified loading approach
 import { hydrateIcons, createIcon } from '@utils/icons.ts';
@@ -376,7 +377,9 @@ export function LawDetail({ lawId, onNavigate, onStructuredData, prerendered }: 
     }
 
     // Update meta tags for social sharing
-    const lawUrl = `${window.location.origin}/law/${law.id}`;
+    // The law's own address: /law/<slug> (or /law/<id> for a law with no slug yet), however the visitor arrived
+    const path = lawPath(law);
+    const lawUrl = `${window.location.origin}${path}`;
     const lawTitle = law.title || 'Murphy\'s Law';
     const lawText = law.text || '';
     const ogImageUrl = `${window.location.origin}/api/v1/og/law/${law.id}.png`;
@@ -384,16 +387,29 @@ export function LawDetail({ lawId, onNavigate, onStructuredData, prerendered }: 
     // A prerendered page already carries this law's head, including titles the static build made
     // unique across laws with identical text. Rewriting it here would undo that, so only update the
     // head when arriving through client-side navigation.
-    const prerenderedHead = document.querySelector('link[rel="canonical"]')?.getAttribute('href') === `${SITE_URL}/law/${law.id}`;
+    const prerenderedHead = document.querySelector('link[rel="canonical"]')?.getAttribute('href') === `${SITE_URL}${path}`;
     if (!prerenderedHead) {
       const lawSeo = buildLawSeo(law);
       updatePageMetadata({
         title: lawSeo.title,
         description: lawSeo.description,
-        path: `/law/${law.id}`,
+        path,
         image: ogImageUrl,
         type: 'article'
       });
+    }
+
+    // Reached by the id (a link saved before slugs, a favorite) or with a different spelling: show the one address
+    // the law has, without adding a history entry. The server redirects the same way for a fresh load.
+    // Only while the address is still this view's own: a slow response must not drag the address back from a page the
+    // reader has since opened.
+    const here = location.pathname.replace(/\/$/, '');
+    if (!unmounted && here !== path && here.toLowerCase() === `/law/${lawId}`.toLowerCase()) {
+      try {
+        history.replaceState(history.state, '', `${path}${location.search}${location.hash}`);
+      } catch {
+        // A sandboxed frame may refuse to change the address; the page is complete without it
+      }
     }
 
     // Register export content for this law
@@ -415,7 +431,7 @@ export function LawDetail({ lawId, onNavigate, onStructuredData, prerendered }: 
         items.push({ label: law.category_name, nav: 'category', param: law.category_slug, href: `/category/${law.category_slug}` });
       }
       if (law.corollary_of) {
-        items.push({ label: corollaryDisplayTitle(law.corollary_of), nav: 'law', param: String(law.corollary_of.id), href: `/law/${law.corollary_of.id}` });
+        items.push({ label: corollaryDisplayTitle(law.corollary_of), nav: 'law', param: lawPath(law.corollary_of).slice('/law/'.length), href: lawPath(law.corollary_of) });
         items.push({ label: corollaryDisplayTitle(law) });
       } else {
         items.push({ label: lawTitle });
