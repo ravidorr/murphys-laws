@@ -19,6 +19,7 @@ export {
   buildLawSeo,
   buildUniqueLawSeo,
   cutAtWord,
+  cutForSnippet,
   isGenericLawTitle,
   lawDisplayTitle,
   truncateTitle
