@@ -7,6 +7,7 @@ import {
   buildLawSeo,
   buildUniqueLawSeo,
   cutAtWord,
+  cutForSnippet,
   isGenericLawTitle,
   truncateTitle
 } from '../src/utils/seo.ts';
@@ -135,6 +136,53 @@ describe('law SEO helpers', () => {
     });
   });
 
+  describe('cutForSnippet', () => {
+    it('returns text that fits, with its whitespace collapsed', () => {
+      expect(cutForSnippet('  Short   law  ', 30)).toBe('Short law');
+    });
+
+    it('ends on the last whole sentence when that keeps most of the room, without an ellipsis', () => {
+      expect(cutForSnippet('One short sentence here. A second sentence that runs on and on and on.', 40)).toBe('One short sentence here.');
+      expect(cutForSnippet('He asked "why?" Nobody answered the question for a very long time.', 20)).toBe('He asked "why?"');
+    });
+
+    it('does not end on an abbreviation or a very short sentence, and cuts at a word instead', () => {
+      expect(cutForSnippet('Ask Dr. Smith about the machine that always breaks at the worst possible time.', 30)).toBe('Ask Dr. Smith about...');
+      expect(cutForSnippet('I. am here to tell you that everything will go wrong sooner or later.', 30)).toBe('I. am here to tell you...');
+    });
+
+    it('cuts at a word and adds one ellipsis, never after punctuation', () => {
+      expect(cutForSnippet('If your advance is going well, you are walking into an ambush', 35)).toBe('If your advance is going well...');
+      expect(cutForSnippet('Anything that can go wrong; murphy, at the worst moment possible', 40)).toBe('Anything that can go wrong; murphy...');
+    });
+
+    it('steps back past words that need the next one', () => {
+      expect(cutForSnippet('Everything you build is going to be torn down by the time of the next release', 49)).toBe('Everything you build is going to be torn down...');
+      expect(cutForSnippet('The shortest path between two points is a detour that goes around the lake', 55)).toBe('The shortest path between two points is a detour...');
+    });
+
+    it('does not leave an opened bracket or quotation mark unclosed', () => {
+      expect(cutForSnippet('Alder\'s razor (Newton\'s flaming laser sword) says what cannot be settled is not worth it', 30)).toBe("Alder's razor...");
+      expect(cutForSnippet('Any helicopter pilot story that starts "There I was" will be true or false', 50)).toBe('Any helicopter pilot story that starts...');
+      expect(cutForSnippet('Say "this will not take long" and it will take the whole day and more', 50)).toBe('Say "this will not take long" and it will take...');
+    });
+
+    it('can cut without an ellipsis', () => {
+      expect(cutForSnippet('Same text for two laws that is quite long and identical, honestly', 30, false)).toBe('Same text for two laws');
+    });
+
+    it('cuts a single long word without splitting a character pair, and keeps text it cannot step back from', () => {
+      expect(cutForSnippet('Supercalifragilisticexpialidocious', 12)).toBe('Supercali...');
+      expect(cutForSnippet(`${'a'.repeat(9)}\u{1F600}\u{1F600}\u{1F600}`, 10, false)).toBe(`${'a'.repeat(9)}`);
+      expect(cutForSnippet('the of and or but nor in on', 10)).toBe('the...');
+    });
+
+    it('keeps a word cut that lands exactly on a word boundary whole', () => {
+      expect(cutForSnippet('Never trust a computer that you cannot lift', 17, false)).toBe('Never trust');
+      expect(cutForSnippet('alpha beta gamma', 11, false)).toBe('alpha beta');
+    });
+  });
+
   describe('isGenericLawTitle', () => {
     it.each([undefined, null, '', '  ', "Murphy's Law", 'corollary', 'LAW'])('treats %j as generic', (title) => {
       expect(isGenericLawTitle(title as string | null | undefined)).toBe(true);
@@ -158,10 +206,38 @@ describe('law SEO helpers', () => {
       expect(seo.headline).toBe("Night vision - isn't");
     });
 
-    it('keeps derived titles within 60 characters', () => {
+    it('keeps derived titles within 55 characters, dropping the site name rather than cutting the law for it', () => {
       const seo = buildLawSeo({ id: 3, title: 'Corollary', text: 'Every instructor assumes that you have nothing else to do except study for that course.' });
-      expect(seo.title.length).toBeLessThanOrEqual(60);
-      expect(seo.title.endsWith("... - Murphy's Law Archive")).toBe(true);
+      expect(seo.title).toBe('Every instructor assumes that you have nothing else...');
+      expect(seo.title.length).toBeLessThanOrEqual(55);
+    });
+
+    it('keeps the site name only when the whole title fits in 55 characters', () => {
+      const fits = 'a'.repeat(32);
+      expect(buildLawSeo({ id: 1, title: fits, text: 'x' }).title).toBe(`${fits} - Murphy's Law Archive`);
+      expect(buildLawSeo({ id: 1, title: fits, text: 'x' }).title).toHaveLength(55);
+      const noRoom = 'a'.repeat(33);
+      expect(buildLawSeo({ id: 1, title: noRoom, text: 'x' }).title).toBe(noRoom);
+      const wholeWidth = 'a'.repeat(55);
+      expect(buildLawSeo({ id: 1, title: wholeWidth, text: 'x' }).title).toBe(wholeWidth);
+    });
+
+    it('drops the full stop a named law carries from its title, but not from its headline', () => {
+      const seo = buildLawSeo({ id: 17, title: "Grey's law.", text: 'Any sufficiently advanced incompetence is indistinguishable from malice.' });
+      expect(seo.title).toBe("Grey's law - Murphy's Law Archive");
+      expect(seo.headline).toBe("Grey's law.");
+    });
+
+    it('uses a short named law as it is, without cutting it to make room for the site name', () => {
+      const seo = buildLawSeo({ id: 17, title: "Alder's razor (Newton's flaming laser sword)", text: 'What cannot be settled by experiment is not worth debating.' });
+      expect(seo.title).toBe("Alder's razor (Newton's flaming laser sword)");
+    });
+
+    it('ends a long title on a whole sentence, without a full stop, when one fits', () => {
+      const seo = buildLawSeo({ id: 20, title: '', text: 'Radio clocks never go off. They wait for the one morning you really need them to ring.' });
+      expect(seo.title).toBe("Radio clocks never go off - Murphy's Law Archive");
+      const long = buildLawSeo({ id: 21, title: '', text: 'The sign at the front of the bus says nothing. It is merely decoration.' });
+      expect(long.title).toBe('The sign at the front of the bus says nothing');
     });
 
     it('falls back to the id when title and text are both empty', () => {
@@ -196,6 +272,28 @@ describe('law SEO helpers', () => {
       expect(buildLawSeo({ id: 7, text }).description).toBe(text);
     });
 
+    it('ends a long description on a whole sentence when one fits, without an ellipsis', () => {
+      const first = 'Whatever you plan for the weekend, the weather will change its mind, and so will everyone you invited.';
+      const { description } = buildLawSeo({ id: 30, text: `${first} Then the car will not start.` });
+      expect(description).toBe(first);
+      expect(description.length).toBeLessThanOrEqual(120);
+    });
+
+    it('never ends a cut description on punctuation or a dangling word before the ellipsis', () => {
+      const { description } = buildLawSeo({ id: 31, text: 'If your advance is going well, you are walking into an ambush, and nobody will warn you about the other side of the hill.' });
+      expect(description).toBe('If your advance is going well, you are walking into an ambush, and nobody will warn you about the other side...');
+      expect(description).not.toMatch(/[,;:-]\.\.\.$/);
+    });
+
+    it('keeps quotes and stored entities as they are, counting them toward the 120 characters', () => {
+      const quoted = buildLawSeo({ id: 32, text: 'He said "it can\'t happen to us" & then it happened to everyone, which is how the story always goes in the end.' });
+      expect(quoted.description.length).toBeLessThanOrEqual(120);
+      expect(quoted.description).not.toMatch(/&\w*$/);
+      const entity = buildLawSeo({ id: 33, text: `${'word '.repeat(22)}Tom &amp; Jerry always cause trouble together at once` });
+      expect(entity.description.length).toBeLessThanOrEqual(120);
+      expect(entity.description).not.toMatch(/&\w*\.\.\.$/);
+    });
+
     it('truncates long descriptions at a word boundary', () => {
       const text = 'word '.repeat(60);
       const { description } = buildLawSeo({ id: 8, text });
@@ -217,8 +315,8 @@ describe('law SEO helpers', () => {
         { id: 9, title: 'Corollary', text: 'Same text for two laws that is quite long and identical, honestly.' },
         { disambiguateTitle: true, disambiguateDescription: true }
       );
-      expect(seo.title).toBe("Same text for two laws that is #9 - Murphy's Law Archive");
-      expect(seo.title.length).toBeLessThanOrEqual(60);
+      expect(seo.title).toBe('Same text for two laws that is quite long #9');
+      expect(seo.title.length).toBeLessThanOrEqual(55);
       expect(seo.title).not.toContain('...');
       expect(seo.description.endsWith('(Law #9)')).toBe(true);
       expect(seo.description.length).toBeLessThanOrEqual(120);
@@ -238,6 +336,24 @@ describe('law SEO helpers', () => {
       expect(result.get('1')?.title).not.toBe(result.get('2')?.title);
       expect(result.get('1')?.description).not.toBe(result.get('2')?.description);
       expect(new Set([...result.values()].map((seo) => seo.title)).size).toBe(3);
+    });
+
+    it('tells apart laws that share their first words, within the title and description limits', () => {
+      const shared = 'The more complicated the plan for the launch of the new system is, the more things there are that can go wrong';
+      const laws = [
+        { id: 7, title: 'Corollary', text: `${shared} on the first day.` },
+        { id: 8, title: 'Corollary', text: `${shared} in the second week.` },
+        { id: 9, title: 'Corollary', text: `${shared} during the audit.` }
+      ];
+      const result = buildUniqueLawSeo(laws);
+      expect(new Set([...result.values()].map((seo) => seo.title)).size).toBe(3);
+      expect(new Set([...result.values()].map((seo) => seo.description)).size).toBe(3);
+      for (const seo of result.values()) {
+        expect(seo.title.length).toBeLessThanOrEqual(55);
+        expect(seo.description.length).toBeLessThanOrEqual(120);
+      }
+      expect(result.get('8')?.title).toMatch(/ #8$/);
+      expect(result.get('8')?.description).toMatch(/\(Law #8\)$/);
     });
   });
 });
