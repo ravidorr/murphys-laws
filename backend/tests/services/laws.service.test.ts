@@ -520,6 +520,7 @@ describe('LawService', () => {
 
     const result = await lawService.getLawOfTheDay();
     expect(result!.law.text).toBe('Historical Law');
+    expect(result!.law).toHaveProperty('slug', null);
   });
 
   it('should filter laws by category slug', async () => {
@@ -601,6 +602,14 @@ describe('LawService', () => {
     const duplicates = await lawService.findDuplicateCandidates({ text: 'The backup you need failed before it was tested', limit: 5 }) as Array<{ title: string }>;
 
     expect(duplicates[0]!.title).toBe('Backup Law');
+  });
+
+  it('names the permanent slug of each duplicate candidate', async () => {
+    db.prepare("INSERT INTO laws (title, slug, text, status) VALUES ('Backup Law', 'backup-law', 'The backup you need is the one you forgot to test', 'published')").run();
+
+    const duplicates = await lawService.findDuplicateCandidates({ text: 'The backup you need failed before it was tested', limit: 5 }) as Array<{ slug: string | null }>;
+
+    expect(duplicates[0]!.slug).toBe('backup-law');
   });
 
   it('ranks exact duplicate ties by votes and then newest id', async () => {
@@ -1009,6 +1018,14 @@ describe('LawService', () => {
       expect(result.data[0]).toHaveProperty('text');
     });
 
+    it('names the permanent slug of each suggested law (null until one is assigned)', async () => {
+      db.prepare("UPDATE laws SET slug = 'computer-law' WHERE title = 'Computer Law'").run();
+      const result = await lawService.suggestions({ q: 'computers', limit: 10 }) as { data: { title: string | null; slug: string | null }[] };
+      expect(result.data.find((row) => row.title === 'Computer Law')?.slug).toBe('computer-law');
+      const bare = await lawService.suggestions({ q: 'Another test', limit: 10 }) as { data: { slug: string | null }[] };
+      expect(bare.data[0]).toHaveProperty('slug', null);
+    });
+
     it('should prioritize text matches over title matches', async () => {
       const result = await lawService.suggestions({ q: 'computer', limit: 10 });
       expect(result.data.length).toBeGreaterThan(0);
@@ -1084,13 +1101,14 @@ describe('LawService', () => {
       const second = insertLaw('Second corollary text');
       link(second, parent);
       link(first, parent);
+      db.prepare("UPDATE laws SET slug = 'first' WHERE id = ?").run(first);
       db.prepare("INSERT INTO votes (law_id, vote_type, voter_identifier) VALUES (?, 'up', 'a')").run(first);
       db.prepare("INSERT INTO votes (law_id, vote_type, voter_identifier) VALUES (?, 'down', 'b')").run(first);
 
       const law = await lawService.getLaw(parent);
       expect(law?.corollaries).toEqual([
-        { id: second, title: null, text: 'Second corollary text', upvotes: 0, downvotes: 0 },
-        { id: first, title: 'First', text: 'First corollary text', upvotes: 1, downvotes: 1 }
+        { id: second, slug: null, title: null, text: 'Second corollary text', upvotes: 0, downvotes: 0 },
+        { id: first, slug: 'first', title: 'First', text: 'First corollary text', upvotes: 1, downvotes: 1 }
       ]);
       expect(law?.corollary_of).toBeNull();
     });
@@ -1117,7 +1135,7 @@ describe('LawService', () => {
       link(child, parent);
 
       const law = await lawService.getLaw(child);
-      expect(law?.corollary_of).toEqual({ id: parent, title: 'Parent title', text: 'Parent law text' });
+      expect(law?.corollary_of).toEqual({ id: parent, slug: null, title: 'Parent title', text: 'Parent law text' });
       expect(law?.corollaries).toEqual([]);
     });
 
@@ -1301,6 +1319,20 @@ describe('LawService', () => {
       expect(related).toHaveLength(2);
       expect(related.map(r => r.text)).toContain('Law 2');
       expect(related.map(r => r.text)).toContain('Law 3');
+    });
+
+    it('names the permanent slug of each related law', async () => {
+      const categoryId = db.prepare("INSERT INTO categories (slug, title) VALUES ('tech', 'Technology')").run().lastInsertRowid;
+      const ids = ['one', 'two'].map((word) => Number(db.prepare("INSERT INTO laws (text, slug, status) VALUES (?, ?, 'published')").run(`Law ${word}`, `law-${word}`).lastInsertRowid));
+      for (const id of ids) db.prepare('INSERT INTO law_categories (law_id, category_id) VALUES (?, ?)').run(id, categoryId);
+
+      const related = await lawService.getRelatedLaws(ids[0]!) as { id: number; slug: string }[];
+      expect(related).toEqual([expect.objectContaining({ id: ids[1], slug: 'law-two' })]);
+
+      const bare = Number(db.prepare("INSERT INTO laws (text, status) VALUES ('Hand published', 'published')").run().lastInsertRowid);
+      db.prepare('INSERT INTO law_categories (law_id, category_id) VALUES (?, ?)').run(bare, categoryId);
+      const withBare = await lawService.getRelatedLaws(ids[0]!) as { id: number; slug: string | null }[];
+      expect(withBare.find((row) => row.id === bare)?.slug).toBeNull();
     });
 
     it('should exclude the current law from results', async () => {
@@ -1588,6 +1620,18 @@ describe('LawService', () => {
       const law = await lawService.getRandomLaw();
       expect(law).toBeDefined();
       expect(law!.text).toBe('Random Law');
+    });
+
+    it('names the permanent slug of the random law', async () => {
+      db.prepare("INSERT INTO laws (text, slug, status) VALUES ('Random Law', 'random-law', 'published')").run();
+
+      expect((await lawService.getRandomLaw())!.slug).toBe('random-law');
+    });
+
+    it('reports a null slug for a law that has none yet', async () => {
+      db.prepare("INSERT INTO laws (text, status) VALUES ('Hand published', 'published')").run();
+
+      expect((await lawService.getRandomLaw())!.slug).toBeNull();
     });
 
     it('should return undefined when no published laws exist', async () => {

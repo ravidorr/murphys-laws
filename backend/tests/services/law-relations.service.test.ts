@@ -438,9 +438,11 @@ describe('law-relations service (real migrated schema)', () => {
       const parent = insertLaw('A parent law with enough text.', 'published', 'Parent title');
       const child = insertLaw('A corollary with enough text.', 'published', 'Child title');
       link(child, parent);
-      expect(getCorollaries(db, parent)).toEqual([{ id: child, title: 'Child title', text: 'A corollary with enough text.' }]);
+      db.prepare('UPDATE laws SET slug = ? WHERE id = ?').run('child-title', child);
+      db.prepare('UPDATE laws SET slug = ? WHERE id = ?').run('parent-title', parent);
+      expect(getCorollaries(db, parent)).toEqual([{ id: child, slug: 'child-title', title: 'Child title', text: 'A corollary with enough text.' }]);
       expect(getCorollaries(db, child)).toEqual([]);
-      expect(getCorollaryOf(db, child)).toEqual({ id: parent, title: 'Parent title', text: 'A parent law with enough text.' });
+      expect(getCorollaryOf(db, child)).toEqual({ id: parent, slug: 'parent-title', title: 'Parent title', text: 'A parent law with enough text.' });
       expect(getCorollaryOf(db, parent)).toBeNull();
     });
 

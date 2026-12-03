@@ -303,8 +303,8 @@ describe('AdminLawService review queue with submitted corollaries (real migrated
       move(a.id, 'published');
 
       expect(admin.publishedCorollaries(a.id)).toEqual([
-        { id: a.corollaries[0].id, title: 'One', text: ONE },
-        { id: a.corollaries[2].id, title: null, text: THREE },
+        { id: a.corollaries[0].id, slug: 'one', title: 'One', text: ONE },
+        { id: a.corollaries[2].id, slug: expect.stringMatching(/^[a-z0-9]+(-[a-z0-9]+)*$/), title: null, text: THREE },
       ]);
     });
   });

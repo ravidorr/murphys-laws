@@ -94,6 +94,7 @@ interface LawDbRow {
 /** A corollary as the law page lists it. */
 interface CorollaryCard {
   id: number;
+  slug: string | null;
   title: string | null;
   text: string;
   upvotes: number;
@@ -522,6 +523,7 @@ export class LawService {
     const votes = new Map(rows.map((row) => [row.law_id, row]));
     return children.map((child) => ({
       id: child.id,
+      slug: child.slug ?? null,
       title: child.title,
       text: child.text,
       upvotes: votes.get(child.id)?.upvotes ?? 0,
@@ -533,6 +535,7 @@ export class LawService {
     const sql = `
       SELECT
         l.id,
+        l.slug,
         l.title,
         l.text,
         l.first_seen_file_path AS file_path,
@@ -583,6 +586,7 @@ export class LawService {
     const sql = `
       SELECT DISTINCT
         l.id,
+        l.slug,
         l.title,
         l.text,
         COALESCE((SELECT COUNT(*) FROM votes v WHERE v.law_id = l.id AND v.vote_type = 'up'), 0) AS upvotes,
@@ -769,6 +773,7 @@ export class LawService {
     const sql = `
       SELECT
         l.id,
+        l.slug,
         l.text,
         l.title,
         (COALESCE((SELECT COUNT(*) FROM votes v WHERE v.law_id = l.id AND v.vote_type = 'up'), 0) -
@@ -802,6 +807,7 @@ export class LawService {
     const stmt = this.db.prepare(`
       SELECT
         l.id,
+        l.slug,
         l.title,
         l.text,
         COALESCE((SELECT COUNT(*) FROM votes v WHERE v.law_id = l.id AND v.vote_type = 'up'), 0) AS upvotes,
@@ -812,7 +818,7 @@ export class LawService {
       LIMIT ?;
     `);
     const candidateLimit = Math.min(Math.max(limit * 10, 20), 50);
-    const candidates = stmt.all(...params, candidateLimit) as Array<{ id: number; title?: string | null; text: string; upvotes: number; downvotes: number }>;
+    const candidates = stmt.all(...params, candidateLimit) as Array<{ id: number; slug?: string | null; title?: string | null; text: string; upvotes: number; downvotes: number }>;
     return candidates
       .map((candidate) => {
         const textMatch = scoreDuplicateSimilarity(text, candidate.text);

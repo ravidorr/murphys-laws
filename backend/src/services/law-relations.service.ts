@@ -46,6 +46,8 @@ export interface CreateCorollaryChildrenOptions {
 /** A law as the relation reads return it. */
 export interface RelatedLaw extends CorollaryChildInput {
   id: number;
+  /** Permanent URL slug; null only for a law published by hand that the next migrate has not reached yet (and for a corollary just created, which is not published). */
+  slug?: string | null;
 }
 
 export type LawRelationErrorCode =
@@ -252,7 +254,7 @@ export function createCorollaryChildren(
 export function getCorollaries(db: Db, parentId: number): RelatedLaw[] {
   return db
     .prepare(
-      `SELECT c.id, c.title, c.text
+      `SELECT c.id, c.slug, c.title, c.text
        FROM law_relations r
        JOIN laws c ON c.id = r.from_law_id
        JOIN laws p ON p.id = r.to_law_id
@@ -268,7 +270,7 @@ export function getCorollaries(db: Db, parentId: number): RelatedLaw[] {
 export function getCorollaryOf(db: Db, childId: number): RelatedLaw | null {
   const row = db
     .prepare(
-      `SELECT p.id, p.title, p.text
+      `SELECT p.id, p.slug, p.title, p.text
        FROM law_relations r
        JOIN laws c ON c.id = r.from_law_id
        JOIN laws p ON p.id = r.to_law_id
