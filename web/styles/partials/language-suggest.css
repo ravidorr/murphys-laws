@@ -1,0 +1,125 @@
+/* Language suggestion card (see components/language-suggest.ts). The slot has no height, so the card overlays the page and never moves it. */
+
+.language-suggest-slot {
+  position: relative;
+  block-size: 0;
+}
+
+.language-suggest {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline: var(--space-4);
+  z-index: 40; /* below the sticky header (50) and every header popup, above the page content */
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "text dismiss"
+    "action action";
+  gap: var(--space-3);
+  padding: var(--space-4);
+  font-family: var(--font-sans); /* the card's own lang picks the font list of its script */
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--rounded-xl);
+  box-shadow: 0 8px 24px var(--shadow-medium);
+  opacity: 0;
+  transform: translateY(calc(-1 * var(--space-2)));
+  transition: opacity 160ms ease-out, transform 160ms ease-out;
+}
+
+.language-suggest.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (width > 40rem) {
+  .language-suggest {
+    inset-inline-start: auto;
+    inline-size: 22rem;
+    max-inline-size: calc(100vw - var(--space-8));
+  }
+}
+
+.language-suggest-text {
+  grid-area: text;
+  min-inline-size: 0;
+  margin: 0;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.language-suggest .language-suggest-action {
+  grid-area: action;
+  justify-self: start;
+  justify-content: center;
+  min-block-size: var(--component-control-min-size);
+  min-inline-size: var(--component-control-min-size);
+  max-inline-size: 100%;
+  padding-block: var(--space-2);
+  padding-inline: var(--space-4);
+  white-space: normal;
+  text-align: center;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
+  border: 2px solid var(--btn-primary-bg);
+}
+
+.language-suggest-dismiss {
+  grid-area: dismiss;
+  align-self: start;
+  margin-block: calc(-1 * var(--space-2));
+  margin-inline-end: calc(-1 * var(--space-2));
+}
+
+/* The site's blue focus ring is under 3:1 on the dark page; the light link blue is not */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .language-suggest :focus-visible {
+    outline-color: var(--dark-link);
+  }
+}
+
+:root[data-theme="dark"] .language-suggest :focus-visible {
+  outline-color: var(--dark-link);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .language-suggest {
+    transition: none;
+    transform: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .language-suggest {
+    border-width: 2px;
+    border-color: var(--fg);
+    box-shadow: none;
+  }
+
+  .language-suggest .language-suggest-action {
+    border-color: var(--fg);
+  }
+}
+
+@media (forced-colors: active) {
+  .language-suggest {
+    border: 2px solid CanvasText;
+    box-shadow: none;
+  }
+
+  .language-suggest .language-suggest-action {
+    border: 2px solid ButtonText;
+  }
+}
+
+@media print {
+  .language-suggest-slot {
+    display: none;
+  }
+}

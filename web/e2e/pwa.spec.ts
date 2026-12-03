@@ -124,50 +124,6 @@ test.describe('PWA Install Prompt', () => {
   });
 });
 
-test.describe('PWA Ready for Offline notification', () => {
-  // Unit tests cover the animation event and fallback timer. This browser test verifies
-  // the user-visible auto-dismiss lifecycle without assuming an animation event fires.
-  for (const reducedMotion of ['no-preference', 'reduce'] as const) {
-    test(`removes itself about 5 seconds after appearing (reduced motion: ${reducedMotion})`, async ({ page }) => {
-      await page.emulateMedia({ reducedMotion });
-      await page.goto('/');
-      await page.evaluate(async () => {
-        const componentPath = '/src/components/update-notification.ts';
-        const { showOfflineReady } = await import(componentPath) as Pick<
-          typeof import('../src/components/update-notification.ts'),
-          'showOfflineReady'
-        >;
-        const exitStart = performance.now();
-        const observer = new MutationObserver(() => {
-          const notification = document.querySelector<HTMLElement>('.pwa-notification--exiting');
-          if (!notification) return;
-
-          document.body.dataset.offlineReadyExitDelay = String(performance.now() - exitStart);
-          observer.disconnect();
-        });
-        observer.observe(document.body, {
-          subtree: true,
-          attributes: true,
-          attributeFilter: ['class'],
-        });
-        showOfflineReady();
-      });
-
-      const notification = page.locator('.pwa-notification');
-      await expect(notification).toBeVisible();
-      await page.waitForFunction(
-        () => document.body.dataset.offlineReadyExitDelay !== undefined,
-        undefined,
-        { timeout: 6500 },
-      );
-      const exitDelay = await page.evaluate(() => Number(document.body.dataset.offlineReadyExitDelay));
-      expect(exitDelay).toBeGreaterThanOrEqual(4900);
-      expect(exitDelay).toBeLessThan(6500);
-      await expect(notification).toHaveCount(0, { timeout: 1500 });
-    });
-  }
-});
-
 test.describe('SPA navigation fallback', () => {
   test('direct navigation to /favorites shows app shell not offline page', async ({ page }) => {
     // Regression: navigateFallback must be index.html so non-precached routes get the app;

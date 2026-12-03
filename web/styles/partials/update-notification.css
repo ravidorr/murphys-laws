@@ -1,15 +1,17 @@
-/* PWA update / offline-ready notification toast */
+/* PWA "Update Available" toast. Colours are the theme tokens that flip in dark mode (like the consent bar), not the surface tokens. */
 
 .pwa-notification {
   position: fixed;
-  bottom: 1rem;
+  box-sizing: border-box;
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
   left: 50%;
   transform: translateX(-50%);
   z-index: 10000;
-  background: var(--surface);
-  border: 1px solid var(--surface-border);
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--border);
   border-radius: var(--rounded-xl);
-  box-shadow: 0 10px 25px -5px var(--shadow-subtle), 0 8px 10px -6px var(--shadow-subtle);
+  box-shadow: 0 10px 25px -5px var(--shadow-medium), 0 8px 10px -6px var(--shadow-medium);
   padding: var(--space-4) var(--space-5);
   max-width: calc(100vw - 2rem);
   width: 400px;
@@ -20,19 +22,9 @@
 }
 
 /*
- * The exit needs its own keyframes: replaying pwa-slide-up in reverse keeps the
- * same animation-name, so browsers update the finished entrance animation in
- * place instead of starting a new one, and animationend never fires.
- */
-.pwa-notification--exiting {
-  animation: pwa-slide-down 300ms ease-in forwards;
-  pointer-events: none;
-}
-
-/*
  * The entrance only slides: it must not fade. The toast appears on the first visit, while an accessibility audit
  * (Lighthouse, PageSpeed Insights) is reading the page, and text at partial opacity is measured at that opacity,
- * which reported the title at a contrast of 1.17 in dark mode and 3.2 in light mode. The exit may fade.
+ * which reported the title at a contrast of 1.17 in dark mode and 3.2 in light mode. There is no exit animation.
  */
 @keyframes pwa-slide-up {
   from {
@@ -41,18 +33,6 @@
 
   to {
     transform: translateX(-50%) translateY(0);
-  }
-}
-
-@keyframes pwa-slide-down {
-  from {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
-
-  to {
-    opacity: 0;
-    transform: translateX(-50%) translateY(1rem);
   }
 }
 
@@ -108,8 +88,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pwa-notification,
-  .pwa-notification--exiting {
+  .pwa-notification {
     animation-duration: 1ms;
   }
 }
@@ -133,13 +112,51 @@
 }
 
 .pwa-notification-btn-secondary:hover {
-  background: var(--surface-border);
+  background: var(--border);
   color: var(--fg);
+}
+
+/* The site's blue is under 3:1 on the dark page for the icon and the focus ring; the light link blue is not */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .pwa-notification-icon {
+    color: var(--dark-link);
+  }
+
+  :root:not([data-theme="light"]) .pwa-notification :focus-visible {
+    outline-color: var(--dark-link);
+  }
+}
+
+:root[data-theme="dark"] .pwa-notification-icon {
+  color: var(--dark-link);
+}
+
+:root[data-theme="dark"] .pwa-notification :focus-visible {
+  outline-color: var(--dark-link);
+}
+
+@media (prefers-contrast: more) {
+  .pwa-notification {
+    border-width: 2px;
+    border-color: var(--fg);
+    box-shadow: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .pwa-notification {
+    border: 2px solid CanvasText;
+    box-shadow: none;
+  }
+
+  .pwa-notification-btn {
+    border: 2px solid ButtonText;
+  }
 }
 
 @media (width <= 480px) {
   .pwa-notification {
-    bottom: 0.5rem;
+    bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
     width: calc(100vw - 1rem);
   }
 }

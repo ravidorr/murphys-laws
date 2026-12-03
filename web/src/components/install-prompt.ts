@@ -7,6 +7,7 @@
  * - Smart timing based on user engagement
  * - Analytics tracking for install outcomes
  */
+import { releaseNotice, requestNotice, resetNotices } from '../utils/notices.ts';
 import { hydrateIcons } from '../utils/icons.ts';
 import { trackPendoEvent } from '../utils/pendo.ts';
 
@@ -83,6 +84,7 @@ const engagement = {
  * @internal
  */
 export function _resetForTesting() {
+  resetNotices();
   deferredPrompt = null;
   installTriggeredFromPrompt = false;
   promptDismissedThisSession = false;
@@ -386,6 +388,8 @@ export function showInstallPrompt() {
   }
 
   hideInstallPrompt();
+  // Another notice on screen (the consent bar, say) means not now: the chance is kept for the next qualifying action
+  if (requestNotice('install', { grant: () => {}, preempt: hideInstallPrompt }) === 'dropped') return;
   promptShownThisSession = true;
 
   const prompt = document.createElement('div');
@@ -464,6 +468,8 @@ export function showIOSInstallInstructions() {
   }
 
   hideInstallPrompt();
+  // Another notice on screen (the consent bar, say) means not now: the chance is kept for the next qualifying action
+  if (requestNotice('install', { grant: () => {}, preempt: hideInstallPrompt }) === 'dropped') return;
   promptShownThisSession = true;
 
   const prompt = document.createElement('div');
@@ -595,6 +601,7 @@ function dismissPromptNeverShowAgain() {
 export function hideInstallPrompt() {
   const prompt = document.getElementById('install-prompt');
   if (prompt) {
+    releaseNotice('install');
     deactivateFocusTrap();
     prompt.classList.remove('install-prompt-visible');
     prompt.addEventListener('transitionend', () => prompt.remove(), { once: true });

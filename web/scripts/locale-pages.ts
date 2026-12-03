@@ -3,6 +3,7 @@ import path from 'node:path';
 import { buildAlternates, pagePath, renderHreflangLinks, type Alternate } from '../../shared/i18n/alternates.ts';
 import type { TranslationRecord } from '../../shared/i18n/translations.ts';
 import { SAFE_PATH, type LocalePagesManifest } from '../src/components/language-switcher.ts';
+import { SUGGEST_KEYS } from '../src/components/language-suggest.ts';
 import { splitLocalePath, type Locale } from '../../shared/i18n/locales.ts';
 
 const HREFLANG_LINK = /[ \t]*<link rel="alternate" hreflang="[^"]*" href="[^"]*">\n?/g;
@@ -54,6 +55,45 @@ export function buildLocaleManifest(records: readonly TranslationRecord[]): Loca
   const locales = [...new Map(live.map(({ locale }) => [locale.code, locale])).values()]
     .map(({ code, nativeName, htmlLang, hreflang }) => ({ code, nativeName, htmlLang, hreflang }));
   return { locales, pages };
+}
+
+/**
+ * The strings of the browser-language suggestion for every live locale in the manifest, written to
+ * dist/locale-suggest.json (not into the pages, so their HTML is unchanged) and fetched only by a visitor who would
+ * be offered a language. A locale that lacks any of the five strings, (or has stale strings, which the caller already filtered) is left out, so it
+ * is never offered in English or half translated. Null when no locale qualifies.
+ */
+export function buildSuggestCatalog(manifest: LocalePagesManifest | null, stringsOf: (code: string) => Readonly<Record<string, string>> | undefined): Record<string, Record<string, string>> | null {
+  if (!manifest) return null;
+  const catalog: Record<string, Record<string, string>> = {};
+  for (const { code } of manifest.locales) {
+    const strings = stringsOf(code);
+    if (strings && SUGGEST_KEYS.every((key) => typeof strings[key] === 'string' && strings[key] !== '')) {
+      catalog[code] = Object.fromEntries(SUGGEST_KEYS.map((key) => [key, strings[key]!]));
+    }
+  }
+  return Object.keys(catalog).length > 0 ? catalog : null;
+}
+
+/**
+ * With a manifest, dist/locale-suggest.json must have all five strings of every locale in it. The page carries the manifest,
+ * so a visitor who prefers a missing locale would fetch the file and get no card, and nothing in the browser would say why.
+ */
+export async function checkSuggestCatalog(distDir: string, manifest: LocalePagesManifest | null): Promise<string[]> {
+  if (!manifest) return [];
+  let catalog: Record<string, Record<string, unknown>>;
+  try {
+    catalog = JSON.parse(await fs.readFile(path.join(distDir, 'locale-suggest.json'), 'utf-8')) as Record<string, Record<string, unknown>>;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return ['locale-suggest.json: missing, so no visitor would be offered a language'];
+    return [`locale-suggest.json: not valid JSON (${(error as Error).message})`];
+  }
+  const failures: string[] = [];
+  for (const { code } of manifest.locales) {
+    const missing = SUGGEST_KEYS.filter((key) => typeof catalog[code]?.[key] !== 'string' || catalog[code][key] === '');
+    if (missing.length > 0) failures.push(`locale-suggest.json: ${code} lacks ${missing.join(', ')}`);
+  }
+  return failures;
 }
 
 /**

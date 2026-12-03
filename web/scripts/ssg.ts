@@ -28,7 +28,7 @@ import { pagePath, renderSitemapAlternates, type Alternate } from '../../shared/
 import { groupHubRecords } from '../../shared/i18n/hub-groups.ts';
 import { localizeLinks } from '../../shared/i18n/localize-links.ts';
 import { describeSkippedTranslations, readStaleAllowlist, readTranslationFiles, resolveTranslations, type EnglishPage, type TranslationRecord } from '../../shared/i18n/translations.ts';
-import { applyHreflang, applyLocaleHead, buildLinkTargets, buildLocaleManifest, checkLocaleOutput, checkManifestEverywhere, injectJsonScript, planLocalePages, type LocalePlan, type TranslationSitemapEntry } from './locale-pages.ts';
+import { applyHreflang, applyLocaleHead, buildLinkTargets, buildLocaleManifest, buildSuggestCatalog, checkLocaleOutput, checkManifestEverywhere, checkSuggestCatalog, injectJsonScript, planLocalePages, type LocalePlan, type TranslationSitemapEntry } from './locale-pages.ts';
 import type { Corollary, CorollaryParent, LawEditorial } from '../src/types/app.d.ts';
 import { getDefaultLawContext } from '../src/utils/law-context-copy.ts';
 import { renderLawEnrichmentSections, renderEditorialNoteFooter, hasLawOriginSection } from '../src/utils/law-enrichment.ts';
@@ -1862,6 +1862,9 @@ async function main(): Promise<void> {
   // Which live locales have which page: read before any page is generated, so every page carries it and the language switcher works from any route
   const localeManifest = buildLocaleManifest(translationRecords);
   if (localeManifest) template = injectJsonScript(template, 'locale-pages', localeManifest);
+  // The browser-language suggestion's strings are a file of their own, so no English page carries another language's text
+  const suggestCatalog = buildSuggestCatalog(localeManifest, (code) => localeChrome.byLocale.get(code)?.strings);
+  if (suggestCatalog) await fs.writeFile(path.join(DIST_DIR, 'locale-suggest.json'), `${JSON.stringify(suggestCatalog)}\n`);
 
   const laws = await mergeReviewedLawDetails(await fetchAllLaws());
   const lawSlugById = buildLawSlugIndex(laws);
@@ -2364,7 +2367,8 @@ ${articleArchive.submitAction}
 
   const localeFailures = [
     ...await checkLocaleOutput({ distDir: DIST_DIR, siteUrl: SITE_URL, pages: localePlan.pages, sitemapXml: sitemap, locales: LOCALES, manifest: localeManifest }),
-    ...await checkManifestEverywhere(DIST_DIR, localeManifest)
+    ...await checkManifestEverywhere(DIST_DIR, localeManifest),
+    ...await checkSuggestCatalog(DIST_DIR, localeManifest)
   ];
   if (localeFailures.length > 0) throw new Error(`Invalid locale output:\n${localeFailures.join('\n')}`);
 
