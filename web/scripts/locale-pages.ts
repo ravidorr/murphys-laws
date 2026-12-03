@@ -56,6 +56,25 @@ export function buildLocaleManifest(records: readonly TranslationRecord[]): Loca
   return { locales, pages };
 }
 
+/**
+ * The pages a translated page may link to in its own language, as a lookup from the page to the slugs. An indexable page
+ * links only to indexable pages of its locale (it never sends readers and link value to a noindex page); a noindex page
+ * links to every page of its locale that is built, since it is already out of the index.
+ */
+export function buildLinkTargets(records: readonly TranslationRecord[]): (record: TranslationRecord) => ReadonlySet<string> {
+  const built = new Map<string, Set<string>>();
+  const indexable = new Map<string, Set<string>>();
+  for (const { locale, slug, state } of records) {
+    if (!built.has(locale.code)) {
+      built.set(locale.code, new Set());
+      indexable.set(locale.code, new Set());
+    }
+    built.get(locale.code)!.add(slug);
+    if (state === 'indexable') indexable.get(locale.code)!.add(slug);
+  }
+  return ({ locale, state }) => (state === 'indexable' ? indexable : built).get(locale.code)!;
+}
+
 export interface PlannedPage {
   /** Slug of the English page; empty for a language hub. */
   slug: string;
