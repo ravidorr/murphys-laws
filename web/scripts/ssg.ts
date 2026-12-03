@@ -29,6 +29,7 @@ import { localizeLinks } from '../../shared/i18n/localize-links.ts';
 import { describeSkippedTranslations, readStaleAllowlist, readTranslationFiles, resolveTranslations, type EnglishPage, type TranslationRecord } from '../../shared/i18n/translations.ts';
 import { applyHreflang, applyLocaleHead, buildLinkTargets, buildLocaleManifest, checkLocaleOutput, checkManifestEverywhere, injectJsonScript, planLocalePages, type LocalePlan, type TranslationSitemapEntry } from './locale-pages.ts';
 import type { Corollary, CorollaryParent, LawEditorial } from '../src/types/app.d.ts';
+import { getDefaultLawContext } from '../src/utils/law-context-copy.ts';
 import { renderLawEnrichmentSections, renderEditorialNoteFooter, hasLawOriginSection } from '../src/utils/law-enrichment.ts';
 import { buildBreadcrumbList, buildExamplesPageJsonLd, EXAMPLES_PAGE_JSONLD_ID, buildCanonicalUrl, buildUniqueLawSeo, buildLawSeo, truncateTitle } from '../src/utils/seo.ts';
 import type { BreadcrumbItem, LawSeo } from '../src/utils/seo.ts';
@@ -752,6 +753,27 @@ function buildCorollaryIndex(laws: Law[]): Map<number, CorollaryContext> {
   return index;
 }
 
+/**
+ * The breadcrumb the app renders on a law page (components/breadcrumb.ts and its template), as static markup. The same
+ * classes keep the prerendered page the same height and width as the app's, so the content under it does not move when
+ * the app takes over. The last item is the page itself.
+ */
+function renderStaticLawBreadcrumb(trail: Array<{ label: string; href?: string }>): string {
+  const separator = '<span class="breadcrumb-separator" aria-hidden="true"> \u203A </span>';
+  const items = [{ label: 'Browse', href: '/browse' }, ...trail].map((item, index, all) => {
+    const content = index === all.length - 1
+      ? `<span class="breadcrumb-current" aria-current="page">${escapeHtml(item.label)}</span>`
+      : `<a class="breadcrumb-link" href="${escapeHtml(item.href ?? '')}">${escapeHtml(item.label)}</a>`;
+    return `<li class="breadcrumb-item">${separator}${content}</li>`;
+  });
+  return `<nav class="breadcrumb" aria-label="Breadcrumb navigation">
+        <ol class="breadcrumb-list">
+          <li class="breadcrumb-item"><a href="/" class="breadcrumb-link"><span class="icon breadcrumb-icon" data-icon="home" aria-hidden="true"></span><span>Home</span></a></li>
+          ${items.join('\n          ')}
+        </ol>
+      </nav>`;
+}
+
 function buildStaticLawDetailContent(law: Law, relatedLaws: Law[] = [], corollaryContext?: CorollaryContext): string {
   const title = law.title || "Murphy's Law";
   const parent = corollaryContext?.parent ?? null;
@@ -762,38 +784,50 @@ function buildStaticLawDetailContent(law: Law, relatedLaws: Law[] = [], corollar
     : 'Source not yet verified by the archive.';
   const categoryName = law.category_name || 'Murphy\'s Laws';
   const categorySlug = law.category_slug;
-  const categoryLink = categorySlug
-    ? `<a href="/category/${escapeHtml(categorySlug)}">${escapeHtml(categoryName)}</a>`
-    : `<a href="/categories">Browse categories</a>`;
-  const context = law.category_context
-    || `This law belongs with ${categoryName}, where small assumptions, timing, and system complexity tend to turn into memorable failures.`;
+  // The app's own fallback, so the paragraph the app renders is the one that was prerendered (a different one would be a later, larger LCP)
+  const context = law.category_context || getDefaultLawContext();
   const upvotes = Number.isFinite(law.upvotes) ? law.upvotes : 0;
   const downvotes = Number.isFinite(law.downvotes) ? law.downvotes : 0;
 
   return `
     <div class="container page law-detail pt-0">
-      <nav class="breadcrumb" aria-label="Breadcrumb">
-        <ol>
-          <li><a href="/">Home</a></li>
-          <li><a href="/browse">Browse</a></li>
-          ${categorySlug ? `<li><a href="/category/${escapeHtml(categorySlug)}">${escapeHtml(categoryName)}</a></li>` : ''}
-          ${parent ? `<li><a href="${lawPath(parent)}">${escapeHtml(corollaryDisplayTitle(parent))}</a></li>` : ''}
-          <li aria-current="page">${escapeHtml(parent ? corollaryDisplayTitle({ ...law, text: law.text ?? '' }) : title)}</li>
-        </ol>
-      </nav>
-      <article class="card card--section law-detail-card mb-12">
-        <header class="card-header">
-          <h1 class="card-title">${escapeHtml(title)}</h1>
-          ${hasLawOriginSection(law.editorial) ? '' : `<p class="small">Source status: ${sourceStatus}</p>`}
+      ${renderStaticLawBreadcrumb([
+        ...(categorySlug ? [{ label: categoryName, href: `/category/${categorySlug}` }] : []),
+        ...(parent ? [{ label: corollaryDisplayTitle(parent), href: lawPath(parent) }] : []),
+        { label: parent ? corollaryDisplayTitle({ ...law, text: law.text ?? '' }) : title },
+      ])}
+      <article class="card card--section law-detail-card section-card mb-12">
+        <header class="card-header section-header">
+          <h1 class="card-title section-title">${title.includes(' ') ? wrapFirstWordWithAccent(escapeHtml(title)) : escapeHtml(title)}</h1>
         </header>
-        <div class="card-body">
-          <blockquote class="law-text">${escapeHtml(law.text || '')}</blockquote>
-          ${attributionName ? `<p class="attribution">- ${escapeHtml(attributionName)}</p>` : ''}
-          <div class="law-meta">
-            <p><strong>Category:</strong> ${categoryLink}</p>
-            <p><strong>Votes:</strong> ${upvotes} up, ${downvotes} down</p>
-          </div>
+        <div class="card-body section-body">
+          <blockquote class="law-text lod-quote-large">${escapeHtml(law.text || '')}</blockquote>
+          ${attributionName ? `<p class="attribution lod-attrib">- ${escapeHtml(attributionName)}</p>` : ''}
         </div>
+        <footer class="card-footer section-footer">
+          <div class="left">
+            <div class="vote-group" role="group" aria-label="Vote. Votes are anonymous; no login required.">
+              <button type="button" class="vote-btn count-up" data-vote="up" disabled data-id="${escapeHtml(String(law.id))}" aria-label="Upvote this law">
+                <span class="icon" data-icon="thumbUp" aria-hidden="true"></span>
+                <span class="count-num" data-upvote-count>${upvotes}</span>
+              </button>
+              <button type="button" class="vote-btn count-down" data-vote="down" disabled data-id="${escapeHtml(String(law.id))}" aria-label="Downvote this law">
+                <span class="icon" data-icon="thumbDown" aria-hidden="true"></span>
+                <span class="count-num" data-downvote-count>${downvotes}</span>
+              </button>
+            </div>
+          </div>
+          <div class="right">
+            <button type="button" class="btn outline" data-action="random-law" disabled aria-label="Open a random law">
+              <span class="icon" data-icon="refresh" aria-hidden="true"></span>
+              <span class="btn-text">Random law</span>
+            </button>
+            <a href="/browse" class="btn">
+              <span class="icon" data-icon="list" aria-hidden="true"></span>
+              <span class="btn-text">Browse All Laws</span>
+            </a>
+          </div>
+        </footer>
       </article>
       ${parent ? renderParentBanner(parent) : ''}
       ${renderCorollarySection(corollaries, { interactive: false })}
@@ -802,7 +836,9 @@ function buildStaticLawDetailContent(law: Law, relatedLaws: Law[] = [], corollar
           <h2 id="law-context-heading" class="section-title" data-section-title="In context"><span class="accent-text">In</span> context</h2>
         </div>
         <div class="section-body">
-          <p>${escapeHtml(context)}</p>
+          <div class="law-context-inner">
+            <p class="law-context-text">${escapeHtml(context)}</p>
+          </div>
         </div>
       </section>
       ${law.editorial ? `<section class="section card card--section section-card mb-12" aria-labelledby="law-editorial-heading">
@@ -814,6 +850,15 @@ function buildStaticLawDetailContent(law: Law, relatedLaws: Law[] = [], corollar
         </div>
       </section>` : ''}
       ${renderLawEnrichmentSections(law.editorial)}
+      ${hasLawOriginSection(law.editorial) ? '' : `<section class="section card card--section section-card mb-12" aria-labelledby="law-provenance-heading">
+        <div class="section-header">
+          <h2 id="law-provenance-heading" class="section-title"><span class="accent-text">Source</span> status</h2>
+        </div>
+        <div class="section-body">
+          <p>${sourceStatus}</p>
+          <p class="small">Know the original source, a better attribution, or a duplicate we should merge? <a href="/contact">Report an issue</a>.</p>
+        </div>
+      </section>`}
       <section class="section card card--section section-card mb-12" aria-labelledby="related-laws-heading">
         <div class="section-header">
           <h2 id="related-laws-heading" class="section-title" data-section-title="Related laws"><span class="accent-text">Related</span> laws</h2>
@@ -1159,7 +1204,8 @@ function generateLawPage(law: Law, template: string, relatedLaws: Law[] = [], se
   // Inject content into main
   pageHtml = pageHtml.replace(
     /<main[^>]*class="flex-1 container page"[^>]*>[\s\S]*?<\/main>/,
-    `<main id="main-content" class="flex-1 container page">${staticContent}</main>`
+    // Like the app's <main class="flex-1">: the law's own wrapper is the container, so the page does not narrow when the app takes over
+    `<main id="main-content" class="flex-1">${staticContent}</main>`
   );
   
   // Pre-render JSON-LD structured data for law page

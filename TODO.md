@@ -36,6 +36,11 @@ This document outlines additional tasks and potential improvements for the Murph
 
 ## Performance
 
+- [ ] **Give the backend's injected law page the app's markup:** `backend/src/services/html-injection.service.ts` (around line 129) still writes
+  the old law card (`law-text` quote without `lod-quote-large`, the `law-meta` block, the plain breadcrumb) for a law added after the last static
+  build, so such a page keeps the late, larger largest contentful paint that `buildStaticLawDetailContent` no longer has (issue #453, item 5).
+  Mirror the classes and structure the build now writes, and the parity test in `web/tests/law-prerender-parity.test.ts`, or rebuild the
+  law pages more often.
 - [ ] **Serve `/manifest.webmanifest` with its real type:** the server sends the manifest as `application/octet-stream`
   (`/etc/nginx/mime.types` has no `webmanifest` entry), so it is not compressed either (`gzip_types` lists
   `application/manifest+json`). Add a new `location = /manifest.webmanifest` with `types { application/manifest+json webmanifest; }`,
