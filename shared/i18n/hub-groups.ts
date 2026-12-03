@@ -24,7 +24,7 @@ export interface HubGroupItems<T> {
 }
 
 /**
- * The records of a locale arranged in the groups of `HUB_GROUPS`, in group order and, inside a group, in slug order.
+ * The records of a locale arranged in the groups of `HUB_GROUPS`, in group order and, inside a group, in the order of the group's `slugs`.
  * Groups with no record are left out. A record whose slug is in no group is an error, so a new page cannot silently
  * be missing from the hub.
  */

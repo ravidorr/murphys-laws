@@ -442,6 +442,7 @@ describe('interface strings in the build', () => {
     const make = (list: string[]) => ({ ...hub!, records: [...list].reverse().map((slug) => ({ ...hub!.records[0]!, slug })) });
     const full = await renderLocaleHub({ template: shell, hub: make(slugs), chrome: chrome({}) });
     expect([...full.matchAll(/<li><a href="\/xx\/([^"]+)"/g)].map((match) => match[1])).toEqual(slugs);
+    expect([...full.matchAll(/<h2 id="locale-hub-[a-z]+" class="locale-hub-heading">([^<]+)</g)].map((match) => match[1])).toEqual(['Guides', 'Examples', 'Collections', 'About']);
     expect([...full.matchAll(/<h2 id="locale-hub-([a-z]+)"/g)].map((match) => match[1])).toEqual(['guides', 'examples', 'collections', 'about']);
     expect([...full.matchAll(/<h3 /g)]).toHaveLength(slugs.length - HUB_GROUPS.find((group) => group.id === 'about')!.slugs.length);
     const partial = await renderLocaleHub({ template: shell, hub: make(['privacy', 'cranes-law']), chrome: chrome({}) });
