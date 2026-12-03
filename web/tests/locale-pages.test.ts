@@ -409,21 +409,37 @@ describe('interface strings in the build', () => {
     expect(html).toContain(`<link rel="canonical" href="${SITE}/xx">`);
     expect(html).toContain('<html lang="xx-Latn"');
     expect(html).toContain('data-locale-page="xx"');
-    expect(html).toContain('<li><a href="/xx/about">Titulo</a></li>');
-    expect(html).toContain('<li><a href="/xx/examples/tech">Titulo</a></li>');
-    expect(html).toContain('<a href="/" hreflang="en">Browse (English)</a>');
+    expect(html).toContain('<li><a href="/xx/about" class="card card--category category-card category-card--rich">');
+    expect(html).toContain('<h2 class="category-card-title">Titulo</h2>');
+    expect(html).toContain('<li><a href="/xx/examples/tech" class="card card--category category-card category-card--rich">');
+    expect(html).toContain('<a href="/" hreflang="en" class="btn outline">Browse (English)</a>');
+    // The intro is said once: the hub carries no second small notice
+    expect(html).not.toContain('class="small"');
+    expect(html).not.toContain('card--content');
     expect(html).not.toContain('hreflang="xx');
     await expect(renderLocaleHub({ template, hub: hub!, pages: contentPages, chrome: chrome({}) })).rejects.toThrow('no <main> to fill');
   });
 
-  it('lists the pages in CONTENT_PAGES order whatever the order of the records, and refuses to drop one silently', async () => {
+  it('lists the guides in CONTENT_PAGES order, then the site pages, whatever the order of the records, and refuses to drop one silently', async () => {
     const records = resolveTranslations([translation(xx, english[0]!), translation(xx, english[1]!)], { locales: [xx], english });
     const [hub] = planLocalePages(SITE, english.map((p) => p.slug), records).hubs;
     const reversed = { ...hub!, records: [...hub!.records].reverse() };
     const html = await renderLocaleHub({ template: shell, hub: reversed, pages: contentPages, chrome: chrome({}) });
     const order = [...html.matchAll(/<li><a href="(\/xx\/[^"]+)"/g)].map((match) => match[1]);
-    expect(order).toEqual(contentPages.map((p) => `/xx/${p.slug}`).filter((href) => hub!.records.some((r) => `/xx/${r.slug}` === href)));
+    // "about" is first in CONTENT_PAGES but is a site page, so it goes after the examples
+    expect(order).toEqual(['/xx/examples/tech', '/xx/about']);
     await expect(renderLocaleHub({ template: shell, hub: hub!, pages: contentPages.slice(0, 1), chrome: chrome({}) })).rejects.toThrow('would leave out 1 translated page');
+  });
+
+  it('shows the description of a page on its tile, escaped, and leaves the line out when a page has none', async () => {
+    const records = resolveTranslations([translation(xx, english[0]!), translation(xx, english[1]!)], { locales: [xx], english });
+    const [hub] = planLocalePages(SITE, english.map((p) => p.slug), records).hubs;
+    const [about, tech] = [hub!.records.find((r) => r.slug === 'about')!, hub!.records.find((r) => r.slug === 'examples/tech')!];
+    const records2: TranslationRecord[] = [{ ...about, data: { ...about.data, description: 'Una <i>desc</i>' } }, { ...tech, data: { title: 'Titulo' } }];
+    const withData = { ...hub!, records: records2 };
+    const html = await renderLocaleHub({ template: shell, hub: withData, pages: contentPages, chrome: chrome({}) });
+    expect(html).toContain('<p class="category-card-description">Una &lt;i&gt;desc&lt;/i&gt;</p>');
+    expect(html.match(/category-card-description/g)).toHaveLength(1);
   });
 
   it('escapes every interface string of a hub and a translated page, and the inlined strings can not close their script', async () => {

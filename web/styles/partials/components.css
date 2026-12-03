@@ -1711,6 +1711,48 @@ kbd {
   color: var(--dark-link);
 }
 
+/* Language hub (/<code>): the translated articles as a grid of category-card tiles, one link each. The list is a plain
+   grid, so it drops the list markers; the arrow of a tile points the way the text reads. */
+.locale-hub {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.locale-hub-heading {
+  margin: 0 0 var(--space-5);
+}
+
+.locale-hub-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.locale-hub-grid > li {
+  display: flex;
+}
+
+.locale-hub-grid .category-card--rich {
+  flex: 1;
+}
+
+.locale-hub-grid .category-card-footer {
+  justify-content: flex-end;
+}
+
+:dir(rtl) .category-card-arrow::after {
+  content: "\2190";
+}
+
+.locale-hub-english {
+  margin: 0;
+}
+
+.locale-hub-english .btn {
+  min-height: var(--component-control-min-size);
+}
+
 /* Mobile adjustments for categories grid */
 @media (width <= 480px) {
   .categories-grid {
