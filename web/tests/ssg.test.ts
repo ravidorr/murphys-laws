@@ -524,6 +524,17 @@ describe('SSG Static Route Content', () => {
     expect(html).toContain('<div class="container page pt-0 min-h-400">');
   });
 
+  it('puts the Murphy\'s Law definition under the home h1, as plain text with a separate link to the explainer', () => {
+    const html = buildStaticHomeContent();
+    const h1 = html.indexOf('<h1 id="browse-cta-heading"');
+    const definition = html.indexOf("Murphy's Law is the saying that anything that can go wrong will go wrong. Its British cousin, Sod's Law, says it will happen at the worst possible moment.");
+
+    expect(h1).toBeGreaterThan(-1);
+    expect(definition).toBeGreaterThan(h1);
+    expect(html).toContain('<a href="/murphys-law-vs-sods-law" data-nav="murphys-law-vs-sods-law">See how the two differ.</a>');
+    expect(html.match(/<h1/g)).toHaveLength(1);
+  });
+
   it('prerenders the same skeleton the app renders around the Law of the Day, so the early paint and the app agree on geometry', () => {
     // A pending request keeps the app in its loading state; only the structure around the law is compared
     vi.stubGlobal('fetch', vi.fn().mockReturnValue(new Promise(() => {})));

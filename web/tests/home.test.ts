@@ -544,6 +544,20 @@ describe('Home view', () => {
     expect(navTarget).toBe('browse');
   });
 
+  it('opens the Sod\'s Law explainer from the definition link in the archive card', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ law: { id: 1, text: 'T' }, featured_date: '2025-10-29' }) });
+    let navTarget = '';
+    const el = Home({ onNavigate: (t) => { navTarget = t; } });
+    await new Promise(r => setTimeout(r, 0));
+    const card = el.querySelector('[data-home-zone="archive-search"]')!;
+
+    expect(card.querySelector('.section-subtitle')!.textContent).toContain("Murphy's Law is the saying that anything that can go wrong will go wrong.");
+    // The router's document-level handler cancels the browser's own navigation; here only the view's handler runs
+    card.addEventListener('click', (e) => e.preventDefault());
+    card.querySelector<HTMLAnchorElement>('a[href="/murphys-law-vs-sods-law"]')!.click();
+    expect(navTarget).toBe('murphys-law-vs-sods-law');
+  });
+
   it('L184 B1: click on law host not button with id navigates', async () => {
     globalThis.fetch = vi.fn().mockResolvedValue({
       ok: true,

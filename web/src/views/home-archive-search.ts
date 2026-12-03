@@ -10,7 +10,7 @@ export const ARCHIVE_SEARCH_HTML = `
       <h1 id="browse-cta-heading" class="section-title"><span class="accent-text">Search</span> the Archive</h1>
     </div>
     <div class="section-subheader">
-      <p class="section-subtitle">Start with the complete Murphy's Law archive, then save, vote, share, or submit the next inevitable discovery.</p>
+      <p class="section-subtitle">Murphy's Law is the saying that anything that can go wrong will go wrong. Its British cousin, Sod's Law, says it will happen at the worst possible moment. <a href="/murphys-law-vs-sods-law" data-nav="murphys-law-vs-sods-law">See how the two differ.</a> Start with the complete archive, then save, vote, share, or submit the next inevitable discovery.</p>
     </div>
     <div class="section-body">
       <form action="/browse" method="get" role="search" class="not-found-search-form" aria-label="Search the archive">
