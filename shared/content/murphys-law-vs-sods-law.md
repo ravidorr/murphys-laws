@@ -1,5 +1,7 @@
 # Murphy's Law vs Sod's Law
 
+Sod's Law is the British saying that if something can go wrong, it probably will, usually at the worst possible moment. Murphy's Law is the related saying that anything that can go wrong will go wrong.
+
 Murphy's Law and Sod's Law are close relatives. Both describe the feeling that failure arrives at exactly the wrong time, but they come from different traditions.
 
 ## Murphy's Law

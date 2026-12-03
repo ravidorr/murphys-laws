@@ -250,6 +250,21 @@
   margin: 0;
 }
 
+/* A link inside a subtitle (the home card's definition links to the Sod's Law explainer) takes the light link tokens; theme.css gives every link the dark ones */
+.section-subtitle a {
+  color: var(--link);
+  text-decoration: underline;
+}
+
+.section-subtitle a:visited {
+  color: var(--link-visited);
+}
+
+.section-subtitle a:hover,
+.section-subtitle a:focus-visible {
+  color: var(--link-hover);
+}
+
 .section-body {
   padding: 1.25rem;
 }
