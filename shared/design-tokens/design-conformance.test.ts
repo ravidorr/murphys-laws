@@ -123,17 +123,23 @@ describe('design conformance scanners', () => {
     paths:
       - 'ios/**'
       - 'shared/DESIGN.md'
+      - 'shared/content/**'
       - 'shared/design-tokens/**'
       - 'web/DESIGN.md'
       - 'web/styles/partials/variables.css'
+      - '.github/actions/**'
+      - '.nvmrc'
       - '.github/workflows/ios-ci.yml'
   pull_request:
     paths:
       - 'ios/**'
       - 'shared/DESIGN.md'
+      - 'shared/content/**'
       - 'shared/design-tokens/**'
       - 'web/DESIGN.md'
       - 'web/styles/partials/variables.css'
+      - '.github/actions/**'
+      - '.nvmrc'
       - '.github/workflows/ios-ci.yml'
 jobs:
   build:
@@ -160,9 +166,12 @@ jobs:
     paths:
       - 'ios/**'
       - 'shared/DESIGN.md'
+      - 'shared/content/**'
       - 'shared/design-tokens/**'
       - 'web/DESIGN.md'
       - 'web/styles/partials/variables.css'
+      - '.github/actions/**'
+      - '.nvmrc'
       - '.github/workflows/ios-ci.yml'
   pull_request:
 jobs:
@@ -174,9 +183,12 @@ jobs:
             relevant:
               - 'ios/**'
               - 'shared/DESIGN.md'
+              - 'shared/content/**'
               - 'shared/design-tokens/**'
               - 'web/DESIGN.md'
               - 'web/styles/partials/variables.css'
+              - '.github/actions/**'
+              - '.nvmrc'
               - '.github/workflows/ios-ci.yml'
   build:
     steps:
@@ -210,7 +222,7 @@ jobs:
     ).toHaveLength(1);
     expect(
       scanDesignSystemWiring('.github/workflows/ios-ci.yml', staleCi),
-    ).toHaveLength(12);
+    ).toHaveLength(18);
   });
 
   it('keeps Android and web CI wired to design changes', () => {
@@ -219,17 +231,23 @@ jobs:
     paths:
       - 'android/**'
       - 'shared/DESIGN.md'
+      - 'shared/content/**'
       - 'shared/design-tokens/**'
       - 'web/DESIGN.md'
       - 'web/styles/partials/variables.css'
+      - '.github/actions/**'
+      - '.nvmrc'
       - '.github/workflows/android-ci.yml'
   pull_request:
     paths:
       - 'android/**'
       - 'shared/DESIGN.md'
+      - 'shared/content/**'
       - 'shared/design-tokens/**'
       - 'web/DESIGN.md'
       - 'web/styles/partials/variables.css'
+      - '.github/actions/**'
+      - '.nvmrc'
       - '.github/workflows/android-ci.yml'
 jobs:
   build:

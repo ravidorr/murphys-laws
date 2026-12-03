@@ -7,15 +7,22 @@ on:
     paths:
       - 'ios/**'
       - 'shared/DESIGN.md'
+      - 'shared/content/**'
       - 'shared/design-tokens/**'
       - 'web/DESIGN.md'
       - 'web/styles/partials/variables.css'
+      - '.github/actions/**'
+      - '.nvmrc'
       - '.github/workflows/ios-ci.yml'
   pull_request:
 
 permissions:
   contents: read
   pull-requests: read
+
+concurrency:
+  group: ios-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   changes:
@@ -31,9 +38,12 @@ jobs:
             relevant:
               - 'ios/**'
               - 'shared/DESIGN.md'
+              - 'shared/content/**'
               - 'shared/design-tokens/**'
               - 'web/DESIGN.md'
               - 'web/styles/partials/variables.css'
+              - '.github/actions/**'
+              - '.nvmrc'
               - '.github/workflows/ios-ci.yml'
   build-and-test:
     needs: changes

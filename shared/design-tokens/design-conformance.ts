@@ -81,9 +81,12 @@ const CI_WORKFLOW_CONTRACTS: Record<
     paths: [
       'android/**',
       'shared/DESIGN.md',
+      'shared/content/**',
       'shared/design-tokens/**',
       'web/DESIGN.md',
       'web/styles/partials/variables.css',
+      '.github/actions/**',
+      '.nvmrc',
       '.github/workflows/android-ci.yml',
     ],
     commands: [
@@ -97,9 +100,12 @@ const CI_WORKFLOW_CONTRACTS: Record<
     paths: [
       'ios/**',
       'shared/DESIGN.md',
+      'shared/content/**',
       'shared/design-tokens/**',
       'web/DESIGN.md',
       'web/styles/partials/variables.css',
+      '.github/actions/**',
+      '.nvmrc',
       '.github/workflows/ios-ci.yml',
     ],
     commands: [
