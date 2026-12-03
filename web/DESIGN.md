@@ -469,6 +469,7 @@ typography, and size tokens to the shipped primitives:
 - Core: button, outline button, icon button, and icon.
 - Forms: form field, input, select, checkbox, and slider.
 - Consent: the consent bar and the privacy choices dialog (`web/src/components/consent-banner.ts`, `web/styles/partials/consent.css`). The bar is fixed to the bottom of the viewport with Accept all, Reject all and Manage choices as 44px buttons of one style (Accept and Reject are identical on purpose); the dialog is a native modal `dialog` with one labelled checkbox per group. Tokens only (`--bg`, `--fg`, `--border`, `--muted-fg`, `--overlay-scrim`, `--shadow-light`, `--rounded-xl`, `--text-sm`, `--font-semibold`, `--component-control-min-size`, `--component-icon-size`), so dark mode follows the theme.
+- Language switcher (`web/src/components/language-switcher.ts`, `web/styles/partials/language-switcher.css`): in the footer, on a page that has a translation, a labelled `nav` list of plain links, one per language, each with its own `lang` and `hreflang` and the current one marked with `aria-current="page"`. 44px targets, tokens only (`--muted-fg`, `--fg`, `--text-sm`, `--font-semibold`, `--space-1`, `--space-3`, `--space-4`, `--component-control-min-size`). A link goes to the real URL of the page in that language; nothing redirects by browser language.
 - Cards: card, law-card-mini, category-card, and proof-point.
 - Corollaries: corollary-list, corollary-card, and parent-banner. The list is
   the Corollaries section on a law page, one corollary-card per corollary (a

@@ -1,6 +1,7 @@
 // Header component in plain JS
 import templateHtml from '@components/templates/header.html?raw';
 import { hydrateIcons, createIcon } from '../utils/icons.ts';
+import { localizeTree, t } from '../utils/i18n.ts';
 import { getTheme, cycleTheme, getEffectiveTheme, getThemeIcon, getThemeLabel, getThemeTooltip, initTheme } from '../utils/theme.ts';
 import { SearchAutocomplete } from './search-autocomplete.ts';
 import { registerSearchLawsTool } from '../utils/webmcp-tools.ts';
@@ -15,6 +16,7 @@ export function Header({ onSearch, onNavigate }: { onSearch: (filters: { q: stri
   header.setAttribute('role', 'banner');
 
   header.innerHTML = templateHtml;
+  localizeTree(header);
   
   // Initialize theme system
   initTheme();
@@ -25,11 +27,13 @@ export function Header({ onSearch, onNavigate }: { onSearch: (filters: { q: stri
     const categoriesItem = navList?.querySelector('[data-nav="categories"]')?.closest('li');
     if (categoriesItem && navList) {
       const favoritesItem = document.createElement('li');
-      favoritesItem.innerHTML = `
-        <a href="/favorites" class="nav-dropdown-item" data-nav="favorites">
-          Browse My Favorites Laws
-        </a>
-      `;
+      const favoritesLink = document.createElement('a');
+      favoritesLink.href = '/favorites';
+      favoritesLink.className = 'nav-dropdown-item';
+      favoritesLink.dataset['nav'] = 'favorites';
+      // textContent, never markup: the text comes from a translated catalog
+      favoritesLink.textContent = t('nav.favorites');
+      favoritesItem.appendChild(favoritesLink);
       categoriesItem.after(favoritesItem);
     }
   }
@@ -158,7 +162,7 @@ export function Header({ onSearch, onNavigate }: { onSearch: (filters: { q: stri
   let unregisterSearchTool: () => void = () => {};
 
   if (form) {
-    const input = form.querySelector<HTMLInputElement>('input[aria-label="Search"]') || form.querySelector<HTMLInputElement>('input');
+    const input = form.querySelector<HTMLInputElement>('input[name="search"]') || form.querySelector<HTMLInputElement>('input');
     
     // Initialize search autocomplete
     if (input) {

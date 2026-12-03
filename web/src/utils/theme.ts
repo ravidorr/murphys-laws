@@ -4,6 +4,7 @@
  */
 
 import type { Theme, EffectiveTheme } from '../types/app.d.ts';
+import { t } from './i18n.ts';
 
 const THEME_KEY = 'murphys_theme';
 const VALID_THEMES: Theme[] = ['light', 'dark', 'auto'];
@@ -130,12 +131,12 @@ export function getThemeLabel(theme?: Theme): string {
   const currentTheme = theme ?? getTheme();
   switch (currentTheme) {
     case 'light':
-      return 'Theme: Light. Click for dark mode';
+      return t('theme.label_light');
     case 'dark':
-      return 'Theme: Dark. Click for system preference';
+      return t('theme.label_dark');
     case 'auto':
     default:
-      return 'Theme: Auto. Click for light mode';
+      return t('theme.label_auto');
   }
 }
 
@@ -148,12 +149,12 @@ export function getThemeTooltip(theme?: Theme): string {
   const currentTheme = theme ?? getTheme();
   switch (currentTheme) {
     case 'light':
-      return 'Light mode';
+      return t('theme.tooltip_light');
     case 'dark':
-      return 'Dark mode';
+      return t('theme.tooltip_dark');
     case 'auto':
     default:
-      return 'Auto mode';
+      return t('theme.tooltip_auto');
   }
 }
 

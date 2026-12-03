@@ -50,6 +50,8 @@ export interface TranslationContext {
   allowlist?: StaleAllowlist;
   /** Today, YYYY-MM-DD. Only the check reads it; the build never reads the clock, so its output is deterministic. */
   today?: string;
+  /** Allowlist keys other than translated pages that exist (`<code>/chrome.json`), so the allowlist check accepts them. */
+  extraKnown?: readonly string[];
 }
 
 /** Reads every <root>/<dir>/*.md. Directories and files are returned sorted so a build is deterministic. */
@@ -76,7 +78,7 @@ export function readStaleAllowlist(root: string): StaleAllowlist {
   }
 }
 
-function daysBetween(from: string, to: string): number {
+export function daysBetween(from: string, to: string): number {
   return Math.floor((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
 }
 
@@ -147,7 +149,10 @@ export interface TranslationProblem {
 export function checkTranslations(files: readonly TranslationFile[], context: TranslationContext & { today: string }): TranslationProblem[] {
   const problems: TranslationProblem[] = [];
   const allowlist = context.allowlist ?? {};
-  const known = new Set(files.filter((file) => findLocale(file.dir, context.locales)).map((file) => `${file.dir}/${file.fileName}`));
+  const known = new Set([
+    ...files.filter((file) => findLocale(file.dir, context.locales)).map((file) => `${file.dir}/${file.fileName}`),
+    ...(context.extraKnown ?? [])
+  ]);
   const englishSlugs = new Set(context.english.map((page) => page.slug));
   // A link may only name a translated page the build will render (not skipped, not withdrawn)
   const slugsOfLocale = (code: string): Set<string> => new Set(

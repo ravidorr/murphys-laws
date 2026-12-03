@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkChrome, findStrayChromeFiles, readChromeEnglish, readChromeFiles, CHROME_FILE } from '../shared/i18n/chrome-files.ts';
 import { LOCALES } from '../shared/i18n/locales.ts';
 import { checkTranslations, readStaleAllowlist, readTranslationFiles, type EnglishPage, type TranslationProblem } from '../shared/i18n/translations.ts';
 
@@ -28,16 +29,30 @@ export function readEnglishPages(root: string = rootDirectory): EnglishPage[] {
 
 export function runCheck(root: string = rootDirectory, today: string = new Date().toISOString().slice(0, 10)): TranslationProblem[] {
   const i18nRoot = path.join(root, 'shared/content-i18n');
-  return checkTranslations(readTranslationFiles(i18nRoot), {
-    locales: LOCALES,
-    english: readEnglishPages(root),
-    allowlist: readStaleAllowlist(i18nRoot),
-    today
-  });
+  const allowlist = readStaleAllowlist(i18nRoot);
+  const codes = LOCALES.map((locale) => locale.code);
+  const chromeFiles = readChromeFiles(i18nRoot, codes);
+  return [
+    ...findStrayChromeFiles(i18nRoot, codes).map((file) => ({ file, message: 'is in a directory that is not a known locale (shared/i18n/locales.ts)' })),
+    ...checkTranslations(readTranslationFiles(i18nRoot), {
+      locales: LOCALES,
+      english: readEnglishPages(root),
+      allowlist,
+      today,
+      extraKnown: chromeFiles.filter((entry) => entry.raw !== null).map((entry) => `${entry.dir}/${CHROME_FILE}`)
+    }),
+    ...checkChrome({ locales: LOCALES, english: readChromeEnglish(i18nRoot), files: chromeFiles, allowlist, today })
+  ];
 }
 
 export function main(root: string = rootDirectory): number {
-  const problems = runCheck(root);
+  let problems: TranslationProblem[];
+  try {
+    problems = runCheck(root);
+  } catch (error) {
+    console.error(`Translation check could not run: ${(error as Error).message}`);
+    return 1;
+  }
   for (const { file, message } of problems) console.error(`shared/content-i18n/${file}: ${message}`);
   if (problems.length > 0) {
     console.error(`${problems.length} translation problem(s).`);

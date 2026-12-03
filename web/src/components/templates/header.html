@@ -1,54 +1,54 @@
 <div class="container">
   <div class="header-row flex h-16 items-center justify-between gap-4">
     <div class="brand-wrapper">
-      <button class="brand-badge" id="nav-menu-toggle" type="button" aria-label="Open main menu" aria-expanded="false">
+      <button class="brand-badge" id="nav-menu-toggle" type="button" data-i18n-attrs="aria-label:nav.menu_open" aria-label="Open main menu" aria-expanded="false">
         M
       </button>
-      <a class="brand" href="/" data-nav="home" aria-label="Murphy's Law Archive Home">
+      <a class="brand" href="/" data-nav="home" data-i18n-attrs="aria-label:brand.home_label" aria-label="Murphy's Law Archive Home">
         <div class="brand-content">
           <p class="brand-name"><span class="accent-text">Murphy's</span> Law</p>
-          <span class="brand-subtitle">If it can go wrong, it will.</span>
+          <span class="brand-subtitle" data-i18n="brand.tagline">If it can go wrong, it will.</span>
         </div>
       </a>
-      <nav class="nav-dropdown" id="nav-dropdown" aria-label="Menu navigation">
+      <nav class="nav-dropdown" id="nav-dropdown" data-i18n-attrs="aria-label:nav.menu_label" aria-label="Menu navigation">
         <ul>
           <li>
-            <a href="/" class="nav-dropdown-item" data-nav="home">
+            <a data-i18n="nav.home" href="/" class="nav-dropdown-item" data-nav="home">
               Home
             </a>
           </li>
           <li>
-            <a href="/browse" class="nav-dropdown-item" data-nav="browse">
+            <a data-i18n="nav.browse" href="/browse" class="nav-dropdown-item" data-nav="browse">
               Browse All Laws
             </a>
           </li>
           <li>
-            <a href="/categories" class="nav-dropdown-item" data-nav="categories">
+            <a data-i18n="nav.categories" href="/categories" class="nav-dropdown-item" data-nav="categories">
               Browse Laws by Category
             </a>
           </li>
           <li>
-            <a href="/calculator/sods-law" class="nav-dropdown-item" data-nav="calculator/sods-law">
+            <a data-i18n="nav.sods_calculator" href="/calculator/sods-law" class="nav-dropdown-item" data-nav="calculator/sods-law">
               Sod's Law Calculator
             </a>
           </li>
           <li>
-            <a href="/calculator/buttered-toast" class="nav-dropdown-item" data-nav="calculator/buttered-toast">
+            <a data-i18n="nav.toast_calculator" href="/calculator/buttered-toast" class="nav-dropdown-item" data-nav="calculator/buttered-toast">
               Buttered Toast Landing Calculator
             </a>
           </li>
           <li>
-            <a href="/origin-story" class="nav-dropdown-item" data-nav="origin-story">
+            <a data-i18n="nav.origin_story" href="/origin-story" class="nav-dropdown-item" data-nav="origin-story">
               The Origin of Murphy's Law
             </a>
           </li>
           <li>
-            <a href="/examples" class="nav-dropdown-item" data-nav="examples">
+            <a data-i18n="nav.examples" href="/examples" class="nav-dropdown-item" data-nav="examples">
               Real-Life Examples
             </a>
           </li>
           <li>
-            <a href="/submit" class="nav-dropdown-item" data-nav="submit">
+            <a data-i18n="nav.submit" href="/submit" class="nav-dropdown-item" data-nav="submit">
               Submit a Law
             </a>
           </li>
@@ -57,11 +57,11 @@
     </div>
 
     <div class="header-actions flex items-center gap-2">
-      <form role="search" class="header-search flex items-center gap-2" aria-label="Site Search">
-        <input type="text" id="header-search" name="search" aria-label="Search" placeholder="Search laws..." class="input">
-        <button type="submit" class="btn" aria-label="Search">
+      <form role="search" class="header-search flex items-center gap-2" data-i18n-attrs="aria-label:search.form_label" aria-label="Site Search">
+        <input type="text" id="header-search" name="search" data-i18n-attrs="aria-label:search.label;placeholder:search.placeholder" aria-label="Search" placeholder="Search laws..." class="input">
+        <button type="submit" class="btn" data-i18n-attrs="aria-label:search.label" aria-label="Search">
           <span class="icon" data-icon="search" aria-hidden="true"></span>
-          <span class="btn-text">Search</span>
+          <span class="btn-text" data-i18n="search.button">Search</span>
         </button>
       </form>
       <div class="header-utility-actions flex items-center gap-2">

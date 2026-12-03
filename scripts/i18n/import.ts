@@ -1,10 +1,12 @@
-import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { writeFileAtomic } from './fs.ts';
 import { hashSourceText } from '../../shared/i18n/source-hash.ts';
 import { parsePlain, syntaxProblems, tagsFromXml, targetToMarkdown, toXliffInline, validateTags, type XmlNode } from './inline.ts';
 import { BATCH_LOCALES } from './locales.ts';
 import { CHROME_FILE, chromeFile } from './export.ts';
+import { formatChromeJson, placeholdersOf } from '../../shared/i18n/chrome.ts';
+import { CHROME_SOURCES_FILE, chromeSourceHashes } from '../../shared/i18n/chrome-files.ts';
 import { PAGE_META } from './page-meta.ts';
 import { parsePage, renderPage, SEGMENT_KINDS, type SkeletonItem } from './segments.ts';
 import { parseFragment } from './xml.ts';
@@ -232,7 +234,10 @@ function importChrome(file: XliffFile, localeCode: string, options: ImportOption
     const result = translate(unit, unit.id, 'chrome', english?.get(unit.id));
     if (!result.ok) reasons.push(...result.reasons);
     else {
-      strings[unit.id.replace(/^chrome\./, '')] = result.value.text;
+      const key = unit.id.replace(/^chrome\./, '');
+      strings[key] = result.value.text;
+      const wanted = options.chromeEnglish?.[key];
+      if (wanted !== undefined && placeholdersOf(result.value.text).join() !== placeholdersOf(wanted).join()) reasons.push(`${unit.id}: does not keep the {placeholders} of the English text`);
       if (unit.state === UNCONFIRMED_STATE) report.unconfirmed += 1;
     }
   }
@@ -242,8 +247,18 @@ function importChrome(file: XliffFile, localeCode: string, options: ImportOption
   }
   const target = path.join(options.outDir, localeCode, CHROME_FILE);
   mkdirSync(path.dirname(target), { recursive: true });
-  writeFileAtomic(target, `${JSON.stringify(strings, null, 2)}\n`);
+  writeFileAtomic(target, formatChromeJson(strings));
   report.written.push(target);
+  if (options.chromeEnglish) {
+    // Each string records the English it was made from, so a later English edit makes just that string stale
+    const sources = target.replace(/chrome\.json$/, CHROME_SOURCES_FILE);
+    writeFileAtomic(sources, formatChromeJson(chromeSourceHashes(options.chromeEnglish)));
+    report.written.push(sources);
+  } else {
+    // An older sidecar would vouch for strings it was not made from
+    rmSync(target.replace(/chrome\.json$/, CHROME_SOURCES_FILE), { force: true });
+    report.warnings.push(`${file.original}: no chrome.en.json, so ${CHROME_SOURCES_FILE} was removed and the strings count as stale`);
+  }
 }
 
 /** Imports one returned XLIFF document (all pages of one locale). */

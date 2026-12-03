@@ -52,6 +52,7 @@ import { initConsentBanner } from './components/consent-banner.ts';
 import { CRANES_LAW_PAGE, HOME_PAGE_SNIPPET, SODS_LAW_VS_MURPHYS_SNIPPET, SITE_DEFAULT_SOCIAL_IMAGE, SOCIAL_IMAGE_SOD, SOCIAL_IMAGE_TOAST } from './utils/constants.ts';
 import { canonicalPathFor, updatePageMetadata } from './utils/dom.ts';
 import { clearReloadMarker, prerenderedContent, reloadForPrerender, resetLocaleHead } from './utils/localized-page.ts';
+import { syncChromeStrings } from './utils/i18n.ts';
 import { Home } from './views/home.ts';
 import { Browse } from './views/browse.ts';
 import { LawDetail } from './views/law-detail.ts';
@@ -174,7 +175,9 @@ setSiteStructuredData();
 
 // Layout wrapper: header + page + footer
 function layout(node: HTMLElement, { hideAds = false, socialImage = SITE_DEFAULT_SOCIAL_IMAGE } = {}): HTMLElement {
-  if (currentRoute().name !== 'localized') resetLocaleHead();
+  const onTranslatedPage = currentRoute().name === 'localized';
+  if (!onTranslatedPage) resetLocaleHead();
+  syncChromeStrings(onTranslatedPage);
   const description = document.querySelector('meta[name="description"]')?.getAttribute('content') || '';
   updatePageMetadata({
     title: document.title,
