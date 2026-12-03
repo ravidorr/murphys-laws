@@ -74,6 +74,8 @@ describe('submit form corollaries', () => {
       expect(addButton().disabled).toBe(false);
       expect(q('fieldset[data-corollaries] legend').textContent).toContain('Corollaries');
       expect(label()).toBe('Submit Law');
+      // No aria-label: the button's name is its visible text (WCAG 2.5.3 Label in Name)
+      expect(submitButton().hasAttribute('aria-label')).toBe(false);
     });
 
     it('adds a labelled box, focuses its name and reports the addition', () => {

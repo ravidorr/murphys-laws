@@ -48,6 +48,10 @@ header.sticky {
   display: flex;
   align-items: center;
   gap: .5rem;
+
+  /* The design contract's 44px target, which also clears the WCAG 2.2 24px minimum. The header row is already
+     taller, so the text does not move. */
+  min-height: var(--component-control-min-size);
   cursor: pointer;
   text-decoration: none;
   color: var(--fg);

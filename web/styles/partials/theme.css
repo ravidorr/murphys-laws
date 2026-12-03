@@ -304,6 +304,28 @@
   box-shadow: 0 1px 0 var(--shadow-white-subtle) inset, 0 8px 24px var(--shadow-dark);
 }
 
+/* Update and offline-ready toast - dark mode. Its surface is --surface, which stays white in dark mode, under text in
+   the light --fg: a contrast of 1.2 until the surface follows the page like the content card above. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .pwa-notification {
+    background: color-mix(in oklab, var(--bg) 88%, white 12%);
+    border-color: var(--border);
+  }
+
+  :root:not([data-theme="light"]) .pwa-notification-btn-secondary:hover {
+    background: color-mix(in oklab, var(--bg) 78%, white 22%);
+  }
+}
+
+:root[data-theme="dark"] .pwa-notification {
+  background: color-mix(in oklab, var(--bg) 88%, white 12%);
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .pwa-notification-btn-secondary:hover {
+  background: color-mix(in oklab, var(--bg) 78%, white 22%);
+}
+
 /* Code blocks and tables - dark mode */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .content-section code {

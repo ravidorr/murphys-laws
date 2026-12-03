@@ -116,6 +116,39 @@ describe('design-token leftovers', () => {
     expect(localThis.content).toContain('--brand-social-icon-fg: #fff;');
   });
 
+  it('keeps the offline-ready toast opaque while it slides in, so an audit never measures its text mid-fade', () => {
+    const localThis: FileScanLocalThis = {};
+    localThis.content = readWebFile('styles/partials/update-notification.css');
+    const entrance = /@keyframes pwa-slide-up \{([\s\S]*?)\n\}/.exec(localThis.content);
+
+    expect(entrance).not.toBeNull();
+    expect(entrance?.[1]).toContain('transform:');
+    expect(entrance?.[1]).not.toContain('opacity');
+  });
+
+  it('keeps the dark toast surface for both the system and the manual dark theme', () => {
+    const localThis: FileScanLocalThis = {};
+    localThis.content = readWebFile('styles/partials/theme.css');
+
+    expect(localThis.content).toContain(':root:not([data-theme="light"]) .pwa-notification {');
+    expect(localThis.content).toContain(':root[data-theme="dark"] .pwa-notification {');
+    expect(localThis.content).toContain(':root:not([data-theme="light"]) .pwa-notification-btn-secondary:hover {');
+    expect(localThis.content).toContain(':root[data-theme="dark"] .pwa-notification-btn-secondary:hover {');
+  });
+
+  it('keeps the hidden attribute stronger than any component display rule', () => {
+    expect(readWebFile('styles/partials/utilities.css')).toContain('[hidden] { display: none !important; }');
+  });
+
+  it('keeps the header brand link at least 44px tall, the target size the design contract sets', () => {
+    const localThis: FileScanLocalThis = {};
+    localThis.content = readWebFile('styles/partials/layout.css');
+    const rule = /\n\.brand \{([^}]*)\}/.exec(localThis.content);
+
+    expect(rule).not.toBeNull();
+    expect(rule?.[1]).toContain('min-height: var(--component-control-min-size);');
+  });
+
   it('keeps every footer link at least 44px tall, the target size the design contract sets', () => {
     const localThis: FileScanLocalThis = {};
     localThis.content = readWebFile('styles/partials/layout.css');

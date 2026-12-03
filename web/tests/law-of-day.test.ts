@@ -113,6 +113,18 @@ describe('LawOfTheDay component', () => {
     expect(el.querySelector('[data-vote="down"]')).toBeTruthy();
   });
 
+  it('names each vote button with its visible count inside it (WCAG 2.5.3 Label in Name)', () => {
+    const el = mountLaw({ id: 1, text: 'Anything that can go wrong will go wrong', upvotes: 7, downvotes: 2 } as never);
+    const name = (vote: string) => {
+      const button = el.querySelector(`[data-vote="${vote}"]`)!;
+      expect(button.hasAttribute('aria-label')).toBe(false);
+      return button.textContent?.replace(/\s+/g, ' ').trim();
+    };
+
+    expect(name('up')).toBe('Upvote this law 7');
+    expect(name('down')).toBe('Downvote this law 2');
+  });
+
   it('shows "Browse All Laws" button and social share buttons', () => {
     const law = { id: '1', text: 'Test law', upvotes: 5, downvotes: 1 };
     const el = mountLaw(law);

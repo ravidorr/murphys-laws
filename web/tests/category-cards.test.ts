@@ -14,7 +14,9 @@ describe('renderCategoryCard', () => {
     expect(card.tagName).toBe('A');
     expect(card.getAttribute('href')).toBe('/category/murphys-office-laws');
     expect(card.getAttribute('data-category-slug')).toBe('murphys-office-laws');
-    expect(card.getAttribute('aria-label')).toBe("Murphy's Office Laws - 38 laws");
+    // No aria-label: the link's name is its visible text, so it contains it (WCAG 2.5.3 Label in Name).
+    expect(card.hasAttribute('aria-label')).toBe(false);
+    expect(card.textContent?.replace(/\s+/g, ' ').trim()).toBe("Murphy's Office Laws Cubicle wisdom. 38 laws");
     expect(card.classList.contains('card--category')).toBe(true);
     expect(card.classList.contains('category-card--rich')).toBe(true);
     expect(card.querySelector('h3.category-card-title')?.textContent).toBe("Murphy's Office Laws");
@@ -28,7 +30,7 @@ describe('renderCategoryCard', () => {
     const none = toElement(renderCategoryCard({ slug: 'b', title: 'B' }));
 
     expect(one.querySelector('.category-card-count')?.textContent).toBe('1 law');
-    expect(one.getAttribute('aria-label')).toBe('A - 1 law');
+    expect(one.hasAttribute('aria-label')).toBe(false);
     expect(none.querySelector('.category-card-count')?.textContent).toBe('0 laws');
   });
 

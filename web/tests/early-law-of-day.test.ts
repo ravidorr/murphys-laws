@@ -197,7 +197,8 @@ describe('early Law of the Day script in index.html', () => {
     const link = zone.querySelector<HTMLAnchorElement>('a.lod-link')!;
     expect(link.getAttribute('href')).toBe('/law/7');
     expect(link.getAttribute('data-law-id')).toBe('7');
-    expect(link.getAttribute('aria-label')).toBe('Read full law details');
+    // The quote is the link's name; an aria-label would not contain it (WCAG 2.5.3 Label in Name).
+    expect(link.hasAttribute('aria-label')).toBe(false);
     expect(link.querySelector('blockquote.lod-quote-large')?.textContent).toBe('Everything takes longer.');
     expect(zone.querySelector('.law-card-mini')).toBeNull();
     expect(zone.querySelector('section')).toBeTruthy();

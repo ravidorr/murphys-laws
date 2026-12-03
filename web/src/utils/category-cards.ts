@@ -14,7 +14,10 @@ export interface CategoryCardSource {
 
 const FALLBACK_DESCRIPTION = 'Explore laws in this category.';
 
-/** The card's visible text, kept apart from the markup so the aria-label and the card cannot drift. */
+/**
+ * The card's visible text. The card carries no aria-label: the link's name is this text, so the name always contains
+ * what a sighted reader sees (WCAG 2.5.3 Label in Name), which an aria-label of title and count did not.
+ */
 function describeCategory(category: CategoryCardSource) {
   const title = getCategoryDisplayName(category.slug, stripMarkdownFootnotes(category.title));
   const description = stripMarkdownFootnotes(category.description || '').trim() || FALLBACK_DESCRIPTION;
@@ -29,7 +32,7 @@ function describeCategory(category: CategoryCardSource) {
 export function renderCategoryCard(category: CategoryCardSource): string {
   const { title, description, lawCount, lawText } = describeCategory(category);
 
-  return `<a href="/category/${escapeHtml(category.slug)}" class="card card--category category-card category-card--rich" data-category-slug="${escapeHtml(category.slug)}" aria-label="${escapeHtml(title)} - ${lawCount} ${lawText}">
+  return `<a href="/category/${escapeHtml(category.slug)}" class="card card--category category-card category-card--rich" data-category-slug="${escapeHtml(category.slug)}">
         <h3 class="category-card-title">${escapeHtml(title)}</h3>
         <p class="category-card-description">${escapeHtml(description)}</p>
         <div class="category-card-footer">

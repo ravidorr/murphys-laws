@@ -243,13 +243,14 @@ describe('DailyEmailSignup', () => {
     }
 
     it('stays hidden where web push is not supported', () => {
-      expect(toggle().classList.contains('hidden')).toBe(true);
+      // The hidden attribute, not the .hidden class: .btn sets display later in the cascade and showed an empty button
+      expect(toggle().hidden).toBe(true);
       expect(push.getPushSubscription).not.toHaveBeenCalled();
     });
 
     it('offers to subscribe when this browser is not subscribed', async () => {
       await mount(false);
-      expect(toggle().classList.contains('hidden')).toBe(false);
+      expect(toggle().hidden).toBe(false);
       expect(toggle().textContent).toBe('Notify me in this browser');
     });
 

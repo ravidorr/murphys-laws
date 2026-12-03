@@ -257,6 +257,14 @@ describe('Button component', () => {
     });
 
     describe('ARIA attributes', () => {
+      it('gives a vote button its label as hidden text, so the name contains the visible count (WCAG 2.5.3)', () => {
+        const btn = createButton({ variant: 'vote', direction: 'up', icon: 'thumbUp', count: 12, ariaLabel: 'Upvote this law' });
+        expect(btn.hasAttribute('aria-label')).toBe(false);
+        expect(btn.querySelector('.visually-hidden')?.textContent).toBe('Upvote this law ');
+        expect(btn.textContent).toContain('Upvote this law 12');
+        expect(btn.querySelector('.count-num')?.textContent).toBe('12');
+      });
+
       it('sets aria-label attribute', () => {
         const localThis: ButtonTestLocalThis = {};
         localThis.btn = createButton({ icon: 'close', iconOnly: true, ariaLabel: 'Close dialog' });
@@ -462,6 +470,26 @@ describe('Button component', () => {
     });
 
     describe('ARIA attributes', () => {
+      it('renders a vote button label as hidden text, not aria-label', () => {
+        const html = renderButtonHTML({ variant: 'vote', direction: 'down', icon: 'thumbDown', count: 3, ariaLabel: 'Downvote this law' });
+        expect(html).not.toContain('aria-label');
+        expect(html).toContain('<span class="visually-hidden">Downvote this law </span><span class="count-num">3</span>');
+      });
+
+      it('keeps aria-label on the favorite button, which shows no count', () => {
+        const html = renderButtonHTML({ variant: 'vote', direction: 'up', icon: 'bookmarkFilled', count: 0, action: 'favorite', ariaLabel: 'Add to favorites' });
+        expect(html).toContain('aria-label="Add to favorites"');
+        expect(html).not.toContain('visually-hidden');
+        const btn = createButton({ variant: 'vote', direction: 'up', icon: 'bookmarkFilled', count: 0, action: 'favorite', ariaLabel: 'Add to favorites' });
+        expect(btn.getAttribute('aria-label')).toBe('Add to favorites');
+        expect(btn.querySelector('.visually-hidden')).toBeNull();
+      });
+
+      it('renders a vote button without a label as the icon and count only', () => {
+        const html = renderButtonHTML({ variant: 'vote', direction: 'up', icon: 'thumbUp', count: 3 });
+        expect(html).not.toContain('visually-hidden');
+      });
+
       it('renders aria-label attribute', () => {
         const localThis: ButtonTestLocalThis = {};
         localThis.html = renderButtonHTML({ icon: 'close', iconOnly: true, ariaLabel: 'Close' });

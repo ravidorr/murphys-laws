@@ -66,8 +66,9 @@ describe('corollary markup', () => {
     const up = card.querySelector('button[data-vote="up"]') as HTMLElement;
     const down = card.querySelector('button[data-vote="down"]') as HTMLElement;
     expect(up.getAttribute('data-law-id')).toBe('11');
-    expect(up.getAttribute('aria-label')).toBe('Upvote corollary: The Ignition Corollary');
-    expect(down.getAttribute('aria-label')).toBe('Downvote corollary: The Ignition Corollary');
+    expect(up.hasAttribute('aria-label')).toBe(false);
+    expect(up.textContent?.replace(/\s+/g, ' ').trim()).toBe('Upvote corollary: The Ignition Corollary 4');
+    expect(down.textContent?.replace(/\s+/g, ' ').trim()).toBe('Downvote corollary: The Ignition Corollary 1');
     expect(up.querySelector('.count-num')?.textContent).toBe('4');
     expect(down.querySelector('.count-num')?.textContent).toBe('1');
   });
@@ -131,13 +132,13 @@ describe('corollary markup', () => {
     ));
     const up = wrapper.querySelector('[data-vote="up"]') as HTMLElement;
     expect(up.hasAttribute('onmouseover')).toBe(false);
-    expect(up.getAttribute('aria-label')).toBe('Upvote corollary: x" onmouseover="alert(1)');
+    expect(up.querySelector('.visually-hidden')?.textContent).toBe('Upvote corollary: x" onmouseover="alert(1) ');
 
     const apostrophe = render(renderCorollaryCards(
       [{ id: 16, title: "Murphy's Corollary", text: 'A long enough corollary text here.', upvotes: 0, downvotes: 0 }],
       { interactive: true }
     ));
-    expect(apostrophe.querySelector('[data-vote="up"]')?.getAttribute('aria-label')).toBe("Upvote corollary: Murphy's Corollary");
+    expect(apostrophe.querySelector('[data-vote="up"] .visually-hidden')?.textContent).toBe("Upvote corollary: Murphy's Corollary ");
   });
 
   it('renders the section with a heading, a count and the cards', () => {

@@ -374,7 +374,9 @@ describe('Categories view', () => {
     expect(card!.classList.contains('card')).toBe(true);
     expect(card!.classList.contains('card--category')).toBe(true);
     expect(card!.classList.contains('category-card--rich')).toBe(true);
-    expect(card!.getAttribute('aria-label')).toContain('laws');
+    // The link's name is its own text (title, description and count), not an aria-label that leaves text out
+    expect(card!.hasAttribute('aria-label')).toBe(false);
+    expect(card!.textContent).toContain('laws');
   });
 
   it('displays empty state when no categories', async () => {

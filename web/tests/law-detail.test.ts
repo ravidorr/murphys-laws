@@ -547,6 +547,21 @@ describe('LawDetail view', () => {
     expect(titleEl?.textContent).toBe('Murphy');
   });
 
+  it('names each vote button with its visible count inside it (WCAG 2.5.3 Label in Name)', async () => {
+    const law = { id: '8', title: 'Counted', text: 'Counted text.', upvotes: 5, downvotes: 1 };
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => law });
+    const el = LawDetail({ lawId: law.id, onNavigate: () => { } });
+    await vi.waitFor(() => expect(el.querySelector('[data-law-title]')?.textContent).toBe('Counted'), { timeout: 500 });
+    const name = (vote: string) => {
+      const button = el.querySelector(`[data-vote="${vote}"]`)!;
+      expect(button.hasAttribute('aria-label')).toBe(false);
+      return button.textContent?.replace(/\s+/g, ' ').trim();
+    };
+
+    expect(name('up')).toBe('Upvote this law 5');
+    expect(name('down')).toBe('Downvote this law 1');
+  });
+
   it('renders title for existing law and triggers vote', async () => {
     const law = { id: '7', title: 'Test Law', text: 'Test text', score: 3, submittedBy: 'tester' };
 

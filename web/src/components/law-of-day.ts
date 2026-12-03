@@ -54,7 +54,7 @@ export function LawOfTheDay({ law, onNavigate }: { law: Law | null; onNavigate: 
 
   const bodyEl = el.querySelector('#lod-body')!;
   bodyEl.innerHTML = `
-      <a href="${lawPath(law)}" class="lod-link" data-law-id="${law.id}" aria-label="Read full law details">
+      <a href="${lawPath(law)}" class="lod-link" data-law-id="${law.id}">
         <blockquote class="lod-quote-large">${lawDisplay}</blockquote>
       </a>
       <p class="lod-attrib">${attribution}</p>
