@@ -1,0 +1,178 @@
+/* Language menu of the header (see components/locale-menu.ts): an icon button, like the theme toggle, that opens a list of links */
+
+.locale-menu-container {
+  position: relative;
+  display: inline-flex;
+}
+
+/* The button looks like the theme toggle (components.css), so light, dark and high contrast follow it; only what is its own is here */
+.locale-toggle[aria-expanded="true"] {
+  background: color-mix(in oklab, var(--bg) 90%, var(--fg) 10%);
+  border-color: color-mix(in oklab, var(--border) 70%, var(--btn-primary-bg) 30%);
+}
+
+/* While the panel is open, the tooltip would sit over its first row */
+.locale-toggle[aria-expanded="true"]::before,
+.locale-toggle[aria-expanded="true"]::after {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.locale-panel {
+  position: absolute;
+  inset-block-start: calc(100% + 0.5rem);
+  inset-inline-end: 0;
+  min-inline-size: 12rem;
+  max-inline-size: min(20rem, calc(100vw - 2rem));
+  max-block-size: min(32rem, 70vh);
+  padding: var(--space-1);
+  overflow-y: auto;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--rounded-xl);
+  box-shadow: 0 4px 16px var(--shadow-subtle);
+  z-index: 100;
+}
+
+.locale-panel[hidden] {
+  display: none;
+}
+
+.locale-panel-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/* Specific enough to beat the site's link colours in both themes */
+.locale-menu-container .locale-panel a.locale-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-block-size: var(--component-control-min-size);
+  padding-block: 0;
+  padding-inline: var(--space-3);
+
+  /* The bar of the current language is drawn with a border, which stays in forced colours */
+  border-inline-start: 4px solid transparent;
+  border-radius: var(--rounded-lg);
+  color: var(--fg);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+/* Hover: a neutral tint only */
+.locale-menu-container .locale-panel a.locale-option:hover {
+  background: color-mix(in oklab, var(--bg) 88%, var(--fg) 12%);
+  color: var(--fg);
+}
+
+/* Keyboard focus: a ring inside the row, not only a tint */
+.locale-menu-container .locale-panel a.locale-option:focus-visible {
+  outline: 3px solid var(--btn-primary-bg);
+  outline-offset: -3px;
+  background: color-mix(in oklab, var(--bg) 88%, var(--fg) 12%);
+  color: var(--fg);
+}
+
+/* Current language: blue tint, a bar, bold and a check mark, so it is never told by colour alone */
+.locale-menu-container .locale-panel a.locale-option.is-current {
+  background: color-mix(in oklab, var(--bg) 85%, var(--btn-primary-bg) 15%);
+  border-inline-start-color: var(--btn-primary-bg);
+  font-weight: var(--font-bold);
+}
+
+.locale-menu-container .locale-panel a.locale-option.is-current:hover,
+.locale-menu-container .locale-panel a.locale-option.is-current:focus-visible {
+  background: color-mix(in oklab, var(--bg) 78%, var(--btn-primary-bg) 22%);
+}
+
+.locale-check {
+  flex-shrink: 0;
+  width: var(--component-button-icon-size);
+  height: var(--component-button-icon-size);
+  color: var(--btn-primary-bg);
+  stroke-width: 3;
+}
+
+/* Dark mode: the panel is the same surface as the download menu */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .locale-panel {
+    background: color-mix(in oklab, var(--bg) 88%, white 12%);
+    box-shadow: 0 1px 0 var(--shadow-white-subtle) inset, 0 8px 24px var(--shadow-dark);
+  }
+
+  :root:not([data-theme="light"]) .locale-check {
+    color: var(--dark-link);
+  }
+
+  :root:not([data-theme="light"]) .locale-menu-container .locale-panel a.locale-option.is-current:hover,
+  :root:not([data-theme="light"]) .locale-menu-container .locale-panel a.locale-option.is-current:focus-visible {
+    background: color-mix(in oklab, var(--bg) 62%, var(--dark-link) 38%);
+  }
+
+  :root:not([data-theme="light"]) .locale-menu-container .locale-panel a.locale-option:not(.is-current):hover,
+  :root:not([data-theme="light"]) .locale-menu-container .locale-panel a.locale-option:not(.is-current):focus-visible {
+    background: color-mix(in oklab, var(--bg) 74%, white 26%);
+  }
+
+  :root:not([data-theme="light"]) .locale-menu-container .locale-panel a.locale-option:focus-visible {
+    outline-color: var(--dark-link);
+  }
+
+  :root:not([data-theme="light"]) .locale-menu-container .locale-panel a.locale-option.is-current {
+    background: color-mix(in oklab, var(--bg) 70%, var(--dark-link) 30%);
+    border-inline-start-color: var(--dark-link);
+  }
+}
+
+:root[data-theme="dark"] .locale-panel {
+  background: color-mix(in oklab, var(--bg) 88%, white 12%);
+  box-shadow: 0 1px 0 var(--shadow-white-subtle) inset, 0 8px 24px var(--shadow-dark);
+}
+
+:root[data-theme="dark"] .locale-check {
+  color: var(--dark-link);
+}
+
+:root[data-theme="dark"] .locale-menu-container .locale-panel a.locale-option.is-current {
+  background: color-mix(in oklab, var(--bg) 70%, var(--dark-link) 30%);
+  border-inline-start-color: var(--dark-link);
+}
+
+:root[data-theme="dark"] .locale-menu-container .locale-panel a.locale-option.is-current:hover,
+:root[data-theme="dark"] .locale-menu-container .locale-panel a.locale-option.is-current:focus-visible {
+  background: color-mix(in oklab, var(--bg) 62%, var(--dark-link) 38%);
+}
+
+:root[data-theme="dark"] .locale-menu-container .locale-panel a.locale-option:not(.is-current):hover,
+:root[data-theme="dark"] .locale-menu-container .locale-panel a.locale-option:not(.is-current):focus-visible {
+  background: color-mix(in oklab, var(--bg) 74%, white 26%);
+}
+
+:root[data-theme="dark"] .locale-menu-container .locale-panel a.locale-option:focus-visible {
+  outline-color: var(--dark-link);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .locale-toggle {
+    transition: none;
+  }
+
+  .locale-toggle:active {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .locale-panel {
+    border: 1px solid canvastext;
+  }
+
+  .locale-menu-container .locale-panel a.locale-option.is-current {
+    border-inline-start-color: highlight;
+  }
+}

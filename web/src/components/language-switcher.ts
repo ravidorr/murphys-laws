@@ -63,15 +63,19 @@ const asLocale = (locale: SwitcherLocale): Locale => ({ ...locale, ogLocale: '',
 /**
  * The links of the switcher for a path: the English page and every live locale that has this page, each at its real
  * URL. Empty when the page has no translation (or fewer than two safe links), so the switcher is not shown for it.
+ * With `hubFallback`, every live locale is listed: one that has no translation of this page links to its language
+ * hub instead (the header menu, so a visitor on any page can change language).
  */
-export function switcherLinks(manifest: LocalePagesManifest, pathname: string): SwitcherLink[] {
+export function switcherLinks(manifest: LocalePagesManifest, pathname: string, { hubFallback = false }: { hubFallback?: boolean } = {}): SwitcherLink[] {
   const locales = manifest.locales.map(asLocale);
   const here = splitLocalePath(pathname, locales);
   const slug = here ? here.slug : pathname.replace(/^\/+|\/+$/g, '');
   // Own properties only: a slug such as "constructor" or "__proto__" must not read from Object.prototype
   const available = Object.hasOwn(manifest.pages, slug) ? manifest.pages[slug]! : [];
   // English is always the first link, so a locale that calls itself "en" would only duplicate it
-  const translated = locales.filter((locale) => locale.code !== 'en' && available.includes(locale.code));
+  // A language without this page is listed only when it has a hub, which the build makes for every language that has any page ("" is the home page and the hubs)
+  const hubs = Object.hasOwn(manifest.pages, '') ? manifest.pages['']! : [];
+  const translated = locales.filter((locale) => locale.code !== 'en' && (available.includes(locale.code) || (hubFallback && hubs.includes(locale.code))));
   const currentCode = here?.locale.code ?? 'en';
   const links: SwitcherLink[] = [
     { code: 'en', label: 'English', lang: 'en', hreflang: 'en', href: pagePath(slug), current: currentCode === 'en' },
@@ -80,7 +84,8 @@ export function switcherLinks(manifest: LocalePagesManifest, pathname: string): 
       label: locale.nativeName,
       lang: locale.htmlLang,
       hreflang: locale.hreflang,
-      href: pagePath(slug, locale),
+      // The same page in that language; its hub only when that language has no translation of this page
+      href: available.includes(locale.code) || locale.code === currentCode ? pagePath(slug, locale) : pagePath('', locale),
       current: currentCode === locale.code
     }))
   ];
@@ -101,6 +106,26 @@ export function rememberLocaleChoice(code: string): void {
 
 
 /**
+ * The link of one language: its own `lang` and `hreflang`, the current one marked with aria-current. Null for a href that
+ * is not a same-site path of plain URL characters (checked again where the link is written).
+ */
+export function languageAnchor(link: SwitcherLink, doc: Document = document): HTMLAnchorElement | null {
+  if (!SAFE_PATH.test(link.href)) return null;
+  const anchor = doc.createElement('a');
+  // The path has no HTML meta-characters (SAFE_PATH); they are stripped anyway where it is written, so the value can never carry markup
+  anchor.href = link.href.replace(/[&<>"'`]/g, '');
+  anchor.lang = link.lang;
+  anchor.hreflang = link.hreflang;
+  anchor.dataset['locale'] = link.code;
+  anchor.textContent = link.label;
+  if (link.current) {
+    anchor.setAttribute('aria-current', 'page');
+    anchor.classList.add('is-current');
+  }
+  return anchor;
+}
+
+/**
  * A labelled list of links, one per language, each to the real URL of this page in that language (an ordinary
  * navigation, never a redirect). The current language is marked with aria-current, and every name carries its own
  * lang. Null when there is nothing to switch to.
@@ -115,22 +140,12 @@ export function LanguageSwitcher({ pathname = location.pathname, doc = document 
   nav.setAttribute('aria-label', t('language.label'));
   const list = doc.createElement('ul');
   list.className = 'language-switcher-list';
-  // Checked again where the links are written: only a same-site path of plain URL characters ever becomes an href
-  for (const link of links.filter((candidate) => SAFE_PATH.test(candidate.href))) {
-    const item = doc.createElement('li');
-    const anchor = doc.createElement('a');
-    // The path has no HTML meta-characters (SAFE_PATH); they are stripped anyway where it is written, so the value can never carry markup
-    anchor.href = link.href.replace(/[&<>"'`]/g, '');
-    anchor.lang = link.lang;
-    anchor.hreflang = link.hreflang;
-    anchor.dataset['locale'] = link.code;
-    anchor.textContent = link.label;
-    if (link.current) {
-      anchor.setAttribute('aria-current', 'page');
-      anchor.classList.add('is-current');
+  for (const link of links) {
+    for (const anchor of [languageAnchor(link, doc)].filter((candidate): candidate is HTMLAnchorElement => candidate !== null)) {
+      const item = doc.createElement('li');
+      item.appendChild(anchor);
+      list.appendChild(item);
     }
-    item.appendChild(anchor);
-    list.appendChild(item);
   }
   nav.appendChild(list);
   nav.addEventListener('click', (event) => {
