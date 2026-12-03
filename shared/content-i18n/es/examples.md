@@ -10,7 +10,7 @@ reviewed_on: 2026-12-03
 native_reviewed_by: Santiago
 native_reviewed_on: 2026-12-03
 title: Ejemplos de la Ley de Murphy
-description: Ejemplos reales de la Ley de Murphy en la tecnología, el trabajo y los viajes. La prueba de que todo lo que puede salir mal, saldrá mal.
+description: "Ejemplos reales de la Ley de Murphy en tecnología, trabajo y viajes: todo lo que puede salir mal, saldrá mal."
 ---
 
 # Ejemplos de la Ley de Murphy: situaciones reales en las que todo puede salir mal

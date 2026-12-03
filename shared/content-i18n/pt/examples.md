@@ -10,7 +10,7 @@ reviewed_on: 2026-12-03
 native_reviewed_by: Filipe
 native_reviewed_on: 2026-12-03
 title: "Lei de Murphy: exemplos"
-description: Exemplos reais da Lei de Murphy na tecnologia, no trabalho e nas viagens. A prova de que tudo o que pode dar errado vai dar errado.
+description: "Exemplos reais da Lei de Murphy em tecnologia, trabalho e viagens: tudo o que pode dar errado vai dar errado."
 ---
 
 # Exemplos da Lei de Murphy: situações reais em que tudo pode dar errado

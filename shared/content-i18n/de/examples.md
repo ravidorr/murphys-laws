@@ -10,7 +10,7 @@ reviewed_on: 2026-12-03
 native_reviewed_by: Petrus
 native_reviewed_on: 2026-12-03
 title: "Murphys Gesetz: Beispiele"
-description: Beispiele für Murphys Gesetz in Technik, Beruf und auf Reisen. Der Beweis, dass alles, was schiefgehen kann, auch schiefgeht.
+description: "Beispiele für Murphys Gesetz in Technik, Beruf und auf Reisen: Alles, was schiefgehen kann, geht auch schief."
 ---
 
 # Murphys Gesetz: Was im wirklichen Leben alles schiefgeht
