@@ -1338,6 +1338,9 @@ function readLocaleChrome(i18nRoot: string, locales: readonly Locale[], allowlis
 /** Slugs of the pages whose English text is the legal text (their translation says so). */
 const LEGAL_SLUGS: readonly string[] = ['privacy', 'terms'];
 
+/** Pages a language hub lists after the guides and examples: the site's own, legal and contact pages. */
+const HUB_LAST_SLUGS: readonly string[] = ['about', 'contact', 'privacy', 'terms'];
+
 /**
  * The HTML of one translated content page. An indexable page carries the hreflang cluster of its English page; a
  * noindex one (draft locale, review pending) carries `noindex` and no alternates. The translated card comes with
@@ -1399,28 +1402,32 @@ async function renderLocaleHub(
   html = applyLocaleHead(html, locale);
   html = applyHreflang(html, null);
   if (Object.keys(chrome.strings).length > 0) html = injectJsonScript(html, 'chrome-strings', chrome.strings);
-  const items = pages
-    .flatMap((page) => records.filter((record) => record.slug === page.slug))
-    .map((record) => `<li><a href="${pagePath(record.slug, locale)}">${escapeHtml(record.data['title']!)}</a></li>`);
+  const ordered = pages.flatMap((page) => records.filter((record) => record.slug === page.slug));
+  const items = [...ordered.filter((record) => !HUB_LAST_SLUGS.includes(record.slug)), ...ordered.filter((record) => HUB_LAST_SLUGS.includes(record.slug))]
+    .map((record) => {
+      const description = record.data['description'];
+      return `<li><a href="${pagePath(record.slug, locale)}" class="card card--category category-card category-card--rich">
+              <h3 class="category-card-title">${escapeHtml(record.data['title']!)}</h3>
+              ${description ? `<p class="category-card-description">${escapeHtml(description)}</p>` : ''}
+              <span class="category-card-footer"><span class="category-card-arrow" aria-hidden="true"></span></span>
+            </a></li>`;
+    });
   // A translation of a page that is not in CONTENT_PAGES would silently be left off the hub
   if (items.length !== records.length) throw new Error(`The hub ${pagePath('', locale)} would leave out ${records.length - items.length} translated page(s) that are not in CONTENT_PAGES`);
   const mainPattern = /<main[^>]*class="flex-1 container page"[^>]*>[\s\S]*?<\/main>/;
   if (!mainPattern.test(html)) throw new Error(`The page shell has no <main> to fill for ${pagePath('', locale)}`);
-  return html.replace(mainPattern, () => `<main id="main-content" class="flex-1 container page"><div class="container page content-page" data-locale-page="${locale.code}">
-        <article class="card card--content content-card">
-          <header class="card-header content-header">
-            <h1>${escapeHtml(heading)}</h1>
-            <p class="lead">${escapeHtml(chrome.t('hub.intro'))}</p>
-          </header>
-          <div class="card-body">
-            <p class="small">${escapeHtml(chrome.t('notice.laws_in_english'))}</p>
-            <h2>${escapeHtml(chrome.t('hub.articles_heading'))}</h2>
-            <ul>
-            ${items.join('\n            ')}
-            </ul>
-            <p><a href="/" hreflang="en">${escapeHtml(chrome.t('hub.browse_english'))}</a></p>
-          </div>
-        </article>
+  return html.replace(mainPattern, () => `<main id="main-content" class="flex-1 container page"><div class="container page content-page locale-hub" data-locale-page="${locale.code}">
+        <header class="content-header">
+          <h1>${escapeHtml(heading)}</h1>
+          <p class="lead">${escapeHtml(chrome.t('hub.intro'))}</p>
+        </header>
+        <section aria-labelledby="locale-hub-articles">
+          <h2 id="locale-hub-articles" class="locale-hub-heading">${escapeHtml(chrome.t('hub.articles_heading'))}</h2>
+          <ul class="categories-grid locale-hub-grid">
+          ${items.join('\n          ')}
+          </ul>
+        </section>
+        <p class="locale-hub-english"><a href="/" hreflang="en" class="btn outline">${escapeHtml(chrome.t('hub.browse_english'))}</a></p>
       </div></main>`);
 }
 
