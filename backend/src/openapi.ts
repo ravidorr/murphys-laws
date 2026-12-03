@@ -728,7 +728,7 @@ export const OPENAPI_SPEC = {
             type: 'string',
             nullable: true,
             pattern: '^[a-z0-9]+(-[a-z0-9]+)*$',
-            description: 'Permanent, unique URL slug of the law (for example "greys-law"). Null only for a law published by hand that the next deploy has not reached yet. Returned on every read of a law: lists, a single law, the random law, the law of the day, related laws, suggestions and corollaries; law pages still live at /law/{id} for now.',
+            description: 'Permanent, unique URL slug of the law (for example "greys-law"). Null only for a law set to published directly in SQL that the next migrate has not reached yet. Returned on every read of a law: lists, a single law, the random law, the law of the day, related laws, suggestions and corollaries. The law page lives at /law/{slug}; /law/{id} answers a permanent redirect to it.',
           },
           title: { type: 'string', nullable: true },
           text: { type: 'string' },

@@ -69,7 +69,7 @@ export function formatLaw(law: Law, colors: Colorize): string {
     }
   }
 
-  lines.push(colors.dim(`Source: https://murphys-laws.com/law/${law.id}`));
+  lines.push(colors.dim(`Source: https://murphys-laws.com/law/${law.slug || law.id}`));
   return lines.join('\n');
 }
 

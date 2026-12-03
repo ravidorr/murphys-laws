@@ -3,6 +3,8 @@ import { execFile } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import readline from 'node:readline';
+import Database from 'better-sqlite3';
+import { assignPublishedLawSlugs } from '../src/utils/law-slug.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -195,6 +197,22 @@ async function reviewSingleLaw(law: LawRow): Promise<void> {
 
 async function updateStatus(lawId: number, newStatus: string): Promise<void> {
   await runSqlJson(`UPDATE laws SET status = ? WHERE id = ?`, [newStatus, lawId]);
+  if (newStatus === 'published') {
+    // A published law takes its permanent slug now, so its page has its one address from the first minute and does
+    // not wait for the next migrate
+    // The law is already published at this point. If the slug cannot be assigned (the database is busy, or a local copy
+    // has not been migrated), say so and carry on: the page falls back to its id and the next migrate assigns the slug.
+    try {
+      const db = new Database(DB_PATH);
+      try {
+        db.transaction(() => assignPublishedLawSlugs(db)).immediate();
+      } finally {
+        db.close();
+      }
+    } catch (error) {
+      console.warn(`Law #${lawId} is published, but its slug could not be assigned (${error instanceof Error ? error.message : String(error)}). Run \`npm run migrate\` to assign it.`);
+    }
+  }
 }
 
 async function editLaw(law: LawRow): Promise<void> {

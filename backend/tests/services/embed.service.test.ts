@@ -95,6 +95,15 @@ describe('EmbedService', () => {
       expect(html).toContain('/styles/embed.css');
     });
 
+    it('links a law that has a slug at the slug', async () => {
+      lawService.getLaw.mockResolvedValue({ id: 5, slug: 'greys-law', title: "Murphy's Law", text: 'Text' });
+
+      const html = await service.getLawEmbedHtml('5');
+
+      expect(html).toContain('<link rel="canonical" href="https://murphys-laws.com/law/greys-law">');
+      expect(html).toContain('href="https://murphys-laws.com/law/greys-law"');
+    });
+
     it('labels the card with the law title when it has a real one, and titles the page after it', async () => {
       lawService.getLaw.mockResolvedValue({ id: 2, title: "Betteridge's law of headlines", text: 'Any headline posed as a question can be answered with "no."' });
 
@@ -115,6 +124,12 @@ describe('EmbedService', () => {
     it('returns null when there is no law of the day', async () => {
       lawService.getLawOfTheDay.mockResolvedValue(null);
       expect(await service.getLawOfDayEmbedHtml()).toBeNull();
+    });
+
+    it("links today's law at its slug", async () => {
+      lawService.getLawOfTheDay.mockResolvedValue({ law: { id: 8, slug: 'todays-law', text: 'Today.' }, featured_date: '2026-11-02' });
+      const html = await service.getLawOfDayEmbedHtml();
+      expect(html).toContain('<link rel="canonical" href="https://murphys-laws.com/law/todays-law">');
     });
 
     it("renders today's law with the Law of the Day label", async () => {

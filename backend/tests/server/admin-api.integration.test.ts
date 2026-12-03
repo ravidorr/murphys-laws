@@ -275,7 +275,11 @@ describe('admin API through the real server and migrated database', () => {
       const mail = mockSendMail.mock.calls[0][0];
       expect(mail.to).toEqual({ name: '', address: 'ringo@example.com' });
       expect(mail.text).toContain(ONE);
-      expect(mail.text).toContain(`/law/${submitted.corollaries[1].id}`);
+      // Each corollary is linked at its permanent slug address, which the approval has just assigned
+      const second = (await request('GET', `/api/v1/laws/${submitted.corollaries[1].id}`)).json();
+      expect(second.slug).toEqual(expect.any(String));
+      expect(mail.text).toContain(`https://murphys-laws.com/law/${second.slug}`);
+      expect(mail.text).not.toContain(`/law/${submitted.corollaries[1].id}\n`);
 
       const page = (await request('GET', `/api/v1/laws/${submitted.id}`)).json();
       expect(page.corollaries.map((c: { id: number }) => c.id)).toEqual(submitted.corollaries.map((c) => c.id));
@@ -529,7 +533,9 @@ describe('admin API through the real server and migrated database', () => {
       expect(mail).toMatchObject({ from: 'noreply@murphys-laws.com', to: { name: '', address: 'ann@example.com' }, subject: 'Your Murphy\'s Law is now published' });
       expect(mail.bcc).toBeUndefined();
       expect(mail.text).toContain('Hi Ann,');
-      expect(mail.text).toContain(`https://murphys-laws.com/law/${lawId}`);
+      const published = (await request('GET', `/api/v1/laws/${lawId}`)).json();
+      expect(published.slug).toEqual(expect.any(String));
+      expect(mail.text).toContain(`See it on the site: https://murphys-laws.com/law/${published.slug}`);
 
       // Review and approve again: the submitter is not emailed twice.
       await post(lawId, { status: 'in_review' });

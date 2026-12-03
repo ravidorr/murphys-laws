@@ -38,6 +38,7 @@ export interface AdminLawUpdate {
 
 interface AdminLawRow {
   id: number;
+  slug: string | null;
   title: string | null;
   text: string;
   status: AdminLawStatus;
@@ -143,7 +144,7 @@ function topLevelCondition(status: AdminLawStatus | 'all'): { sql: string; param
   };
 }
 
-const LAW_COLUMNS = 'id, title, text, status, admin_notes, first_seen_file_path, approval_email_sent_at, created_at, updated_at';
+const LAW_COLUMNS = 'id, slug, title, text, status, admin_notes, first_seen_file_path, approval_email_sent_at, created_at, updated_at';
 
 export class AdminLawService {
   db: Db;

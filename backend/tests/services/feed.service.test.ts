@@ -196,17 +196,17 @@ describe('FeedService', () => {
 
     it('should include RSS items with required elements', async () => {
       const localThis = { db, feedService };
-      localThis.db.prepare("INSERT INTO laws (text, status, title, created_at) VALUES ('Test Law Text', 'published', 'Test Title', '2024-01-15T12:00:00Z')").run();
+      localThis.db.prepare("INSERT INTO laws (text, status, title, slug, created_at) VALUES ('Test Law Text', 'published', 'Test Title', 'test-title', '2024-01-15T12:00:00Z')").run();
 
       const xml = await localThis.feedService.generateRss();
       
       expect(xml).toContain('<item>');
       expect(xml).toContain('</item>');
       expect(xml).toContain('<title>');
-      expect(xml).toContain('<link>https://murphys-laws.com/#/law:');
+      expect(xml).toContain('<link>https://murphys-laws.com/law/test-title</link>');
       expect(xml).toContain('<description>Test Law Text</description>');
       expect(xml).toContain('<pubDate>');
-      expect(xml).toContain('<guid isPermaLink="false">law-');
+      expect(xml).toMatch(/<guid isPermaLink="false">law-\d+<\/guid>/);
     });
 
     it('should include author when attribution exists', async () => {
@@ -270,6 +270,36 @@ describe('FeedService', () => {
       expect(xml).not.toContain('[Law of the Day]');
     });
 
+    it('should link an item at its slug and keep the guid on the id', () => {
+      const item = feedService._generateRssItem({ id: 123, slug: 'greys-law', text: 'x', created_at: '2024-01-01T00:00:00Z' }, false);
+
+      expect(item).toContain('<link>https://murphys-laws.com/law/greys-law</link>');
+      expect(item).toContain('<guid isPermaLink="false">law-123</guid>');
+      expect(item).not.toContain('<guid isPermaLink="false">law-greys-law');
+    });
+
+    it('should link an item at its id, never at the old hash form, while a law has no slug', async () => {
+      db.prepare("INSERT INTO laws (id, text, status, created_at) VALUES (777, 'Hand published', 'published', '2024-01-15T12:00:00Z')").run();
+
+      const xml = await feedService.generateRss();
+      const atom = await feedService.generateAtom();
+
+      expect(xml).toContain('<link>https://murphys-laws.com/law/777</link>');
+      expect(atom).toContain('<link href="https://murphys-laws.com/law/777" rel="alternate"/>');
+      expect(xml + atom).not.toContain('/#/law:');
+    });
+
+    it('should link both the Law of the Day and the recent items at their own slug', async () => {
+      db.prepare("INSERT INTO laws (id, slug, text, status, created_at) VALUES (11, 'first-law', 'First law text', 'published', '2024-01-01T00:00:00Z')").run();
+      db.prepare("INSERT INTO laws (id, slug, text, status, created_at) VALUES (12, 'second-law', 'Second law text', 'published', '2024-01-02T00:00:00Z')").run();
+
+      const xml = await feedService.generateRss();
+
+      expect(xml).toContain('<link>https://murphys-laws.com/law/first-law</link>');
+      expect(xml).toContain('<link>https://murphys-laws.com/law/second-law</link>');
+      expect(xml).toContain('[Law of the Day]');
+    });
+
     // MEDIUM PRIORITY: Handle law with empty text
     it('should handle law with empty text in RSS item', async () => {
       const localThis = { feedService };
@@ -327,15 +357,15 @@ describe('FeedService', () => {
 
     it('should include Atom entries with required elements', async () => {
       const localThis = { db, feedService };
-      localThis.db.prepare("INSERT INTO laws (text, status, title, created_at) VALUES ('Test Law Text', 'published', 'Test Title', '2024-01-15T12:00:00Z')").run();
+      localThis.db.prepare("INSERT INTO laws (text, status, title, slug, created_at) VALUES ('Test Law Text', 'published', 'Test Title', 'test-title', '2024-01-15T12:00:00Z')").run();
 
       const xml = await localThis.feedService.generateAtom();
       
       expect(xml).toContain('<entry>');
       expect(xml).toContain('</entry>');
       expect(xml).toContain('<title>');
-      expect(xml).toContain('<link href="https://murphys-laws.com/#/law:');
-      expect(xml).toContain('<id>https://murphys-laws.com/law/');
+      expect(xml).toContain('<link href="https://murphys-laws.com/law/test-title" rel="alternate"/>');
+      expect(xml).toMatch(/<id>https:\/\/murphys-laws\.com\/law\/\d+<\/id>/);
       expect(xml).toContain('<updated>');
       expect(xml).toContain('<content type="text">Test Law Text</content>');
     });
@@ -414,6 +444,16 @@ describe('FeedService', () => {
     });
   });
 
+  describe('Atom entry address', () => {
+    it('should link an entry at its slug and keep the id on the id URL', () => {
+      const entry = feedService._generateAtomEntry({ id: 123, slug: 'greys-law', text: 'x', created_at: '2024-01-01T00:00:00Z' }, false);
+
+      expect(entry).toContain('<link href="https://murphys-laws.com/law/greys-law" rel="alternate"/>');
+      expect(entry).toContain('<id>https://murphys-laws.com/law/123</id>');
+      expect(entry).not.toContain('<id>https://murphys-laws.com/law/greys-law');
+    });
+  });
+
   describe('helper methods', () => {
     it('should truncate text correctly', () => {
       const localThis = { feedService };
@@ -435,7 +475,8 @@ describe('FeedService', () => {
 
     it('should generate correct law URLs', () => {
       const localThis = { feedService };
-      expect(localThis.feedService._getLawUrl(123)).toBe('https://murphys-laws.com/#/law:123');
+      expect(localThis.feedService._getLawUrl({ id: 123, slug: 'greys-law' })).toBe('https://murphys-laws.com/law/greys-law');
+      expect(localThis.feedService._getLawUrl({ id: 123, slug: null })).toBe('https://murphys-laws.com/law/123');
     });
 
     it('should get author from attributions', () => {

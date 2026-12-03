@@ -27,6 +27,13 @@ describe('daily law email template', () => {
     expect(text).toContain(`Unsubscribe: ${unsubscribe}`);
   });
 
+  it('links the law at its slug, and at its id when it has none yet', () => {
+    const slugged = { ...law, slug: 'greys-law' };
+    expect(template.createDailyLawText(slugged, 'https://example.com', unsubscribe)).toContain('Read, vote and share: https://example.com/law/greys-law');
+    expect(template.createDailyLawHtml(slugged, 'https://example.com', unsubscribe)).toContain('href="https://example.com/law/greys-law"');
+    expect(template.createDailyLawText({ ...law, slug: null }, 'https://example.com', unsubscribe)).toContain('https://example.com/law/42');
+  });
+
   it('escapes every value in the daily HTML and omits an absent title', () => {
     const html = template.createDailyLawHtml(law, 'https://example.com', unsubscribe);
     expect(html).toContain('>Murphy &amp; Sons</h1>');

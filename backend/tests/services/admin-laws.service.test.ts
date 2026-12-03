@@ -47,6 +47,26 @@ describe('AdminLawService (real migrated schema)', () => {
     expect(result.counts.published).toBeGreaterThan(0);
   });
 
+  it('returns the slug of a published law, and null for one that has none yet', () => {
+    const publishedId = insertLaw('Slugged', 'A law that was published and then given its slug', 'published');
+    db.prepare('UPDATE laws SET slug = ? WHERE id = ?').run('slugged-law', publishedId);
+    const pending = insertLaw('Pending', 'A law that is still waiting for review', 'in_review');
+
+    const rows = admin.listLaws({ status: 'all', q: '', limit: 200, offset: 0 }).data;
+
+    expect(rows.find((row) => row.id === publishedId)?.slug).toBe('slugged-law');
+    expect(rows.find((row) => row.id === pending)?.slug).toBeNull();
+  });
+
+  it('gives a law the slug it takes on approval in the row it returns', () => {
+    const pending = insertLaw('Approve Me', 'A law that is approved in this test case', 'in_review');
+
+    const result = admin.updateLaw(pending, { status: 'published' });
+
+    expect(result.outcome).toBe('updated');
+    expect(result.outcome === 'updated' && result.law.slug).toEqual(expect.any(String));
+  });
+
   it('lists all statuses, paginates and escapes LIKE wildcards in search', () => {
     const a = insertLaw(null, '100% of zebrafish toast lands butter side down', 'in_review', '2030-01-05T00:00:00.000Z');
     insertLaw(null, 'Plain zebrafish law about nothing special', 'rejected', '2030-01-04T00:00:00.000Z');

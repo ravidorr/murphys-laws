@@ -1,3 +1,4 @@
+import { lawPath } from '../../../shared/modules/law-path.ts';
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION, FEED_ITEMS_LIMIT } from '../utils/constants.ts';
 
 export interface IFeedLawService {
@@ -8,6 +9,7 @@ export interface IFeedLawService {
 /** Law shape used internally for feed item generation */
 interface IFeedLaw {
   id: number;
+  slug?: string | null;
   title?: string | null;
   text: string | null;
   created_at?: string | null;
@@ -140,11 +142,11 @@ export class FeedService {
 
   /**
    * Generate the law URL
-   * @param {number} lawId - The law ID
+   * @param {object} law - The law (id and slug)
    * @returns {string}
    */
-  _getLawUrl(lawId: number): string {
-    return `${SITE_URL}/#/law:${lawId}`;
+  _getLawUrl(law: { id: number; slug?: string | null }): string {
+    return `${SITE_URL}${lawPath(law)}`;
   }
 
   /**
@@ -191,7 +193,7 @@ export class FeedService {
    */
   _generateRssItem(law: IFeedLaw, isLotd: boolean): string {
     const title = this._getLawTitle(law, isLotd);
-    const link = this._getLawUrl(law.id);
+    const link = this._getLawUrl(law);
     const description = law.text || '';
     const pubDate = this._formatRfc822Date(law.created_at);
     const guid = `law-${law.id}`;
@@ -258,7 +260,7 @@ export class FeedService {
    */
   _generateAtomEntry(law: IFeedLaw, isLotd: boolean): string {
     const title = this._getLawTitle(law, isLotd);
-    const link = this._getLawUrl(law.id);
+    const link = this._getLawUrl(law);
     const content = law.text || '';
     const updated = this._formatIso8601Date(law.created_at);
     const id = `${SITE_URL}/law/${law.id}`;
