@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Santiago
+native_reviewed_on: 2026-12-03
 title: Las leyes de Murphy más graciosas
 description: Leyes de Murphy graciosas sobre contratiempos que todos conocemos.
 ---

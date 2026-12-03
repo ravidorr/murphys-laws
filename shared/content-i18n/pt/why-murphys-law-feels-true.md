@@ -7,6 +7,8 @@ source_version: 1.0.1
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Filipe
+native_reviewed_on: 2026-12-03
 title: Por que o universo odeia a sua torrada
 description: O viés de negatividade, a heurística da disponibilidade e o viés de confirmação explicam por que a Lei de Murphy parece tão verdadeira.
 ---

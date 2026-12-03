@@ -26,7 +26,7 @@ function scratch(translation?: (hash: string) => string): string {
   return root;
 }
 
-const good = (hash: string): string => `---\nlocale: es\nslug: about\nsource_file: about.md\nsource_hash: ${hash}\nsource_version: 1.0.0\ntranslated_by: Agency\nreviewed_by: pending\nreviewed_on:\ntitle: Acerca\ndescription: Descripcion\n---\n# Hola\n`;
+const good = (hash: string): string => `---\nlocale: es\nslug: about\nsource_file: about.md\nsource_hash: ${hash}\nsource_version: 1.0.0\ntranslated_by: Agency\nreviewed_by: pending\nreviewed_on:\nnative_reviewed_by: Native\nnative_reviewed_on: 2026-12-02\ntitle: Acerca\ndescription: Descripcion\n---\n# Hola\n`;
 
 test('reads the English pages the build renders from ssg.ts', () => {
   const pages = readEnglishPages(rootDirectory);
@@ -92,22 +92,31 @@ test('runs as a script and exits 0 on the repository', () => {
 function withChrome(root: string, files: { english?: Record<string, string>; strings?: Record<string, string>; sources?: Record<string, string> }): string {
   const dir = path.join(root, 'shared/content-i18n');
   if (files.english) fs.writeFileSync(path.join(dir, 'chrome.en.json'), formatChromeJson(files.english));
+  // Every locale but es is live in shared/i18n/locales.ts and needs a complete, current catalog of its own
+  if (files.english) {
+    for (const { code } of LOCALES.filter((locale) => locale.code !== 'es')) {
+      fs.mkdirSync(path.join(dir, code), { recursive: true });
+      fs.writeFileSync(path.join(dir, code, 'chrome.json'), formatChromeJson(files.english));
+      fs.writeFileSync(path.join(dir, code, 'chrome.sources.json'), formatChromeJson(chromeSourceHashes(files.english)));
+    }
+  }
   if (files.strings) fs.writeFileSync(path.join(dir, 'es/chrome.json'), formatChromeJson(files.strings));
   if (files.sources) fs.writeFileSync(path.join(dir, 'es/chrome.sources.json'), formatChromeJson(files.sources));
   return root;
 }
 const englishChrome = { 'nav.home': 'Home', 'nav.browse': 'Browse' };
 
-test('accepts a complete, current chrome catalog and ignores a locale without one', () => {
-  assert.deepEqual(runCheck(withChrome(scratch(good), { english: englishChrome })), []);
+test('accepts a complete, current chrome catalog and requires one from a live locale', () => {
+  // es is live in shared/i18n/locales.ts, so a missing catalog is a problem
+  assert.deepEqual(runCheck(withChrome(scratch(good), { english: englishChrome })).map((p) => `${p.file}: ${p.message}`), ['es/chrome.json: a live locale needs its interface strings (chrome.json)']);
   assert.deepEqual(runCheck(withChrome(scratch(good), { english: englishChrome, strings: { 'nav.home': 'Inicio', 'nav.browse': 'Explorar' }, sources: chromeSourceHashes(englishChrome) })), []);
 });
 
-test('reports a stale chrome string like a stale page, but does not make a draft locale wait for a new English string', () => {
+test('reports a stale chrome string like a stale page, and a missing one for a live locale', () => {
   const sources = { ...chromeSourceHashes(englishChrome), 'nav.home': 'old' };
   const messages = runCheck(withChrome(scratch(good), { english: englishChrome, strings: { 'nav.home': 'Inicio' }, sources })).map((p) => `${p.file}: ${p.message}`);
-  // es is a draft locale in shared/i18n/locales.ts: a missing string is only reported for a live one
-  assert.ok(!messages.some((m) => m.includes('is missing')));
+  // A missing string is only reported for a live locale, and es is live
+  assert.ok(messages.some((m) => m.startsWith('es/chrome.json:') && m.includes('is missing') && m.includes('nav.browse')));
   assert.ok(messages.some((m) => m.startsWith('es/chrome.json: stale: the English text of 1 string(s) changed (nav.home)')));
 });
 

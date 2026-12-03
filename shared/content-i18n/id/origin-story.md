@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Yohanes
+native_reviewed_on: 2026-12-03
 title: "Asal-usul Hukum Murphy: Siapa Pencetusnya dan Kapan (1949)"
 description: Edward A. Murphy Jr. mencetuskan hukum ini pada 1949 setelah 16 akselerometer salah dipasang pada kereta luncur roket Project MX981.
 ---

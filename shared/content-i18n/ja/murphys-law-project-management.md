@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: トマス
+native_reviewed_on: 2026-12-03
 title: プロジェクト管理対宇宙：生き残りガイド
 description: 失敗に備え、作業範囲の膨張を防ぎ、伝達の行き違いを見越す。マーフィーの法則をプロジェクト管理に生かす方法を紹介します。
 ---

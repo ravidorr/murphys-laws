@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Матфей
+native_reviewed_on: 2026-12-03
 title: "Закон Крейна: обед не бесплатен"
 description: Бесплатных обедов не бывает. Откуда взялось название Закона Крейна, при чём тут салуны и как он связан с Законом Мёрфи.
 ---

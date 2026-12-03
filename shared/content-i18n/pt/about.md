@@ -7,6 +7,8 @@ source_version: 1.1.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Filipe
+native_reviewed_on: 2026-12-03
 title: Sobre o Murphy's Law Archive
 description: Conheça o Murphy's Law Archive, que, desde o fim da década de 1990, celebra e preserva a máxima mais famosa sobre os imprevistos inevitáveis.
 ---

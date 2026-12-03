@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Petrus
+native_reviewed_on: 2026-12-03
 title: Wer erfand Murphys Gesetz? Die Geschichte von 1949
 description: Edward A. Murphy Jr. prägte den Spruch 1949 bei Project MX981, als alle 16 Sensoren am Raketenschlitten falsch montiert waren. Die ganze Geschichte.
 ---

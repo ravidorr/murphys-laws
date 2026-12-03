@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Barthélemy
+native_reviewed_on: 2026-12-03
 title: La Loi de Murphy au quotidien
 description: Des exemples de la Loi de Murphy au quotidien, des liens vers les lois et des conseils pour limiter les risques.
 ---

@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: トマス
+native_reviewed_on: 2026-12-03
 title: マーフィーの法則 傑作選
 description: マーフィーの法則を読み始めるなら、まずはこの傑作選から。
 ---

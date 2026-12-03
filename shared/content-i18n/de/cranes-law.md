@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Petrus
+native_reviewed_on: 2026-12-03
 title: "Cranes Gesetz: Gratis gibt’s nichts"
 description: Cranes Gesetz besagt, dass es kein Gratisessen gibt. Woher der Name kommt, was Saloons damit zu tun haben und wie es mit Murphys Gesetz zusammenhängt.
 ---

@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: トマス
+native_reviewed_on: 2026-12-03
 title: マーフィーの法則の由来：誰がいつ唱えたのか
 description: 1949年、Project MX981で加速度計16台すべての取り付けミスが発覚。エドワード・A・マーフィー・ジュニア大尉の言葉が広まるまでをたどります。
 ---

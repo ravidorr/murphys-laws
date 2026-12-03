@@ -7,6 +7,8 @@ source_version: 1.1.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Petrus
+native_reviewed_on: 2026-12-03
 title: Über Murphy's Law Archive
 description: Murphy's Law Archive sammelt seit Ende der 1990er-Jahre Geschichten und Regeln rund um die Pannen, die einfach passieren müssen.
 ---

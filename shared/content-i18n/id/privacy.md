@@ -7,6 +7,8 @@ source_version: 1.3.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Yohanes
+native_reviewed_on: 2026-12-03
 title: Kebijakan Privasi
 description: Kebijakan Privasi Murphy's Law Archive menjelaskan informasi yang kami kumpulkan, cara kami menggunakannya, dan cara kami menjaganya.
 ---

@@ -7,6 +7,8 @@ source_version: 1.0.1
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: 安得烈
+native_reviewed_on: 2026-12-03
 title: 宇宙为什么讨厌你的吐司，以及我们骗自己的那些话
 description: 墨菲定律为什么这么像真的？负面偏差、可得性启发式和确认偏误在作祟。别把宇宙的玩笑当回事，把迟早会发生的故障算进设计。
 ---

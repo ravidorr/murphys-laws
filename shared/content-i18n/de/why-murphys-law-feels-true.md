@@ -7,6 +7,8 @@ source_version: 1.0.1
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Petrus
+native_reviewed_on: 2026-12-03
 title: Warum das Universum deinen Toast hasst
 description: "Warum Murphys Gesetz so wahr klingt: Negativitätsbias, Verfügbarkeitsheuristik und Bestätigungsfehler. Plane das Unvermeidliche ein."
 ---

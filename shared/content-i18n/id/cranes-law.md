@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Yohanes
+native_reviewed_on: 2026-12-03
 title: "Hukum Crane: Tiada Makan Siang Gratis"
 description: Hukum Crane mengatakan tak ada makan siang gratis. Baca asal namanya, kisah kedai minum yang melahirkan pepatah ini, dan kaitannya dengan Hukum Murphy.
 ---

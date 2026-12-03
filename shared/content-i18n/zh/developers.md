@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: 安得烈
+native_reviewed_on: 2026-12-03
 title: 开发者
 description: Murphy's Law Archive 提供 REST API、MCP 服务器、TypeScript SDK、CLI 和机器可读订阅源。
 ---

@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: トマス
+native_reviewed_on: 2026-12-03
 title: 利用規約
 description: Murphy's Law Archiveの利用方法と、コミュニティに参加する際の取り決めをご案内します。
 ---

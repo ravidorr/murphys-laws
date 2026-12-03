@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: トマス
+native_reviewed_on: 2026-12-03
 title: クレーンの法則：タダの昼食はない
 description: 「タダの昼食はない」というクレーンの法則。その名前の由来、酒場で生まれた言い回し、マーフィーの法則との関係を紹介します。
 ---

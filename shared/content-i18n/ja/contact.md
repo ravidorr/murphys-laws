@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: トマス
+native_reviewed_on: 2026-12-03
 title: Murphy's Law Archiveへのお問い合わせ
 description: Murphy's Law Archiveへお問い合わせいただけます。法則の投稿や不具合の報告はもちろん、ひと言だけでも歓迎です。
 ---

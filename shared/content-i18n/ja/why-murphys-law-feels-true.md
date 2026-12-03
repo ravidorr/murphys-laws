@@ -7,6 +7,8 @@ source_version: 1.0.1
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: トマス
+native_reviewed_on: 2026-12-03
 title: 宇宙はなぜトーストを嫌うのか
 description: なぜマーフィーの法則は本当らしく感じられるのか。3つの認知バイアスを知り、宇宙のいたずらに備えましょう。
 ---

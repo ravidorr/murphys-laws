@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Yohanes
+native_reviewed_on: 2026-12-03
 title: Manajemen Proyek Melawan Alam Semesta
 description: Siapkan rencana untuk kegagalan, kendalikan perluasan lingkup, dan antisipasi salah paham. Terapkan Hukum Murphy dalam manajemen proyek.
 ---

@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: 安得烈
+native_reviewed_on: 2026-12-03
 title: 克兰定律：没有免费的午餐
 description: 克兰定律说，天下没有免费的午餐。看看这个名字从何而来，这句话如何源于酒馆，又与墨菲定律有何关系。
 ---

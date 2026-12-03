@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: 安得烈
+native_reviewed_on: 2026-12-03
 title: 索德定律和墨菲定律有什么区别？
 description: 索德定律是墨菲定律的英国表亲。比起设计中埋下的故障隐患，它更关注来得不是时候的日常麻烦。看看两者的区别，再试试自己的运气。
 ---

@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Santiago
+native_reviewed_on: 2026-12-03
 title: "El origen de la Ley de Murphy: quién la acuñó y cuándo"
 description: Edward A. Murphy Jr. acuñó la frase en 1949, en Project MX981, tras el montaje incorrecto de los 16 acelerómetros del trineo cohete. Lee la historia.
 ---

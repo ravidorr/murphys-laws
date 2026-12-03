@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Матфей
+native_reviewed_on: 2026-12-03
 title: "Происхождение Закона Мёрфи: кто придумал его в 1949 году"
 description: Эдвард А. Мёрфи-младший придумал закон в 1949 году в Project MX981, когда на ракетных санях неверно установили все 16 акселерометров.
 ---

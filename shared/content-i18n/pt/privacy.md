@@ -7,6 +7,8 @@ source_version: 1.3.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Filipe
+native_reviewed_on: 2026-12-03
 title: Política de privacidade
 description: Saiba que dados o Murphy's Law Archive obtém, como os usamos e como os protegemos.
 ---

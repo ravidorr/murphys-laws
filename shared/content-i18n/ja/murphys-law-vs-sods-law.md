@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: トマス
+native_reviewed_on: 2026-12-03
 title: ソッドの法則とマーフィーの法則の違い
 description: ソッドの法則はマーフィーの法則のイギリス版。設計上の失敗よりも、間の悪さや日常の苛立ちが中心です。違いを知り、運を試してみましょう。
 ---

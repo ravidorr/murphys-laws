@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Матфей
+native_reviewed_on: 2026-12-03
 title: "Управление проектами против Вселенной: как выжить"
 description: Учитывайте сбои, сдерживайте рост объёма работ и готовьтесь к недопониманию. Как применять Закон Мёрфи в управлении проектами.
 ---

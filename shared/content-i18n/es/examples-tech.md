@@ -7,6 +7,8 @@ source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
+native_reviewed_by: Santiago
+native_reviewed_on: 2026-12-03
 title: La Ley de Murphy en la tecnología
 description: Ejemplos de la Ley de Murphy en la tecnología, con enlaces a las leyes y consejos prácticos para reducir riesgos.
 ---
