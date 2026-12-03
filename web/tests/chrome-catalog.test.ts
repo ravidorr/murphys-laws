@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { HUB_GROUPS } from '../../shared/i18n/hub-groups.ts';
 
 const webRoot = path.resolve(__dirname, '..');
 const catalogPath = path.resolve(webRoot, '../shared/content-i18n/chrome.en.json');
@@ -14,7 +15,9 @@ function filesUnder(dir: string, extensions: string[]): string[] {
   });
 }
 
-const sources = [...filesUnder(path.join(webRoot, 'src'), ['.ts', '.html']), ...filesUnder(path.join(webRoot, 'scripts'), ['.ts'])];
+const sources = [...filesUnder(path.join(webRoot, 'src'), ['.ts', '.html']), ...filesUnder(path.join(webRoot, 'scripts'), ['.ts']),
+  // The language hub groups name their heading keys in shared code
+  ...filesUnder(path.resolve(webRoot, '../shared/i18n'), ['.ts']).filter((file) => !file.endsWith('.test.ts'))];
 // Comments do not count as a use: a key named only in a comment is unused
 const withoutComments = (text: string): string => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1');
 const used = sources.map((file) => withoutComments(fs.readFileSync(file, 'utf-8'))).join('\n');
@@ -25,6 +28,10 @@ describe('the English chrome catalog', () => {
       expect(key).toMatch(/^[a-z]+(\.[a-z_]+)+$/);
       expect(value.trim()).not.toBe('');
     }
+  });
+
+  it('has every heading key of the language hub groups (a missing key would show as the raw key)', () => {
+    for (const { headingKey } of HUB_GROUPS) expect(Object.keys(catalog), headingKey).toContain(headingKey);
   });
 
   it('has no key that nothing reads (an unused key costs eight translations)', () => {

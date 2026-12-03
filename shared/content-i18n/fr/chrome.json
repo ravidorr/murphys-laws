@@ -40,6 +40,7 @@
   "hub.heading": "La Loi de Murphy dans votre langue",
   "hub.description": "Lisez les articles de Murphy's Law Archive dans votre langue. Vous y trouverez des exemples, le récit des origines et bien plus encore.",
   "hub.intro": "Ces articles sont traduits. L'archive des lois est en anglais.",
-  "hub.articles_heading": "Articles traduits",
+  "hub.group_guides": "Guides",
+  "hub.group_collections": "Collections de lois",
   "hub.browse_english": "Parcourir l'archive des lois (en anglais)"
 }
