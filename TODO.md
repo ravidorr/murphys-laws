@@ -21,6 +21,12 @@ This document outlines additional tasks and potential improvements for the Murph
   disappear for visitors then. `web/tests/origin-trial-token.test.ts` warns from 2027-02-13 and fails from 2027-03-23. Register again at
   <https://developer.chrome.com/origintrials/> for `https://murphys-laws.com` with subdomain matching on and third-party matching off.
 
+## Accessibility
+
+- [ ] **Bring the remaining small targets to the design contract's 44px (issue #453, item 6):** at 375px the targets under 44px that are not inline text links are the breadcrumb links (17px), the law-card category chips (19px, up to 28 on `/browse`) and the law-card "read" links (18px), and the Law of the Day distribution links (28px). All pass WCAG 2.2's 24px minimum or its spacing exception, so none fails an audit. Growing them to 44px changes the page layout (taller breadcrumb row, taller chips, so fewer cards per screen), which is a design decision. The skip link (42px) is shown only on focus.
+
+- [ ] **Check the subscription pages' brand link label (issue #453, item 6):** `backend/src/controllers/subscriptions.controller.ts` renders a brand link with `aria-label="Murphy's Law Archive Home"` over a visible brand name and tagline; check it with axe's `label-content-name-mismatch` as the web app's header was. These server-rendered pages were not part of the audited routes.
+
 ## Translations
 
 - [ ] **Translate the two new definition sentences of `murphys-law-vs-sods-law` before 2027-01-02 (issue #453, item 2):** the eight translations of that page are allowlisted as stale in `shared/content-i18n/stale-allowlist.json` (dated 2026-12-03); `check:translations` fails every build once an entry is 30 days old. Send the page to the translation service, re-import it, have the native readers confirm it (the re-import drops `native_reviewed_by`/`native_reviewed_on`), and remove the eight entries.

@@ -93,7 +93,6 @@
           link.href = '/law/' + (law.slug || law.id);
           link.className = 'lod-link';
           link.setAttribute('data-law-id', String(law.id));
-          link.setAttribute('aria-label', 'Read full law details');
           var quote = document.createElement('blockquote');
           quote.className = 'lod-quote-large';
           quote.textContent = (law.title ? law.title + ': ' : '') + law.text;

@@ -311,7 +311,7 @@ describe('ButteredToastCalculatorSimple component', () => {
     const el = ButteredToastCalculatorSimple({ onNavigate: () => {} });
 
     const button = el.querySelector('[data-nav="calculator/buttered-toast"]');
-    expect(button?.getAttribute('aria-label')).toMatch(/View full Buttered Toast Calculator/i);
+    expect(button?.getAttribute('aria-label')).toBe('View Full Calculator, Buttered Toast');
   });
 
   it('shows probability label', () => {

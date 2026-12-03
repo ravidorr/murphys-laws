@@ -29,14 +29,17 @@
   pointer-events: none;
 }
 
+/*
+ * The entrance only slides: it must not fade. The toast appears on the first visit, while an accessibility audit
+ * (Lighthouse, PageSpeed Insights) is reading the page, and text at partial opacity is measured at that opacity,
+ * which reported the title at a contrast of 1.17 in dark mode and 3.2 in light mode. The exit may fade.
+ */
 @keyframes pwa-slide-up {
   from {
-    opacity: 0;
     transform: translateX(-50%) translateY(1rem);
   }
 
   to {
-    opacity: 1;
     transform: translateX(-50%) translateY(0);
   }
 }

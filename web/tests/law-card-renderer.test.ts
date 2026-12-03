@@ -123,6 +123,19 @@ describe('law-card-renderer', () => {
       expect(html).toContain('data-vote="down"');
     });
 
+    it('names each vote button with its visible count inside it (WCAG 2.5.3 Label in Name)', () => {
+      const law = { id: 1, text: 'Test', upvotes: 10, downvotes: 3 };
+      const html = renderLawCard(law);
+      const wrapper = document.createElement('div');
+      wrapper.innerHTML = html;
+      const up = wrapper.querySelector('[data-vote="up"]')!;
+      const down = wrapper.querySelector('[data-vote="down"]')!;
+
+      expect(up.hasAttribute('aria-label')).toBe(false);
+      expect(up.textContent?.replace(/\s+/g, ' ').trim()).toBe('Upvote this law 10');
+      expect(down.textContent?.replace(/\s+/g, ' ').trim()).toBe('Downvote this law 3');
+    });
+
     it('renders vote-group with combined tooltip; vote buttons have no data-tooltip', () => {
       const law = { id: 1, text: 'Test', upvotes: 0, downvotes: 0 };
       const html = renderLawCard(law);
@@ -144,7 +157,12 @@ describe('law-card-renderer', () => {
       const law = { id: 1, text: 'Test', upvotes: 0, downvotes: 0 };
       const html = renderLawCard(law);
       
-      expect(html).toContain('aria-label="Add to favorites"');
+      const wrapper = document.createElement('div');
+      wrapper.innerHTML = html;
+      const favorite = wrapper.querySelector('button[data-action="favorite"]')!;
+
+      expect(favorite.getAttribute('aria-label')).toBe('Add to favorites');
+      expect(favorite.querySelector('.visually-hidden')).toBeNull();
     });
 
     it('wraps favorite button in vote-group when feature enabled', () => {

@@ -1852,7 +1852,7 @@ describe('buildStaticCategoriesContent against the app template', () => {
     const content = buildStaticCategoriesContent([{ slug: 'murphys-love-laws', title: 'Love', description: 'Hearts.[^2]', law_count: 2 }]);
 
     expect(content).toContain('href="/category/murphys-love-laws"');
-    expect(content).toContain('aria-label="Love - 2 laws"');
+    expect(content).not.toMatch(/<a [^>]*category-card[^>]*aria-label=/);
     expect(content).toContain('aria-labelledby="category-cluster-relationships"');
     expect(content).toContain('<p class="category-card-description">Hearts.</p>');
   });

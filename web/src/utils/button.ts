@@ -124,6 +124,15 @@ const VARIANT_CLASSES: Record<string, string> = {
 };
 
 /**
+ * A vote button that shows a count carries its label as hidden text, so the accessible name contains the count
+ * (WCAG 2.5.3 Label in Name). The favorite button reuses the variant but shows no count (CSS hides it), so it keeps
+ * its aria-label, which the favorite toggle also rewrites.
+ */
+function labelsAsHiddenText(variant: string | null | undefined, action: string | null | undefined): boolean {
+  return variant === 'vote' && action !== 'favorite';
+}
+
+/**
  * Default options for button creation
  */
 const DEFAULT_OPTIONS: ButtonOptions = {
@@ -277,6 +286,14 @@ export function createButton(options: ButtonOptions = {}): HTMLButtonElement {
         button.appendChild(iconEl);
       }
     }
+    if (ariaLabel != null && labelsAsHiddenText(variant, action)) {
+      // The label is text, not an aria-label: an aria-label would replace the visible count in the accessible name
+      // (WCAG 2.5.3 Label in Name). The trailing space keeps the label and the count apart in the name.
+      const labelSpan = document.createElement('span');
+      labelSpan.className = 'visually-hidden';
+      labelSpan.textContent = `${ariaLabel} `;
+      button.appendChild(labelSpan);
+    }
     const countSpan = document.createElement('span');
     countSpan.className = 'count-num';
     countSpan.textContent = String(count);
@@ -344,8 +361,8 @@ export function createButton(options: ButtonOptions = {}): HTMLButtonElement {
     button.setAttribute('data-tooltip', tooltip);
   }
 
-  // Set ARIA attributes
-  if (ariaLabel != null) {
+  // Set ARIA attributes (a vote button carries its label as hidden text, see above)
+  if (ariaLabel != null && !labelsAsHiddenText(variant, action)) {
     button.setAttribute('aria-label', ariaLabel);
   }
   if (ariaExpanded != null) {
@@ -456,8 +473,8 @@ export function renderButtonHTML(options: ButtonOptions = {}): string {
     attrs.push(`data-tooltip="${tooltip}"`);
   }
 
-  // ARIA attributes
-  if (ariaLabel != null) {
+  // ARIA attributes (a vote button carries its label as hidden text, see below)
+  if (ariaLabel != null && !labelsAsHiddenText(variant, action)) {
     attrs.push(`aria-label="${ariaLabel}"`);
   }
   if (ariaExpanded != null) {
@@ -489,7 +506,10 @@ export function renderButtonHTML(options: ButtonOptions = {}): string {
 
   if (variant === 'vote') {
     // Vote buttons: icon + count
-    content = `${iconHTML}<span class="count-num">${count}</span>`;
+    // The label is hidden text, not an aria-label: an aria-label would replace the visible count in the accessible
+    // name (WCAG 2.5.3 Label in Name). The trailing space keeps the label and the count apart in the name.
+    const labelHTML = ariaLabel != null && labelsAsHiddenText(variant, action) ? `<span class="visually-hidden">${ariaLabel} </span>` : '';
+    content = `${iconHTML}${labelHTML}<span class="count-num">${count}</span>`;
   } else if (iconOnly) {
     // Icon-only buttons
     content = iconHTML;

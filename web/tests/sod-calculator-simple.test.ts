@@ -64,6 +64,14 @@ describe('SodCalculatorSimple component', () => {
     expect(parseFloat(scoreDisplay!.textContent!)).toBeGreaterThan(5.25);
   });
 
+  it('names the full calculator button with its visible text first (WCAG 2.5.3 Label in Name)', () => {
+    const el = mountCalculator({ onNavigate: () => {} });
+    const button = el.querySelector<HTMLElement>('[data-nav="calculator/sods-law"]')!;
+
+    expect(button.getAttribute('aria-label')).toBe("View Full Calculator, Sod's Law");
+    expect(button.getAttribute('aria-label')).toContain(button.querySelector('.btn-text')!.textContent!);
+  });
+
   it('navigates when button is clicked', () => {
     let navigated: string | null = null;
     const el = mountCalculator({ onNavigate: (page: string) => { navigated = page; } });

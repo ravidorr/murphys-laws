@@ -79,6 +79,14 @@ describe('Header component', () => {
     expect(el.textContent).toMatch(/Law/);
   });
 
+  it('leaves the brand link without an aria-label, so its name is its visible text (WCAG 2.5.3 Label in Name)', () => {
+    const el = Header({ onSearch: () => {}, onNavigate: () => {}, currentPage: 'home' });
+    const brand = el.querySelector('a.brand')!;
+
+    expect(brand.hasAttribute('aria-label')).toBe(false);
+    expect(brand.textContent?.replace(/\s+/g, ' ').trim()).toBe("Murphy's Law If it can go wrong, it will.");
+  });
+
   it('shows navigation links in dropdown', () => {
     const el = Header({
       onSearch: () => {},

@@ -104,39 +104,88 @@ test.describe('Accessibility - WCAG AA Compliance', () => {
     await expect(mainContent).toHaveAttribute('tabindex', '-1');
   });
 
+  // The "ready for offline" toast appears on the first visit, while an audit is reading the page. Its entrance used to
+  // fade from opacity 0, and axe measures text at its current opacity (a contrast of 1.17 in dark mode), so the audit
+  // is run right after the toast is added, while it is still sliding in.
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`the offline-ready toast keeps its colour contrast while it slides in (${colorScheme})`, async ({ page }) => {
+      await page.setViewportSize({ width: 375, height: 812 });
+      await page.emulateMedia({ colorScheme });
+      await page.goto('/examples');
+      await expect(page.locator('main h1')).toBeVisible({ timeout: 10000 });
+      await waitForGlobalStyles(page);
+      await page.evaluate(() => {
+        const toast = document.createElement('div');
+        toast.className = 'pwa-notification';
+        toast.setAttribute('role', 'status');
+        toast.innerHTML = '<div class="pwa-notification-content"><div class="pwa-notification-text">'
+          + '<strong class="pwa-notification-title">Ready for Offline</strong>'
+          + '<p class="pwa-notification-message">App is now available offline.</p></div></div>'
+          + '<div class="pwa-notification-actions"><button class="pwa-notification-btn pwa-notification-btn-secondary" data-action="dismiss">Got it</button></div>';
+        document.body.append(toast);
+      });
+
+      // Hold the entrance animation at its first frame, so the audit does not depend on timing: a fade from opacity 0
+      // would be measured at opacity 0 here every time
+      await page.evaluate(() => {
+        for (const animation of document.getAnimations()) {
+          animation.pause();
+          animation.currentTime = 0;
+        }
+      });
+
+      const results = await new AxeBuilder({ page }).include('.pwa-notification').withRules(['color-contrast']).analyze();
+
+      expect(results.violations).toEqual([]);
+    });
+  }
+
   const auditedRoutes = [
     '/',
     '/browse',
     '/categories',
     '/category/murphys-computer-laws',
     '/law/2',
+    '/examples',
+    '/murphys-law-vs-sods-law',
     '/submit',
     '/favorites',
     '/calculator/sods-law',
     '/calculator/buttered-toast',
   ];
 
-  for (const colorScheme of ['light', 'dark'] as const) {
-    for (const route of auditedRoutes) {
-      test(`${route} passes axe in ${colorScheme} reduced-motion mode`, async ({ page }) => {
-        await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
-        await page.goto(route);
-        await expect(page.locator('main h1')).toBeVisible({ timeout: 10000 });
-        if (route === '/categories') {
-          // The heading is in the page before the categories load; audit the cards, not the loading message
-          await expect(page.locator('.category-cluster .category-card').first()).toBeVisible({ timeout: 10000 });
-        }
-        await waitForGlobalStyles(page);
+  // A phone and a desktop, in both colour schemes. WCAG 2.2 AA adds the 24px target size (2.5.8) to the 2.1 rules,
+  // and "label in name" (2.5.3, axe's label-content-name-mismatch) is off in axe by default. Lighthouse reports all
+  // of them on a phone, so they are checked at every impact level, not only serious and critical.
+  const viewports = {
+    mobile: { width: 375, height: 812 },
+    desktop: { width: 1280, height: 800 },
+  } as const;
 
-        const results = await new AxeBuilder({ page })
-          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-          .analyze();
-        const seriousViolations = results.violations.filter(
-          violation => violation.impact === 'critical' || violation.impact === 'serious'
-        );
+  for (const [viewportName, viewport] of Object.entries(viewports)) {
+    for (const colorScheme of ['light', 'dark'] as const) {
+      for (const route of auditedRoutes) {
+        test(`${route} passes axe at ${viewportName} width in ${colorScheme} reduced-motion mode`, async ({ page }) => {
+          await page.setViewportSize(viewport);
+          await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+          await page.goto(route);
+          await expect(page.locator('main h1')).toBeVisible({ timeout: 10000 });
+          if (route === '/categories') {
+            // The heading is in the page before the categories load; audit the cards, not the loading message
+            await expect(page.locator('.category-cluster .category-card').first()).toBeVisible({ timeout: 10000 });
+          }
+          await waitForGlobalStyles(page);
 
-        expect(seriousViolations).toEqual([]);
-      });
+          const standards = await new AxeBuilder({ page })
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+            .analyze();
+          const labelInName = await new AxeBuilder({ page })
+            .withRules(['label-content-name-mismatch'])
+            .analyze();
+
+          expect([...standards.violations, ...labelInName.violations]).toEqual([]);
+        });
+      }
     }
   }
 });

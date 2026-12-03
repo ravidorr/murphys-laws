@@ -20,7 +20,7 @@ const FORM_HTML = `
       <button type="submit" class="btn primary"><span class="btn-text">Subscribe</span></button>
     </form>
     <p class="small" role="status" data-daily-email-status></p>
-    <button type="button" class="btn outline hidden" data-daily-push-toggle></button>
+    <button type="button" class="btn outline" data-daily-push-toggle hidden></button>
     <p class="small" role="status" data-daily-push-status></p>
   </div>
 `;
@@ -111,7 +111,7 @@ function setUpPushToggle(section: HTMLElement): void {
 
   const render = () => {
     toggle.textContent = subscribed ? PUSH_OFF_LABEL : PUSH_ON_LABEL;
-    toggle.classList.remove('hidden');
+    toggle.hidden = false;
   };
 
   getPushSubscription()

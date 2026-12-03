@@ -461,6 +461,14 @@ All interactive controls have a minimum 44 px hit area. Standard icons are
 44 px. These values are the `--component-*` variables in `variables.css`
 and generate the native `DS.Component` namespaces.
 
+A control's accessible name must contain its visible text (WCAG 2.5.3, Label in
+Name). A control that shows a count or a word therefore does not take an
+`aria-label` that leaves it out: a vote button carries its label as visually
+hidden text before the visible count, and a link whose label would repeat its
+visible text has no `aria-label` at all. `web/e2e/accessibility.spec.ts` checks
+this with the WCAG 2.2 AA rules, including the 24 px target size (2.5.8), at
+375 px and at desktop width in both colour schemes.
+
 ## Components
 
 The `components` section in the YAML front matter assigns color, shape,
