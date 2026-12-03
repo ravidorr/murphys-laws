@@ -33,6 +33,7 @@
   "footer.advertisement": "広告",
   "footer.version": "バージョン：{version}",
   "language.label": "言語",
+  "language.menu_button": "言語：{language}",
   "seo.page_title": "{title} - Murphy's Law Archive",
   "notice.laws_in_english": "このページは翻訳されています。アーカイブに収録されている法則は英語です。",
   "notice.legal_english": "法的効力を有するのは英語の原文です。この翻訳は参考用です。",

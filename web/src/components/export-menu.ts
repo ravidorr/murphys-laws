@@ -23,6 +23,7 @@ import {
 } from '../utils/export.ts';
 import { recordQualifyingUserAction } from './install-prompt.ts';
 import { trackPendoEvent, getPagePath } from '../utils/pendo.ts';
+import { announcePopupOpen, closeOnOtherPopup } from '../utils/header-popups.ts';
 import type { CleanableElement } from '../types/app.d.ts';
 
 /**
@@ -116,6 +117,7 @@ export function ExportMenu(): HTMLDivElement {
    * Open the dropdown menu
    */
   function openDropdown() {
+    announcePopupOpen('export');
     dropdown.hidden = false;
     toggleBtn.setAttribute('aria-expanded', 'true');
 
@@ -286,8 +288,12 @@ export function ExportMenu(): HTMLDivElement {
   // Initial update
   updateFormats();
 
+  // Opening the main menu or the language menu closes this one
+  const stopPopupListener = closeOnOtherPopup('export', closeDropdown);
+
   // Cleanup function
   (container as CleanableElement).cleanup = () => {
+    stopPopupListener();
     document.removeEventListener('click', handleDocumentClick);
     document.removeEventListener('keydown', handleDocumentKeydown);
     unsubscribe();

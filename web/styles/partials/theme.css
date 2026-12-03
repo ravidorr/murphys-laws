@@ -626,6 +626,7 @@
   }
 
   .theme-toggle,
+  .locale-toggle,
   .export-toggle {
     border-width: 2px;
     border-color: var(--fg);
@@ -743,6 +744,7 @@
 }
 
 :root[data-contrast="more"] .theme-toggle,
+:root[data-contrast="more"] .locale-toggle,
 :root[data-contrast="more"] .export-toggle {
   border-width: 2px;
   border-color: var(--fg);

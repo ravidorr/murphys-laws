@@ -125,6 +125,18 @@ const ICON_MARKUP: Record<string, IconDef> = {
     viewBox: '0 0 24 24',
     stroke: true
   },
+  globe: {
+    // Lucide globe (stroke-based): the language menu
+    content: '<circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path>',
+    viewBox: '0 0 24 24',
+    stroke: true
+  },
+  check: {
+    // Lucide check (stroke-based): marks the current language
+    content: '<path d="M20 6 9 17l-5-5"></path>',
+    viewBox: '0 0 24 24',
+    stroke: true
+  },
   sunMoon: {
     // Lucide monitor icon for system/auto theme (stroke-based)
     content: '<rect width="20" height="14" x="2" y="3" rx="2"></rect><line x1="8" x2="16" y1="21" y2="21"></line><line x1="12" x2="12" y1="17" y2="21"></line>',

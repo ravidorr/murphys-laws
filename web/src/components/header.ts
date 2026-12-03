@@ -7,6 +7,8 @@ import { SearchAutocomplete } from './search-autocomplete.ts';
 import { registerSearchLawsTool } from '../utils/webmcp-tools.ts';
 import { isFavoritesEnabled } from '../utils/feature-flags.ts';
 import { ExportMenu } from './export-menu.ts';
+import { LocaleMenu } from './locale-menu.ts';
+import { announcePopupOpen, closeOnOtherPopup } from '../utils/header-popups.ts';
 import { trackPendoEvent } from '../utils/pendo.ts';
 import type { CleanableElement, OnNavigate, SearchSurface, Theme } from '../types/app.d.ts';
 
@@ -47,6 +49,12 @@ export function Header({ onSearch, onNavigate }: { onSearch: (filters: { q: stri
     exportMenuCleanup = (exportMenu as CleanableElement).cleanup;
   }
 
+  // The language menu sits between the download button and the theme toggle; there is none when there is nothing to switch to
+  const localeMenu = LocaleMenu();
+  // insertBefore, not Element.before: the legacy browsers (web/DESIGN.md) have no polyfill for it
+  const themeAnchor = header.querySelector('#theme-toggle');
+  if (localeMenu && themeAnchor?.parentNode) themeAnchor.parentNode.insertBefore(localeMenu, themeAnchor);
+
   // Hydrate icons
   hydrateIcons(header);
 
@@ -61,9 +69,16 @@ export function Header({ onSearch, onNavigate }: { onSearch: (filters: { q: stri
     const isOpen = navDropdown?.classList.toggle('open');
     navToggle?.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
     if (isOpen) {
+      announcePopupOpen('nav');
       navDropdown?.querySelector<HTMLElement>('a[href]')?.focus();
     }
   };
+
+  // Opening the download or language menu closes this one
+  const stopNavPopupListener = closeOnOtherPopup('nav', () => {
+    navDropdown?.classList.remove('open');
+    navToggle?.setAttribute('aria-expanded', 'false');
+  });
 
   navToggle?.addEventListener('click', handleToggleClick);
 
@@ -135,6 +150,7 @@ export function Header({ onSearch, onNavigate }: { onSearch: (filters: { q: stri
     document.removeEventListener('click', handleDocumentClick);
     document.removeEventListener('keydown', handleDocumentKeydown);
     document.removeEventListener('themechange', handleThemeChange);
+    stopNavPopupListener();
   };
 
   // Close dropdown when clicking a nav item
@@ -197,6 +213,7 @@ export function Header({ onSearch, onNavigate }: { onSearch: (filters: { q: stri
     if (exportMenuCleanup) {
       exportMenuCleanup();
     }
+    (localeMenu as CleanableElement | null)?.cleanup?.();
   };
 
   return header;
