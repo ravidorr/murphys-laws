@@ -40,6 +40,7 @@
   "hub.heading": "Murphy's Law in your language",
   "hub.description": "Read the Murphy's Law Archive articles in your language: examples, the origin story and more.",
   "hub.intro": "These articles are translated. The archive of laws itself is in English.",
-  "hub.articles_heading": "Translated articles",
+  "hub.group_guides": "Guides",
+  "hub.group_collections": "Collections of laws",
   "hub.browse_english": "Browse the archive of laws (English)"
 }

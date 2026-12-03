@@ -25,6 +25,7 @@ import { LOCALES, type Locale } from '../../shared/i18n/locales.ts';
 import { createTranslator, type Translator } from '../../shared/i18n/chrome.ts';
 import { chromeStatus, effectiveChromeStrings, readChromeEnglish, readChromeFiles } from '../../shared/i18n/chrome-files.ts';
 import { pagePath, renderSitemapAlternates, type Alternate } from '../../shared/i18n/alternates.ts';
+import { groupHubRecords } from '../../shared/i18n/hub-groups.ts';
 import { localizeLinks } from '../../shared/i18n/localize-links.ts';
 import { describeSkippedTranslations, readStaleAllowlist, readTranslationFiles, resolveTranslations, type EnglishPage, type TranslationRecord } from '../../shared/i18n/translations.ts';
 import { applyHreflang, applyLocaleHead, buildLinkTargets, buildLocaleManifest, checkLocaleOutput, checkManifestEverywhere, injectJsonScript, planLocalePages, type LocalePlan, type TranslationSitemapEntry } from './locale-pages.ts';
@@ -1384,9 +1385,6 @@ function readLocaleChrome(i18nRoot: string, locales: readonly Locale[], allowlis
 /** Slugs of the pages whose English text is the legal text (their translation says so). */
 const LEGAL_SLUGS: readonly string[] = ['privacy', 'terms'];
 
-/** Pages a language hub lists after the guides and examples: the site's own, legal and contact pages. */
-const HUB_LAST_SLUGS: readonly string[] = ['about', 'contact', 'privacy', 'terms'];
-
 /**
  * The HTML of one translated content page. An indexable page carries the hreflang cluster of its English page; a
  * noindex one (draft locale, review pending) carries `noindex` and no alternates. The translated card comes with
@@ -1434,7 +1432,7 @@ async function renderTranslatedPage(
  * archive. Noindex unless the locale is live and one of its pages is indexable, and it carries no hreflang cluster.
  */
 async function renderLocaleHub(
-  { template, hub, pages, chrome }: { template: string; hub: LocalePlan['hubs'][number]; pages: readonly ContentPageMeta[]; chrome: LocaleChrome }
+  { template, hub, chrome }: { template: string; hub: LocalePlan['hubs'][number]; chrome: LocaleChrome }
 ): Promise<string> {
   const { locale, indexable, records } = hub;
   const heading = chrome.t('hub.heading');
@@ -1448,18 +1446,27 @@ async function renderLocaleHub(
   html = applyLocaleHead(html, locale);
   html = applyHreflang(html, null);
   if (Object.keys(chrome.strings).length > 0) html = injectJsonScript(html, 'chrome-strings', chrome.strings);
-  const ordered = pages.flatMap((page) => records.filter((record) => record.slug === page.slug));
-  const items = [...ordered.filter((record) => !HUB_LAST_SLUGS.includes(record.slug)), ...ordered.filter((record) => HUB_LAST_SLUGS.includes(record.slug))]
-    .map((record) => {
-      const description = record.data['description'];
-      return `<li><a href="${pagePath(record.slug, locale)}" class="card card--category category-card category-card--rich">
+  const tile = (record: TranslationRecord) => {
+    const description = record.data['description'];
+    return `<li><a href="${pagePath(record.slug, locale)}" class="card card--category category-card category-card--rich">
               <h3 class="category-card-title">${escapeHtml(record.data['title']!)}</h3>
               ${description ? `<p class="category-card-description">${escapeHtml(description)}</p>` : ''}
               <span class="category-card-footer"><span class="category-card-arrow" aria-hidden="true"></span></span>
             </a></li>`;
-    });
-  // A translation of a page that is not in CONTENT_PAGES would silently be left off the hub
-  if (items.length !== records.length) throw new Error(`The hub ${pagePath('', locale)} would leave out ${records.length - items.length} translated page(s) that are not in CONTENT_PAGES`);
+  };
+  const link = (record: TranslationRecord) => `<li><a href="${pagePath(record.slug, locale)}">${escapeHtml(record.data['title']!)}</a></li>`;
+  const grouped = groupHubRecords(records);
+  const sections = grouped.map(({ group, items }) => {
+    const id = `locale-hub-${group.id}`;
+    const list = group.kind === 'tiles'
+      ? `<ul class="categories-grid locale-hub-grid">${items.map(tile).join('')}</ul>`
+      : `<ul class="locale-hub-links">${items.map(link).join('')}</ul>`;
+    return `<section aria-labelledby="${id}"><h2 id="${id}" class="locale-hub-heading">${escapeHtml(chrome.t(group.headingKey))}</h2>${list}</section>`;
+  });
+  // The way to the English archive follows the last group of articles (the laws themselves are English), before the pages about the site
+  const english = `<p class="locale-hub-english"><a href="/" hreflang="en" class="btn outline">${escapeHtml(chrome.t('hub.browse_english'))}</a></p>`;
+  const lastTiles = grouped.map(({ group }) => group.kind).lastIndexOf('tiles');
+  sections.splice(lastTiles + 1, 0, english);
   const mainPattern = /<main[^>]*class="flex-1 container page"[^>]*>[\s\S]*?<\/main>/;
   if (!mainPattern.test(html)) throw new Error(`The page shell has no <main> to fill for ${pagePath('', locale)}`);
   return html.replace(mainPattern, () => `<main id="main-content" class="flex-1 container page"><div class="container page content-page locale-hub" data-locale-page="${locale.code}">
@@ -1467,13 +1474,7 @@ async function renderLocaleHub(
           <h1>${escapeHtml(heading)}</h1>
           <p class="lead">${escapeHtml(chrome.t('hub.intro'))}</p>
         </header>
-        <section aria-labelledby="locale-hub-articles">
-          <h2 id="locale-hub-articles" class="locale-hub-heading">${escapeHtml(chrome.t('hub.articles_heading'))}</h2>
-          <ul class="categories-grid locale-hub-grid">
-          ${items.join('\n          ')}
-          </ul>
-        </section>
-        <p class="locale-hub-english"><a href="/" hreflang="en" class="btn outline">${escapeHtml(chrome.t('hub.browse_english'))}</a></p>
+        ${sections.join('\n        ')}
       </div></main>`);
 }
 
@@ -2153,7 +2154,7 @@ ${articleArchive.submitAction}
     await fs.writeFile(path.join(routeDir, 'index.html'), pageHtml);
   }
   for (const hub of localePlan.hubs) {
-    const hubHtml = await renderLocaleHub({ template, hub, pages: CONTENT_PAGES, chrome: localeChrome.byLocale.get(hub.locale.code)! });
+    const hubHtml = await renderLocaleHub({ template, hub, chrome: localeChrome.byLocale.get(hub.locale.code)! });
     const hubDir = path.join(DIST_DIR, hub.locale.code);
     await fs.mkdir(hubDir, { recursive: true });
     await fs.writeFile(path.join(hubDir, 'index.html'), hubHtml);

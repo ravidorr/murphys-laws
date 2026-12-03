@@ -40,6 +40,7 @@
   "hub.heading": "日本語で読むマーフィーの法則",
   "hub.description": "実例や由来など、Murphy's Law Archiveの記事を日本語で読めます。",
   "hub.intro": "これらの記事は日本語に翻訳されています。アーカイブに収録されている法則は英語です。",
-  "hub.articles_heading": "翻訳された記事",
+  "hub.group_guides": "ガイド",
+  "hub.group_collections": "法則集",
   "hub.browse_english": "法則のアーカイブを見る（英語）"
 }
