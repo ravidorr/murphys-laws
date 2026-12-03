@@ -216,6 +216,16 @@ describe('OpenAPI contract', () => {
       expect(param.schema).toMatchObject({ oneOf: [{ type: 'integer' }, { type: 'string' }] });
     }
 
+    // Every payload that returns a law names its slug the same way: the Law schema (list, one, random, law of the day,
+    // related) and the suggestions rows
+    const lawSlug = OPENAPI_SPEC.components.schemas.Law.properties.slug;
+    expect(lawSlug).toMatchObject({ type: 'string', nullable: true, pattern: '^[a-z0-9]+(-[a-z0-9]+)*$' });
+    const nested = OPENAPI_SPEC.components.schemas.Law.properties as unknown as { corollary_of: { properties: { slug: unknown } }; corollaries: { items: { properties: { slug: unknown } } } };
+    expect(nested.corollary_of.properties.slug).toEqual({ type: 'string', nullable: true, pattern: lawSlug.pattern });
+    expect(nested.corollaries.items.properties.slug).toEqual({ type: 'string', nullable: true, pattern: lawSlug.pattern });
+    const suggestionsOk = (openApiPaths['/api/v1/laws/suggestions'] as unknown as { get: { responses: Record<string, { content: { 'application/json': { schema: { properties: { data: { items: { properties: { slug: unknown } } } } } } } }> } }).get.responses['200']!;
+    expect(suggestionsOk.content['application/json'].schema.properties.data.items.properties.slug).toEqual({ type: 'string', nullable: true, pattern: lawSlug.pattern });
+
     expect(ogImage).toMatchObject({
       operationId: 'getLawOpenGraphImage',
       parameters: [{

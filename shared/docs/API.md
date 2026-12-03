@@ -250,12 +250,14 @@ Get search suggestions for autocomplete. Returns top matching laws based on sear
   "data": [
     {
       "id": 1,
+      "slug": "murphys-law",
       "text": "Anything that can go wrong will go wrong.",
       "title": "Murphy's Law",
       "score": 145
     },
     {
       "id": 2,
+      "slug": "if-anything-can-go-wrong-it-will",
       "text": "If anything can go wrong, it will.",
       "title": null,
       "score": 120
@@ -267,6 +269,7 @@ Get search suggestions for autocomplete. Returns top matching laws based on sear
 **Response Fields:**
 
 - `id` (integer): Law ID
+- `slug` (string, nullable): The law's permanent URL slug (null only for a law published by hand that the next migrate has not reached)
 - `text` (string): Law text
 - `title` (string, nullable): Law title (if available)
 - `score` (integer): Law score (upvotes - downvotes)
@@ -373,7 +376,7 @@ Get related laws from the same category(ies) as the specified law, sorted by sco
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
-| `id` | integer or string | Law ID, or the law's slug; `law_id` in the response is always the numeric id |
+| `id` | integer or string | Law ID, or the law's slug; `law_id` in the response is always the numeric id; each related law carries its `slug` |
 
 **Query Parameters:**
 
