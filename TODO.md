@@ -130,6 +130,7 @@ The following items were identified during comprehensive UX, UI, Accessibility, 
 ## Technical / Performance
 - [ ] **Code Splitting:** Lazy load calculator code to reduce initial bundle size.
 - [ ] **Prefetching:** Prefetch related laws on hover for faster navigation.
+- [ ] **Find the source of `GET /category/null`:** `meta-webindexer` (and a Chrome-compatible variant of it) requested it 9 times from Nov 28 to Dec 2, 2026, always with one of our own category pages as the referrer (nurses, mothers, computer, war, love, miscellaneous). The served HTML, JSON-LD and `/api/v1/categories` hold no null slug, and the link builders in `web/src` and `web/scripts/ssg.ts` guard a missing slug, so the link is probably built client-side by a page the crawler renders. Find it, fix it at the source, and add a redirect only if copies are already indexed.
 
 ## Kindle / E-ink Browser
 - [ ] **Verify the Kindle baseline on a device:** `web/DESIGN.md` records no Kindle engine version, and the modern CSS listed in #203 (`color-mix()`, `:is()`, `:where()`, `:has()`, `@layer`, `@container`, `inset`, `aspect-ratio`, nesting) is unverified. Identify the engine and test these on a Kindle, then update the baseline section. From #203.
