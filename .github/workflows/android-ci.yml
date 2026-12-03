@@ -7,9 +7,12 @@ on:
     paths:
       - 'android/**'
       - 'shared/DESIGN.md'
+      - 'shared/content/**'
       - 'shared/design-tokens/**'
       - 'web/DESIGN.md'
       - 'web/styles/partials/variables.css'
+      - '.github/actions/**'
+      - '.nvmrc'
       - '.github/workflows/android-ci.yml'
   pull_request:
 
@@ -35,9 +38,12 @@ jobs:
             relevant:
               - 'android/**'
               - 'shared/DESIGN.md'
+              - 'shared/content/**'
               - 'shared/design-tokens/**'
               - 'web/DESIGN.md'
               - 'web/styles/partials/variables.css'
+              - '.github/actions/**'
+              - '.nvmrc'
               - '.github/workflows/android-ci.yml'
   build-and-test:
     needs: changes
