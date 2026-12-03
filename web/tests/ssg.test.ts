@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { marked } from 'marked';
+import { parseFrontMatter } from '../../shared/i18n/front-matter.ts';
+import { localeCodes } from '../../shared/i18n/locales.ts';
 import { renderEditorialNoteFooter } from '../src/utils/law-enrichment.ts';
 import { CALCULATOR_META_DESCRIPTIONS, CRANES_LAW_PAGE } from '../src/utils/constants.ts';
 import { Home, renderHome } from '../src/views/home.ts';
@@ -399,6 +401,31 @@ describe('SSG Static Route Content', () => {
     expect(page.description).toBe("Real-life Murphy's Law examples from tech, work and travel: proof that anything that can go wrong, will go wrong.");
     expect(page.description.length).toBeLessThanOrEqual(120);
     expect(page.description).toContain('anything that can go wrong, will go wrong');
+  });
+
+  it('keeps every translated /examples description within a phone result and on the law it quotes', () => {
+    // The law as each language's description words it (the page body words ja a little differently).
+    const lawByLocale: Record<string, string> = {
+      zh: '凡是可能出错的事，终究会出错',
+      es: 'todo lo que puede salir mal, saldrá mal',
+      id: 'apa pun yang bisa berantakan, pasti akan berantakan',
+      pt: 'tudo o que pode dar errado vai dar errado',
+      fr: 'tout ce qui peut mal tourner finira par mal tourner',
+      ja: '失敗する可能性があることは、必ず失敗します',
+      ru: 'если что-то может пойти не так, оно пойдёт не так',
+      de: 'Alles, was schiefgehen kann, geht auch schief'
+    };
+    // A language added to shared/i18n/locales.ts must be added here too.
+    expect(Object.keys(lawByLocale).sort()).toEqual(localeCodes().sort());
+    const root = resolve(__dirname, '..', '..', 'shared', 'content-i18n');
+    for (const locale of localeCodes()) {
+      const { data, hasFrontMatter } = parseFrontMatter(readFileSync(resolve(root, locale, 'examples.md'), 'utf8'));
+      expect(hasFrontMatter, `${locale} has front matter`).toBe(true);
+      const description = (data.description ?? '').normalize('NFC');
+      expect(description.length, `${locale} description is not empty`).toBeGreaterThan(0);
+      expect([...description].length, `${locale} description length`).toBeLessThanOrEqual(120);
+      expect(description.toLowerCase(), `${locale} description names the law`).toContain(lawByLocale[locale]!.normalize('NFC').toLowerCase());
+    }
   });
 
   it("gives the Crane's Law page a head title and description that fit in search results", () => {

@@ -10,7 +10,7 @@ reviewed_on: 2026-12-03
 native_reviewed_by: Yohanes
 native_reviewed_on: 2026-12-03
 title: Contoh Hukum Murphy
-description: Contoh nyata Hukum Murphy dalam teknologi, pekerjaan, dan perjalanan. Buktinya, apa pun yang bisa berantakan, pasti akan berantakan.
+description: "Contoh nyata Hukum Murphy dalam teknologi, kerja, dan perjalanan: apa pun yang bisa berantakan, pasti akan berantakan."
 ---
 
 # Contoh Hukum Murphy: Ketika segala sesuatu bisa berantakan
