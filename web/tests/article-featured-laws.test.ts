@@ -132,6 +132,36 @@ describe('addArticleArchiveBlock', () => {
     expect(localThis.el.querySelectorAll('.content-card a[href*="/category/"]')).toHaveLength(1);
   });
 
+  it('adds the end-of-article next step between the article card and the featured laws', () => {
+    localThis.el = renderArticle('murphys-law-vs-sods-law');
+
+    const endLink = localThis.el.querySelector('article.content-card')!.nextElementSibling!;
+    expect(endLink.matches('nav.article-end-link')).toBe(true);
+    expect(endLink.querySelector('a.btn.primary')?.getAttribute('href')).toBe('/origin-story');
+    expect(endLink.nextElementSibling!.classList.contains('article-featured-laws')).toBe(true);
+  });
+
+  it('adds no end-of-article next step to pages that do not set one', () => {
+    localThis.el = renderArticle('origin-story');
+
+    expect(localThis.el.querySelector('.article-end-link')).toBeNull();
+  });
+
+  it('reports an end-of-article next step click as end_of_article', () => {
+    localThis.el = renderArticle('murphys-law-vs-sods-law');
+    const link = localThis.el.querySelector<HTMLAnchorElement>('.article-end-link a')!;
+
+    link.addEventListener('click', (e) => e.preventDefault());
+    link.click();
+
+    expect(localThis.track).toHaveBeenCalledWith('article_cta_clicked', {
+      article: 'murphys-law-vs-sods-law',
+      target: '/origin-story',
+      position: 'end_of_article'
+    });
+    expect(trackProductEvent).not.toHaveBeenCalled();
+  });
+
   it('keeps the Submit button visible when the featured laws fail to load or come back empty', async () => {
     vi.mocked(api.fetchLaws).mockRejectedValueOnce(new Error('network down'));
     localThis.el = renderArticle('examples');

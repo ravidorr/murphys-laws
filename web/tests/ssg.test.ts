@@ -644,10 +644,19 @@ describe('SSG Static Route Content', () => {
 
     expect(buildStaticArticleArchive('examples/travel', laws)).toEqual({
       nextSteps: expect.stringContaining('/category/murphys-travel-laws'),
+      endLink: '',
       featuredLaws: '',
       submitAction: expect.stringContaining('href="/submit"')
     });
-    expect(buildStaticArticleArchive('about', laws)).toEqual({ nextSteps: '', featuredLaws: '', submitAction: '' });
+    expect(buildStaticArticleArchive('about', laws)).toEqual({ nextSteps: '', endLink: '', featuredLaws: '', submitAction: '' });
+  });
+
+  it('adds the end-of-article next step only to pages that set one', () => {
+    const { endLink } = buildStaticArticleArchive('murphys-law-vs-sods-law', []);
+
+    expect(endLink).toContain('article-end-link');
+    expect(endLink).toContain('<a href="/origin-story" class="btn primary article-cta article-cta--origin-story" data-nav="origin-story">');
+    expect(buildStaticArticleArchive('origin-story', []).endLink).toBe('');
   });
 
   it('opens external Markdown links in a new tab and keeps site links in place', () => {
