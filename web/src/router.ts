@@ -87,6 +87,22 @@ export function currentRoute(): RouteInfo {
 let renderFn: (() => void) | null = null;
 let currentCleanup: (() => void)[] = [];
 
+// Paths (no query string) of the page on screen and the one the app showed before it, so a view
+// can say which in-app page sent the visitor there. A re-render of the same path keeps both.
+let currentPagePath: string | null = null;
+let previousPagePath: string | null = null;
+
+function recordPagePath(path: string): void {
+  if (path === currentPagePath) return;
+  previousPagePath = currentPagePath;
+  currentPagePath = path;
+}
+
+/** Path (no query string) of the page the app showed before this one, or null on the first page of a visit. */
+export function getPreviousPagePath(): string | null {
+  return previousPagePath;
+}
+
 function migrateLegacyHashRoute(): void {
   if (!location.hash.startsWith('#/')) return;
   let legacyPath = location.hash.slice(1);
@@ -134,6 +150,7 @@ export function startRouter(rootEl: HTMLElement, notFoundRender: RouteRenderFn |
       }
     });
     currentCleanup = [];
+    recordPagePath(location.pathname);
 
     const { name, param } = currentRoute();
     const fn = routes[name] || notFoundRender || routes['home'];
@@ -193,7 +210,12 @@ export function startRouter(rootEl: HTMLElement, notFoundRender: RouteRenderFn |
   renderFn = render;
   
   // Handle browser back/forward buttons
-  window.addEventListener('popstate', render);
+  // Back and Forward say nothing about which page held the link, so the previous page is forgotten
+  window.addEventListener('popstate', () => {
+    previousPagePath = null;
+    currentPagePath = location.pathname;
+    render();
+  });
   
   // Initial render
   render();
