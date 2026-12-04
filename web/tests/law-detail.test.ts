@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { LawDetail, describeLawLoadFailure, getReferrerDomain } from '../src/views/law-detail.js';
+import { LawDetail, describeLawLoadFailure, getReferrerDomain, getReferrerPath } from '../src/views/law-detail.js';
 import * as votingModule from '../src/utils/voting.js';
+import * as routerModule from '../src/router.ts';
 import { renderEditorialNoteFooter, renderLawOriginSection } from '../src/utils/law-enrichment.ts';
 import { setExportContent, clearExportContent, getExportContent, ContentType } from '../src/utils/export-context.js';
 import { buildStaticLawDetailContent } from '../scripts/ssg.ts';
@@ -1617,6 +1618,20 @@ describe('LawDetail view', () => {
       expect(track.mock.calls.map(call => call[0])).toEqual(['law_not_found']);
     });
 
+    it('reports the path of the page that linked to a missing law', async () => {
+      globalThis.fetch = vi.fn().mockResolvedValue({ ok: false, status: 404 });
+      Object.defineProperty(document, 'referrer', { value: 'https://murphys-laws.com/category/computers?page=2', configurable: true });
+
+      LawDetail({ lawId: '7', onNavigate: () => { } });
+
+      await vi.waitFor(() => {
+        expect(track).toHaveBeenCalledWith('law_not_found', expect.objectContaining({
+          referrer_domain: 'murphys-laws.com',
+          referrer_path: '/category/computers',
+        }));
+      }, { timeout: 500 });
+    });
+
     it('reports a missing law ID', () => {
       LawDetail({ lawId: '', onNavigate: () => { } });
 
@@ -1722,6 +1737,32 @@ describe('LawDetail view', () => {
 
         Object.defineProperty(document, 'referrer', { value: 'not a url', configurable: true });
         expect(getReferrerDomain()).toBe('unknown');
+      });
+    });
+
+    describe('getReferrerPath', () => {
+      it('reports the page the app showed before for in-app navigation', () => {
+        const previousPagePath = vi.spyOn(routerModule, 'getPreviousPagePath').mockReturnValue('/browse');
+        window.history.replaceState({ name: 'law', param: '7' }, '', '/law/7');
+
+        expect(getReferrerPath()).toBe('/browse');
+
+        previousPagePath.mockReturnValue(null);
+        expect(getReferrerPath()).toBeUndefined();
+        previousPagePath.mockRestore();
+      });
+
+      it('reports the linking path, without its query string, for landing page views', () => {
+        Object.defineProperty(document, 'referrer', { value: 'https://news.ycombinator.com/item?id=1', configurable: true });
+
+        expect(getReferrerPath()).toBe('/item');
+      });
+
+      it('reports nothing for direct visits and unreadable referrers', () => {
+        expect(getReferrerPath()).toBeUndefined();
+
+        Object.defineProperty(document, 'referrer', { value: 'not a url', configurable: true });
+        expect(getReferrerPath()).toBeUndefined();
       });
     });
   });

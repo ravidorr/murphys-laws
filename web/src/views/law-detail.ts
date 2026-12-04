@@ -22,6 +22,7 @@ import { Breadcrumb } from '../components/breadcrumb.ts';
 import { getDefaultLawContext } from '../utils/law-context-copy.ts';
 import { trackProductEvent } from '@utils/metrics.ts';
 import { trackPendoEvent, getPagePath } from '@utils/pendo.ts';
+import { getPreviousPagePath } from '../router.ts';
 import { HOME_MODULE_ORDER_EXPERIMENT, trackExperimentOutcome } from '@utils/experiments.ts';
 import { renderCorollarySection, renderParentBanner, corollaryDisplayTitle } from '@utils/corollaries.ts';
 import { getLawDetailInternalLinks, renderInternalLinkList } from '@utils/internal-links.ts';
@@ -73,6 +74,20 @@ export function getReferrerDomain(): string {
     return document.referrer ? new URL(document.referrer).hostname : 'direct';
   } catch {
     return 'unknown';
+  }
+}
+
+/**
+ * Path of the page that linked here: the page the app showed before this one for in-app navigation,
+ * or the referrer's path for a landing page view. Undefined when it can't be told. The query string
+ * is left out, since it can hold search text. Exported for testing.
+ */
+export function getReferrerPath(): string | undefined {
+  if (history.state != null) return getPreviousPagePath() ?? undefined;
+  try {
+    return document.referrer ? new URL(document.referrer).pathname : undefined;
+  } catch {
+    return undefined;
   }
 }
 
@@ -227,6 +242,7 @@ export function LawDetail({ lawId, onNavigate, onStructuredData, prerendered }: 
       ...(showedPrerenderedLaw ? { showed_prerendered_law: true } : {}),
       is_retry: isRetry,
       referrer_domain: getReferrerDomain(),
+      referrer_path: getReferrerPath(),
     });
   }
 
