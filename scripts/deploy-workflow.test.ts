@@ -67,10 +67,17 @@ test('the build prerenders from the fetched copy through the local API', () => {
   assert.equal(jobEnv?.MURPHYS_DB_PATH, undefined, 'only the build step sees the copy');
 });
 
-test('only the cleanup step may run after a failure, and no other job can follow', () => {
+test('only the cleanup step and the IndexNow submission may run after a failure, and no other job can follow', () => {
   const after = deploySteps.slice(fetchIndex + 1);
   const runsAfterFailure = after.filter((step) => /always|failure|cancelled/.test(String(step.if ?? '')));
-  assert.deepEqual(runsAfterFailure.map((step) => step.name), ['Delete the database copy and the SSH key']);
+  assert.deepEqual(runsAfterFailure.map((step) => step.name), ['Delete the database copy and the SSH key', 'Submit the changed URLs to IndexNow']);
+  // The submission is the last step, never reads the database copy, and cannot fail the job. It runs after a failed health
+  // check or smoke test (the new sitemap is live by then) but not when the build or the deploy never reached the fetch of
+  // the live sitemap, and not when the run was cancelled.
+  const submit = deploySteps[indexOfStep('Submit the changed URLs to IndexNow')];
+  assert.equal(indexOfStep('Submit the changed URLs to IndexNow'), deploySteps.length - 1);
+  assert.equal(submit?.['continue-on-error'], true);
+  assert.equal(submit?.if, "${{ !cancelled() && steps.indexnow_previous.outcome != 'skipped' }}");
   assert.equal(indexOfStep('Deploy and restart services') >= 0, true);
   assert.equal(deploySteps[indexOfStep('Deploy and restart services')]?.if, undefined, 'the production migration only runs after every step before it passed');
   assert.deepEqual(Object.keys(deployWorkflow.jobs ?? {}), ['deploy'], 'no downstream job can run after a failed deploy');

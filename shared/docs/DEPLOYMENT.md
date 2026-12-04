@@ -385,6 +385,26 @@ ssh root@167.99.53.90 "namei -l /root/murphys-laws/web/dist/index.html"
 
 ---
 
+## IndexNow
+
+After each production deploy the site tells IndexNow (Bing, Yandex, Seznam, Naver and the other taking part engines; Google does not take part, so Search Console stays as it is) which pages are new or changed. The script is `web/scripts/indexnow.ts`, the key is the one constant in `web/scripts/indexnow-key.ts`, and the key file `web/public/<key>.txt` is served at the site root (the key is public by design: it only proves the site is ours).
+
+- **Which pages:** the deploy saves the live `sitemap.xml` before it replaces it, and after the deploy the script compares that copy with the sitemap that is live then (so a deploy that failed before the rsync sends nothing, and one that failed after it still sends its pages). A page is sent when its `<loc>` is new or its `<lastmod>` differs. That covers laws (`/law/<slug>`), categories, hubs, content pages and the eight locale versions, with no stored state. The HTML is not hashed because every page names hashed bundle files, so any code change would look like a change to every page. Only `https://murphys-laws.com` URLs are sent, deduplicated, never a numeric `/law/<id>` address, in requests of at most 10,000 URLs; a 429 is retried once. Nothing but the host, the key, the key location and URLs leaves the runner.
+- **Known gaps:** a URL that IndexNow did not receive is not offered again by the next deploy (its baseline is the sitemap this deploy published), and neither are the changes of a run that is re-run after the rsync ("Re-run failed jobs" saves the already-live sitemap). The log lists the unsent URLs and the run gets a warning annotation; send them again with `--all`. `lastmod` is a date, so a same-day edit after that day's earlier deploy waits for the next day's deploy; pages that were removed are not sent. A law published by `review-laws` without a deploy gets its page, and its sitemap entry, at the next deploy, and is sent then.
+- **First run:** with no previous sitemap (the fetch failed, or the file is empty) only the 50 newest URLs are sent, never the whole site.
+- **Never fails the deploy:** both workflow steps are `continue-on-error`, the script exits 0 whatever IndexNow answers, and the result is in the job summary of the deploy run. Problems are `::warning::` annotations and lines in the job summary. If the key file is not served with the key (for example an nginx rule blocks it), the submission is skipped and the reason is named.
+- **Dry run** (sends nothing, prints the URLs, the new sitemap is `web/dist/sitemap.xml` of the last `npm run build:web`, and `previous-sitemap.xml` is a saved copy of the live one, relative to `web/`; leave `--previous` out to see the first-run list):
+
+```bash
+npm run indexnow --workspace web -- --dry-run --previous previous-sitemap.xml
+```
+
+- **Deliberate full resubmit** of every URL of the live sitemap (about 2,700), for example after changing the key or a site-wide change:
+
+```bash
+npm run indexnow --workspace web -- --all --sitemap https://murphys-laws.com/sitemap.xml
+```
+
 ## Scheduled Jobs (Cron)
 
 ### Law of the Day Selection

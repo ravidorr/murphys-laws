@@ -175,6 +175,15 @@ jobs:
             fi
           fi
 
+      # IndexNow finds the pages this deploy changed by comparing the new build's sitemap with the one that is live now,
+      # so the live copy has to be read before the deploy step below replaces it. A failed fetch only means the next
+      # step treats the run as a first run (a capped submission). See web/scripts/indexnow.ts.
+      - name: Fetch the live sitemap for IndexNow
+        id: indexnow_previous
+        continue-on-error: true
+        timeout-minutes: 2
+        run: curl --fail --silent --show-error --location --max-time 60 --output "$RUNNER_TEMP/previous-sitemap.xml" https://murphys-laws.com/sitemap.xml || echo "::warning::Could not fetch the live sitemap; IndexNow will treat this deploy as a first run (50 newest URLs)"
+
       - name: Deploy and restart services
         uses: appleboy/ssh-action@v1.0.0
         env:
@@ -568,3 +577,15 @@ jobs:
 
       - name: Smoke test production routes
         run: npm run smoke:production
+
+      # Never fails the deploy: the script exits 0 whatever IndexNow answers (problems are ::warning:: annotations and lines
+      # in the job summary), and continue-on-error keeps even a crash of the script from failing the job.
+      # It also runs when a step after the rsync failed (health check, smoke test): the new sitemap is live by then, and the
+      # next deploy would take it as its baseline and never send these URLs. It compares what is live NOW with the saved
+      # copy, so a deploy that failed before the rsync sends nothing. Skipped when the build or deploy never reached the fetch.
+      - name: Submit the changed URLs to IndexNow
+        if: ${{ !cancelled() && steps.indexnow_previous.outcome != 'skipped' }}
+        continue-on-error: true
+        timeout-minutes: 10
+        working-directory: web
+        run: npx tsx scripts/indexnow.ts --sitemap https://murphys-laws.com/sitemap.xml --previous "$RUNNER_TEMP/previous-sitemap.xml"
