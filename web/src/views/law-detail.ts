@@ -117,7 +117,8 @@ export function LawDetail({ lawId, onNavigate, onStructuredData, prerendered }: 
 
   // Only a law the API reports missing, or an ID that can't name one, gets the "Law Not Found" copy.
   // A forbidden, server, network or timeout failure says nothing about whether the law exists.
-  // After a retry the button the visitor pressed is gone, so focus goes to the new Try Again button
+  // After a retry the button the visitor pressed is gone, so focus goes to the state's first action
+  // (Try Again after a load failure, Browse All Laws for a missing law, which has no Try Again)
   // instead of dropping to the page body. The first load never moves focus.
   function showNotFound(failure: LawLoadFailure, isRetry = false) {
     loadingState?.setAttribute('hidden', '');
@@ -130,7 +131,7 @@ export function LawDetail({ lawId, onNavigate, onStructuredData, prerendered }: 
       if (template instanceof HTMLTemplateElement) {
         notFoundState.replaceChildren(template.content.cloneNode(true));
         hydrateIcons(notFoundState);
-        if (isRetry) notFoundState.querySelector<HTMLElement>('[data-action="retry-law"]')?.focus();
+        if (isRetry) notFoundState.querySelector<HTMLElement>('.not-found-actions .btn')?.focus();
       }
     }
     /* v8 ignore stop */
