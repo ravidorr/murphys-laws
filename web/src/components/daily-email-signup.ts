@@ -1,5 +1,6 @@
 import { apiGet, apiPost } from '../utils/request.ts';
 import { trackProductEvent } from '../utils/metrics.ts';
+import { getConsentedVisitorId } from '../utils/novus-agent.ts';
 import { disablePush, enablePush, getPushSubscription, isPushSupported } from '../utils/push-notifications.ts';
 import { registerDailyEmailTool } from '../utils/webmcp-tools.ts';
 import type { CleanableElement } from '../types/app.d.ts';
@@ -57,7 +58,13 @@ export function DailyEmailSignup(): HTMLElement {
   // Fetched when the form appears, so it is old enough by the time a person has typed an address
   let token = fetchFormToken();
 
-  const send = async (email: string) => apiPost('/api/v1/subscriptions', { email, token: await token, website: trap.value });
+  // The visitor id lets the server record the confirmation (on a page with no analytics) for this visitor
+  const send = async (email: string) => apiPost('/api/v1/subscriptions', {
+    email,
+    token: await token,
+    website: trap.value,
+    visitor_id: getConsentedVisitorId() || undefined,
+  });
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();

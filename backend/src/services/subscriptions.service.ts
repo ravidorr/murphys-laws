@@ -23,6 +23,8 @@ export const CONFIRMATION_SEND_RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
 const MAX_EMAIL_LENGTH = 254;
 // No whitespace, quotes, brackets, commas or semicolons: those are address-list and display-name syntax.
 const EMAIL_PATTERN = /^[^\s@,;<>()[\]\\":]+@[^\s@,;<>()[\]\\":]+\.[^\s@,;<>()[\]\\":]+$/;
+// The random Novus visitor id the web app creates (web/src/utils/novus-agent.ts); anything else is dropped.
+const VISITOR_ID_PATTERN = /^murphy-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 export interface SubscriptionRow {
   id: number;
@@ -51,6 +53,11 @@ export function normalizeEmail(value: unknown): string | null {
     return null;
   }
   return email;
+}
+
+/** The visitor id when it has the web app's format, else null. */
+export function normalizeVisitorId(value: unknown): string | null {
+  return typeof value === 'string' && VISITOR_ID_PATTERN.test(value) ? value : null;
 }
 
 function sqliteTimestamp(ms: number): string {
@@ -147,10 +154,33 @@ export class SubscriptionService {
     return true;
   }
 
+  /**
+   * Keeps the Novus visitor id the signup form sent with a pending address, so its confirmation can be recorded
+   * for that visitor. A missing or malformed id clears an earlier one: the latest signup decides.
+   */
+  setVisitorId(token: string, rawVisitorId: unknown): void {
+    this.db.prepare('UPDATE email_subscriptions SET visitor_id = ? WHERE token = ?').run(normalizeVisitorId(rawVisitorId), token);
+  }
+
+  /**
+   * The visitor id kept for a confirmed address, cleared as it is read, so the confirmation is recorded once and
+   * the subscription keeps no link to an analytics visitor. Null when there is none.
+   */
+  takeVisitorId(token: string): string | null {
+    const row = this.db.prepare(
+      'SELECT id, visitor_id FROM email_subscriptions WHERE token = ? AND status = \'confirmed\' AND visitor_id IS NOT NULL'
+    ).get(token) as { id: number; visitor_id: string } | undefined;
+    if (!row) {
+      return null;
+    }
+    this.db.prepare('UPDATE email_subscriptions SET visitor_id = NULL WHERE id = ?').run(row.id);
+    return row.visitor_id;
+  }
+
   /** Stops the daily email for the address behind a token. False for an unknown token. Safe to repeat. */
   unsubscribe(token: string): boolean {
     const result = this.db.prepare(
-      'UPDATE email_subscriptions SET status = \'unsubscribed\', unsubscribed_at = COALESCE(unsubscribed_at, CURRENT_TIMESTAMP) WHERE token = ?'
+      'UPDATE email_subscriptions SET status = \'unsubscribed\', unsubscribed_at = COALESCE(unsubscribed_at, CURRENT_TIMESTAMP), visitor_id = NULL WHERE token = ?'
     ).run(token);
     return result.changes > 0;
   }
@@ -183,7 +213,7 @@ export class SubscriptionService {
     }
     this.db.prepare('INSERT OR IGNORE INTO email_suppressions (email, reason) VALUES (?, ?)').run(email, reason);
     this.db.prepare(
-      'UPDATE email_subscriptions SET status = \'unsubscribed\', unsubscribed_at = COALESCE(unsubscribed_at, CURRENT_TIMESTAMP) WHERE email = ?'
+      'UPDATE email_subscriptions SET status = \'unsubscribed\', unsubscribed_at = COALESCE(unsubscribed_at, CURRENT_TIMESTAMP), visitor_id = NULL WHERE email = ?'
     ).run(email);
     return true;
   }

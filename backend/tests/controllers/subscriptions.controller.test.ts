@@ -11,6 +11,7 @@ import { SubscriptionService } from '../../src/services/subscriptions.service.ts
 import { createMigratedDb } from '../helpers/migrated-db.ts';
 
 const TOKEN = 'c'.repeat(48);
+const VISITOR = 'murphy-12345678-1234-4123-8123-123456789abc';
 
 function request(body: string, ip = '203.0.113.1'): IncomingMessage {
   const req = Readable.from([Buffer.from(body)]) as unknown as IncomingMessage;
@@ -19,8 +20,17 @@ function request(body: string, ip = '203.0.113.1'): IncomingMessage {
 }
 
 describe('SubscriptionController', () => {
-  const subscriptions = { subscribe: vi.fn(), recordConfirmationSend: vi.fn(), releaseCooldown: vi.fn(), confirm: vi.fn(), unsubscribe: vi.fn() };
+  const subscriptions = {
+    subscribe: vi.fn(),
+    recordConfirmationSend: vi.fn(),
+    releaseCooldown: vi.fn(),
+    confirm: vi.fn(),
+    unsubscribe: vi.fn(),
+    setVisitorId: vi.fn(),
+    takeVisitorId: vi.fn(),
+  };
   const formTokens = { issue: vi.fn(), verify: vi.fn() };
+  const novus = { track: vi.fn() };
   const emailService = { isConfigured: vi.fn(), sendSubscriptionConfirmationEmail: vi.fn() };
   let controller: SubscriptionController;
   let res: ServerResponse;
@@ -39,7 +49,9 @@ describe('SubscriptionController', () => {
     subscriptions.subscribe.mockReturnValue({ status: 'confirmation_needed', token: TOKEN, email: 'ann@example.com' });
     formTokens.issue.mockReturnValue('1.a.b');
     formTokens.verify.mockReturnValue('ok');
-    controller = new SubscriptionController(subscriptions as never, emailService as never, formTokens as never);
+    subscriptions.takeVisitorId.mockReturnValue(null);
+    novus.track.mockResolvedValue(true);
+    controller = new SubscriptionController(subscriptions as never, emailService as never, formTokens as never, novus as never);
     res = { writeHead: vi.fn(), end: vi.fn() } as unknown as ServerResponse;
   });
 
@@ -57,11 +69,18 @@ describe('SubscriptionController', () => {
       expect(json()).toEqual({ status: 'check_your_email' });
     });
 
+    it('keeps the visitor id sent with the address for the confirmation', async () => {
+      await controller.subscribe(request(JSON.stringify({ email: 'ann@example.com', visitor_id: VISITOR }), nextIp()), res);
+      expect(subscriptions.setVisitorId).toHaveBeenCalledWith(TOKEN, VISITOR);
+      expect(status()).toBe(202);
+    });
+
     it('answers the same 202 for a known address without sending anything', async () => {
       subscriptions.subscribe.mockReturnValue({ status: 'already_confirmed' });
-      await controller.subscribe(request(JSON.stringify({ email: 'ann@example.com' }), nextIp()), res);
+      await controller.subscribe(request(JSON.stringify({ email: 'ann@example.com', visitor_id: VISITOR }), nextIp()), res);
       expect(status()).toBe(202);
       expect(emailService.sendSubscriptionConfirmationEmail).not.toHaveBeenCalled();
+      expect(subscriptions.setVisitorId).not.toHaveBeenCalled();
     });
 
     it('answers the same 202 for a limited or suppressed address without sending anything', async () => {
@@ -270,10 +289,29 @@ describe('SubscriptionController', () => {
       expect((res.end as ReturnType<typeof vi.fn>).mock.calls[0][0]).toContain('You are subscribed');
     });
 
+    it('records the confirmed subscription in Novus for the visitor who signed up', () => {
+      subscriptions.confirm.mockReturnValue(true);
+      subscriptions.takeVisitorId.mockReturnValue(VISITOR);
+      controller.confirm({} as IncomingMessage, res, { query: { token: TOKEN } });
+      expect(subscriptions.takeVisitorId).toHaveBeenCalledWith(TOKEN);
+      expect(novus.track).toHaveBeenCalledWith('email_subscription_confirmed', VISITOR);
+      expect(status()).toBe(200);
+    });
+
+    it('sends nothing to Novus when the signup carried no visitor id', () => {
+      subscriptions.confirm.mockReturnValue(true);
+      controller.confirm({} as IncomingMessage, res, { query: { token: TOKEN } });
+      expect(subscriptions.takeVisitorId).toHaveBeenCalledWith(TOKEN);
+      expect(novus.track).not.toHaveBeenCalled();
+      expect(status()).toBe(200);
+    });
+
     it('answers 404 for an unknown token', () => {
       subscriptions.confirm.mockReturnValue(false);
       controller.confirm({} as IncomingMessage, res, { query: { token: TOKEN } });
       expect(status()).toBe(404);
+      expect(subscriptions.takeVisitorId).not.toHaveBeenCalled();
+      expect(novus.track).not.toHaveBeenCalled();
     });
 
     it('answers 404 without touching the database for a missing or malformed token', () => {

@@ -11,6 +11,7 @@ import {
   STALE_PENDING_MS,
   SubscriptionService,
   normalizeEmail,
+  normalizeVisitorId,
   type SubscribeResult,
 } from '../../src/services/subscriptions.service.ts';
 
@@ -21,6 +22,16 @@ describe('normalizeEmail', () => {
 
   it.each([undefined, null, 42, '', '   ', 'no-at-sign', 'a@b', 'a b@c.d', `${'a'.repeat(250)}@x.io`, 'x,victim@example.com', 'evil<victim@example.com>', '"x"@example.com'])('rejects %s', (value) => {
     expect(normalizeEmail(value)).toBeNull();
+  });
+});
+
+describe('normalizeVisitorId', () => {
+  it('keeps an id in the web app format', () => {
+    expect(normalizeVisitorId('murphy-12345678-1234-4123-8123-123456789abc')).toBe('murphy-12345678-1234-4123-8123-123456789abc');
+  });
+
+  it.each([undefined, null, 42, '', '_PENDO_T_abc', 'murphy-not-an-id', 'murphy-12345678-1234-4123-8123-123456789ABC', ' murphy-12345678-1234-4123-8123-123456789abc'])('drops %s', (value) => {
+    expect(normalizeVisitorId(value)).toBeNull();
   });
 });
 
@@ -333,6 +344,45 @@ describe('SubscriptionService', () => {
     it('defaults to the current time', () => {
       tokenOf(service.subscribe('old@example.com', t0));
       expect(service.purgeStalePending()).toBe(1);
+    });
+  });
+
+  describe('visitor id', () => {
+    const VISITOR = 'murphy-12345678-1234-4123-8123-123456789abc';
+    const stored = () => (db.prepare('SELECT visitor_id FROM email_subscriptions').get() as { visitor_id: string | null }).visitor_id;
+
+    it('keeps it until the address confirms, then hands it out once and forgets it', () => {
+      const token = tokenOf(service.subscribe('ann@example.com', t0));
+      service.setVisitorId(token, VISITOR);
+      expect(service.takeVisitorId(token)).toBeNull();
+      expect(stored()).toBe(VISITOR);
+
+      expect(service.confirm(token)).toBe(true);
+      expect(service.takeVisitorId(token)).toBe(VISITOR);
+      expect(stored()).toBeNull();
+      expect(service.confirm(token)).toBe(true);
+      expect(service.takeVisitorId(token)).toBeNull();
+    });
+
+    it('drops a malformed id, and a later signup without one clears an earlier one', () => {
+      const token = tokenOf(service.subscribe('ann@example.com', t0));
+      service.setVisitorId(token, 'not-a-visitor');
+      expect(stored()).toBeNull();
+      service.setVisitorId(token, VISITOR);
+      service.setVisitorId(token, undefined);
+      expect(stored()).toBeNull();
+    });
+
+    it('is forgotten when the address unsubscribes or is suppressed', () => {
+      const token = tokenOf(service.subscribe('ann@example.com', t0));
+      service.setVisitorId(token, VISITOR);
+      service.unsubscribe(token);
+      expect(stored()).toBeNull();
+
+      const again = tokenOf(service.subscribe('ann@example.com', t0 + CONFIRMATION_COOLDOWN_MS));
+      service.setVisitorId(again, VISITOR);
+      service.suppress('ann@example.com', 'spam report');
+      expect(stored()).toBeNull();
     });
   });
 });
