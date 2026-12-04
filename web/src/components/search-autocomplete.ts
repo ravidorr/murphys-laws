@@ -11,6 +11,8 @@ interface SearchAutocompleteOptions {
   inputElement: HTMLInputElement;
   onSelect: (law: Law) => void;
   debounceDelay?: number;
+  /** Id of the suggestion list. A second search box on the page needs its own, since ids must be unique. */
+  listboxId?: string;
 }
 
 /**
@@ -19,9 +21,10 @@ interface SearchAutocompleteOptions {
  * @param {HTMLElement} options.inputElement - The search input element
  * @param {Function} options.onSelect - Callback when a suggestion is selected (receives law object with id)
  * @param {number} options.debounceDelay - Debounce delay in milliseconds (default: 240)
+ * @param {string} options.listboxId - Id of the suggestion list (default: 'search-autocomplete-listbox')
  * @returns {Object} Component object with cleanup method
  */
-export function SearchAutocomplete({ inputElement, onSelect, debounceDelay = SEARCH_AUTOCOMPLETE_DEBOUNCE_DELAY }: SearchAutocompleteOptions): { cleanup(): void; isOpen(): boolean } {
+export function SearchAutocomplete({ inputElement, onSelect, debounceDelay = SEARCH_AUTOCOMPLETE_DEBOUNCE_DELAY, listboxId = 'search-autocomplete-listbox' }: SearchAutocompleteOptions): { cleanup(): void; isOpen(): boolean } {
   if (!inputElement) {
     throw new Error('inputElement is required');
   }
@@ -232,10 +235,10 @@ export function SearchAutocomplete({ inputElement, onSelect, debounceDelay = SEA
   inputElement.setAttribute('role', 'combobox');
   inputElement.setAttribute('aria-expanded', 'false');
   inputElement.setAttribute('aria-autocomplete', 'list');
-  inputElement.setAttribute('aria-controls', 'search-autocomplete-listbox');
+  inputElement.setAttribute('aria-controls', listboxId);
   
   const activeDropdown = dropdown ?? createDropdown();
-  activeDropdown.setAttribute('id', 'search-autocomplete-listbox');
+  activeDropdown.setAttribute('id', listboxId);
 
   // Attach event listeners
   inputElement.addEventListener('input', handleInput);

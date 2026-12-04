@@ -2443,6 +2443,16 @@ describe('Browse view', () => {
       expect(document.activeElement).toBe(resultsTitle(el));
     });
 
+    it('scrolls a search from the Law Not Found state to its results', async () => {
+      window.history.replaceState({ name: 'browse', searchSurface: 'law_not_found' }, '', '/browse?q=Murphy');
+
+      const el = Browse({ onNavigate: () => { } });
+      document.body.appendChild(el);
+
+      await vi.waitFor(() => expect(scrollToSpy).toHaveBeenCalledTimes(1), { timeout: 1000 });
+      expect(document.activeElement).toBe(resultsTitle(el));
+    });
+
     it('does not subtract the header height when the header scrolls away with the page', async () => {
       window.history.replaceState({ name: 'browse', searchSurface: 'home' }, '', '/browse?q=Murphy');
       const header = document.createElement('header');

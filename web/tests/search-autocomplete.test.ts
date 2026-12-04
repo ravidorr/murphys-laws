@@ -80,6 +80,12 @@ describe('SearchAutocomplete', () => {
     expect(inputElement.getAttribute('aria-controls')).toBe('search-autocomplete-listbox');
   });
 
+  it('uses the given listbox id for a second search box on the page', () => {
+    autocomplete = SearchAutocomplete({ inputElement, onSelect, listboxId: 'other-listbox' });
+    expect(inputElement.getAttribute('aria-controls')).toBe('other-listbox');
+    expect(document.querySelector('.search-autocomplete')!.id).toBe('other-listbox');
+  });
+
   it('cleanup removes role and aria attributes from input', () => {
     autocomplete = SearchAutocomplete({ inputElement, onSelect });
     expect(inputElement.getAttribute('role')).toBe('combobox');
