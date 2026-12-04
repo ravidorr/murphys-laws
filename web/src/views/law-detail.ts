@@ -220,6 +220,20 @@ export function LawDetail({ lawId, onNavigate, onSearch, onStructuredData, prere
       prerenderedState.append(...Array.from(prerenderedLaw.childNodes));
       // The build writes the card's buttons disabled, since nothing answers them before the app runs; from here this view does
       prerenderedState.querySelectorAll<HTMLButtonElement>('button[disabled]').forEach((button) => { button.disabled = false; });
+      // The build writes the save button for every law; it follows the favorites flag and this browser's saved laws like the app's card
+      const favoriteBtn = prerenderedState.querySelector<HTMLElement>('[data-favorite-btn]');
+      /* v8 ignore start -- @preserve; the build writes the save button, with the law's id, on every law card */
+      const favoriteId = favoriteBtn?.dataset.id ?? '';
+      if (favoriteBtn) {
+      /* v8 ignore stop */
+        if (!isFavoritesEnabled()) {
+          favoriteBtn.hidden = true;
+        } else if (isFavorite(favoriteId)) {
+          favoriteBtn.classList.add('favorited');
+          favoriteBtn.setAttribute('aria-label', 'Remove from favorites');
+          favoriteBtn.setAttribute('data-tooltip', 'Remove from favorites');
+        }
+      }
       hydrateIcons(prerenderedState);
     }
     loadingState?.setAttribute('hidden', '');

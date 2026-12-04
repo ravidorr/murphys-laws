@@ -935,6 +935,13 @@ describe('SSG SEO output', () => {
       expect(html.indexOf('</article>', card)).toBeLessThan(banner);
     });
 
+    it('prerenders a disabled save button on the law card with the law it saves, escaped', () => {
+      const html = buildStaticLawDetailContent({ id: 7, title: 'A "quoted" <law>', text: 'Text & more', upvotes: 0, downvotes: 0 });
+      const card = html.slice(html.indexOf('<article'), html.indexOf('</article>'));
+      expect(card).toContain('<button type="button" class="vote-btn count-up" data-action="favorite" disabled data-id="7" data-favorite-btn data-law-text="Text &amp; more" data-law-title="A &quot;quoted&quot; &lt;law&gt;" aria-label="Add to favorites" data-tooltip="Add to favorites">');
+      expect(card).toContain('data-icon="bookmarkFilled"');
+    });
+
     it('gives the prerendered law card the mb-12 class the app card has, so the gap below it matches', () => {
       expect(buildStaticLawDetailContent({ ...first }, [], index.get(11))).toMatch(/<article class="[^"]*\blaw-detail-card\b[^"]*\bmb-12\b/);
     });
