@@ -33,6 +33,16 @@ describe('Home view', () => {
     expect(el.textContent).toMatch(/human-reviewed/i);
   });
 
+  it('renders the daily email signup right after the Law of the Day', () => {
+    const el = document.createElement('div');
+
+    renderHome(el, { id: 1, text: 'Test law', upvotes: 0, downvotes: 0 }, [], () => {});
+
+    const zones = [...el.children].map(node => node.getAttribute('data-home-zone'));
+    expect(zones.indexOf('daily-email')).toBe(zones.indexOf('law-of-day') + 1);
+    expect(el.querySelector('[data-home-zone="tools-submit"] [data-home-zone="daily-email"]')).toBeNull();
+  });
+
   it('renders the complete homepage structure while the daily law is pending', () => {
     const dailyLaw = createDeferred<unknown>();
     globalThis.fetch = vi.fn().mockImplementation((input: string | URL | Request) => {
