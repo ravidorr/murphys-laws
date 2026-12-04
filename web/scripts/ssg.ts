@@ -90,6 +90,8 @@ interface ContentPageMeta {
   description: string;
   /** True when `title` is the whole <title>, with no site-name suffix added. */
   fullTitle?: boolean;
+  /** A shorter title for the <title> tag when `title` (the headline) is too long once the site name is added. */
+  headTitle?: string;
 }
 
 interface PageMetadata {
@@ -196,6 +198,7 @@ const CONTENT_PAGES: ContentPageMeta[] = [
     slug: 'murphys-law-project-management',
     file: 'murphys-law-project-management.md',
     title: 'Project Management vs. The Universe: A Survival Guide',
+    headTitle: 'Murphy\'s Law in Project Management',
     description: 'Plan for failure, tame scope creep, and assume you are being misunderstood. A survival guide to applying Murphy\'s Law in project management.'
   },
   {
@@ -908,7 +911,7 @@ function replaceMetaContent(html: string, attribute: 'name' | 'property', key: s
 
 /** The <title> of a prerendered content page: the page's own title, with the site name added unless it opts out. */
 function contentPageHeadTitle(page: ContentPageMeta): string {
-  return page.fullTitle ? page.title : `${page.title} - Murphy's Law Archive`;
+  return page.fullTitle ? page.title : `${page.headTitle ?? page.title} - Murphy's Law Archive`;
 }
 
 function applyPageMetadata(html: string, metadata: PageMetadata): string {

@@ -67,6 +67,13 @@ describe('search snippets of the home page and the two articles', () => {
     expect(contentPageHeadTitle(about)).toBe(`${about.title} - Murphy's Law Archive`);
   });
 
+  it('use a shorter head title where the headline plus the site name would pass 70 characters', () => {
+    const page = CONTENT_PAGES.find((entry) => entry.slug === 'murphys-law-project-management')!;
+    const headTitle = contentPageHeadTitle(page);
+    expect(headTitle).toBe("Murphy's Law in Project Management - Murphy's Law Archive");
+    expect(headTitle.length).toBeLessThan(70);
+  });
+
   it('are what the prerendered home page template carries, including Open Graph and Twitter', () => {
     const html = read('index.html');
     expect(html).toContain(`<title>${escapeAttr(HOME_PAGE_SNIPPET.title)}</title>`);

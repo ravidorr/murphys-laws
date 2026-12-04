@@ -46,6 +46,12 @@ describe('MurphysLawProjectManagement view', () => {
     expect(onNavigate).toHaveBeenCalledWith('law', '31');
   });
 
+  it('sets a document title under 70 characters', () => {
+    MurphysLawProjectManagement({ onNavigate: vi.fn() });
+    expect(document.title).toBe("Murphy's Law in Project Management | Murphy's Law Archive");
+    expect(document.title.length).toBeLessThan(70);
+  });
+
   it('sets structured data for the article', () => {
     MurphysLawProjectManagement({ onNavigate: vi.fn() });
     expect(structuredData.setJsonLd).toHaveBeenCalledWith('murphys-law-project-management-article', expect.objectContaining({
