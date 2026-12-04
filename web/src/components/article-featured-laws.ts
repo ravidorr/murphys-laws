@@ -1,6 +1,6 @@
 // Article archive block: a button row into the archive under an article's title,
-// plus three vote-able laws from the article's featured category and a Submit
-// button after the article.
+// plus an optional next step, three vote-able laws from the article's featured
+// category and a Submit button after the article.
 
 import { fetchLaws } from '../utils/api.ts';
 import { createLawListSection } from './law-list-section.ts';
@@ -8,6 +8,7 @@ import { WIDGET_CARD_COUNT } from '../utils/constants.ts';
 import { addCopyActionListeners } from '../utils/copy-actions.ts';
 import {
   getArticleArchiveLinks,
+  renderArticleEndLink,
   renderArticleFeaturedLawsActions,
   renderArticleNextSteps,
   renderArticleSubmitAction,
@@ -49,8 +50,8 @@ export function ArticleFeaturedLaws({ featuredCategory }: ArticleArchiveLinks): 
   return el;
 }
 
-// Report a click on an archive button, a featured law, or its category chip
-function trackArticleCtaClick(page: ContentPage, target: string, position: 'next_steps' | 'featured_laws'): void {
+// Report a click on an archive button, the end-of-article next step, a featured law, or its category chip
+function trackArticleCtaClick(page: ContentPage, target: string, position: 'next_steps' | 'end_of_article' | 'featured_laws'): void {
   trackPendoEvent('article_cta_clicked', { article: page, target, position });
 
   const category = /^\/category\/([^/?#]+)/.exec(target)?.[1];
@@ -60,7 +61,8 @@ function trackArticleCtaClick(page: ContentPage, target: string, position: 'next
 /**
  * Adds the archive block to a rendered article view: the button row right after
  * `h1.page-title` (outside the article card, so in-prose link counts are unchanged),
- * then the featured-laws card and the Submit button after `article.content-card`.
+ * then the optional end-of-article next step, the featured-laws card and the
+ * Submit button after `article.content-card`.
  * Submit sits outside the featured-laws card so it stays visible when that card
  * hides itself. Pages without an archive mapping are left unchanged. Navigation
  * for `[data-nav]` links stays with the view's own click handler.
@@ -73,15 +75,17 @@ export function addArticleArchiveBlock(el: HTMLElement, page: ContentPage, onNav
   const article = el.querySelector('article.content-card');
   article?.insertAdjacentHTML('afterend', renderArticleSubmitAction());
   article?.after(ArticleFeaturedLaws(archive));
+  article?.insertAdjacentHTML('afterend', renderArticleEndLink(archive));
 
   el.addEventListener('click', (e) => {
     const t = e.target;
     if (!(t instanceof Element)) return;
 
-    const link = t.closest('.article-next-steps a[href][data-nav], .article-featured-laws a[href][data-nav], .article-submit-action a[href][data-nav]');
+    const link = t.closest('.article-next-steps a[href][data-nav], .article-end-link a[href][data-nav], .article-featured-laws a[href][data-nav], .article-submit-action a[href][data-nav]');
     if (link) {
+      const position = link.closest('.article-next-steps') ? 'next_steps' : link.closest('.article-end-link') ? 'end_of_article' : 'featured_laws';
       // The selector only matches links that carry an href
-      trackArticleCtaClick(page, link.getAttribute('href')!, link.closest('.article-next-steps') ? 'next_steps' : 'featured_laws');
+      trackArticleCtaClick(page, link.getAttribute('href')!, position);
       return;
     }
 

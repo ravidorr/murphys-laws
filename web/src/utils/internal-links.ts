@@ -18,6 +18,8 @@ export interface ArticleArchiveLinks {
   featuredCategory: { slug: string; name: string };
   /** Button row under the article title. The first link is the primary call to action. */
   links: ArticleArchiveLink[];
+  /** One next step shown right after the article card, before the featured laws. */
+  endLink?: ArticleArchiveLink;
 }
 
 interface LawLinkContext {
@@ -150,6 +152,7 @@ const ARTICLE_ARCHIVE_LINKS: Partial<Record<ContentPage, ArticleArchiveLinks>> =
   'murphys-law-vs-sods-law': {
     featuredCategory: ORIGINAL_LAWS,
     links: [ORIGINAL_LAWS_LINK, OFFICE_LAWS_LINK, BROWSE_LINK],
+    endLink: { href: '/origin-story', label: "Read the origin of Murphy's Law" },
   },
   'cranes-law': {
     featuredCategory: ORIGINAL_LAWS,
@@ -208,6 +211,23 @@ export function renderArticleNextSteps(archive: ArticleArchiveLinks | null): str
       <div class="section-body">
         <div class="not-found-actions">
           ${archive.links.map((link, index) => renderArticleCta(link, index === 0 ? 'primary' : 'outline')).join('')}
+        </div>
+      </div>
+    </nav>`;
+}
+
+/**
+ * The single next step right after an article's card, for pages whose archive
+ * entry sets `endLink`. Other pages get an empty string.
+ */
+export function renderArticleEndLink(archive: ArticleArchiveLinks | null): string {
+  if (!archive?.endLink) return '';
+
+  return `
+    <nav class="section card card--section section-card article-end-link mt-8" aria-label="Next step">
+      <div class="section-body">
+        <div class="not-found-actions">
+          ${renderArticleCta(archive.endLink, 'primary')}
         </div>
       </div>
     </nav>`;
