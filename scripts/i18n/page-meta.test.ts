@@ -17,7 +17,7 @@ describe('PAGE_META', () => {
 
   it('matches CONTENT_PAGES in web/scripts/ssg.ts', () => {
     const block = ssg.slice(ssg.indexOf('const CONTENT_PAGES'), ssg.indexOf('type ApiFetch'));
-    const entries = [...block.matchAll(/slug:\s*'([^']+)',\s*file:\s*'([^']+)',\s*title:\s*(.+?),\s*description:\s*(.+?)(?:,\s*fullTitle: true)?\s*\}/gs)];
+    const entries = [...block.matchAll(/slug:\s*'([^']+)',\s*file:\s*'([^']+)',\s*title:\s*(.+?),\s*(?:headTitle:\s*'(?:[^'\\]|\\.)*',\s*)?description:\s*(.+?)(?:,\s*fullTitle: true)?\s*\}/gs)];
     assert.equal(entries.length, PAGE_META.length);
     for (const [index, entry] of entries.entries()) {
       const page = PAGE_META[index]!;
