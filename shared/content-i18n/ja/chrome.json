@@ -36,7 +36,7 @@
   "suggest.message_page": "このページは日本語でも読めます。",
   "suggest.message_hub": "日本語の記事があります。法則は英語のままです。",
   "suggest.action": "日本語で読む",
-  "suggest.dismiss": "閉じる",
+  "suggest.dismiss": "言語案内を閉じる",
   "suggest.region_label": "言語のご案内",
   "seo.page_title": "{title} - Murphy's Law Archive",
   "notice.laws_in_english": "このページは翻訳されています。アーカイブに収録されている法則は英語です。",

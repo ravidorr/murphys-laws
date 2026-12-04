@@ -25,8 +25,8 @@ const STRINGS = {
     'suggest.region_label': 'Sprachvorschlag'
   },
   zh: {
-    'suggest.message_page': '这个页面也提供简体中文版。',
-    'suggest.message_hub': '有简体中文文章，定律本身仍为英文。',
+    'suggest.message_page': '这个页面也有简体中文版。',
+    'suggest.message_hub': '有简体中文文章，不过定律本身还是英文。',
     'suggest.action': '阅读简体中文版',
     'suggest.dismiss': '关闭提示',
     'suggest.region_label': '语言建议'
