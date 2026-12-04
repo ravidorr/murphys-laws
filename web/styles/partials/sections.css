@@ -1133,7 +1133,7 @@
 
 .not-found-search {
   max-width: 400px;
-  margin: 0 auto;
+  margin: 0 auto 1.5rem;
 }
 
 .not-found-search-form {
@@ -1300,6 +1300,12 @@
 
 .empty-state .not-found-actions {
   margin-top: 0.125rem;
+}
+
+/* The centered empty state would shrink the search box to its content; suggestions read from the left */
+.empty-state .not-found-search {
+  width: 100%;
+  text-align: left;
 }
 
 /* Mini Law Cards (for Top Voted, Trending, Recently Added) */

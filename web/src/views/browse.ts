@@ -249,7 +249,7 @@ export function Browse({ searchQuery = '', onNavigate }: { searchQuery?: string;
     const requestSort = currentSort;
     const requestOrder = currentOrder;
     const requestSearchSurface = pendingSearchSurface;
-    const revealAfterLoad = requestSearchSurface === 'header' || requestSearchSurface === 'home';
+    const revealAfterLoad = requestSearchSurface === 'header' || requestSearchSurface === 'home' || requestSearchSurface === 'law_not_found';
 
     const cardText = el.querySelector('#browse-laws-list')!;
     cardText.setAttribute('aria-busy', 'true');
@@ -286,7 +286,7 @@ export function Browse({ searchQuery = '', onNavigate }: { searchQuery?: string;
       }
       await updateDisplay();
       showEmptySuggestions(generation);
-      // A search from the header or home box lands on its matches (or the empty state), not on the page intro
+      // A search from the header, home or Law Not Found box lands on its matches (or the empty state), not on the page intro
       if (revealAfterLoad) revealResults(generation);
 
       // Register export content
@@ -329,7 +329,7 @@ export function Browse({ searchQuery = '', onNavigate }: { searchQuery?: string;
       } catch (iconErr) {
         console.error('Failed to hydrate error state icons:', iconErr);
       }
-      // The visitor searched from the header or home box: show them the failure and its Try Again button
+      // The visitor searched from the header, home or Law Not Found box: show them the failure and its Try Again button
       if (revealAfterLoad) revealResults(generation);
     }
   }
