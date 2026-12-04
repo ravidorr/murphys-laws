@@ -330,6 +330,15 @@ describe('LawDetail view - Coverage', () => {
     expect(favoriteBtn?.classList.contains('favorited')).toBe(true);
   });
 
+  it('shows a visible Save label on the main favorite button', async () => {
+    const el = LawDetail({ lawId: '1', onNavigate: () => {} });
+    container.appendChild(el);
+    await new Promise(resolve => setTimeout(resolve, 80));
+    const favoriteBtn = el.querySelector('[data-favorite-btn]') as HTMLElement | null;
+    expect(favoriteBtn?.hasAttribute('hidden')).toBe(false);
+    expect(favoriteBtn?.querySelector('.btn-text')?.textContent).toBe('Save');
+  });
+
   it('updates favorite controls when a favorite is removed', async () => {
     isFavoriteSpy.mockReturnValue(true);
     toggleFavoriteSpy.mockReturnValue(false);
