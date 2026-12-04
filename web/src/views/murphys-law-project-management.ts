@@ -11,13 +11,14 @@ import { addArticleArchiveBlock } from '@components/article-featured-laws.ts';
 import type { CleanableElement, OnNavigate } from '../types/app.d.ts';
 
 const PAGE_TITLE = "Project Management vs. The Universe: A Survival Guide";
+const HEAD_TITLE = "Murphy's Law in Project Management";
 const META_DESCRIPTION = "Plan for failure, tame scope creep, and assume you are being misunderstood. A survival guide to applying Murphy's Law in project management.";
 
 export function MurphysLawProjectManagement({ onNavigate }: { onNavigate?: OnNavigate } = {}): HTMLDivElement {
   const el = document.createElement('div');
   el.className = 'container page content-page';
 
-  document.title = `${PAGE_TITLE} | ${SITE_NAME}`;
+  document.title = `${HEAD_TITLE} | ${SITE_NAME}`;
   updateMetaDescription(META_DESCRIPTION);
 
   el.innerHTML = getPageContent('murphys-law-project-management');
