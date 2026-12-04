@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { LawDetail, describeLawLoadFailure, getReferrerDomain } from '../src/views/law-detail.js';
+import { LawDetail, describeLawLoadFailure, getLawSearchWords, getReferrerDomain } from '../src/views/law-detail.js';
 import * as votingModule from '../src/utils/voting.js';
 import { renderEditorialNoteFooter, renderLawOriginSection } from '../src/utils/law-enrichment.ts';
 import { setExportContent, clearExportContent, getExportContent, ContentType } from '../src/utils/export-context.js';
@@ -413,10 +413,12 @@ describe('LawDetail view', () => {
   });
 
   it('renders not found for an ID that cannot name a law without calling the API', async () => {
-    globalThis.fetch = vi.fn();
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: false, status: 503 });
     const el = LawDetail({ lawId: 'not_a_slug', onNavigate: () => { } });
     await vi.waitFor(() => expect(el.textContent).toMatch(/Law Not Found/), { timeout: 500 });
-    expect(globalThis.fetch).not.toHaveBeenCalled();
+    // Only the suggested laws are requested, never the law itself
+    const urls = vi.mocked(globalThis.fetch).mock.calls.map(call => String(call[0]));
+    expect(urls.every(url => url.includes('/api/v1/laws?'))).toBe(true);
   });
 
   describe('load failures', () => {
@@ -1648,9 +1650,11 @@ describe('LawDetail view', () => {
       ['a load failure then a 404', 503, 404, ['law_load_failed', 'law_not_found']],
       ['a 404 then a load failure', 404, 503, ['law_not_found', 'law_load_failed']],
     ])('names each event by its own outcome across a retry: %s', async (_name, firstStatus, retryStatus, expectedNames) => {
-      globalThis.fetch = vi.fn()
-        .mockResolvedValueOnce({ ok: false, status: firstStatus })
-        .mockResolvedValueOnce({ ok: false, status: retryStatus });
+      const lawAnswers = [{ ok: false, status: firstStatus }, { ok: false, status: retryStatus }];
+      // The Law Not Found state also requests suggested laws; only the law's own requests take the answers in turn
+      globalThis.fetch = vi.fn((url: string) => Promise.resolve(
+        url.includes('/api/v1/laws?') ? { ok: false, status: 503 } : lawAnswers.shift()
+      )) as unknown as typeof fetch;
       const el = LawDetail({ lawId: '7', onNavigate: () => { } });
       await vi.waitFor(() => expect(el.querySelector('[data-action="retry-law"]')).toBeTruthy(), { timeout: 500 });
 
@@ -1950,16 +1954,18 @@ describe('LawDetail robots meta for a missing law', () => {
   });
 
   it('keeps the page noindex when a retry after a 404 fails for another reason', async () => {
-    globalThis.fetch = vi.fn()
-      .mockResolvedValueOnce({ ok: false, status: 404 })
-      .mockResolvedValue({ ok: false, status: 503 });
+    const lawAnswers = [{ ok: false, status: 404 }];
+    // The Law Not Found state also requests suggested laws; only the law's own requests take the answers in turn
+    globalThis.fetch = vi.fn((url: string) => Promise.resolve(
+      url.includes('/api/v1/laws?') ? { ok: false, status: 503 } : (lawAnswers.shift() ?? { ok: false, status: 503 })
+    )) as unknown as typeof fetch;
     const el = LawDetail({ lawId: '7', onNavigate: () => { } });
     await vi.waitFor(() => expect(robots()).toBe('noindex, follow'), { timeout: 500 });
-    const failures = vi.mocked(globalThis.fetch);
+    const lawRequests = () => vi.mocked(globalThis.fetch).mock.calls.filter(call => String(call[0]).includes('/api/v1/laws/7'));
 
     (el.querySelector('[data-action="retry-law"]') as HTMLElement).click();
 
-    await vi.waitFor(() => expect(failures).toHaveBeenCalledTimes(2), { timeout: 500 });
+    await vi.waitFor(() => expect(lawRequests()).toHaveLength(2), { timeout: 500 });
     // The retry hides the not-found state while it loads; it shows again once the retry has failed
     await vi.waitFor(() => expect(notFoundShown(el)).toBe(true), { timeout: 500 });
     expect(robots()).toBe('noindex, follow');
@@ -2312,5 +2318,154 @@ describe('LawDetail prerendered law', () => {
     expect(shown(el, '[data-prerendered-law]')).toBe(false);
     expect(el.querySelector('[data-prerendered-law]')?.hasChildNodes()).toBe(false);
     expect(el.textContent).toMatch(/Law Not Found/);
+  });
+});
+
+describe('LawDetail suggested laws in the Law Not Found state', () => {
+  const suggested = { id: 12, slug: 'murphys-original-law', title: 'Original Law', text: 'Anything that can go wrong will go wrong.', attributions: [{ name: 'Edward Murphy' }] };
+  const topVoted = { id: 13, slug: 'top-law', title: null, text: 'The top-voted law.' };
+  const listOf = (laws: unknown[]) => ({ ok: true, json: async () => ({ data: laws, total: laws.length, limit: 3, offset: 0 }) });
+  const listRequests = () => vi.mocked(globalThis.fetch).mock.calls.map(call => String(call[0])).filter(url => url.includes('/api/v1/laws?'));
+  const section = (el: HTMLElement) => el.querySelector('[data-not-found] [data-not-found-laws-section]');
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('suggests laws that match the words in a missing slug', async () => {
+    globalThis.fetch = vi.fn((url: string) => Promise.resolve(
+      url.includes('/api/v1/laws?') ? listOf([suggested]) : { ok: false, status: 404 }
+    )) as unknown as typeof fetch;
+    const el = LawDetail({ lawId: 'murphys-original-laws', onNavigate: () => { } });
+
+    await vi.waitFor(() => expect(section(el)?.hasAttribute('hidden')).toBe(false), { timeout: 500 });
+    expect(el.textContent).toMatch(/Law Not Found/);
+    expect(section(el)?.querySelector('a')?.getAttribute('href')).toBe('/law/murphys-original-law');
+    expect(section(el)?.textContent).toMatch(/Edward Murphy/);
+    expect(listRequests()).toHaveLength(1);
+    expect(new URL(listRequests()[0]!, 'https://example.test').searchParams.get('q')).toBe('murphys original laws');
+  });
+
+  it('suggests the top-voted laws when the search finds nothing', async () => {
+    globalThis.fetch = vi.fn((url: string) => {
+      if (url.includes('sort=upvotes')) return Promise.resolve(listOf([topVoted]));
+      if (url.includes('/api/v1/laws?')) return Promise.resolve(listOf([]));
+      return Promise.resolve({ ok: false, status: 404 });
+    }) as unknown as typeof fetch;
+    const el = LawDetail({ lawId: 'no-such-law', onNavigate: () => { } });
+
+    await vi.waitFor(() => expect(section(el)?.hasAttribute('hidden')).toBe(false), { timeout: 500 });
+    expect(section(el)?.querySelector('a')?.getAttribute('href')).toBe('/law/top-law');
+    expect(listRequests()).toHaveLength(2);
+  });
+
+  it('suggests the top-voted laws for a missing numeric ID without searching', async () => {
+    globalThis.fetch = vi.fn((url: string) => Promise.resolve(
+      url.includes('/api/v1/laws?') ? listOf([topVoted]) : { ok: false, status: 404 }
+    )) as unknown as typeof fetch;
+    const el = LawDetail({ lawId: '99999', onNavigate: () => { } });
+
+    await vi.waitFor(() => expect(section(el)?.hasAttribute('hidden')).toBe(false), { timeout: 500 });
+    expect(listRequests()).toHaveLength(1);
+    expect(listRequests()[0]).toContain('sort=upvotes');
+    expect(listRequests()[0]).not.toContain('q=');
+  });
+
+  it('suggests the top-voted laws when the law ID is missing', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue(listOf([topVoted]));
+    const el = LawDetail({ lawId: '', onNavigate: () => { } });
+
+    await vi.waitFor(() => expect(section(el)?.hasAttribute('hidden')).toBe(false), { timeout: 500 });
+    expect(listRequests()[0]).toContain('sort=upvotes');
+  });
+
+  it('keeps the section hidden when the suggestions fail to load', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: false, status: 404 });
+    const el = LawDetail({ lawId: 'no-such-law', onNavigate: () => { } });
+
+    await vi.waitFor(() => expect(listRequests().length).toBeGreaterThan(0), { timeout: 500 });
+    await new Promise(r => setTimeout(r, 20));
+    expect(el.textContent).toMatch(/Law Not Found/);
+    expect(section(el)?.hasAttribute('hidden')).toBe(true);
+  });
+
+  it('keeps the section hidden when no law comes back', async () => {
+    globalThis.fetch = vi.fn((url: string) => Promise.resolve(
+      url.includes('/api/v1/laws?') ? listOf([]) : { ok: false, status: 404 }
+    )) as unknown as typeof fetch;
+    const el = LawDetail({ lawId: '7', onNavigate: () => { } });
+
+    await vi.waitFor(() => expect(listRequests()).toHaveLength(1), { timeout: 500 });
+    await new Promise(r => setTimeout(r, 20));
+    expect(section(el)?.hasAttribute('hidden')).toBe(true);
+  });
+
+  it('does not suggest laws when the law failed to load for another reason', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: false, status: 503 });
+    const el = LawDetail({ lawId: '7', onNavigate: () => { } });
+
+    await vi.waitFor(() => expect(el.textContent).toMatch(/couldn't load this law/), { timeout: 500 });
+    expect(el.querySelector('[data-not-found-laws-section]')).toBeNull();
+    expect(listRequests()).toHaveLength(0);
+  });
+
+  it('loads the suggestions once and shows them again after a retry finds the law still missing', async () => {
+    globalThis.fetch = vi.fn((url: string) => Promise.resolve(
+      url.includes('/api/v1/laws?') ? listOf([topVoted]) : { ok: false, status: 404 }
+    )) as unknown as typeof fetch;
+    const el = LawDetail({ lawId: '7', onNavigate: () => { } });
+    await vi.waitFor(() => expect(section(el)?.hasAttribute('hidden')).toBe(false), { timeout: 500 });
+
+    (el.querySelector('[data-action="retry-law"]') as HTMLElement).click();
+
+    await vi.waitFor(() => expect(section(el)?.hasAttribute('hidden')).toBe(false), { timeout: 500 });
+    expect(vi.mocked(globalThis.fetch).mock.calls.filter(call => String(call[0]).includes('/api/v1/laws/7'))).toHaveLength(2);
+    expect(listRequests()).toHaveLength(1);
+  });
+
+  it('leaves the suggestions out while a retry is loading', async () => {
+    let answerList: (value: unknown) => void = () => { };
+    let lawRequests = 0;
+    globalThis.fetch = vi.fn((url: string) => {
+      if (url.includes('/api/v1/laws?')) return new Promise((resolve) => { answerList = resolve; });
+      lawRequests += 1;
+      return lawRequests === 1 ? Promise.resolve({ ok: false, status: 404 }) : new Promise(() => { });
+    }) as unknown as typeof fetch;
+    const el = LawDetail({ lawId: '7', onNavigate: () => { } });
+    await vi.waitFor(() => expect(listRequests()).toHaveLength(1), { timeout: 500 });
+
+    (el.querySelector('[data-action="retry-law"]') as HTMLElement).click();
+    answerList(listOf([topVoted]));
+    await new Promise(r => setTimeout(r, 20));
+
+    expect(el.querySelector('[data-not-found]')?.hasAttribute('hidden')).toBe(true);
+    expect(section(el)?.hasAttribute('hidden')).toBe(true);
+  });
+
+  it('does not show the suggestions after the view is gone', async () => {
+    let answerList: (value: unknown) => void = () => { };
+    globalThis.fetch = vi.fn((url: string) => (url.includes('/api/v1/laws?')
+      ? new Promise((resolve) => { answerList = resolve; })
+      : Promise.resolve({ ok: false, status: 404 }))) as unknown as typeof fetch;
+    const el = LawDetail({ lawId: '7', onNavigate: () => { } });
+    await vi.waitFor(() => expect(listRequests()).toHaveLength(1), { timeout: 500 });
+
+    (el as CleanableElement).cleanup!();
+    answerList(listOf([topVoted]));
+    await new Promise(r => setTimeout(r, 20));
+
+    expect(section(el)?.hasAttribute('hidden')).toBe(true);
+  });
+
+  describe('getLawSearchWords', () => {
+    it.each([
+      ['murphys-original-law', 'murphys original law'],
+      ['the-law-of-2024-and-of-it', 'the law and'],
+      ['12345', ''],
+      ['', ''],
+      ['a-b-c-d-e-f-g-h-alpha-beta-gamma-delta-epsilon-zeta', 'alpha beta gamma delta epsilon'],
+    ])('turns %j into %j', (lawId, words) => {
+      expect(getLawSearchWords(lawId)).toBe(words);
+    });
   });
 });
