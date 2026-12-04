@@ -750,6 +750,32 @@ describe('Router', () => {
     );
   });
 
+  it('remembers the path of the page shown before the current one', async () => {
+    vi.resetModules();
+    vi.doMock('@sentry/browser', () => ({ captureException: vi.fn(), captureMessage: vi.fn() }));
+    const freshRouter = await import('../src/router.ts');
+    const rootEl = document.createElement('div');
+    document.body.appendChild(rootEl);
+    freshRouter.defineRoute('home', () => document.createElement('div'));
+    freshRouter.defineRoute('browse', () => document.createElement('div'));
+    freshRouter.defineRoute('law', () => document.createElement('div'));
+
+    freshRouter.startRouter(rootEl);
+    expect(freshRouter.getPreviousPagePath()).toBeNull();
+
+    history.pushState({ name: 'browse' }, '', '/browse?q=toast');
+    freshRouter.forceRender();
+    expect(freshRouter.getPreviousPagePath()).toBe('/');
+
+    freshRouter.navigate('law', '7');
+    expect(freshRouter.getPreviousPagePath()).toBe('/browse');
+
+    // A re-render of the same page keeps the page that linked to it
+    freshRouter.forceRender();
+    expect(freshRouter.getPreviousPagePath()).toBe('/browse');
+    document.body.removeChild(rootEl);
+  });
+
   it('forceRender does nothing when startRouter was never called', async () => {
     vi.resetModules();
     vi.doMock('@sentry/browser', () => ({ captureException: vi.fn(), captureMessage: vi.fn() }));
