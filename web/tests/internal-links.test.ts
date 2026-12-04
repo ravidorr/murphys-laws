@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   getArticleArchiveLinks,
@@ -112,9 +114,8 @@ describe('internal links', () => {
       '/submit'
     ]);
     expect(getArticleArchiveLinks('murphys-law-vs-sods-law')!.links.map((link) => link.href)).toEqual([
-      '/category/murphys-laws',
-      '/category/murphys-office-laws',
-      '/browse'
+      '/browse',
+      '/categories'
     ]);
   });
 
@@ -164,6 +165,13 @@ describe('internal links', () => {
     expect(buttons[1]!.className).toBe('btn outline article-cta article-cta--category');
     expect(buttons[2]!.className).toBe('btn outline article-cta article-cta--browse');
     expect(buttons[2]!.getAttribute('data-nav')).toBe('browse');
+  });
+
+  it('does not repeat in the comparison article row a link its text already gives', () => {
+    const text = readFileSync(path.resolve(__dirname, '../../shared/content/murphys-law-vs-sods-law.md'), 'utf8');
+    for (const { href } of getArticleArchiveLinks('murphys-law-vs-sods-law')!.links) {
+      expect(text).not.toContain(`](${href})`);
+    }
   });
 
   it('renders the featured-law action for the whole category', () => {
