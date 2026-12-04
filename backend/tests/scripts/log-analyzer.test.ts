@@ -490,7 +490,7 @@ describe('log-analyzer.sh XSS and path traversal detection', () => {
 describe('log-analyzer.sh suspicious User-Agents', () => {
   // One realistic User-Agent per KNOWN_BOT_REGEX entry. Each carries `bot`, `crawler` or `spider` (in its name,
   // its info URL or, for PublisherRadar, `robots.txt`), as the real one does, so the generic filter would list it without the exclusion.
-  // The exceptions are facebookexternalhit and elevenlabsdatasetresearch: their User-Agents have none of those words, so they
+  // The exceptions are facebookexternalhit, elevenlabsdatasetresearch and googleother: their User-Agents have none of those words, so they
   // only reach the exclusion when the request line carries one (a /robots.txt fetch); the tests below cover that.
   const KNOWN_BOTS: Record<string, string> = {
     applebot: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/17.4 Safari/605.1.15 (Applebot/0.1; +http://www.apple.com/go/applebot)',
@@ -585,6 +585,9 @@ describe('log-analyzer.sh suspicious User-Agents', () => {
     'hostio-bot': 'hostio-bot/0.1 (+https://github.com/airyland/host.io; contact=bot-owner@example.test)',
     trainingdatafoundationbot: 'TrainingDataFoundationBot/1.0 (+https://huggingface.co/datasets/Battam/training-data-foundation/discussions; page metadata for an index of public files, no page body kept)',
     elevenlabsdatasetresearch: 'ElevenLabsDatasetResearch/1.0 (https://elevenlabs.io; one request per second) python-requests/2.34.2',
+    googleother: 'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.8127.88 Mobile Safari/537.36 (compatible; GoogleOther)',
+    linkedinbot: 'LinkedInBot/1.0 (compatible; Mozilla/5.0; Apache-HttpClient +http://www.linkedin.com)',
+    irishwebdiscoveryengine: 'IrishWebDiscoveryEngine/2.0 (+https://eyetel.ie/bot)',
   };
   // Hostile or unrecognised agents that must stay in the report, one request each.
   const UNKNOWN = [
@@ -625,6 +628,8 @@ describe('log-analyzer.sh suspicious User-Agents', () => {
     // bot word and only reach the report through /robots.txt, so they are not pinned here.)
     'researchbot/0.1 (+https://www.datainsights.nl/research/)',
     'PlumBot/0.1 (+staging)',
+    // 4 December 2026: quillbot.com is a bare domain with no info page and no documented crawler name, so unknown.
+    'quillbot.com',
   ];
 
   // Agents with no `bot`, `crawler` or `spider` in them whose name says `scan`: only the `scan` rule lists them.
@@ -656,6 +661,11 @@ describe('log-analyzer.sh suspicious User-Agents', () => {
 
   it('skips facebookexternalhit when the request line, not its User-Agent, trips the generic filter', () => {
     const line = nginxLine('/robots.txt', { userAgent: KNOWN_BOTS.facebookexternalhit });
+    expect(agentRows(runAnalyzer(sandbox(), [line]))).toEqual([]);
+  });
+
+  it('skips googleother when the request line, not its User-Agent, trips the generic filter', () => {
+    const line = nginxLine('/robots.txt', { userAgent: KNOWN_BOTS.googleother });
     expect(agentRows(runAnalyzer(sandbox(), [line]))).toEqual([]);
   });
 
