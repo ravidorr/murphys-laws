@@ -142,6 +142,9 @@ export function renderHome(
   );
   el.appendChild(lawZone);
 
+  // The daily email offer sits beside the law it delivers, not after the tools and submissions
+  el.appendChild(DailyEmailSignup());
+
   const categoryWrap = document.createElement('div');
   categoryWrap.innerHTML = CATEGORY_DISCOVERY_HTML;
   const categorySection = categoryWrap.firstElementChild!;
@@ -172,7 +175,6 @@ export function renderHome(
   submitWrap.innerHTML = SUBMIT_CTA_HTML;
   const submitCta = submitWrap.firstElementChild!;
   toolsZone.appendChild(submitCta);
-  toolsZone.appendChild(DailyEmailSignup());
   hydrateIcons(toolsZone);
   el.appendChild(toolsZone);
 
