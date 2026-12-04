@@ -1,5 +1,5 @@
 import templateHtml from '@views/templates/law-detail.html?raw';
-import { fetchLaw, fetchLaws, fetchRelatedLaws as fetchRelatedLawsAPI } from '../utils/api.ts';
+import { fetchLaw, fetchLaws, fetchRelatedLaws as fetchRelatedLawsAPI, fetchTopVoted } from '../utils/api.ts';
 import { renderAttributionsList, submittedByLabel } from '../utils/attribution.ts';
 import { escapeHtml } from '../utils/sanitize.ts';
 import { toggleVote, getUserVote } from '../utils/voting.ts';
@@ -27,6 +27,7 @@ import { HOME_MODULE_ORDER_EXPERIMENT, trackExperimentOutcome } from '@utils/exp
 import { renderCorollarySection, renderParentBanner, corollaryDisplayTitle } from '@utils/corollaries.ts';
 import { getLawDetailInternalLinks, renderInternalLinkList } from '@utils/internal-links.ts';
 import { hasLawOriginSection, renderEditorialNoteFooter, renderLawEnrichmentSections } from '@utils/law-enrichment.ts';
+import { renderNotFoundLaws, NOT_FOUND_LAW_COUNT } from '@utils/not-found-content.ts';
 import type { CleanableElement, Law } from '../types/app.ts';
 
 interface LawDetailProps {
@@ -91,6 +92,18 @@ export function getReferrerPath(): string | undefined {
   }
 }
 
+/**
+ * Search words in a missing law's address (its slug), so the Law Not Found state can suggest laws close to it.
+ * Empty for a numeric ID, which says nothing about the law. Exported for testing.
+ */
+export function getLawSearchWords(lawId: string): string {
+  return (lawId || '')
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((word) => word.length > 2 && !/^\d+$/.test(word))
+    .slice(0, 5)
+    .join(' ');
+}
+
 export function LawDetail({ lawId, onNavigate, onStructuredData, prerendered }: LawDetailProps): HTMLDivElement {
   const el = document.createElement('div');
   el.className = 'container page law-detail pt-0';
@@ -152,6 +165,41 @@ export function LawDetail({ lawId, onNavigate, onStructuredData, prerendered }: 
       }
     }
     /* v8 ignore stop */
+    if (template === notFoundTemplate) showSuggestedLaws();
+  }
+
+  // A missing law is a dead end, so the Law Not Found state suggests a few laws: ones that match the words in
+  // the missing law's address, or the top-voted laws when there are none. Loaded once per view, so a retry
+  // doesn't fetch them again. Suggestions are a bonus: if the API fails, the section stays hidden.
+  let suggestedLawsHtml: Promise<string> | null = null;
+
+  async function loadSuggestedLaws(): Promise<string> {
+    try {
+      const words = getLawSearchWords(lawId);
+      if (words) {
+        const { data } = await fetchLaws({ q: words, limit: NOT_FOUND_LAW_COUNT, sort: 'relevance' });
+        if (data.length > 0) return renderNotFoundLaws(data);
+      }
+      const { data } = await fetchTopVoted(NOT_FOUND_LAW_COUNT);
+      return renderNotFoundLaws(data);
+    } catch {
+      return '';
+    }
+  }
+
+  function showSuggestedLaws() {
+    suggestedLawsHtml ??= loadSuggestedLaws();
+    void suggestedLawsHtml.then((html) => {
+      // A retry may have replaced or hidden the state while the suggestions loaded
+      if (!html || unmounted || notFoundState?.hasAttribute('hidden')) return;
+      const section = notFoundState?.querySelector('[data-not-found-laws-section]');
+      const list = section?.querySelector('[data-not-found-laws]');
+      /* v8 ignore start -- @preserve; the Law Not Found template always holds the section and its list */
+      if (!section || !list) return;
+      /* v8 ignore stop */
+      list.innerHTML = html;
+      section.removeAttribute('hidden');
+    });
   }
 
   // Once the API has answered with the law, or said it is gone, the prerendered copy is no longer needed
