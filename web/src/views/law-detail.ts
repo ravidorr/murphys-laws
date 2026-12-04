@@ -5,6 +5,7 @@ import { escapeHtml } from '../utils/sanitize.ts';
 import { toggleVote, getUserVote } from '../utils/voting.ts';
 import { getRandomLoadingMessage, SITE_URL } from '../utils/constants.ts';
 import { SocialShare, initSharePopovers } from '../components/social-share.ts';
+import { SearchAutocomplete } from '../components/search-autocomplete.ts';
 import { setRobotsMeta, updatePageMetadata } from '../utils/dom.ts';
 import { buildLawSeo } from '../utils/seo.ts';
 import { lawPath } from '@shared/modules/law-path.ts';
@@ -26,11 +27,13 @@ import { HOME_MODULE_ORDER_EXPERIMENT, trackExperimentOutcome } from '@utils/exp
 import { renderCorollarySection, renderParentBanner, corollaryDisplayTitle } from '@utils/corollaries.ts';
 import { getLawDetailInternalLinks, renderInternalLinkList } from '@utils/internal-links.ts';
 import { hasLawOriginSection, renderEditorialNoteFooter, renderLawEnrichmentSections } from '@utils/law-enrichment.ts';
-import type { CleanableElement, Law } from '../types/app.ts';
+import type { CleanableElement, Law, SearchFilters, SearchSurface } from '../types/app.ts';
 
 interface LawDetailProps {
   lawId: string;
   onNavigate: (page: string, param?: string) => void;
+  /** Runs a search from the Law Not Found state's search box. */
+  onSearch?: (filters: SearchFilters, surface?: SearchSurface) => void;
   onStructuredData?: (law: Law) => void;
   /** The static page's main element on a direct visit, which may already hold this law. */
   prerendered?: HTMLElement | null;
@@ -76,7 +79,23 @@ export function getReferrerDomain(): string {
   }
 }
 
-export function LawDetail({ lawId, onNavigate, onStructuredData, prerendered }: LawDetailProps): HTMLDivElement {
+/**
+ * The words of a law address, to start a search with when no law has it: "anything-that-can-go-wrong" gives
+ * "anything that can go wrong". An id names no words, so it gives ''. Exported for testing.
+ */
+export function getLawIdSearchTerms(lawId: string): string {
+  if (!lawId) return '';
+  let decoded = lawId;
+  try {
+    decoded = decodeURIComponent(lawId);
+  } catch {
+    // A malformed escape keeps the address as it came
+  }
+  if (/^\s*\d+\s*$/.test(decoded)) return '';
+  return decoded.replace(/[\s_+-]+/g, ' ').trim();
+}
+
+export function LawDetail({ lawId, onNavigate, onSearch, onStructuredData, prerendered }: LawDetailProps): HTMLDivElement {
   const el = document.createElement('div');
   el.className = 'container page law-detail pt-0';
 
@@ -128,12 +147,43 @@ export function LawDetail({ lawId, onNavigate, onStructuredData, prerendered }: 
     if (notFoundState) {
       notFoundState.removeAttribute('hidden');
       if (template instanceof HTMLTemplateElement) {
+        cleanupNotFoundSearch();
         notFoundState.replaceChildren(template.content.cloneNode(true));
         hydrateIcons(notFoundState);
+        setUpNotFoundSearch();
         if (isRetry) notFoundState.querySelector<HTMLElement>('[data-action="retry-law"]')?.focus();
       }
     }
     /* v8 ignore stop */
+  }
+
+  // The Law Not Found state offers a search, started with the words of the address the visitor followed, so an
+  // outdated link can still lead to the law they meant. Suggestions come from the same autocomplete as the header.
+  let notFoundSearchCleanup: (() => void) | null = null;
+
+  function cleanupNotFoundSearch() {
+    notFoundSearchCleanup?.();
+    notFoundSearchCleanup = null;
+  }
+
+  function setUpNotFoundSearch() {
+    // Only the Law Not Found state has the search box, not the load failure state
+    const input = el.querySelector<HTMLInputElement>('[data-law-not-found-search] input[name="q"]');
+    if (!input) return;
+    input.value = getLawIdSearchTerms(lawId);
+    notFoundSearchCleanup = SearchAutocomplete({
+      inputElement: input,
+      listboxId: 'law-not-found-search-listbox',
+      onSelect: (law) => {
+        onNavigate('law', String(law.id));
+      },
+    }).cleanup;
+    input.form!.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const query = input.value.trim();
+      if (query && onSearch) onSearch({ q: query }, 'law_not_found');
+      else onNavigate('browse');
+    });
   }
 
   // Once the API has answered with the law, or said it is gone, the prerendered copy is no longer needed
@@ -886,6 +936,7 @@ export function LawDetail({ lawId, onNavigate, onStructuredData, prerendered }: 
   // Cleanup function to clear export content on unmount
   (el as CleanableElement).cleanup = () => {
     unmounted = true;
+    cleanupNotFoundSearch();
     clearExportContent();
   };
 

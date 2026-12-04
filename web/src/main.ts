@@ -265,7 +265,7 @@ const routesMap = {
   law: ({ param, prerendered }: { param?: string | null; prerendered?: HTMLElement | null }) => {
     trackPageView();
     trackLawView();
-    return layout(LawDetail({ lawId: param ?? '', onNavigate, onStructuredData: setLawStructuredData, prerendered }));
+    return layout(LawDetail({ lawId: param ?? '', onNavigate, onSearch, onStructuredData: setLawStructuredData, prerendered }));
   },
   // A translated page: the server prerendered it (head, canonical, hreflang and body), so keep that markup. Without
   // it (a client-side visit, or the dev server) the page is not known here, and it is a 404 rather than the English app.

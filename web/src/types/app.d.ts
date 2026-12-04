@@ -164,7 +164,7 @@ export interface SearchFilters {
 }
 
 /** Where an archive search started (reported to analytics as search_surface) */
-export type SearchSurface = 'header' | 'home' | 'browse_advanced' | 'category_detail' | 'direct_url';
+export type SearchSurface = 'header' | 'home' | 'browse_advanced' | 'category_detail' | 'direct_url' | 'law_not_found';
 
 /** Favorite law stored in localStorage */
 export interface FavoriteLaw {
