@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { LawDetail, describeLawLoadFailure, getReferrerDomain } from '../src/views/law-detail.js';
+import { LawDetail, describeLawLoadFailure, getLawIdSearchTerms, getReferrerDomain } from '../src/views/law-detail.js';
 import * as votingModule from '../src/utils/voting.js';
 import { renderEditorialNoteFooter, renderLawOriginSection } from '../src/utils/law-enrichment.ts';
 import { setExportContent, clearExportContent, getExportContent, ContentType } from '../src/utils/export-context.js';
@@ -2312,5 +2312,151 @@ describe('LawDetail prerendered law', () => {
     expect(shown(el, '[data-prerendered-law]')).toBe(false);
     expect(el.querySelector('[data-prerendered-law]')?.hasChildNodes()).toBe(false);
     expect(el.textContent).toMatch(/Law Not Found/);
+  });
+});
+
+describe('getLawIdSearchTerms', () => {
+  it.each([
+    ['anything-that-can-go-wrong', 'anything that can go wrong'],
+    ['murphys_law_of_love', 'murphys law of love'],
+    ['first%20law', 'first law'],
+    ['bad%E0%A4%A-escape', 'bad%E0%A4%A escape'],
+    ['2375', ''],
+    ['', ''],
+  ])('turns %j into %j', (lawId, expected) => {
+    expect(getLawIdSearchTerms(lawId)).toBe(expected);
+  });
+});
+
+describe('LawDetail Law Not Found search', () => {
+  const searchInput = (el: HTMLElement) => el.querySelector<HTMLInputElement>('[data-not-found] [data-law-not-found-search] input[name="q"]');
+
+  const submitSearch = (el: HTMLElement) => {
+    el.querySelector<HTMLFormElement>('[data-law-not-found-search]')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  afterEach(() => {
+    document.body.replaceChildren();
+  });
+
+  it('fills the search box with the words of the missing law address', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: false, status: 404 });
+    const el = LawDetail({ lawId: 'anything-that-can-go-wrong', onNavigate: () => { } });
+    await vi.waitFor(() => expect(searchInput(el)).toBeTruthy(), { timeout: 500 });
+
+    const input = searchInput(el)!;
+    expect(input.value).toBe('anything that can go wrong');
+    expect(input.getAttribute('role')).toBe('combobox');
+    expect(input.getAttribute('aria-controls')).toBe('law-not-found-search-listbox');
+    expect(el.querySelector('#law-not-found-search-listbox')).toBeTruthy();
+  });
+
+  it('leaves the search box empty for a missing law id', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: false, status: 404 });
+    const el = LawDetail({ lawId: '2375', onNavigate: () => { } });
+    await vi.waitFor(() => expect(searchInput(el)).toBeTruthy(), { timeout: 500 });
+    expect(searchInput(el)!.value).toBe('');
+  });
+
+  it('shows no search box when the law failed to load', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: false, status: 503 });
+    const el = LawDetail({ lawId: 'some-law', onNavigate: () => { } });
+    await vi.waitFor(() => expect(el.textContent).toMatch(/We couldn't load this law/), { timeout: 500 });
+    expect(el.querySelector('[data-law-not-found-search]')).toBeNull();
+  });
+
+  it('searches the archive for the words in the box', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: false, status: 404 });
+    const onSearch = vi.fn();
+    const onNavigate = vi.fn();
+    const el = LawDetail({ lawId: 'some-law', onNavigate, onSearch });
+    await vi.waitFor(() => expect(searchInput(el)).toBeTruthy(), { timeout: 500 });
+
+    searchInput(el)!.value = '  gravity  ';
+    submitSearch(el);
+
+    expect(onSearch).toHaveBeenCalledWith({ q: 'gravity' }, 'law_not_found');
+    expect(onNavigate).not.toHaveBeenCalled();
+  });
+
+  it('opens the full archive for an empty search', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: false, status: 404 });
+    const onSearch = vi.fn();
+    const onNavigate = vi.fn();
+    const el = LawDetail({ lawId: 'some-law', onNavigate, onSearch });
+    await vi.waitFor(() => expect(searchInput(el)).toBeTruthy(), { timeout: 500 });
+
+    searchInput(el)!.value = '   ';
+    submitSearch(el);
+
+    expect(onNavigate).toHaveBeenCalledWith('browse');
+    expect(onSearch).not.toHaveBeenCalled();
+  });
+
+  it('opens the full archive when no search handler is given', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: false, status: 404 });
+    const onNavigate = vi.fn();
+    const el = LawDetail({ lawId: 'some-law', onNavigate });
+    await vi.waitFor(() => expect(searchInput(el)).toBeTruthy(), { timeout: 500 });
+
+    submitSearch(el);
+
+    expect(onNavigate).toHaveBeenCalledWith('browse');
+  });
+
+  it('opens the law picked from the search suggestions', async () => {
+    globalThis.fetch = vi.fn().mockImplementation(async (url: string) => {
+      if (String(url).includes('/suggestions')) {
+        return {
+          ok: true,
+          status: 200,
+          headers: new Headers({ 'content-type': 'application/json' }),
+          json: async () => ({ data: [{ id: 42, title: 'Gravity', text: 'Toast lands butter side down.' }], total: 1, limit: 10, offset: 0 }),
+        };
+      }
+      return { ok: false, status: 404 };
+    });
+    const onNavigate = vi.fn();
+    const el = LawDetail({ lawId: 'some-law', onNavigate });
+    document.body.appendChild(el);
+    await vi.waitFor(() => expect(searchInput(el)).toBeTruthy(), { timeout: 500 });
+
+    const input = searchInput(el)!;
+    input.value = 'toast';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    await vi.waitFor(() => expect(el.querySelector('#law-not-found-search-listbox .search-suggestion-item')).toBeTruthy(), { timeout: 1000 });
+
+    (el.querySelector('#law-not-found-search-listbox .search-suggestion-item') as HTMLElement).click();
+
+    expect(onNavigate).toHaveBeenCalledWith('law', '42');
+  });
+
+  it('keeps one search box with its own suggestion list after a retry', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: false, status: 404 });
+    const el = LawDetail({ lawId: 'some-law', onNavigate: () => { } });
+    await vi.waitFor(() => expect(searchInput(el)).toBeTruthy(), { timeout: 500 });
+    const firstInput = searchInput(el);
+
+    (el.querySelector('[data-action="retry-law"]') as HTMLElement).click();
+
+    await vi.waitFor(() => expect(searchInput(el)).not.toBe(firstInput), { timeout: 500 });
+    expect(el.querySelectorAll('[data-law-not-found-search]')).toHaveLength(1);
+    expect(el.querySelectorAll('#law-not-found-search-listbox')).toHaveLength(1);
+    expect(firstInput!.hasAttribute('role')).toBe(false);
+  });
+
+  it('removes the suggestion list when the view is cleaned up', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: false, status: 404 });
+    const el = LawDetail({ lawId: 'some-law', onNavigate: () => { } });
+    await vi.waitFor(() => expect(searchInput(el)).toBeTruthy(), { timeout: 500 });
+
+    (el as CleanableElement).cleanup!();
+
+    expect(el.querySelector('#law-not-found-search-listbox')).toBeNull();
+    expect(searchInput(el)!.hasAttribute('role')).toBe(false);
   });
 });

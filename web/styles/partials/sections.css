@@ -1302,6 +1302,12 @@
   margin-top: 0.125rem;
 }
 
+/* The centered empty state would shrink the search box to its content; suggestions read from the left */
+.empty-state .not-found-search {
+  width: 100%;
+  text-align: left;
+}
+
 /* Mini Law Cards (for Top Voted, Trending, Recently Added) */
 .card--law-list .card-title,
 .law-list-card .card-title {
