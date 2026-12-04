@@ -22,6 +22,8 @@ vi.mock('../src/utils/push-notifications.ts', () => ({
   disablePush: () => push.disablePush(),
 }));
 vi.mock('../src/utils/metrics.ts', () => ({ trackProductEvent: (...args: unknown[]) => trackProductEvent(...args) }));
+const getConsentedVisitorId = vi.fn();
+vi.mock('../src/utils/novus-agent.ts', () => ({ getConsentedVisitorId: () => getConsentedVisitorId() }));
 
 import { DailyEmailSignup } from '../src/components/daily-email-signup.ts';
 
@@ -37,6 +39,7 @@ describe('DailyEmailSignup', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     apiGet.mockResolvedValue({ token: 'tok-1' });
+    getConsentedVisitorId.mockReturnValue('');
     push.isPushSupported.mockReturnValue(false);
     section = DailyEmailSignup();
     document.body.replaceChildren(section);
@@ -61,6 +64,19 @@ describe('DailyEmailSignup', () => {
     expect(input.value).toBe('');
     expect(trackProductEvent).toHaveBeenCalledWith('subscribe.email', { surface: 'home', result: 'requested' });
     expect(section.querySelector('button')!.disabled).toBe(false);
+  });
+
+  it('sends the visitor id when the visitor allowed analytics, so the server can record the confirmation', async () => {
+    apiPost.mockResolvedValue({ status: 'check_your_email' });
+    getConsentedVisitorId.mockReturnValue('murphy-12345678-1234-4123-8123-123456789abc');
+    input.value = 'ann@example.com';
+    await submit();
+    expect(apiPost).toHaveBeenCalledWith('/api/v1/subscriptions', {
+      email: 'ann@example.com',
+      token: 'tok-1',
+      website: '',
+      visitor_id: 'murphy-12345678-1234-4123-8123-123456789abc',
+    });
   });
 
   it('shows an error and keeps the address when the request fails', async () => {
