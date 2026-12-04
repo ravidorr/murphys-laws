@@ -6,7 +6,7 @@ export interface InternalLink {
   description: string;
 }
 
-/** A button into the archive (a category, Browse, Categories, or Submit). */
+/** A button into the archive (a category, Browse, Categories, or Submit) or to the Sod's Law Calculator. */
 export interface ArticleArchiveLink {
   href: string;
   label: string;
@@ -131,6 +131,7 @@ const TECHNOLOGY_LAWS_LINK: ArticleArchiveLink = { href: '/category/murphys-tech
 const OFFICE_LAWS_LINK: ArticleArchiveLink = { href: '/category/murphys-office-laws', label: 'Office laws' };
 const TRAVEL_LAWS_LINK: ArticleArchiveLink = { href: '/category/murphys-travel-laws', label: 'Travel laws' };
 const SUBMIT_LINK: ArticleArchiveLink = { href: '/submit', label: 'Submit your own' };
+const SODS_CALCULATOR_LINK: ArticleArchiveLink = { href: '/calculator/sods-law', label: "Try the Sod's Law Calculator" };
 
 // Article pages render Markdown prose only; these give each one a way into the archive.
 // Pages without an entry render no archive block.
@@ -147,9 +148,10 @@ const ARTICLE_ARCHIVE_LINKS: Partial<Record<ContentPage, ArticleArchiveLinks>> =
     featuredCategory: ORIGINAL_LAWS,
     links: [TECHNOLOGY_LAWS_LINK, OFFICE_LAWS_LINK, TRAVEL_LAWS_LINK, CATEGORIES_LINK, SUBMIT_LINK],
   },
+  // The article text already links the original and office laws, so this row offers a different path.
   'murphys-law-vs-sods-law': {
     featuredCategory: ORIGINAL_LAWS,
-    links: [ORIGINAL_LAWS_LINK, OFFICE_LAWS_LINK, BROWSE_LINK],
+    links: [SODS_CALCULATOR_LINK, BROWSE_LINK],
   },
   'cranes-law': {
     featuredCategory: ORIGINAL_LAWS,
@@ -192,10 +194,11 @@ export function getArticleArchiveLinks(page: ContentPage): ArticleArchiveLinks |
 /**
  * Renders an archive button. `data-nav` is the route without its leading slash
  * ("category/<slug>", "browse"); onNavigate splits compound routes.
+ * The class modifier is the route's first segment ("category", "calculator", "browse").
  */
 function renderArticleCta(link: ArticleArchiveLink, variant: 'primary' | 'outline'): string {
   const route = link.href.slice(1);
-  const kind = route.startsWith('category/') ? 'category' : route;
+  const kind = route.split('/')[0];
   return `<a href="${link.href}" class="btn ${variant} article-cta article-cta--${kind}" data-nav="${route}">${link.label}</a>`;
 }
 

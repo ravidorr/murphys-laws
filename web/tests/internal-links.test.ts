@@ -112,8 +112,7 @@ describe('internal links', () => {
       '/submit'
     ]);
     expect(getArticleArchiveLinks('murphys-law-vs-sods-law')!.links.map((link) => link.href)).toEqual([
-      '/category/murphys-laws',
-      '/category/murphys-office-laws',
+      '/calculator/sods-law',
       '/browse'
     ]);
   });
@@ -143,7 +142,7 @@ describe('internal links', () => {
       const archive = getArticleArchiveLinks(page)!;
       expect(archive.links.length).toBeGreaterThan(0);
       for (const { href } of archive.links) {
-        expect(href).toMatch(/^\/(category\/murphys-[a-z-]+|browse|categories|submit)$/);
+        expect(href).toMatch(/^\/(category\/murphys-[a-z-]+|calculator\/sods-law|browse|categories|submit)$/);
         expect(href).not.toBe('/category/murphys-computers-laws');
       }
     }
@@ -164,6 +163,19 @@ describe('internal links', () => {
     expect(buttons[1]!.className).toBe('btn outline article-cta article-cta--category');
     expect(buttons[2]!.className).toBe('btn outline article-cta article-cta--browse');
     expect(buttons[2]!.getAttribute('data-nav')).toBe('browse');
+  });
+
+  it('leads the comparison article row with the calculator instead of the categories its text links', () => {
+    const container = document.createElement('div');
+    container.innerHTML = renderArticleNextSteps(getArticleArchiveLinks('murphys-law-vs-sods-law'));
+    const buttons = container.querySelectorAll('.article-next-steps .not-found-actions a');
+
+    expect(buttons).toHaveLength(2);
+    expect(buttons[0]!.className).toBe('btn primary article-cta article-cta--calculator');
+    expect(buttons[0]!.getAttribute('href')).toBe('/calculator/sods-law');
+    expect(buttons[0]!.getAttribute('data-nav')).toBe('calculator/sods-law');
+    expect(buttons[0]!.textContent).toBe("Try the Sod's Law Calculator");
+    expect(buttons[1]!.className).toBe('btn outline article-cta article-cta--browse');
   });
 
   it('renders the featured-law action for the whole category', () => {
