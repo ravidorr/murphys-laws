@@ -32,6 +32,8 @@ export type PendoTrackEventName =
   | 'law_submission_failed'
   | 'law_corollary_added'
   | 'law_duplicate_detected'
+  | 'email_signup_requested'
+  | 'email_signup_failed'
   | 'experiment_exposed'
   | 'content_exported'
   | 'pwa_install_prompt_responded'

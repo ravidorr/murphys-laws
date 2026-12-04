@@ -73,6 +73,36 @@ describe('DailyEmailSignup', () => {
     expect(section.querySelector('button')!.disabled).toBe(false);
   });
 
+  describe('Pendo tracking', () => {
+    type PendoTrack = (eventName: string, properties?: Record<string, unknown>) => void;
+    let track: ReturnType<typeof vi.fn<PendoTrack>>;
+
+    beforeEach(() => {
+      track = vi.fn<PendoTrack>();
+      window.pendo = { track };
+    });
+
+    afterEach(() => {
+      delete window.pendo;
+    });
+
+    it('sends email_signup_requested when the server accepts the address', async () => {
+      apiPost.mockResolvedValue({ status: 'check_your_email' });
+      input.value = 'ann@example.com';
+      await submit();
+      expect(track).toHaveBeenCalledTimes(1);
+      expect(track).toHaveBeenCalledWith('email_signup_requested', { surface: 'home' });
+    });
+
+    it('sends email_signup_failed with the error type when the request fails', async () => {
+      apiPost.mockRejectedValue(new Error('Request timed out'));
+      input.value = 'ann@example.com';
+      await submit();
+      expect(track).toHaveBeenCalledTimes(1);
+      expect(track).toHaveBeenCalledWith('email_signup_failed', { surface: 'home', error_type: 'timeout' });
+    });
+  });
+
   it('has a trap field that people and screen readers never reach', () => {
     const trap = section.querySelector<HTMLInputElement>('[data-daily-email-trap]')!;
     expect(trap.name).toBe('website');

@@ -1,5 +1,6 @@
 import { apiGet, apiPost } from '../utils/request.ts';
 import { trackProductEvent } from '../utils/metrics.ts';
+import { getRequestErrorType, trackPendoEvent } from '../utils/pendo.ts';
 import { disablePush, enablePush, getPushSubscription, isPushSupported } from '../utils/push-notifications.ts';
 import { registerDailyEmailTool } from '../utils/webmcp-tools.ts';
 import type { CleanableElement } from '../types/app.d.ts';
@@ -80,12 +81,14 @@ export function DailyEmailSignup(): HTMLElement {
       }
       token = fetchFormToken();
       trackProductEvent('subscribe.email', { surface: 'home', result: 'requested' });
+      trackPendoEvent('email_signup_requested', { surface: 'home' });
       status.textContent = 'Check your inbox and confirm your address to start the daily email. Not seeing it? Check your spam folder.';
       form.reset();
-    } catch {
+    } catch (error) {
       // The server spends a token on every try that gets past the form check (a mistyped address too)
       token = fetchFormToken();
       trackProductEvent('subscribe.email', { surface: 'home', result: 'error' });
+      trackPendoEvent('email_signup_failed', { surface: 'home', error_type: getRequestErrorType(error) });
       status.textContent = 'The subscription could not be started. Check the address and try again in a minute.';
     } finally {
       button.disabled = false;
