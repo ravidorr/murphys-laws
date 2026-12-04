@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { INDEXNOW_KEY } from '../scripts/indexnow-key.ts';
 
 const root = resolve(__dirname, '..', '..');
 const conf = readFileSync(resolve(root, 'nginx.conf'), 'utf8');
@@ -654,6 +655,7 @@ describe('nginx scanner defense', () => {
     '/browse?q=services',
     // Names next to the new scanner rules that must stay reachable, and queries that merely mention them
     '/ads.txt',
+    `/${INDEXNOW_KEY}.txt`,
     '/app-ads.txt',
     '/autodiscover',
     '/browse?q=autodiscover/autodiscover.xml',
