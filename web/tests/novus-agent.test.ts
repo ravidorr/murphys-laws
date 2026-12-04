@@ -3,6 +3,7 @@ import {
   ALLOWED_QUERY_KEYS,
   VISITOR_ID_STORAGE_KEY,
   getOrCreateVisitorId,
+  getConsentedVisitorId,
   CANONICAL_HOSTNAME,
   LOCATION_TRANSFORMS,
   stripHashRouteQuery,
@@ -12,6 +13,7 @@ import {
   type NovusAgent,
   type TelemetryRuntime,
 } from '../src/utils/novus-agent.ts';
+import { forgetConsent, grantConsent } from './helpers/consent.ts';
 
 const production: TelemetryRuntime = { isProd: true, mode: 'production', hostname: CANONICAL_HOSTNAME };
 
@@ -306,6 +308,38 @@ describe('initializeNovusAgent visitor id', () => {
 
     initializeNovusAgent({ isProd: true, mode: 'production', hostname: 'localhost' }, agent);
 
+    expect(window.localStorage.getItem(VISITOR_ID_STORAGE_KEY)).toBeNull();
+  });
+});
+
+describe('getConsentedVisitorId', () => {
+  afterEach(() => {
+    forgetConsent();
+    window.localStorage.clear();
+  });
+
+  it('returns the stored visitor id on the canonical host once analytics is allowed', () => {
+    grantConsent({ analytics: true, advertising: false });
+
+    const id = getConsentedVisitorId(production);
+
+    expect(id).toMatch(UUID_ID);
+    expect(window.localStorage.getItem(VISITOR_ID_STORAGE_KEY)).toBe(id);
+    expect(getConsentedVisitorId(production)).toBe(id);
+  });
+
+  it('returns nothing and creates no id without analytics consent', () => {
+    grantConsent({ analytics: false, advertising: true });
+
+    expect(getConsentedVisitorId(production)).toBe('');
+    expect(window.localStorage.getItem(VISITOR_ID_STORAGE_KEY)).toBeNull();
+  });
+
+  it('returns nothing off the canonical host, even with consent', () => {
+    grantConsent();
+
+    expect(getConsentedVisitorId({ isProd: true, mode: 'production', hostname: 'localhost' })).toBe('');
+    expect(getConsentedVisitorId()).toBe('');
     expect(window.localStorage.getItem(VISITOR_ID_STORAGE_KEY)).toBeNull();
   });
 });
