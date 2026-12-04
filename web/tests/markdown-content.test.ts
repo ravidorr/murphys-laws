@@ -364,7 +364,7 @@ describe('markdown-content.js', () => {
 
       try {
         expect(el.querySelector('h1.page-title')!.nextElementSibling!.classList.contains('article-next-steps')).toBe(true);
-        expect(el.querySelector('.article-next-steps a.btn.primary')?.getAttribute('href')).toBe('/category/murphys-laws');
+        expect(el.querySelector('.article-next-steps a.btn.primary')?.getAttribute('href')).toBe('/browse');
         expect(fetchLaws).toHaveBeenCalledWith(expect.objectContaining({ category_slug: 'murphys-laws' }));
         await vi.waitFor(() => {
           expect(el.querySelector('.article-featured-laws a.law-card-link')).not.toBeNull();
