@@ -31,8 +31,4 @@ Zieh Murphys Gesetz heran, wenn du Systeme entwirfst. Mit Sods Gesetz erklärst 
 
 ## Weiterstöbern
 
-- [Murphys ursprüngliche Gesetze](/category/murphys-laws)
-- [Bürogesetze, bei denen Sods Timing zuschlägt](/category/murphys-office-laws)
-- [Die Entstehung von Murphys Gesetz](/origin-story)
-- [Rechner für Sods Gesetz](/calculator/sods-law)
-- [Beispiele aus dem wirklichen Leben](/examples)
+Lies als Nächstes, [wie Murphys Gesetz entstanden ist](/origin-story): Bei einem Raketenschlittenversuch im Jahr 1949 waren 16 Sensoren falsch herum eingebaut, und daraus entstand der Spruch. Wenn du lieber dein eigenes Glück testen willst, probier den [Rechner für Sods Gesetz](/calculator/sods-law) aus.

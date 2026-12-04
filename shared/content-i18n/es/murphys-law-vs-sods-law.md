@@ -31,8 +31,4 @@ Usa la Ley de Murphy cuando diseñes sistemas. Usa la Ley de Sod para explicar p
 
 ## Sigue explorando
 
-- [Las leyes originales de Murphy](/category/murphys-laws)
-- [Leyes de oficina, donde la Ley de Sod tiene vía libre](/category/murphys-office-laws)
-- [El origen de la Ley de Murphy](/origin-story)
-- [Calculadora de la Ley de Sod](/calculator/sods-law)
-- [Ejemplos de la vida real](/examples)
+Lee ahora [el verdadero origen de la Ley de Murphy](/origin-story): cómo 16 sensores montados al revés en una prueba con trineo cohete en 1949 dieron nombre a la frase. Si prefieres poner a prueba tu propia suerte, usa la [Calculadora de la Ley de Sod](/calculator/sods-law).

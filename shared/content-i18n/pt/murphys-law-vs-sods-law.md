@@ -31,8 +31,4 @@ Use a Lei de Murphy ao projetar sistemas. Use a Lei de Sod para explicar por que
 
 ## Continue a explorar
 
-- [As primeiras leis de Murphy](/category/murphys-laws)
-- [Leis do escritório, onde o azar chega na pior hora](/category/murphys-office-laws)
-- [A origem da Lei de Murphy](/origin-story)
-- [Calculadora da Lei de Sod](/calculator/sods-law)
-- [Exemplos reais](/examples)
+Leia a seguir [a verdadeira origem da Lei de Murphy](/origin-story): como 16 sensores montados ao contrário num teste com um trenó-foguete em 1949 deram nome ao ditado. Se preferir pôr a sua própria sorte à prova, experimente a [Calculadora da Lei de Sod](/calculator/sods-law).
