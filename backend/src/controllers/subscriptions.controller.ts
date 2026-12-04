@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { checkRateLimit } from '../middleware/rate-limit.ts';
 import type { EmailService } from '../services/email.service.ts';
+import { NovusTrackService } from '../services/novus-track.service.ts';
 import type { SubscriptionService } from '../services/subscriptions.service.ts';
 import { SITE_URL } from '../utils/constants.ts';
 import { confirmUrl } from '../utils/subscription-links.ts';
@@ -103,15 +104,18 @@ export class SubscriptionController {
   private subscriptions: SubscriptionService;
   private emailService: EmailService;
   private formTokens: FormTokenService;
+  private novus: NovusTrackService;
 
   constructor(
     subscriptions: SubscriptionService,
     emailService: EmailService,
-    formTokens: FormTokenService = new FormTokenService(process.env.SUBSCRIPTION_FORM_SECRET)
+    formTokens: FormTokenService = new FormTokenService(process.env.SUBSCRIPTION_FORM_SECRET),
+    novus: NovusTrackService = new NovusTrackService(process.env.NOVUS_TRACK_EVENT_SECRET)
   ) {
     this.subscriptions = subscriptions;
     this.emailService = emailService;
     this.formTokens = formTokens;
+    this.novus = novus;
   }
 
   /** GET /api/v1/subscriptions/token: the one-time token the signup form sends back with the address. */
@@ -127,7 +131,8 @@ export class SubscriptionController {
    * POST /api/v1/subscriptions with { email, token }. Answers the same 202 for new, known, limited and suppressed
    * addresses, and for a filled-in `website` field (a hidden trap field a person never sees), so the status does
    * not tell a caller which of them it hit. Each silent outcome is logged without the address, so the effect of
-   * the limits can be seen in the API log.
+   * the limits can be seen in the API log. An optional `visitor_id` (the browser's Novus visitor id, sent only after
+   * the visitor allowed analytics) is kept until the address confirms, so the confirmation is recorded for them.
    */
   async subscribe(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const rateLimit = checkRateLimit(getVoterIdentifier(req), 'subscribe');
@@ -135,7 +140,7 @@ export class SubscriptionController {
       return rateLimitExceeded(res, rateLimit, req);
     }
 
-    let body: { email?: unknown; token?: unknown; website?: unknown };
+    let body: { email?: unknown; token?: unknown; website?: unknown; visitor_id?: unknown };
     try {
       body = await readBody(req, MAX_BODY_BYTES);
     } catch (error) {
@@ -167,6 +172,12 @@ export class SubscriptionController {
     }
 
     if (result.status === 'confirmation_needed') {
+      // Analytics is a bonus: a failure here must not stop the confirmation email
+      try {
+        this.subscriptions.setVisitorId(result.token, body.visitor_id);
+      } catch (error) {
+        console.warn('[subscribe] could not keep the visitor id:', error);
+      }
       const sent = await this.emailService.sendSubscriptionConfirmationEmail(result.email, confirmUrl(result.token));
       this.subscriptions.recordConfirmationSend(sent);
       if (!sent) {
@@ -195,6 +206,7 @@ export class SubscriptionController {
   confirm(_req: IncomingMessage, res: ServerResponse, parsed: ParsedQuery): void {
     const token = readToken(parsed);
     if (token && this.subscriptions.confirm(token)) {
+      this.recordConfirmation(token);
       this.sendPage(res, 200, messagePage('You are subscribed', 'The Law of the Day will arrive in your inbox every morning. Every email has an unsubscribe link.', { tone: 'success' }));
       return;
     }
@@ -219,6 +231,22 @@ export class SubscriptionController {
       return;
     }
     this.sendPage(res, 404, messagePage('Link not recognized', 'This unsubscribe link is not valid.', { tone: 'error' }));
+  }
+
+  /**
+   * The confirmation page loads no analytics, so the server records the confirmed subscription in Novus for the
+   * visitor who signed up. Nothing is sent when that browser shared no visitor id (no analytics consent).
+   */
+  private recordConfirmation(token: string): void {
+    // Analytics is a bonus: a failure here must not break the confirmation page
+    try {
+      const visitorId = this.subscriptions.takeVisitorId(token);
+      if (visitorId) {
+        void this.novus.track('email_subscription_confirmed', visitorId);
+      }
+    } catch (error) {
+      console.warn('[subscribe] could not record the confirmation:', error);
+    }
   }
 
   private sendPage(res: ServerResponse, status: number, html: string): void {

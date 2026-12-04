@@ -129,6 +129,14 @@ export function getOrCreateVisitorId(
   }
 }
 
+/**
+ * The visitor id the agent runs as, for the server to record a step that happens on a page with no agent (the
+ * daily email confirmation). '' without analytics consent or off the canonical host, so no id is created or sent.
+ */
+export function getConsentedVisitorId(runtime: TelemetryRuntime = getTelemetryRuntime()): string {
+  return hasConsent('analytics') && isCanonicalRuntime(runtime) ? getOrCreateVisitorId() : '';
+}
+
 function safeLocalStorage(): Storage | null {
   try {
     /* v8 ignore start -- SSR guard: window is always defined in the browser/jsdom */
