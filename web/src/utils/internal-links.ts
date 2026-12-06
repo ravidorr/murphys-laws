@@ -18,6 +18,8 @@ export interface ArticleArchiveLinks {
   featuredCategory: { slug: string; name: string };
   /** Button row under the article title. The first link is the primary call to action. */
   links: ArticleArchiveLink[];
+  /** One next step shown right after the article card, before the featured laws. */
+  endLink?: ArticleArchiveLink;
 }
 
 interface LawLinkContext {
@@ -152,6 +154,7 @@ const ARTICLE_ARCHIVE_LINKS: Partial<Record<ContentPage, ArticleArchiveLinks>> =
   'murphys-law-vs-sods-law': {
     featuredCategory: ORIGINAL_LAWS,
     links: [BROWSE_LINK, CATEGORIES_LINK],
+    endLink: { href: '/origin-story', label: 'Read the origin story' },
   },
   'cranes-law': {
     featuredCategory: ORIGINAL_LAWS,
@@ -201,26 +204,34 @@ function renderArticleCta(link: ArticleArchiveLink, variant: 'primary' | 'outlin
   return `<a href="${link.href}" class="btn ${variant} article-cta article-cta--${kind}" data-nav="${route}">${link.label}</a>`;
 }
 
+/** A card of article buttons: the one markup the next-steps row and the end-of-article step share. `position` is what a click reports. */
+function renderArticleNav(className: string, position: string, label: string, buttons: string): string {
+  return `<nav class="section card card--section section-card ${className}" aria-label="${label}" data-cta-position="${position}"><div class="section-body"><div class="not-found-actions">${buttons}</div></div></nav>`;
+}
+
 /** One compact button row into the archive, rendered under an article's title. */
 export function renderArticleNextSteps(archive: ArticleArchiveLinks | null): string {
   if (!archive) return '';
 
-  return `
-    <nav class="section card card--section section-card article-next-steps" aria-label="Explore and contribute">
-      <div class="section-body">
-        <div class="not-found-actions">
-          ${archive.links.map((link, index) => renderArticleCta(link, index === 0 ? 'primary' : 'outline')).join('')}
-        </div>
-      </div>
-    </nav>`;
+  return renderArticleNav(
+    'article-next-steps',
+    'next_steps',
+    'Explore and contribute',
+    archive.links.map((link, index) => renderArticleCta(link, index === 0 ? 'primary' : 'outline')).join(''),
+  );
+}
+
+/**
+ * The single next step right after an article's card, for pages whose archive
+ * entry sets `endLink`. Other pages get an empty string.
+ */
+export function renderArticleEndLink(archive: ArticleArchiveLinks | null): string {
+  return archive?.endLink ? renderArticleNav('article-end-link mt-8', 'end_of_article', 'Next step', renderArticleCta(archive.endLink, 'primary')) : '';
 }
 
 /** Button under an article's featured laws: the whole category. */
 export function renderArticleFeaturedLawsActions({ slug, name }: ArticleArchiveLinks['featuredCategory']): string {
-  return `
-    <div class="not-found-actions">
-      ${renderArticleCta({ href: `/category/${slug}`, label: `See all ${name}` }, 'primary')}
-    </div>`;
+  return `<div class="not-found-actions">${renderArticleCta({ href: `/category/${slug}`, label: `See all ${name}` }, 'primary')}</div>`;
 }
 
 /**
@@ -228,12 +239,7 @@ export function renderArticleFeaturedLawsActions({ slug, name }: ArticleArchiveL
  * shows when that card hides itself (no laws, or the request fails).
  */
 export function renderArticleSubmitAction(): string {
-  return `
-    <div class="article-submit-action mt-8">
-      <div class="not-found-actions">
-        ${renderArticleCta({ href: '/submit', label: 'Submit your own' }, 'outline')}
-      </div>
-    </div>`;
+  return `<div class="article-submit-action mt-8" data-cta-position="featured_laws"><div class="not-found-actions">${renderArticleCta({ href: '/submit', label: 'Submit your own' }, 'outline')}</div></div>`;
 }
 
 export function renderInternalLinkList(links: InternalLink[]): string {

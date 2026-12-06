@@ -7,6 +7,7 @@ import {
   getCategoryHubLinks,
   getHubLinks,
   getLawDetailInternalLinks,
+  renderArticleEndLink,
   renderArticleFeaturedLawsActions,
   renderArticleNextSteps,
   renderArticleSubmitAction,
@@ -172,6 +173,23 @@ describe('internal links', () => {
     for (const { href } of getArticleArchiveLinks('murphys-law-vs-sods-law')!.links) {
       expect(text).not.toContain(`](${href})`);
     }
+  });
+
+  it('renders one primary end-of-article next step only for pages that set one', () => {
+    expect(renderArticleEndLink(null)).toBe('');
+    expect(renderArticleEndLink(getArticleArchiveLinks('origin-story'))).toBe('');
+
+    const container = document.createElement('div');
+    container.innerHTML = renderArticleEndLink(getArticleArchiveLinks('murphys-law-vs-sods-law'));
+    const nav = container.querySelector('nav.article-end-link')!;
+    expect(nav.getAttribute('aria-label')).toBe('Next step');
+
+    const buttons = nav.querySelectorAll('a');
+    expect(buttons).toHaveLength(1);
+    expect(buttons[0]!.getAttribute('href')).toBe('/origin-story');
+    expect(buttons[0]!.getAttribute('data-nav')).toBe('origin-story');
+    expect(buttons[0]!.textContent).toBe('Read the origin story');
+    expect(buttons[0]!.className).toBe('btn primary article-cta article-cta--origin-story');
   });
 
   it('renders the featured-law action for the whole category', () => {
