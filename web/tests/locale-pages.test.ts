@@ -7,6 +7,7 @@ import type { Locale } from '../../shared/i18n/locales.ts';
 import { hashSourceText } from '../../shared/i18n/source-hash.ts';
 import { checkTranslations, resolveTranslations, type EnglishPage, type TranslationFile, type TranslationRecord } from '../../shared/i18n/translations.ts';
 import { buildLinkTargets, buildLocaleManifest, applyHreflang, applyLocaleHead, checkLocaleOutput, buildSuggestCatalog, checkManifestEverywhere, checkSuggestCatalog, injectJsonScript, planLocalePages } from '../scripts/locale-pages.ts';
+import { CONTENT_FIGURE_TEXT } from '../scripts/content-figure-text.ts';
 import { CONTENT_PAGES, applyPageMetadata, buildSitemapXml, readLocaleChrome, renderLocaleHub, renderTranslatedPage } from '../scripts/ssg.ts';
 import { HUB_GROUPS } from '../../shared/i18n/hub-groups.ts';
 import { createTranslator } from '../../shared/i18n/chrome.ts';
@@ -308,6 +309,26 @@ describe('renderTranslatedPage', () => {
     expect(html).toContain('data-locale-page="xx"');
     expect(html).toMatch(/"inLanguage":\s*"xx-Latn"/);
     expect(html).toMatch(/"dateModified":\s*"2026-12-01"/);
+  });
+
+  it('shows the origin story photo on a translated page, with the translation of its alt text and caption', async () => {
+    const origin = { slug: 'origin-story', file: 'origin-story.md', title: 'Origin', description: 'Origin' };
+    const zh = { ...xx, code: 'zh', htmlLang: 'zh-Hans', hreflang: 'zh-Hans' };
+    const withBody = { ...record('Reviewer'), locale: zh, body: '# Titulo\n\nHola' };
+    const html = await renderTranslatedPage({ template: shell, record: withBody, page: origin, archiveSize: 1, alternates });
+    expect(html.match(/<figure class="content-figure">/g)).toHaveLength(1);
+    expect(html).toContain('src="/img/sledtrk.jpg"');
+    expect(html).toContain(CONTENT_FIGURE_TEXT['origin-story']!['zh']!.caption);
+    expect(html).toContain(`alt="${CONTENT_FIGURE_TEXT['origin-story']!['zh']!.alt}"`);
+    expect(html.indexOf('<figure')).toBeGreaterThan(html.indexOf('<div class="card-body">'));
+  });
+
+  it('falls back to the English alt text for a language with no translation of it, and adds no photo to other pages', async () => {
+    const origin = { slug: 'origin-story', file: 'origin-story.md', title: 'Origin', description: 'Origin' };
+    const html = await renderTranslatedPage({ template: shell, record: { ...record('Reviewer'), body: '# Titulo\n\nHola' }, page: origin, archiveSize: 1, alternates });
+    expect(html).toContain('Black-and-white photo of a helmeted test subject');
+    const about = await renderTranslatedPage({ template: shell, record: record('Reviewer'), page, archiveSize: 1, alternates });
+    expect(about).not.toContain('<figure');
   });
 
   it('replaces every spelling of the archive size placeholder and fails when the shell has no main', async () => {
