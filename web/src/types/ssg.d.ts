@@ -86,7 +86,7 @@ declare module '@scripts/ssg' {
     requireContentFigure?: boolean;
   }): string[];
   export function buildStaticLawDetailContent(law: StaticLaw, related?: StaticLaw[], corollaryContext?: StaticCorollaryContext): string;
-  export function buildStaticArticleArchive(slug: string, laws: StaticLaw[]): { nextSteps: string; featuredLaws: string; submitAction: string };
+  export function buildStaticArticleArchive(slug: string, laws: StaticLaw[]): { nextSteps: string; endLink: string; featuredLaws: string; submitAction: string };
   export function buildStaticHomeContent(featuredLaw?: StaticLaw): string;
   export function buildStaticCategoryContent(options: { slug: string; title: string; descriptionText: string; lawCardsSection: string; lawIndex: string }): string;
   export function buildStaticCategoriesContent(categories: StaticCategory[]): string;

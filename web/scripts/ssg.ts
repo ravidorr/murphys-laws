@@ -9,6 +9,7 @@ import {
   getCalculatorScenarioLinks,
   getCategoryHubLinks,
   getLawDetailInternalLinks,
+  renderArticleEndLink,
   renderArticleFeaturedLawsActions,
   renderArticleNextSteps,
   renderArticleSubmitAction,
@@ -677,12 +678,13 @@ function lawScore(law: Law): number {
 /**
  * Static archive blocks for an article page, matching the client view: the
  * button row into the archive (placed above the article card, which holds the
- * h1 in static markup) and up to three top-scoring laws from the article's
- * featured category. Pages without an archive mapping get empty strings.
+ * h1 in static markup), the optional end-of-article next step and up to three
+ * top-scoring laws from the article's featured category. Pages without an
+ * archive mapping get empty strings.
  */
-function buildStaticArticleArchive(slug: string, laws: Law[]): { nextSteps: string; featuredLaws: string; submitAction: string } {
+function buildStaticArticleArchive(slug: string, laws: Law[]): { nextSteps: string; endLink: string; featuredLaws: string; submitAction: string } {
   const archive = getArticleArchiveLinks(slug as ContentPage);
-  if (!archive) return { nextSteps: '', featuredLaws: '', submitAction: '' };
+  if (!archive) return { nextSteps: '', endLink: '', featuredLaws: '', submitAction: '' };
 
   // Same order as the API's score sort: score, then upvotes, then newest id
   const featured = laws
@@ -702,7 +704,12 @@ function buildStaticArticleArchive(slug: string, laws: Law[]): { nextSteps: stri
         </div>`;
 
   // Submit stays outside the featured-laws card, so it renders even when the category has no laws
-  return { nextSteps: renderArticleNextSteps(archive), featuredLaws, submitAction: renderArticleSubmitAction() };
+  return {
+    nextSteps: renderArticleNextSteps(archive),
+    endLink: renderArticleEndLink(archive),
+    featuredLaws,
+    submitAction: renderArticleSubmitAction()
+  };
 }
 
 function getLawAttributionName(law: Law): string | null {
@@ -2115,6 +2122,7 @@ async function main(): Promise<void> {
       <div class="container page content-page">
 ${articleArchive.nextSteps}
 ${cardHtml.trim()}
+${articleArchive.endLink}
 ${articleArchive.featuredLaws}
 ${articleArchive.submitAction}
       </div>
