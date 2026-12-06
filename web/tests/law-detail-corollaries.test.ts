@@ -91,14 +91,14 @@ describe('LawDetail corollaries', () => {
     expect(urls.filter((url) => url.includes('corollar'))).toEqual([]);
   });
 
-  it('puts the Corollaries section between the law card and the context', async () => {
+  it('puts the Corollaries section between the law card and the related laws, ahead of the context', async () => {
     const { el } = await mount(parentLaw);
-    expect(landmarkOrder(el)).toEqual(['card', 'corollaries', 'context', 'related']);
+    expect(landmarkOrder(el)).toEqual(['card', 'corollaries', 'related', 'context']);
   });
 
-  it('puts the "Corollary of" banner between the law card and the context', async () => {
+  it('puts the "Corollary of" banner between the law card and the related laws, ahead of the context', async () => {
     const { el } = await mount(corollaryLaw);
-    expect(landmarkOrder(el)).toEqual(['card', 'parent-banner', 'context', 'related']);
+    expect(landmarkOrder(el)).toEqual(['card', 'parent-banner', 'related', 'context']);
     // The banner is its own block, not tucked inside the card or the context
     const banner = el.querySelector('.parent-banner') as HTMLElement;
     expect(banner.closest('[data-law-card-root]')).toBeNull();
