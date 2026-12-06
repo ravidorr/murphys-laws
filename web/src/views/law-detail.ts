@@ -1,11 +1,11 @@
+import * as Sentry from '@sentry/browser';
 import templateHtml from '@views/templates/law-detail.html?raw';
-import { fetchLaw, fetchLaws, fetchRelatedLaws as fetchRelatedLawsAPI, fetchTopVoted } from '../utils/api.ts';
+import { fetchLaw, fetchLaws, fetchRelatedLaws as fetchRelatedLawsAPI } from '../utils/api.ts';
 import { renderAttributionsList, submittedByLabel } from '../utils/attribution.ts';
 import { escapeHtml } from '../utils/sanitize.ts';
 import { toggleVote, getUserVote } from '../utils/voting.ts';
 import { getRandomLoadingMessage, SITE_URL } from '../utils/constants.ts';
 import { SocialShare, initSharePopovers } from '../components/social-share.ts';
-import { SearchAutocomplete } from '../components/search-autocomplete.ts';
 import { setRobotsMeta, updatePageMetadata } from '../utils/dom.ts';
 import { buildLawSeo } from '../utils/seo.ts';
 import { lawPath } from '@shared/modules/law-path.ts';
@@ -28,7 +28,7 @@ import { HOME_MODULE_ORDER_EXPERIMENT, trackExperimentOutcome } from '@utils/exp
 import { renderCorollarySection, renderParentBanner, corollaryDisplayTitle } from '@utils/corollaries.ts';
 import { getLawDetailInternalLinks, renderInternalLinkList } from '@utils/internal-links.ts';
 import { hasLawOriginSection, renderEditorialNoteFooter, renderLawEnrichmentSections } from '@utils/law-enrichment.ts';
-import { renderNotFoundLaws, NOT_FOUND_LAW_COUNT } from '@utils/not-found-content.ts';
+import type { NotFoundExtras } from './law-not-found-extras.ts';
 import type { CleanableElement, Law, SearchFilters, SearchSurface } from '../types/app.ts';
 
 interface LawDetailProps {
@@ -95,35 +95,6 @@ export function getReferrerPath(): string | undefined {
   }
 }
 
-/**
- * The words of a law address, to start a search with when no law has it: "anything-that-can-go-wrong" gives
- * "anything that can go wrong". An id names no words, so it gives ''. Exported for testing.
- */
-export function getLawIdSearchTerms(lawId: string): string {
-  if (!lawId) return '';
-  let decoded = lawId;
-  try {
-    decoded = decodeURIComponent(lawId);
-  } catch {
-    // A malformed escape keeps the address as it came
-  }
-  if (/^\s*\d+\s*$/.test(decoded)) return '';
-  return decoded.replace(/[\s_+-]+/g, ' ').trim();
-}
-
-/**
- * Search words in a missing law's address (its slug), so the Law Not Found state can suggest laws close to it:
- * the words of `getLawIdSearchTerms` without short words, numbers and anything past the fifth word.
- * Empty for a numeric ID, which says nothing about the law. Exported for testing.
- */
-export function getLawSearchWords(lawId: string): string {
-  return getLawIdSearchTerms(lawId)
-    .split(/[^\p{L}\p{N}]+/u)
-    .filter((word) => word.length > 2 && !/^\d+$/.test(word))
-    .slice(0, 5)
-    .join(' ');
-}
-
 export function LawDetail({ lawId, onNavigate, onSearch, onStructuredData, prerendered }: LawDetailProps): HTMLDivElement {
   const el = document.createElement('div');
   el.className = 'container page law-detail pt-0';
@@ -139,7 +110,6 @@ export function LawDetail({ lawId, onNavigate, onSearch, onStructuredData, prere
   const parentBannerContainer = el.querySelector('[data-parent-banner]');
   const corollariesContainer = el.querySelector('[data-corollaries-container]');
   const notFoundState = el.querySelector('[data-not-found]');
-  const notFoundTemplate = el.querySelector('[data-not-found-template]');
   const loadErrorTemplate = el.querySelector('[data-load-error-template]');
   const lawCardTemplate = el.querySelector('[data-law-card-template]');
   const prerenderedState = el.querySelector('[data-prerendered-law]');
@@ -171,87 +141,64 @@ export function LawDetail({ lawId, onNavigate, onSearch, onStructuredData, prere
   // After a retry the button the visitor pressed is gone, so focus goes to the new Try Again button
   // instead of dropping to the page body. The first load never moves focus.
   function showNotFound(failure: LawLoadFailure, isRetry = false) {
-    loadingState?.setAttribute('hidden', '');
     lawContent?.setAttribute('hidden', '');
     prerenderedState?.setAttribute('hidden', '');
-    const template = MISSING_LAW_REASONS.has(failure.failure_reason) ? notFoundTemplate : loadErrorTemplate;
-    /* v8 ignore start -- notFoundState and both templates are always provided by the component template */
-    if (notFoundState) {
-      notFoundState.removeAttribute('hidden');
-      if (template instanceof HTMLTemplateElement) {
-        cleanupNotFoundSearch();
-        notFoundState.replaceChildren(template.content.cloneNode(true));
-        hydrateIcons(notFoundState);
-        setUpNotFoundSearch();
-        if (isRetry) notFoundState.querySelector<HTMLElement>('[data-action="retry-law"]')?.focus();
-      }
-    }
+    /* v8 ignore start -- notFoundState is always provided by the component template */
+    if (!notFoundState) return;
     /* v8 ignore stop */
-    if (template === notFoundTemplate) showSuggestedLaws();
-  }
-
-  // A missing law is a dead end, so the Law Not Found state suggests a few laws: ones that match the words in
-  // the missing law's address, or the top-voted laws when there are none. Loaded once per view, so a retry
-  // doesn't fetch them again. Suggestions are a bonus: if the API fails, the section stays hidden.
-  let suggestedLawsHtml: Promise<string> | null = null;
-
-  async function loadSuggestedLaws(): Promise<string> {
-    try {
-      const words = getLawSearchWords(lawId);
-      if (words) {
-        const { data } = await fetchLaws({ q: words, limit: NOT_FOUND_LAW_COUNT, sort: 'relevance' });
-        if (data.length > 0) return renderNotFoundLaws(data);
-      }
-      const { data } = await fetchTopVoted(NOT_FOUND_LAW_COUNT);
-      return renderNotFoundLaws(data);
-    } catch {
-      return '';
+    notFoundState.removeAttribute('hidden');
+    loadedExtras?.cleanup();
+    if (!MISSING_LAW_REASONS.has(failure.failure_reason)) {
+      loadingState?.setAttribute('hidden', '');
+      showLoadError(isRetry);
+      return;
     }
-  }
-
-  function showSuggestedLaws() {
-    suggestedLawsHtml ??= loadSuggestedLaws();
-    void suggestedLawsHtml.then((html) => {
-      // A retry may have replaced or hidden the state while the suggestions loaded
-      if (!html || unmounted || notFoundState?.hasAttribute('hidden')) return;
-      const section = notFoundState?.querySelector('[data-not-found-laws-section]');
-      const list = section?.querySelector('[data-not-found-laws]');
-      /* v8 ignore start -- @preserve; the Law Not Found template always holds the section and its list */
-      if (!section || !list) return;
-      /* v8 ignore stop */
-      list.innerHTML = html;
-      section.removeAttribute('hidden');
+    // The Law Not Found state, with its search box and suggested laws, is a rare page: its markup and code are
+    // a chunk of their own, loaded when it first shows, and kept out of the initial bundle. If the chunk can't
+    // load (a tab left open across a deploy, or no connection), the load failure state, which holds the same
+    // Try Again button, takes its place. The loading message stays up until one of them is ready.
+    const request = ++notFoundRequest;
+    notFoundState.replaceChildren();
+    notFoundExtras ??= import('./law-not-found-extras.ts').then(({ createNotFoundExtras }) => loadedExtras = createNotFoundExtras({
+      el,
+      lawId,
+      onNavigate,
+      onSearch,
+      isShown: () => !unmounted && !notFoundState.hasAttribute('hidden'),
+      isUnmounted: () => unmounted,
+    }));
+    notFoundExtras.then((extras) => {
+      // A retry, or a newer failure, may have replaced this state while the chunk loaded
+      if (request !== notFoundRequest || unmounted || notFoundState.hasAttribute('hidden')) return;
+      loadingState?.setAttribute('hidden', '');
+      extras.show();
+      hydrateIcons(notFoundState);
+      if (isRetry) notFoundState.querySelector<HTMLElement>('[data-action="retry-law"]')?.focus();
+    }).catch((error) => {
+      // The chunk could not load, or the state could not be drawn. Not an offline-only case: a chunk renamed
+      // by a deploy, or a broken build, looks the same to the visitor
+      console.error('Law Not Found state failed to load', error);
+      Sentry.captureException(error);
+      notFoundExtras = null;
+      if (request === notFoundRequest && !unmounted) {
+        loadingState?.setAttribute('hidden', '');
+        showLoadError(isRetry);
+      }
     });
   }
 
-  // The Law Not Found state offers a search, started with the words of the address the visitor followed, so an
-  // outdated link can still lead to the law they meant. Suggestions come from the same autocomplete as the header.
-  let notFoundSearchCleanup: (() => void) | null = null;
+  let notFoundExtras: Promise<NotFoundExtras> | null = null;
+  let loadedExtras: NotFoundExtras | null = null;
+  let notFoundRequest = 0;
 
-  function cleanupNotFoundSearch() {
-    notFoundSearchCleanup?.();
-    notFoundSearchCleanup = null;
-  }
-
-  function setUpNotFoundSearch() {
-    // Only the Law Not Found state has the search box, not the load failure state
-    const input = el.querySelector<HTMLInputElement>('[data-law-not-found-search] input[name="q"]');
-    // A late failure can arrive after the view was cleaned up: nothing would ever remove the autocomplete's listener
-    if (!input || unmounted) return;
-    input.value = getLawIdSearchTerms(lawId);
-    notFoundSearchCleanup = SearchAutocomplete({
-      inputElement: input,
-      listboxId: 'law-not-found-search-listbox',
-      onSelect: (law) => {
-        onNavigate('law', String(law.id));
-      },
-    }).cleanup;
-    input.form!.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const query = input.value.trim();
-      if (query && onSearch) onSearch({ q: query }, 'law_not_found');
-      else onNavigate('browse');
-    });
+  function showLoadError(isRetry: boolean) {
+    notFoundRequest += 1;
+    /* v8 ignore start -- notFoundState and the template are always provided by the component template */
+    if (!notFoundState || !(loadErrorTemplate instanceof HTMLTemplateElement)) return;
+    /* v8 ignore stop */
+    notFoundState.replaceChildren(loadErrorTemplate.content.cloneNode(true));
+    hydrateIcons(notFoundState);
+    if (isRetry) notFoundState.querySelector<HTMLElement>('[data-action="retry-law"]')?.focus();
   }
 
   // Once the API has answered with the law, or said it is gone, the prerendered copy is no longer needed
@@ -1005,7 +952,7 @@ export function LawDetail({ lawId, onNavigate, onSearch, onStructuredData, prere
   // Cleanup function to clear export content on unmount
   (el as CleanableElement).cleanup = () => {
     unmounted = true;
-    cleanupNotFoundSearch();
+    loadedExtras?.cleanup();
     clearExportContent();
   };
 
