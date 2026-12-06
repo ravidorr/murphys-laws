@@ -22,7 +22,9 @@ describe('translated pages', () => {
   it.each(pages)('%s shows no literal bold markers', (page) => {
     const html = marked.parse(fs.readFileSync(path.join(root, page), 'utf8'), { async: false });
     // Tags and code are not prose: a `**` inside <code> is meant to be there
-    const prose = html.replace(/<(pre|code)[\s\S]*?<\/\1>/g, '').replace(/<[^>]*>/g, '');
-    expect(prose).not.toContain('**');
+    const container = document.createElement('div');
+    container.innerHTML = html;
+    container.querySelectorAll('pre, code').forEach(node => node.remove());
+    expect(container.textContent).not.toContain('**');
   });
 });
