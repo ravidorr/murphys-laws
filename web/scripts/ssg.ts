@@ -20,6 +20,7 @@ import { unreplacedEarlyApiBase } from './early-api-base.ts';
 import { renderNotFoundContent, renderNotFoundLaws } from '../src/utils/not-found-content.ts';
 import { externalLinkRenderer } from '../src/utils/markdown-links.ts';
 import { insertContentFigure } from '../src/utils/content-figures.ts';
+import { CONTENT_FIGURE_TEXT } from './content-figure-text.ts';
 import { CALCULATOR_META_DESCRIPTIONS, CRANES_LAW_PAGE, HOME_PAGE_SNIPPET, ORIGIN_STORY_SNIPPET, SODS_LAW_VS_MURPHYS_SNIPPET, SITE_URL, WIDGET_CARD_COUNT } from '../src/utils/constants.ts';
 import { renderCorollarySection, renderParentBanner, corollaryDisplayTitle } from '../src/utils/corollaries.ts';
 import { LOCALES, type Locale } from '../../shared/i18n/locales.ts';
@@ -1421,7 +1422,11 @@ async function renderTranslatedPage(
   html = applyHreflang(html, indexable ? alternates : null);
   if (Object.keys(chrome.strings).length > 0) html = injectJsonScript(html, 'chrome-strings', chrome.strings);
   const markdown = record.body.replace(/\{\{\s*ARCHIVE_SIZE\s*\}\}/g, archiveSize.toLocaleString(record.locale.hreflang));
-  const cardHtml = wrapInCardStructure(rewriteLawLinks(localizeLinks(enhanceMarkdownHtml(await marked.parse(markdown)), record.locale, translatedSlugs, SITE_URL), lawSlugs));
+  const cardHtml = insertContentFigure(
+    page.slug,
+    wrapInCardStructure(rewriteLawLinks(localizeLinks(enhanceMarkdownHtml(await marked.parse(markdown)), record.locale, translatedSlugs, SITE_URL), lawSlugs)),
+    CONTENT_FIGURE_TEXT[page.slug]?.[record.locale.code]
+  );
   const mainPattern = /<main[^>]*class="flex-1 container page"[^>]*>[\s\S]*?<\/main>/;
   if (!mainPattern.test(html)) throw new Error(`The page shell has no <main> to fill for ${pagePath(page.slug, record.locale)}`);
   const notices = [chrome.t('notice.laws_in_english'), ...(LEGAL_SLUGS.includes(page.slug) ? [chrome.t('notice.legal_english')] : [])]

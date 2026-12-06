@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it, expect } from 'vitest';
+import { CONTENT_FIGURE_TEXT } from '../scripts/content-figure-text.ts';
 import { insertContentFigure, renderContentFigure } from '../src/utils/content-figures.ts';
 import { getPageContent, type ContentPage } from '../src/utils/markdown-content.ts';
 import { CONTENT_PAGES, wrapInCardStructure } from '@scripts/ssg';
@@ -15,6 +16,29 @@ describe('content-figures', () => {
     expect(html).toMatch(/alt="[^"]+"/);
     expect(html).toContain('<figcaption');
     expect(html).not.toContain('style=');
+  });
+
+  it('renders a translated alt text and caption in place of the English ones', () => {
+    const html = renderContentFigure('origin-story', { alt: 'Alt', caption: 'Caption' });
+
+    expect(html).toContain('alt="Alt"');
+    expect(html).toContain('>Caption</figcaption>');
+    expect(html).toContain('src="/img/sledtrk.jpg"');
+    expect(html).not.toContain('helmeted');
+  });
+
+  it('has the alt text and caption of every figure in every translated language', () => {
+    const root = path.resolve(import.meta.dirname, '../../shared/content-i18n');
+    const locales = fs.readdirSync(root, { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => entry.name);
+    const withFigure = locales.filter(locale => fs.existsSync(path.join(root, locale, 'origin-story.md')));
+
+    expect(withFigure.length).toBeGreaterThan(0);
+    for (const locale of withFigure) {
+      const text = CONTENT_FIGURE_TEXT['origin-story']?.[locale];
+      expect(text?.alt, `${locale} alt`).toBeTruthy();
+      expect(text?.caption, `${locale} caption`).toBeTruthy();
+      expect(text?.alt).not.toContain('"');
+    }
   });
 
   it('renders nothing for pages without a figure', () => {
