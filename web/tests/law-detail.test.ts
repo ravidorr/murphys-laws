@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { LawDetail, describeLawLoadFailure, getLawIdSearchTerms, getLawSearchWords, getReferrerDomain, getReferrerPath } from '../src/views/law-detail.js';
+import { LawDetail, describeLawLoadFailure, getReferrerDomain, getReferrerPath } from '../src/views/law-detail.js';
+import { getLawIdSearchTerms, getLawSearchWords } from '../src/views/law-not-found-extras.js';
 import * as votingModule from '../src/utils/voting.js';
 import * as routerModule from '../src/router.ts';
 import { renderEditorialNoteFooter, renderLawOriginSection } from '../src/utils/law-enrichment.ts';
@@ -538,7 +539,7 @@ describe('LawDetail view', () => {
 
   it('renders not found when lawId is null', async () => {
     const el = LawDetail({ lawId: null as unknown as string, onNavigate: () => { } });
-    expect(el.textContent).toMatch(/Law Not Found/);
+    await vi.waitFor(() => expect(el.textContent).toMatch(/Law Not Found/), { timeout: 500 });
   });
 
   it('renders law with single-word title (L91 else branch)', async () => {
@@ -2452,14 +2453,59 @@ describe('LawDetail suggested laws in the Law Not Found state', () => {
     expect(listRequests()[0]).toContain('sort=upvotes');
   });
 
-  it('keeps the section hidden when the suggestions fail to load', async () => {
-    globalThis.fetch = vi.fn().mockResolvedValue({ ok: false, status: 404 });
-    const el = LawDetail({ lawId: 'no-such-law', onNavigate: () => { } });
+  it('keeps the section hidden when the suggestions fail to load, and logs why', async () => {
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => { });
+    try {
+      globalThis.fetch = vi.fn().mockResolvedValue({ ok: false, status: 404 });
+      const el = LawDetail({ lawId: 'no-such-law', onNavigate: () => { } });
 
-    await vi.waitFor(() => expect(listRequests().length).toBeGreaterThan(0), { timeout: 500 });
-    await new Promise(r => setTimeout(r, 20));
-    expect(el.textContent).toMatch(/Law Not Found/);
-    expect(section(el)?.hasAttribute('hidden')).toBe(true);
+      await vi.waitFor(() => expect(logged).toHaveBeenCalledTimes(2), { timeout: 500 });
+      expect(logged).toHaveBeenCalledWith('Law Not Found suggestions failed to load', expect.any(Error));
+      expect(el.textContent).toMatch(/Law Not Found/);
+      expect(section(el)?.hasAttribute('hidden')).toBe(true);
+    } finally {
+      logged.mockRestore();
+    }
+  });
+
+  it('suggests the top-voted laws when only the search fails', async () => {
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => { });
+    try {
+      globalThis.fetch = vi.fn((url: string) => {
+        if (url.includes('sort=upvotes')) return Promise.resolve(listOf([topVoted]));
+        return Promise.resolve({ ok: false, status: url.includes('/api/v1/laws?') ? 500 : 404 });
+      }) as unknown as typeof fetch;
+      const el = LawDetail({ lawId: 'no-such-law', onNavigate: () => { } });
+
+      await vi.waitFor(() => expect(section(el)?.hasAttribute('hidden')).toBe(false), { timeout: 500 });
+      expect(section(el)?.querySelector('a')?.getAttribute('href')).toBe('/law/top-law');
+      expect(logged).toHaveBeenCalledTimes(1);
+    } finally {
+      logged.mockRestore();
+    }
+  });
+
+  it('asks for the suggestions again on Try Again after they failed to load', async () => {
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => { });
+    try {
+      let apiUp = false;
+      globalThis.fetch = vi.fn((url: string) => {
+        if (apiUp && url.includes('/api/v1/laws?')) return Promise.resolve(listOf([topVoted]));
+        return Promise.resolve({ ok: false, status: 404 });
+      }) as unknown as typeof fetch;
+      const el = LawDetail({ lawId: '7', onNavigate: () => { } });
+      await vi.waitFor(() => expect(logged).toHaveBeenCalledTimes(1), { timeout: 500 });
+      await new Promise(r => setTimeout(r, 20));
+      expect(section(el)?.hasAttribute('hidden')).toBe(true);
+
+      apiUp = true;
+      (el.querySelector('[data-action="retry-law"]') as HTMLElement).click();
+
+      await vi.waitFor(() => expect(section(el)?.hasAttribute('hidden')).toBe(false), { timeout: 500 });
+      expect(section(el)?.querySelector('a')?.getAttribute('href')).toBe('/law/top-law');
+    } finally {
+      logged.mockRestore();
+    }
   });
 
   it('keeps the section hidden when no law comes back', async () => {
@@ -2679,6 +2725,108 @@ describe('LawDetail Law Not Found search', () => {
 
     expect(el.querySelector('#law-not-found-search-listbox')).toBeNull();
     expect(searchInput(el)?.hasAttribute('role') ?? false).toBe(false);
+  });
+
+  it('falls back to the load failure state with Try Again when the Law Not Found chunk cannot load, and reports it', async () => {
+    vi.resetModules();
+    const captureException = vi.fn();
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => { });
+    vi.doMock('@sentry/browser', async () => ({ ...(await vi.importActual<object>('@sentry/browser')), captureException }));
+    vi.doMock('../src/views/law-not-found-extras.ts', () => { throw new Error('Failed to fetch dynamically imported module'); });
+    try {
+      const { LawDetail: FreshLawDetail } = await import('../src/views/law-detail.js');
+      globalThis.fetch = vi.fn().mockResolvedValue({ ok: false, status: 404 });
+      const el = FreshLawDetail({ lawId: 'some-law', onNavigate: () => { } });
+
+      await vi.waitFor(() => expect(el.textContent).toMatch(/We couldn't load this law/), { timeout: 500 });
+      expect(el.querySelector('[data-not-found] [data-action="retry-law"]')).toBeTruthy();
+      expect(el.querySelector('[data-law-not-found-search]')).toBeNull();
+      expect(captureException).toHaveBeenCalledTimes(1);
+      expect(captureException).toHaveBeenCalledWith(expect.any(Error));
+      expect(logged).toHaveBeenCalledWith('Law Not Found state failed to load', expect.any(Error));
+      expect(el.querySelector('[data-loading]')!.hasAttribute('hidden')).toBe(true);
+    } finally {
+      logged.mockRestore();
+      vi.doUnmock('@sentry/browser');
+      vi.doUnmock('../src/views/law-not-found-extras.ts');
+      vi.resetModules();
+    }
+  });
+
+  it('shows the Law Not Found state after Try Again once the chunk can load again', async () => {
+    vi.resetModules();
+    let loads = 0;
+    vi.doMock('../src/views/law-not-found-extras.ts', async () => {
+      loads += 1;
+      if (loads === 1) throw new Error('Failed to fetch dynamically imported module');
+      return await vi.importActual('../src/views/law-not-found-extras.ts');
+    });
+    try {
+      const { LawDetail: FreshLawDetail } = await import('../src/views/law-detail.js');
+      globalThis.fetch = vi.fn().mockResolvedValue({ ok: false, status: 404 });
+      const el = FreshLawDetail({ lawId: 'some-law', onNavigate: () => { } });
+      await vi.waitFor(() => expect(el.textContent).toMatch(/We couldn't load this law/), { timeout: 500 });
+
+      (el.querySelector('[data-action="retry-law"]') as HTMLElement).click();
+
+      await vi.waitFor(() => expect(el.querySelector('[data-law-not-found-search]')).toBeTruthy(), { timeout: 1000 });
+      expect(el.textContent).toMatch(/Law Not Found/);
+      expect(el.textContent).not.toMatch(/We couldn't load this law/);
+      expect(loads).toBe(2);
+    } finally {
+      vi.doUnmock('../src/views/law-not-found-extras.ts');
+      vi.resetModules();
+    }
+  });
+
+  it('falls back to the load failure state when the Law Not Found state cannot be drawn, and reports it', async () => {
+    vi.resetModules();
+    const captureException = vi.fn();
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => { });
+    vi.doMock('@sentry/browser', async () => ({ ...(await vi.importActual<object>('@sentry/browser')), captureException }));
+    vi.doMock('../src/views/law-not-found-extras.ts', () => ({
+      createNotFoundExtras: () => ({ show: () => { throw new Error('markup drifted'); }, cleanup: () => { } }),
+    }));
+    try {
+      const { LawDetail: FreshLawDetail } = await import('../src/views/law-detail.js');
+      globalThis.fetch = vi.fn().mockResolvedValue({ ok: false, status: 404 });
+      const el = FreshLawDetail({ lawId: 'some-law', onNavigate: () => { } });
+
+      await vi.waitFor(() => expect(el.textContent).toMatch(/We couldn't load this law/), { timeout: 500 });
+      expect(el.querySelector('[data-not-found] [data-action="retry-law"]')).toBeTruthy();
+      expect(el.querySelector('[data-loading]')!.hasAttribute('hidden')).toBe(true);
+      expect(captureException).toHaveBeenCalledWith(expect.objectContaining({ message: 'markup drifted' }));
+    } finally {
+      logged.mockRestore();
+      vi.doUnmock('@sentry/browser');
+      vi.doUnmock('../src/views/law-not-found-extras.ts');
+      vi.resetModules();
+    }
+  });
+
+  it('shows nothing when the Law Not Found chunk fails to load after the view was cleaned up', async () => {
+    vi.resetModules();
+    let failImport: (error: Error) => void = () => { };
+    vi.doMock('../src/views/law-not-found-extras.ts', () => new Promise((_, reject) => { failImport = reject; }));
+    try {
+      const { LawDetail: FreshLawDetail } = await import('../src/views/law-detail.js');
+      globalThis.fetch = vi.fn().mockResolvedValue({ ok: false, status: 404 });
+      const el = FreshLawDetail({ lawId: 'some-law', onNavigate: () => { } });
+      await vi.waitFor(() => expect(vi.mocked(globalThis.fetch)).toHaveBeenCalled(), { timeout: 500 });
+      await new Promise(r => setTimeout(r, 20));
+
+      // While the chunk loads the loading message stays up, so the page is never blank
+      expect(el.querySelector('[data-loading]')!.hasAttribute('hidden')).toBe(false);
+
+      (el as CleanableElement).cleanup!();
+      failImport(new Error('Failed to fetch dynamically imported module'));
+      await new Promise(r => setTimeout(r, 20));
+
+      expect(el.textContent).not.toMatch(/We couldn't load this law/);
+    } finally {
+      vi.doUnmock('../src/views/law-not-found-extras.ts');
+      vi.resetModules();
+    }
   });
 
   it('removes the suggestion list when the view is cleaned up', async () => {

@@ -70,48 +70,6 @@
 
 <div data-not-found hidden></div>
 
-<template data-not-found-template>
-  <div class="card card--section">
-    <div class="card-body">
-      <div class="empty-state">
-        <div class="empty-state-icon">
-          <span class="icon" data-icon="searchOff" aria-hidden="true"></span>
-        </div>
-        <h2 class="empty-state-title"><span class="accent-text">Law</span> Not Found</h2>
-        <p class="empty-state-text">The law you're looking for doesn't exist or may have been removed. But don't worry, there are plenty more laws where that came from.</p>
-        <p class="not-found-quote">"If anything can go wrong, it will... including this link."</p>
-        <div class="not-found-search">
-          <form action="/browse" method="get" role="search" class="not-found-search-form" aria-label="Search the archive" data-law-not-found-search>
-            <input type="search" name="q" class="form-control" placeholder="Search laws..." aria-label="Search laws">
-            <button type="submit" class="btn">
-              <span class="icon" data-icon="search" aria-hidden="true"></span>
-              <span class="btn-text">Search</span>
-            </button>
-          </form>
-        </div>
-        <div class="not-found-actions">
-          <button type="button" class="btn" data-action="retry-law">
-            <span class="icon" data-icon="refresh" aria-hidden="true"></span>
-            <span class="btn-text">Try Again</span>
-          </button>
-          <a href="/" class="btn outline" data-nav="home">
-            <span class="icon" data-icon="home" aria-hidden="true"></span>
-            <span class="btn-text">Go Home</span>
-          </a>
-          <button type="button" class="btn" data-nav="browse">
-            <span class="btn-text">Browse All Laws</span>
-            <span class="icon" data-icon="list" aria-hidden="true"></span>
-          </button>
-        </div>
-      </div>
-      <section class="not-found-laws-section" aria-labelledby="law-not-found-laws-title" data-not-found-laws-section hidden>
-        <h3 id="law-not-found-laws-title" class="not-found-laws-title"><span class="accent-text">Try</span> one of these laws instead</h3>
-        <div class="not-found-laws" data-not-found-laws></div>
-      </section>
-    </div>
-  </div>
-</template>
-
 <template data-load-error-template>
   <div class="card card--section" role="alert">
     <div class="card-body">
