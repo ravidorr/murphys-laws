@@ -63,21 +63,23 @@ test('a law page lists its corollaries above related laws and opens one', async 
   await expect(page.locator('section.corollary-list')).toBeVisible();
 });
 
-test('the "Corollary of" banner sits between the law card and the context', async ({ page }) => {
+test('the "Corollary of" banner sits between the law card and the related laws', async ({ page }) => {
   await page.goto('/law/902');
 
   const card = page.locator('[data-law-card-root]');
   const banner = page.locator('a.parent-banner');
-  const context = page.locator('[data-law-context]');
+  // Related laws now follow the law card, so the banner sits between the card and that section
+  const related = page.locator('[data-related-laws]');
   await expect(banner).toBeVisible();
+  await expect(related).toBeVisible();
 
-  const [cardBox, bannerBox, contextBox] = await Promise.all([card.boundingBox(), banner.boundingBox(), context.boundingBox()]);
+  const [cardBox, bannerBox, relatedBox] = await Promise.all([card.boundingBox(), banner.boundingBox(), related.boundingBox()]);
   expect(cardBox).not.toBeNull();
   expect(bannerBox).not.toBeNull();
-  expect(contextBox).not.toBeNull();
+  expect(relatedBox).not.toBeNull();
   // The banner takes the 3rem the cards and the Corollaries list leave between sections, on both sides
   const gapAboveBanner = bannerBox!.y - (cardBox!.y + cardBox!.height);
-  const gapBelowBanner = contextBox!.y - (bannerBox!.y + bannerBox!.height);
+  const gapBelowBanner = relatedBox!.y - (bannerBox!.y + bannerBox!.height);
   expect(gapAboveBanner).toBeCloseTo(48, 0);
   expect(gapBelowBanner).toBeCloseTo(48, 0);
 });
