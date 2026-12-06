@@ -588,6 +588,10 @@ describe('log-analyzer.sh suspicious User-Agents', () => {
     googleother: 'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.8127.88 Mobile Safari/537.36 (compatible; GoogleOther)',
     linkedinbot: 'LinkedInBot/1.0 (compatible; Mozilla/5.0; Apache-HttpClient +http://www.linkedin.com)',
     irishwebdiscoveryengine: 'IrishWebDiscoveryEngine/2.0 (+https://eyetel.ie/bot)',
+    youbot: 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; YouBot/1.0; +https://docs.you.com/youbot; env:prod) Chrome/142.0.0.0 Safari/537.36',
+    mindfulbot: 'Mozilla/5.0 (compatible; MindfulBot/0.2; +https://api.mindfulbrowser.com/bot)',
+    'inetdex-bot': 'Mozilla/5.0 (compatible; INETDEX-BOT/2.0; +https://inetdex.com/bot.html)',
+    bertinabot: 'Mozilla/5.0 (compatible; BertinaBot/1.0; +https://search.bertina.ir/bot)',
   };
   // Hostile or unrecognised agents that must stay in the report, one request each.
   const UNKNOWN = [
@@ -630,6 +634,9 @@ describe('log-analyzer.sh suspicious User-Agents', () => {
     'PlumBot/0.1 (+staging)',
     // 4 December 2026: quillbot.com is a bare domain with no info page and no documented crawler name, so unknown.
     'quillbot.com',
+    // 6 December 2026: LinkResearchBot gives no owner or info page (only "polite crawler") and asked for /submissions and
+    // /write-an-article-for-our-site, i.e. link-building outreach, so unknown.
+    'Mozilla/5.0 (compatible; LinkResearchBot/1.0; polite crawler, honours robots.txt, 1 req/s per site)',
   ];
 
   // Agents with no `bot`, `crawler` or `spider` in them whose name says `scan`: only the `scan` rule lists them.
