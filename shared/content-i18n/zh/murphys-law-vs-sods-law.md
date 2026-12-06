@@ -31,8 +31,4 @@ description: 索德定律是墨菲定律的英国表亲。比起设计中埋下�
 
 ## 继续探索
 
-- [最早的墨菲定律](/category/murphys-laws)
-- [办公室定律：偏偏赶在这时候](/category/murphys-office-laws)
-- [墨菲定律的起源](/origin-story)
-- [索德定律计算器](/calculator/sods-law)
-- [真实案例](/examples)
+接下来，读一读[墨菲定律的起源](/origin-story)：1949 年的一次火箭滑车试验中，16 个传感器全部装反了，这句话由此而来。想试试自己的运气，就用[索德定律计算器](/calculator/sods-law)。

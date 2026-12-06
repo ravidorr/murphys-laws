@@ -18,8 +18,4 @@ Use Murphy's Law when you are designing systems. Use Sod's Law when you are expl
 
 ## Keep exploring
 
-- [Murphy's original laws](/category/murphys-laws)
-- [Office laws, where Sod's timing bites](/category/murphys-office-laws)
-- [The Origin of Murphy's Law](/origin-story)
-- [Sod's Law Calculator](/calculator/sods-law)
-- [Real-life examples](/examples)
+Next, read [the true origin of Murphy's Law](/origin-story): how 16 sensors fitted the wrong way on a 1949 rocket-sled test gave the saying its name. To test your own luck instead, try the [Sod's Law Calculator](/calculator/sods-law).
