@@ -284,11 +284,12 @@ describe('markdown-content.js', () => {
       expect(first!.classList.contains('lead')).toBe(true);
     });
 
-    it('links the Sod\'s Law explainer straight to the archive', () => {
+    it('closes the Sod\'s Law explainer with the origin story and the calculator, not a link list', () => {
       const html = getPageContent('murphys-law-vs-sods-law');
 
-      expect(html.indexOf('href="/category/murphys-laws"')).toBeLessThan(html.indexOf('href="/origin-story"'));
-      expect(html).toContain('href="/category/murphys-office-laws"');
+      expect(html.indexOf('href="/origin-story"')).toBeLessThan(html.indexOf('href="/calculator/sods-law"'));
+      expect(html).not.toContain('href="/category/');
+      expect(html).not.toContain('<ul');
     });
 
     it('treats only absolute http(s) links to other hosts as external', () => {

@@ -31,8 +31,4 @@ description: ソッドの法則はマーフィーの法則のイギリス版。�
 
 ## もっと読む
 
-- [元祖マーフィーの法則](/category/murphys-laws)
-- [間の悪さが光る職場の法則](/category/murphys-office-laws)
-- [マーフィーの法則の由来](/origin-story)
-- [ソッドの法則の計算ツール](/calculator/sods-law)
-- [身近な実例](/examples)
+次は[マーフィーの法則の由来](/origin-story)を読んでみてください。1949年のロケットそり試験で16台のセンサーが逆向きに取り付けられていたことから、この言葉が生まれました。自分の運を試したいなら、[ソッドの法則の計算ツール](/calculator/sods-law)をどうぞ。

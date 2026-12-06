@@ -31,8 +31,4 @@ Gunakan Hukum Murphy saat merancang sistem. Gunakan Hukum Sod untuk menjelaskan 
 
 ## Lanjutkan menjelajah
 
-- [Kumpulan Hukum Murphy yang asli](/category/murphys-laws)
-- [Hukum di kantor, tempat Hukum Sod beraksi pada saat terburuk](/category/murphys-office-laws)
-- [Asal-usul Hukum Murphy](/origin-story)
-- [Kalkulator Hukum Sod](/calculator/sods-law)
-- [Contoh nyata](/examples)
+Selanjutnya, baca [asal-usul Hukum Murphy yang sebenarnya](/origin-story): bagaimana 16 sensor yang terpasang terbalik dalam uji kereta luncur roket pada 1949 melahirkan ungkapan ini. Kalau ingin menguji keberuntungan sendiri, coba [Kalkulator Hukum Sod](/calculator/sods-law).
