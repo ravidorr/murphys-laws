@@ -5,6 +5,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type Database from 'better-sqlite3';
 import { AdminLawService } from '../../src/services/admin-laws.service.ts';
 import { CategoryService } from '../../src/services/categories.service.ts';
+import { COROLLARY_RELATION } from '../../src/services/law-relations.service.ts';
 import { LawService } from '../../src/services/laws.service.ts';
 import { createMigratedDb } from '../helpers/migrated-db.ts';
 
@@ -76,6 +77,28 @@ describe('AdminLawService (real migrated schema)', () => {
     expect(admin.listLaws({ status: 'all', q: 'zebrafish_', limit: 10, offset: 0 }).total).toBe(0);
     expect(admin.listLaws({ status: 'all', q: 'no-such-text-anywhere', limit: 10, offset: 0 })).toMatchObject({ data: [], total: 0 });
     expect(admin.listLaws({ status: 'rejected', q: '', limit: 10, offset: 9999 })).toMatchObject({ data: [], total: 1 });
+  });
+
+  it('finds a law by its id when the query is only digits, in any status, and still matches text', () => {
+    const a = insertLaw(null, 'Zebrafish law that is waiting for review', 'in_review', '2030-01-05T00:00:00.000Z');
+    const b = insertLaw(null, `Rule of ${a} lanes: the other lane is faster`, 'rejected', '2030-01-04T00:00:00.000Z');
+
+    expect(admin.listLaws({ status: 'all', q: String(a), limit: 10, offset: 0 }).data.map((l) => l.id).sort()).toEqual([a, b].sort());
+    expect(admin.listLaws({ status: 'in_review', q: ` ${a} `, limit: 10, offset: 0 }).data.map((l) => l.id)).toEqual([a]);
+    // The padded id is still read as an id: a law whose text has no such number is found by it
+    const bare = insertLaw(null, 'Bare law with no number in its words', 'in_review', '2030-01-06T00:00:00.000Z');
+    expect(admin.listLaws({ status: 'all', q: ` ${bare} `, limit: 10, offset: 0 }).data.map((l) => l.id)).toEqual([bare]);
+    expect(admin.listLaws({ status: 'published', q: String(a), limit: 10, offset: 0 }).total).toBe(0);
+    expect(admin.listLaws({ status: 'all', q: '99999999', limit: 10, offset: 0 }).total).toBe(0);
+    expect(admin.listLaws({ status: 'all', q: `${a}x`, limit: 10, offset: 0 }).total).toBe(0);
+
+    // A corollary has no card of its own, so its id leads to the card of the law it belongs to
+    const parent = insertLaw(null, 'Parent law that carries a corollary', 'in_review', '2030-01-03T00:00:00.000Z');
+    const child = insertLaw(null, 'Corollary that waits with its parent', 'in_review', '2030-01-02T00:00:00.000Z');
+    db.prepare('INSERT INTO law_relations (from_law_id, to_law_id, relation_type, note) VALUES (?, ?, ?, NULL)').run(child, parent, COROLLARY_RELATION);
+    expect(admin.listLaws({ status: 'all', q: String(child), limit: 10, offset: 0 }).data.map((l) => l.id)).toContain(parent);
+    expect(admin.listLaws({ status: 'all', q: String(child), limit: 10, offset: 0 }).data.map((l) => l.id)).not.toContain(child);
+    expect(admin.listLaws({ status: 'all', q: String(parent), limit: 10, offset: 0 }).data.map((l) => l.id)).toContain(parent);
   });
 
   it('approving makes a submitted law public and searchable; rejecting hides it again', async () => {
