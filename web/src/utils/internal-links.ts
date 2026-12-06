@@ -147,8 +147,8 @@ const ARTICLE_ARCHIVE_LINKS: Partial<Record<ContentPage, ArticleArchiveLinks>> =
     featuredCategory: ORIGINAL_LAWS,
     links: [TECHNOLOGY_LAWS_LINK, OFFICE_LAWS_LINK, TRAVEL_LAWS_LINK, CATEGORIES_LINK, SUBMIT_LINK],
   },
-  // The article text links the original and office laws, the origin story, the calculator and the examples,
-  // so this row offers the two archive entry points the text does not link.
+  // The article text links the examples, the origin story and the calculator, so this row offers
+  // the two archive entry points the text does not link.
   'murphys-law-vs-sods-law': {
     featuredCategory: ORIGINAL_LAWS,
     links: [BROWSE_LINK, CATEGORIES_LINK],

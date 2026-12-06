@@ -31,8 +31,4 @@ Appliquez la Loi de Murphy quand vous concevez des systèmes. Invoquez la Loi de
 
 ## À découvrir aussi
 
-- [Les lois de Murphy d'origine](/category/murphys-laws)
-- [Lois du bureau : quand la Loi de Sod frappe au mauvais moment](/category/murphys-office-laws)
-- [L'origine de la Loi de Murphy](/origin-story)
-- [Calculateur de la Loi de Sod](/calculator/sods-law)
-- [Exemples concrets](/examples)
+Découvrez ensuite [la véritable origine de la Loi de Murphy](/origin-story) : comment 16 capteurs montés à l'envers lors d'un essai sur traîneau-fusée en 1949 ont donné son nom à l'adage. Pour tester plutôt votre propre chance, essayez le [Calculateur de la Loi de Sod](/calculator/sods-law).
