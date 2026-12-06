@@ -173,12 +173,14 @@ export class AdminLawService {
     }
     if (q) {
       const like = `%${q.replace(/[\\%_]/g, '\\$&')}%`;
+      // A query that is only digits is also a law id, so a moderator can paste one from a 404 report or a URL
+      const idMatch = /^\d+$/.test(q.trim()) ? Number(q.trim()) : 0;
       conditions.push(
-        `(l.title LIKE ? ESCAPE '\\' OR l.text LIKE ? ESCAPE '\\' OR l.id IN (
+        `(l.id = ? OR l.title LIKE ? ESCAPE '\\' OR l.text LIKE ? ESCAPE '\\' OR l.id IN (
           SELECT r.to_law_id FROM law_relations r JOIN laws c ON c.id = r.from_law_id
-          WHERE r.relation_type = ? AND (c.title LIKE ? ESCAPE '\\' OR c.text LIKE ? ESCAPE '\\')))`,
+          WHERE r.relation_type = ? AND (c.id = ? OR c.title LIKE ? ESCAPE '\\' OR c.text LIKE ? ESCAPE '\\')))`,
       );
-      params.push(like, like, COROLLARY_RELATION, like, like);
+      params.push(idMatch, like, like, COROLLARY_RELATION, idMatch, like, like);
     }
     const where = `WHERE ${conditions.join(' AND ')}`;
 
