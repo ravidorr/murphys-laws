@@ -306,6 +306,19 @@ export function LawDetail({ lawId, onNavigate, onSearch, onStructuredData, prere
     });
   }
 
+  // Report a law opened from the related laws list, with its 1-based place in that list
+  function trackRelatedLawOpened(lawCard: HTMLElement, openMethod: 'card_click' | 'title_link') {
+    trackProductEvent('law.related_click', { surface: 'law_detail' });
+    const relatedList = lawCard.closest('[data-related-laws-list]');
+    trackPendoEvent('related_law_opened', {
+      law_id: lawCard.dataset.lawId,
+      source_law_id: lawId,
+      position: relatedList ? Array.from(relatedList.querySelectorAll('.law-card-mini')).indexOf(lawCard) + 1 : undefined,
+      open_method: openMethod,
+      page_path: getPagePath(),
+    });
+  }
+
   function renderLawCard(law: Law, keptQuote: Element | null = null) {
     /* v8 ignore start -- lawCardTemplate is always provided by the component template */
     if (!lawCardTemplate || !(lawCardTemplate instanceof HTMLTemplateElement)) {
@@ -895,9 +908,18 @@ export function LawDetail({ lawId, onNavigate, onSearch, onStructuredData, prere
     // Handle related law card clicks
     const lawCard = t.closest('.law-card-mini') as HTMLElement | null;
     if (lawCard && lawCard.dataset.lawId) {
-      // Don't navigate if clicking on interactive elements (buttons for voting, favorites, share)
+      // The card's law link opens the law in the app unless the user asked for a new tab
+      const lawLink = t.closest('a[data-nav="law"]');
+      if (lawLink) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
+        trackRelatedLawOpened(lawCard, 'title_link');
+        onNavigate('law', lawLink.getAttribute('data-param') || lawCard.dataset.lawId);
+        return;
+      }
+      // Don't navigate if clicking on other interactive elements (buttons for voting, favorites, share; the category link)
       if (t.closest('button, a')) return;
-      trackProductEvent('law.related_click', { surface: 'law_detail' });
+      trackRelatedLawOpened(lawCard, 'card_click');
       onNavigate('law', lawCard.dataset.lawId);
       return;
     }

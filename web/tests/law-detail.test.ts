@@ -1722,6 +1722,73 @@ describe('LawDetail view', () => {
       }, { timeout: 500 });
     });
 
+    it('opens a related law from its link in the app and reports the open', async () => {
+      const law = { id: '7', title: 'Test Law', text: 'Test text', upvotes: 5, downvotes: 2 };
+      globalThis.fetch = vi.fn().mockResolvedValueOnce({ ok: true, json: async () => law });
+      const onNavigate = vi.fn();
+      const el = LawDetail({ lawId: law.id, onNavigate });
+      await vi.waitFor(() => expect(el.querySelector('[data-law-card-root]')).toBeTruthy(), { timeout: 500 });
+
+      const relatedList = el.querySelector('[data-related-laws-list]')!;
+      relatedList.innerHTML = `
+        <article class="law-card-mini" data-law-id="8"><p class="law-card-text"><a href="/law/first" class="law-card-link" data-nav="law" data-param="first">First</a></p></article>
+        <article class="law-card-mini" data-law-id="9"><p class="law-card-text"><a href="/law/9" class="law-card-link" data-nav="law">Second</a></p></article>
+      `;
+      const links = relatedList.querySelectorAll<HTMLAnchorElement>('a.law-card-link');
+
+      const click = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 });
+      links[1]!.dispatchEvent(click);
+
+      expect(click.defaultPrevented).toBe(true);
+      expect(onNavigate).toHaveBeenCalledWith('law', '9');
+      expect(track).toHaveBeenCalledWith('related_law_opened', {
+        law_id: '9', source_law_id: '7', position: 2, open_method: 'title_link', page_path: '/law/7'
+      });
+
+      links[0]!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }));
+      expect(onNavigate).toHaveBeenLastCalledWith('law', 'first');
+    });
+
+    it('leaves a modified click on a related law link to the browser', async () => {
+      const law = { id: '7', title: 'Test Law', text: 'Test text', upvotes: 5, downvotes: 2 };
+      globalThis.fetch = vi.fn().mockResolvedValueOnce({ ok: true, json: async () => law });
+      const onNavigate = vi.fn();
+      const el = LawDetail({ lawId: law.id, onNavigate });
+      await vi.waitFor(() => expect(el.querySelector('[data-law-card-root]')).toBeTruthy(), { timeout: 500 });
+
+      const relatedCard = document.createElement('article');
+      relatedCard.className = 'law-card-mini';
+      relatedCard.dataset.lawId = '8';
+      relatedCard.innerHTML = '<a href="/law/first" class="law-card-link" data-nav="law" data-param="first">First</a>';
+      el.querySelector('[data-related-laws-list]')!.appendChild(relatedCard);
+
+      const click = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0, ctrlKey: true });
+      relatedCard.querySelector('a')!.dispatchEvent(click);
+
+      expect(click.defaultPrevented).toBe(false);
+      expect(onNavigate).not.toHaveBeenCalled();
+      expect(track).not.toHaveBeenCalledWith('related_law_opened', expect.anything());
+    });
+
+    it('reports a related law opened by a click on its card', async () => {
+      const law = { id: '7', title: 'Test Law', text: 'Test text', upvotes: 5, downvotes: 2 };
+      globalThis.fetch = vi.fn().mockResolvedValueOnce({ ok: true, json: async () => law });
+      const onNavigate = vi.fn();
+      const el = LawDetail({ lawId: law.id, onNavigate });
+      await vi.waitFor(() => expect(el.querySelector('[data-law-card-root]')).toBeTruthy(), { timeout: 500 });
+
+      const relatedCard = document.createElement('article');
+      relatedCard.className = 'law-card-mini';
+      relatedCard.dataset.lawId = '8';
+      el.querySelector('[data-related-laws-list]')!.appendChild(relatedCard);
+      relatedCard.click();
+
+      expect(onNavigate).toHaveBeenCalledWith('law', '8');
+      expect(track).toHaveBeenCalledWith('related_law_opened', {
+        law_id: '8', source_law_id: '7', position: 1, open_method: 'card_click', page_path: '/law/7'
+      });
+    });
+
     describe('describeLawLoadFailure', () => {
       it.each([
         [new Error('Failed to fetch law: 404'), { failure_reason: 'not_found', http_status: 404 }],
