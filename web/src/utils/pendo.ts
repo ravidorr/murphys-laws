@@ -24,6 +24,7 @@ export type PendoTrackEventName =
   | 'law_not_found'
   | 'law_load_failed'
   | 'law_favorite_toggled'
+  | 'related_law_opened'
   | 'favorites_cleared'
   | 'calculator_viewed'
   | 'calculator_used'
