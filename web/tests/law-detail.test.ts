@@ -8,6 +8,16 @@ import { setExportContent, clearExportContent, getExportContent, ContentType } f
 import { buildStaticLawDetailContent } from '../scripts/ssg.ts';
 import type { CleanableElement } from '../src/types/app.js';
 
+// The Law Not Found state has no Try Again button, so no visitor can retry from it. The view still handles a retry
+// click while that state is on screen, and the tests of that handling start the retry with a stand-in button.
+// A retry that starts from the load failure state has a real button; its tests click that one instead.
+function clickRetry(el: HTMLElement) {
+  const retry = document.createElement('button');
+  retry.setAttribute('data-action', 'retry-law');
+  el.appendChild(retry);
+  retry.click();
+}
+
 describe('LawDetail view', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -486,7 +496,7 @@ describe('LawDetail view', () => {
       expect(el.querySelector('[data-not-found] .empty-state-title .accent-text')?.textContent).toBe('We');
     });
 
-    it('lets the visible Try Again text name the button in both error states', async () => {
+    it('lets the visible Try Again text name the button, and leaves Try Again out of Law Not Found', async () => {
       globalThis.fetch = vi.fn().mockResolvedValue({ ok: false, status: 503 });
       const failed = LawDetail({ lawId: '1', onNavigate: () => { } });
       await vi.waitFor(() => expect(failed.textContent).toMatch(/We couldn't load this law/), { timeout: 500 });
@@ -497,7 +507,9 @@ describe('LawDetail view', () => {
       globalThis.fetch = vi.fn().mockResolvedValue({ ok: false, status: 404 });
       const missing = LawDetail({ lawId: '2', onNavigate: () => { } });
       await vi.waitFor(() => expect(missing.textContent).toMatch(/Law Not Found/), { timeout: 500 });
-      expect(missing.querySelector('[data-not-found] [data-action="retry-law"]')?.hasAttribute('aria-label')).toBe(false);
+      expect(missing.querySelector('[data-not-found] [data-action="retry-law"]')).toBeNull();
+      expect(missing.textContent).not.toMatch(/Try Again/);
+      expect(missing.querySelector('[data-not-found] .not-found-actions .btn')?.textContent).toMatch(/Browse All Laws/);
     });
 
     it('moves focus to the new Try Again button when a retry fails again, but not on the first load', async () => {
@@ -535,6 +547,25 @@ describe('LawDetail view', () => {
 
     await vi.waitFor(() => expect(el.textContent).toMatch(/Law Not Found/), { timeout: 500 });
     expect(el.textContent).not.toMatch(/We couldn't load this law/);
+  });
+
+  it('moves focus to Browse All Laws when a retry after a load failure gets a 404', async () => {
+    globalThis.fetch = vi.fn()
+      .mockResolvedValueOnce({ ok: false, status: 503 })
+      .mockResolvedValue({ ok: false, status: 404 });
+    const el = LawDetail({ lawId: '1', onNavigate: () => { } });
+    document.body.appendChild(el);
+    try {
+      await vi.waitFor(() => expect(el.textContent).toMatch(/We couldn't load this law/), { timeout: 500 });
+      const retryButton = el.querySelector('[data-action="retry-law"]') as HTMLElement;
+      retryButton.focus();
+      retryButton.click();
+
+      await vi.waitFor(() => expect(el.textContent).toMatch(/Law Not Found/), { timeout: 500 });
+      expect(document.activeElement).toBe(el.querySelector('[data-not-found] [data-nav="browse"]'));
+    } finally {
+      el.remove();
+    }
   });
 
   it('renders not found when lawId is null', async () => {
@@ -1679,11 +1710,8 @@ describe('LawDetail view', () => {
       expect(track.mock.calls.map(call => call[0])).toEqual(['law_load_failed', 'law_load_failed']);
     });
 
-    it.each([
-      ['a load failure then a 404', 503, 404, ['law_load_failed', 'law_not_found']],
-      ['a 404 then a load failure', 404, 503, ['law_not_found', 'law_load_failed']],
-    ])('names each event by its own outcome across a retry: %s', async (_name, firstStatus, retryStatus, expectedNames) => {
-      const lawAnswers = [{ ok: false, status: firstStatus }, { ok: false, status: retryStatus }];
+    it('names each event by its own outcome across a retry: a load failure then a 404', async () => {
+      const lawAnswers = [{ ok: false, status: 503 }, { ok: false, status: 404 }];
       // The Law Not Found state also requests suggested laws; only the law's own requests take the answers in turn
       globalThis.fetch = vi.fn((url: string) => Promise.resolve(
         url.includes('/api/v1/laws?') ? { ok: false, status: 503 } : lawAnswers.shift()
@@ -1694,8 +1722,8 @@ describe('LawDetail view', () => {
       (el.querySelector('[data-action="retry-law"]') as HTMLElement).click();
 
       await vi.waitFor(() => expect(track).toHaveBeenCalledTimes(2), { timeout: 500 });
-      expect(track.mock.calls.map(call => call[0])).toEqual(expectedNames);
-      expect(track.mock.calls[1]?.[1]).toMatchObject({ is_retry: true, http_status: retryStatus });
+      expect(track.mock.calls.map(call => call[0])).toEqual(['law_load_failed', 'law_not_found']);
+      expect(track.mock.calls[1]?.[1]).toMatchObject({ is_retry: true, http_status: 404 });
     });
 
     it('reports copies from the main card and from related law cards', async () => {
@@ -2134,7 +2162,7 @@ describe('LawDetail robots meta for a missing law', () => {
     const el = LawDetail({ lawId: '7', onNavigate: () => { } });
     await vi.waitFor(() => expect(robots()).toBe('noindex, follow'), { timeout: 500 });
 
-    (el.querySelector('[data-action="retry-law"]') as HTMLElement).click();
+    clickRetry(el);
 
     await vi.waitFor(() => expect(robots()).toBe('index, follow'), { timeout: 500 });
   });
@@ -2162,7 +2190,7 @@ describe('LawDetail robots meta for a missing law', () => {
     await vi.waitFor(() => expect(robots()).toBe('noindex, follow'), { timeout: 500 });
     const lawRequests = () => vi.mocked(globalThis.fetch).mock.calls.filter(call => String(call[0]).includes('/api/v1/laws/7'));
 
-    (el.querySelector('[data-action="retry-law"]') as HTMLElement).click();
+    clickRetry(el);
 
     await vi.waitFor(() => expect(lawRequests()).toHaveLength(2), { timeout: 500 });
     // The retry hides the not-found state while it loads; it shows again once the retry has failed
@@ -2193,7 +2221,7 @@ describe('LawDetail robots meta for a missing law', () => {
     (el as unknown as { cleanup: () => void }).cleanup();
     document.querySelector('meta[name="robots"]')!.setAttribute('content', 'next page');
 
-    (el.querySelector('[data-action="retry-law"]') as HTMLElement).click();
+    clickRetry(el);
 
     await vi.waitFor(() => expect(el.querySelector('[data-law-card-root]')).toBeTruthy(), { timeout: 500 });
     expect(robots()).toBe('next page');
@@ -2716,7 +2744,7 @@ describe('LawDetail suggested laws in the Law Not Found state', () => {
     }
   });
 
-  it('asks for the suggestions again on Try Again after they failed to load', async () => {
+  it('asks for the suggestions again when the state is shown again after they failed to load', async () => {
     const logged = vi.spyOn(console, 'error').mockImplementation(() => { });
     try {
       let apiUp = false;
@@ -2730,7 +2758,7 @@ describe('LawDetail suggested laws in the Law Not Found state', () => {
       expect(section(el)?.hasAttribute('hidden')).toBe(true);
 
       apiUp = true;
-      (el.querySelector('[data-action="retry-law"]') as HTMLElement).click();
+      clickRetry(el);
 
       await vi.waitFor(() => expect(section(el)?.hasAttribute('hidden')).toBe(false), { timeout: 500 });
       expect(section(el)?.querySelector('a')?.getAttribute('href')).toBe('/law/top-law');
@@ -2759,14 +2787,14 @@ describe('LawDetail suggested laws in the Law Not Found state', () => {
     expect(listRequests()).toHaveLength(0);
   });
 
-  it('loads the suggestions once and shows them again after a retry finds the law still missing', async () => {
+  it('loads the suggestions once and shows them again when the state is shown again', async () => {
     globalThis.fetch = vi.fn((url: string) => Promise.resolve(
       url.includes('/api/v1/laws?') ? listOf([topVoted]) : { ok: false, status: 404 }
     )) as unknown as typeof fetch;
     const el = LawDetail({ lawId: '7', onNavigate: () => { } });
     await vi.waitFor(() => expect(section(el)?.hasAttribute('hidden')).toBe(false), { timeout: 500 });
 
-    (el.querySelector('[data-action="retry-law"]') as HTMLElement).click();
+    clickRetry(el);
 
     // The retry has asked again and the state is back: only then does "shown again" mean anything
     const lawRequests = () => vi.mocked(globalThis.fetch).mock.calls.filter(call => String(call[0]).includes('/api/v1/laws/7'));
@@ -2777,7 +2805,7 @@ describe('LawDetail suggested laws in the Law Not Found state', () => {
     expect(listRequests()).toHaveLength(1);
   });
 
-  it('leaves the suggestions out while a retry is loading', async () => {
+  it('leaves the suggestions out while a retry started from the state is loading', async () => {
     let answerList: (value: unknown) => void = () => { };
     let lawRequests = 0;
     globalThis.fetch = vi.fn((url: string) => {
@@ -2788,7 +2816,7 @@ describe('LawDetail suggested laws in the Law Not Found state', () => {
     const el = LawDetail({ lawId: '7', onNavigate: () => { } });
     await vi.waitFor(() => expect(listRequests()).toHaveLength(1), { timeout: 500 });
 
-    (el.querySelector('[data-action="retry-law"]') as HTMLElement).click();
+    clickRetry(el);
     answerList(listOf([topVoted]));
     await new Promise(r => setTimeout(r, 20));
 
@@ -2931,18 +2959,19 @@ describe('LawDetail Law Not Found search', () => {
     expect(onNavigate).toHaveBeenCalledWith('law', '42');
   });
 
-  it('keeps one search box with its own suggestion list after a retry', async () => {
-    globalThis.fetch = vi.fn().mockResolvedValue({ ok: false, status: 404 });
+  it('keeps one search box with its own suggestion list when a retry from the load failure ends in a 404', async () => {
+    globalThis.fetch = vi.fn()
+      .mockResolvedValueOnce({ ok: false, status: 503 })
+      .mockResolvedValue({ ok: false, status: 404 });
     const el = LawDetail({ lawId: 'some-law', onNavigate: () => { } });
-    await vi.waitFor(() => expect(searchInput(el)).toBeTruthy(), { timeout: 500 });
-    const firstInput = searchInput(el);
+    await vi.waitFor(() => expect(el.querySelector('[data-action="retry-law"]')).toBeTruthy(), { timeout: 500 });
+    expect(searchInput(el)).toBeNull();
 
     (el.querySelector('[data-action="retry-law"]') as HTMLElement).click();
 
-    await vi.waitFor(() => expect(searchInput(el)).not.toBe(firstInput), { timeout: 500 });
+    await vi.waitFor(() => expect(searchInput(el)).toBeTruthy(), { timeout: 500 });
     expect(el.querySelectorAll('[data-law-not-found-search]')).toHaveLength(1);
     expect(el.querySelectorAll('#law-not-found-search-listbox')).toHaveLength(1);
-    expect(firstInput!.hasAttribute('role')).toBe(false);
   });
 
   it('sets up no search box when the law turns out missing after the view was cleaned up', async () => {

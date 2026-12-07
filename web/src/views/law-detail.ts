@@ -138,7 +138,8 @@ export function LawDetail({ lawId, onNavigate, onSearch, onStructuredData, prere
 
   // Only a law the API reports missing, or an ID that can't name one, gets the "Law Not Found" copy.
   // A forbidden, server, network or timeout failure says nothing about whether the law exists.
-  // After a retry the button the visitor pressed is gone, so focus goes to the new Try Again button
+  // After a retry the button the visitor pressed is gone, so focus goes to the state's first action
+  // (Try Again after a load failure, Browse All Laws for a missing law, which has no Try Again)
   // instead of dropping to the page body. The first load never moves focus.
   function showNotFound(failure: LawLoadFailure, isRetry = false) {
     lawContent?.setAttribute('hidden', '');
@@ -155,8 +156,8 @@ export function LawDetail({ lawId, onNavigate, onSearch, onStructuredData, prere
     }
     // The Law Not Found state, with its search box and suggested laws, is a rare page: its markup and code are
     // a chunk of their own, loaded when it first shows, and kept out of the initial bundle. If the chunk can't
-    // load (a tab left open across a deploy, or no connection), the load failure state, which holds the same
-    // Try Again button, takes its place. The loading message stays up until one of them is ready.
+    // load (a tab left open across a deploy, or no connection), the load failure state, with its Try Again
+    // button, takes its place. The loading message stays up until one of them is ready.
     const request = ++notFoundRequest;
     notFoundState.replaceChildren();
     notFoundExtras ??= import('./law-not-found-extras.ts').then(({ createNotFoundExtras }) => loadedExtras = createNotFoundExtras({
@@ -173,7 +174,7 @@ export function LawDetail({ lawId, onNavigate, onSearch, onStructuredData, prere
       loadingState?.setAttribute('hidden', '');
       extras.show();
       hydrateIcons(notFoundState);
-      if (isRetry) notFoundState.querySelector<HTMLElement>('[data-action="retry-law"]')?.focus();
+      if (isRetry) notFoundState.querySelector<HTMLElement>('.not-found-actions .btn')?.focus();
     }).catch((error) => {
       // The chunk could not load, or the state could not be drawn. Not an offline-only case: a chunk renamed
       // by a deploy, or a broken build, looks the same to the visitor
