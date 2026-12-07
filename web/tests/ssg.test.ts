@@ -935,6 +935,27 @@ describe('SSG SEO output', () => {
       expect(html.indexOf('</article>', card)).toBeLessThan(banner);
     });
 
+    it('prerenders a disabled save button on the law card with the law it saves, escaped', () => {
+      const html = buildStaticLawDetailContent({ id: 7, title: 'A "quoted" <law>', text: 'Text & more', upvotes: 0, downvotes: 0 });
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const button = doc.querySelector<HTMLButtonElement>('.law-detail-card [data-favorite-btn]')!;
+      expect(button.disabled).toBe(true);
+      expect(button.type).toBe('button');
+      expect(button.getAttribute('data-action')).toBe('favorite');
+      expect(button.dataset.id).toBe('7');
+      expect(button.dataset.lawText).toBe('Text & more');
+      expect(button.dataset.lawTitle).toBe('A "quoted" <law>');
+      expect(button.getAttribute('aria-label')).toBe('Add to favorites');
+      expect(button.querySelector('[data-icon="bookmarkFilled"]')).toBeTruthy();
+    });
+
+    it('prerenders the save button with empty text and title for a law that has none', () => {
+      const html = buildStaticLawDetailContent({ id: 8, upvotes: 0, downvotes: 0 } as never);
+      const button = new DOMParser().parseFromString(html, 'text/html').querySelector<HTMLButtonElement>('[data-favorite-btn]')!;
+      expect(button.dataset.lawText).toBe('');
+      expect(button.dataset.lawTitle).toBe('');
+    });
+
     it('gives the prerendered law card the mb-12 class the app card has, so the gap below it matches', () => {
       expect(buildStaticLawDetailContent({ ...first }, [], index.get(11))).toMatch(/<article class="[^"]*\blaw-detail-card\b[^"]*\bmb-12\b/);
     });

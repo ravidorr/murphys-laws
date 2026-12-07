@@ -70,7 +70,7 @@ describe('prerendered law card matches the hydrated card', () => {
     const footer = card.querySelector('footer')!;
     expect(card.lastElementChild).toBe(footer);
     for (const cls of classesOf(hydrated)) expect(classesOf(footer)).toContain(cls);
-    for (const selector of ['.left .vote-group', '.right .btn.outline', '.right .btn:not(.outline)', '[data-vote="up"]', '[data-vote="down"]']) {
+    for (const selector of ['.left .vote-group', '.right .btn.outline', '.right .btn:not(.outline)', '[data-vote="up"]', '[data-vote="down"]', '.left [data-favorite-btn]']) {
       expect(footer.querySelector(selector), selector).not.toBeNull();
     }
     expect(footer.querySelector('[data-upvote-count]')?.textContent).toBe('5');
@@ -78,7 +78,9 @@ describe('prerendered law card matches the hydrated card', () => {
     expect(footer.querySelector('[data-vote="up"]')?.getAttribute('data-id')).toBe('2375');
     // Nothing answers the buttons before the app runs, so the build writes them disabled
     expect([...footer.querySelectorAll('button')].every((button) => button.disabled)).toBe(true);
-    expect(footer.querySelectorAll('button').length).toBe(3);
+    // Up and down votes, the save button and the random law button
+    expect(footer.querySelectorAll('button').length).toBe(4);
+    expect(hydrated.querySelector('.left [data-favorite-btn]')).not.toBeNull();
   });
 
   it('puts the source status in its own section, as the app does', () => {

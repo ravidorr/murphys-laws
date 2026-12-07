@@ -828,6 +828,12 @@ function buildStaticLawDetailContent(law: Law, relatedLaws: Law[] = [], corollar
                 <span class="count-num" data-downvote-count>${downvotes}</span>
               </button>
             </div>
+            <div class="vote-group" role="group" aria-label="Add to favorites">
+              <button type="button" class="vote-btn count-up" data-action="favorite" disabled data-id="${escapeHtml(String(law.id))}" data-favorite-btn data-law-text="${escapeHtml(law.text || '')}" data-law-title="${escapeHtml(law.title || '')}" aria-label="Add to favorites" data-tooltip="Add to favorites">
+                <span class="icon" data-icon="bookmarkFilled" aria-hidden="true"></span>
+                <span class="count-num"></span>
+              </button>
+            </div>
           </div>
           <div class="right">
             <button type="button" class="btn outline" data-action="random-law" disabled aria-label="Open a random law">
