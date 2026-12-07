@@ -2268,6 +2268,97 @@ describe('LawDetail prerendered law', () => {
     expect(shownButtons.every((button) => !button.disabled)).toBe(true);
   });
 
+  describe('save button', () => {
+    beforeEach(() => {
+      localStorage.removeItem('murphys_favorites');
+      localStorage.removeItem('murphys_ff_favorites');
+    });
+
+    afterEach(() => {
+      localStorage.removeItem('murphys_favorites');
+      localStorage.removeItem('murphys_ff_favorites');
+    });
+
+    it('saves the law from the prerendered card when the law fails to load', async () => {
+      globalThis.fetch = vi.fn().mockResolvedValue({ ok: false, status: 503 });
+      const el = LawDetail({ lawId: '7', onNavigate: () => { }, prerendered: prerenderedMain() });
+
+      await vi.waitFor(() => expect(el.querySelector('[data-prerendered-law] [data-action="retry-law"]')).toBeTruthy(), { timeout: 500 });
+      const saveButton = el.querySelector<HTMLButtonElement>('[data-prerendered-law] [data-favorite-btn]')!;
+      expect(saveButton.hidden).toBe(false);
+      expect(saveButton.disabled).toBe(false);
+      expect(saveButton.getAttribute('aria-label')).toBe('Add to favorites');
+
+      saveButton.click();
+
+      expect(saveButton.classList.contains('favorited')).toBe(true);
+      expect(saveButton.getAttribute('aria-label')).toBe('Remove from favorites');
+      expect(JSON.parse(localStorage.getItem('murphys_favorites')!)['7']).toEqual(expect.objectContaining({ id: '7', text: 'Prerendered text', title: 'Prerendered Law' }));
+    });
+
+    it('marks a law this browser already saved', () => {
+      localStorage.setItem('murphys_favorites', JSON.stringify({ 7: { id: 7, text: 'Prerendered text', title: 'Prerendered Law', savedAt: 1 } }));
+      globalThis.fetch = vi.fn().mockReturnValue(new Promise(() => { }));
+      const el = LawDetail({ lawId: '7', onNavigate: () => { }, prerendered: prerenderedMain() });
+
+      const saveButton = el.querySelector<HTMLButtonElement>('[data-prerendered-law] [data-favorite-btn]')!;
+      expect(saveButton.classList.contains('favorited')).toBe(true);
+      expect(saveButton.getAttribute('aria-label')).toBe('Remove from favorites');
+      expect(saveButton.getAttribute('data-tooltip')).toBe('Remove from favorites');
+      expect(saveButton.disabled).toBe(false);
+      expect(saveButton.hidden).toBe(false);
+    });
+
+    it('turns the save button icon into an icon the reader can see', () => {
+      globalThis.fetch = vi.fn().mockReturnValue(new Promise(() => { }));
+      const el = LawDetail({ lawId: '7', onNavigate: () => { }, prerendered: prerenderedMain() });
+
+      expect(el.querySelector('[data-prerendered-law] [data-favorite-btn] svg')).toBeTruthy();
+      expect(el.querySelector('[data-prerendered-law] [data-favorite-btn] [data-icon="bookmarkFilled"]')).toBeNull();
+    });
+
+    it('shows a page built before the save button existed without one', () => {
+      globalThis.fetch = vi.fn().mockReturnValue(new Promise(() => { }));
+      const main = prerenderedMain();
+      main.querySelector('[data-favorite-btn]')!.closest('.vote-group')!.remove();
+      const el = LawDetail({ lawId: '7', onNavigate: () => { }, prerendered: main });
+
+      expect(el.querySelector('[data-prerendered-law]')!.hasAttribute('hidden')).toBe(false);
+      expect(el.querySelector('[data-prerendered-law] [data-favorite-btn]')).toBeNull();
+    });
+
+    it('does not mark a save button that carries no law id', () => {
+      localStorage.setItem('murphys_favorites', JSON.stringify({ 7: { id: 7, text: 'Prerendered text', title: 'Prerendered Law', savedAt: 1 } }));
+      globalThis.fetch = vi.fn().mockReturnValue(new Promise(() => { }));
+      const main = prerenderedMain();
+      main.querySelector('[data-favorite-btn]')!.removeAttribute('data-id');
+      const el = LawDetail({ lawId: '7', onNavigate: () => { }, prerendered: main });
+
+      expect(el.querySelector('[data-prerendered-law] [data-favorite-btn]')!.classList.contains('favorited')).toBe(false);
+    });
+
+    it('keeps the save button hidden, not marked, when favorites are off and the law is saved', () => {
+      localStorage.setItem('murphys_ff_favorites', 'false');
+      localStorage.setItem('murphys_favorites', JSON.stringify({ 7: { id: 7, text: 'Prerendered text', title: 'Prerendered Law', savedAt: 1 } }));
+      globalThis.fetch = vi.fn().mockReturnValue(new Promise(() => { }));
+      const el = LawDetail({ lawId: '7', onNavigate: () => { }, prerendered: prerenderedMain() });
+
+      const saveButton = el.querySelector<HTMLButtonElement>('[data-prerendered-law] [data-favorite-btn]')!;
+      expect(saveButton.hidden).toBe(true);
+      expect(saveButton.classList.contains('favorited')).toBe(false);
+    });
+
+    it('hides the save button when favorites are turned off', () => {
+      localStorage.setItem('murphys_ff_favorites', 'false');
+      globalThis.fetch = vi.fn().mockReturnValue(new Promise(() => { }));
+      const el = LawDetail({ lawId: '7', onNavigate: () => { }, prerendered: prerenderedMain() });
+
+      const saveButton = el.querySelector<HTMLButtonElement>('[data-prerendered-law] [data-favorite-btn]')!;
+      expect(saveButton.hidden).toBe(true);
+      expect(saveButton.disabled).toBe(false);
+    });
+  });
+
   it('shows the loading state, not the law, when the prerendered page holds none', () => {
     globalThis.fetch = vi.fn().mockReturnValue(new Promise(() => { }));
     const el = LawDetail({ lawId: '7', onNavigate: () => { } });
