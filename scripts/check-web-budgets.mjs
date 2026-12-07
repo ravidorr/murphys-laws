@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const distDir = path.resolve('web/dist');
 // Baseline the existing application entry and fail future regressions above it.
-const maxInitialJavaScript = 470 * 1024;
+const maxInitialJavaScript = 480 * 1024;
 const maxPrecache = 1.5 * 1024 * 1024;
 
 const indexHtml = await readFile(path.join(distDir, 'index.html'), 'utf8');

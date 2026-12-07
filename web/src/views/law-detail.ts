@@ -189,6 +189,8 @@ export function LawDetail({ lawId, onNavigate, onSearch, onStructuredData, prere
 
   let notFoundExtras: Promise<NotFoundExtras> | null = null;
   let loadedExtras: NotFoundExtras | null = null;
+  // The numeric id of the loaded law: lawId is the route parameter, which is usually a slug
+  let loadedLawId: string | undefined;
   let notFoundRequest = 0;
 
   function showLoadError(isRetry: boolean) {
@@ -302,6 +304,20 @@ export function LawDetail({ lawId, onNavigate, onSearch, onStructuredData, prere
       law_id: button.getAttribute('data-law-id') ?? lawId,
       share_method: shareMethod,
       surface: button.closest('.law-card-mini') ? 'law_card' : 'law_detail',
+      page_path: getPagePath(),
+    });
+  }
+
+  // Report a law opened from the related laws list, with its 1-based place in that list
+  function trackRelatedLawOpened(lawCard: HTMLElement, openMethod: 'card_click' | 'title_link') {
+    // The metric keeps its old meaning: a click on the card, not on its title link
+    if (openMethod === 'card_click') trackProductEvent('law.related_click', { surface: 'law_detail' });
+    const relatedList = lawCard.closest('[data-related-laws-list]');
+    trackPendoEvent('related_law_opened', {
+      law_id: lawCard.dataset.lawId,
+      source_law_id: loadedLawId,
+      position: relatedList ? Array.from(relatedList.querySelectorAll('.law-card-mini')).indexOf(lawCard) + 1 : undefined,
+      open_method: openMethod,
       page_path: getPagePath(),
     });
   }
@@ -447,6 +463,7 @@ export function LawDetail({ lawId, onNavigate, onSearch, onStructuredData, prere
   }
 
   function renderLaw(law: Law) {
+    loadedLawId = String(law.id);
 
     if (typeof onStructuredData === 'function') {
       onStructuredData(law);
@@ -895,9 +912,18 @@ export function LawDetail({ lawId, onNavigate, onSearch, onStructuredData, prere
     // Handle related law card clicks
     const lawCard = t.closest('.law-card-mini') as HTMLElement | null;
     if (lawCard && lawCard.dataset.lawId) {
-      // Don't navigate if clicking on interactive elements (buttons for voting, favorites, share)
+      // The card's law link opens the law in the app unless the user asked for a new tab
+      const lawLink = t.closest('a[data-nav="law"]');
+      if (lawLink) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
+        trackRelatedLawOpened(lawCard, 'title_link');
+        onNavigate('law', lawLink.getAttribute('data-param') || lawCard.dataset.lawId);
+        return;
+      }
+      // Don't navigate if clicking on other interactive elements (buttons for voting, favorites, share; the category link)
       if (t.closest('button, a')) return;
-      trackProductEvent('law.related_click', { surface: 'law_detail' });
+      trackRelatedLawOpened(lawCard, 'card_click');
       onNavigate('law', lawCard.dataset.lawId);
       return;
     }

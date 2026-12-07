@@ -1722,6 +1722,146 @@ describe('LawDetail view', () => {
       }, { timeout: 500 });
     });
 
+    it('opens a related law from its link in the app and reports the open', async () => {
+      const law = { id: '7', title: 'Test Law', text: 'Test text', upvotes: 5, downvotes: 2 };
+      globalThis.fetch = vi.fn().mockResolvedValueOnce({ ok: true, json: async () => law });
+      const onNavigate = vi.fn();
+      const el = LawDetail({ lawId: law.id, onNavigate });
+      await vi.waitFor(() => expect(el.querySelector('[data-law-card-root]')).toBeTruthy(), { timeout: 500 });
+
+      const relatedList = el.querySelector('[data-related-laws-list]')!;
+      relatedList.innerHTML = `
+        <article class="law-card-mini" data-law-id="8"><p class="law-card-text"><a href="/law/first" class="law-card-link" data-nav="law" data-param="first">First</a></p></article>
+        <article class="law-card-mini" data-law-id="9"><p class="law-card-text"><a href="/law/9" class="law-card-link" data-nav="law">Second</a></p></article>
+      `;
+      const links = relatedList.querySelectorAll<HTMLAnchorElement>('a.law-card-link');
+
+      const click = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 });
+      links[1]!.dispatchEvent(click);
+
+      expect(click.defaultPrevented).toBe(true);
+      expect(onNavigate).toHaveBeenCalledWith('law', '9');
+      expect(track).toHaveBeenCalledWith('related_law_opened', {
+        law_id: '9', source_law_id: '7', position: 2, open_method: 'title_link', page_path: '/law/7'
+      });
+
+    });
+
+    it('navigates by a related law link\'s slug but reports the law\'s id', async () => {
+      const law = { id: '7', title: 'Test Law', text: 'Test text', upvotes: 5, downvotes: 2 };
+      globalThis.fetch = vi.fn().mockResolvedValueOnce({ ok: true, json: async () => law });
+      const onNavigate = vi.fn();
+      const el = LawDetail({ lawId: law.id, onNavigate });
+      await vi.waitFor(() => expect(el.querySelector('[data-law-card-root]')).toBeTruthy(), { timeout: 500 });
+
+      const relatedList = el.querySelector('[data-related-laws-list]')!;
+      relatedList.innerHTML = '<article class="law-card-mini" data-law-id="8"><a href="/law/first" class="law-card-link" data-nav="law" data-param="first">First</a></article>';
+      relatedList.querySelector('a')!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }));
+
+      expect(onNavigate).toHaveBeenCalledWith('law', 'first');
+      expect(track).toHaveBeenCalledWith('related_law_opened', {
+        law_id: '8', source_law_id: '7', position: 1, open_method: 'title_link', page_path: '/law/7'
+      });
+    });
+
+    it('reports the numeric id of the source law when the address uses its slug', async () => {
+      const law = { id: 7, title: 'Test Law', text: 'Test text', upvotes: 5, downvotes: 2 };
+      globalThis.fetch = vi.fn().mockResolvedValueOnce({ ok: true, json: async () => law });
+      const el = LawDetail({ lawId: 'test-law', onNavigate: vi.fn() });
+      await vi.waitFor(() => expect(el.querySelector('[data-law-card-root]')).toBeTruthy(), { timeout: 500 });
+
+      const relatedCard = document.createElement('article');
+      relatedCard.className = 'law-card-mini';
+      relatedCard.dataset.lawId = '8';
+      el.querySelector('[data-related-laws-list]')!.appendChild(relatedCard);
+      relatedCard.click();
+
+      expect(track).toHaveBeenCalledWith('related_law_opened', expect.objectContaining({ law_id: '8', source_law_id: '7' }));
+    });
+
+    it('reports no position for a related law card outside the related laws list', async () => {
+      const law = { id: '7', title: 'Test Law', text: 'Test text', upvotes: 5, downvotes: 2 };
+      globalThis.fetch = vi.fn().mockResolvedValueOnce({ ok: true, json: async () => law });
+      const el = LawDetail({ lawId: law.id, onNavigate: vi.fn() });
+      await vi.waitFor(() => expect(el.querySelector('[data-law-card-root]')).toBeTruthy(), { timeout: 500 });
+
+      const strayCard = document.createElement('article');
+      strayCard.className = 'law-card-mini';
+      strayCard.dataset.lawId = '8';
+      strayCard.innerHTML = '<a href="/law/8" class="law-card-link" data-nav="law">Eight</a>';
+      el.appendChild(strayCard);
+      strayCard.querySelector('a')!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }));
+
+      expect(track).toHaveBeenCalledWith('related_law_opened', {
+        law_id: '8', source_law_id: '7', position: undefined, open_method: 'title_link', page_path: '/law/7'
+      });
+    });
+
+    it('does not open a related law from a category link inside its card', async () => {
+      const law = { id: '7', title: 'Test Law', text: 'Test text', upvotes: 5, downvotes: 2 };
+      globalThis.fetch = vi.fn().mockResolvedValueOnce({ ok: true, json: async () => law });
+      const onNavigate = vi.fn();
+      const el = LawDetail({ lawId: law.id, onNavigate });
+      await vi.waitFor(() => expect(el.querySelector('[data-law-card-root]')).toBeTruthy(), { timeout: 500 });
+
+      const relatedCard = document.createElement('article');
+      relatedCard.className = 'law-card-mini';
+      relatedCard.dataset.lawId = '8';
+      relatedCard.innerHTML = '<a href="/category/x" class="category-link">Category</a>';
+      el.querySelector('[data-related-laws-list]')!.appendChild(relatedCard);
+      relatedCard.querySelector('a')!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }));
+
+      expect(onNavigate).not.toHaveBeenCalledWith('law', '8');
+      expect(track).not.toHaveBeenCalledWith('related_law_opened', expect.anything());
+    });
+
+    it.each([
+      ['meta key', { metaKey: true }],
+      ['ctrl key', { ctrlKey: true }],
+      ['shift key', { shiftKey: true }],
+      ['alt key', { altKey: true }],
+      ['middle button', { button: 1 }],
+      ['right button', { button: 2 }],
+    ])('leaves a click with the %s on a related law link to the browser', async (_name, modifier) => {
+      const law = { id: '7', title: 'Test Law', text: 'Test text', upvotes: 5, downvotes: 2 };
+      globalThis.fetch = vi.fn().mockResolvedValueOnce({ ok: true, json: async () => law });
+      const onNavigate = vi.fn();
+      const el = LawDetail({ lawId: law.id, onNavigate });
+      await vi.waitFor(() => expect(el.querySelector('[data-law-card-root]')).toBeTruthy(), { timeout: 500 });
+
+      const relatedCard = document.createElement('article');
+      relatedCard.className = 'law-card-mini';
+      relatedCard.dataset.lawId = '8';
+      relatedCard.innerHTML = '<a href="/law/first" class="law-card-link" data-nav="law" data-param="first">First</a>';
+      el.querySelector('[data-related-laws-list]')!.appendChild(relatedCard);
+
+      const click = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0, ...modifier });
+      relatedCard.querySelector('a')!.dispatchEvent(click);
+
+      expect(click.defaultPrevented).toBe(false);
+      expect(onNavigate).not.toHaveBeenCalled();
+      expect(track).not.toHaveBeenCalledWith('related_law_opened', expect.anything());
+    });
+
+    it('reports a related law opened by a click on its card', async () => {
+      const law = { id: '7', title: 'Test Law', text: 'Test text', upvotes: 5, downvotes: 2 };
+      globalThis.fetch = vi.fn().mockResolvedValueOnce({ ok: true, json: async () => law });
+      const onNavigate = vi.fn();
+      const el = LawDetail({ lawId: law.id, onNavigate });
+      await vi.waitFor(() => expect(el.querySelector('[data-law-card-root]')).toBeTruthy(), { timeout: 500 });
+
+      const relatedCard = document.createElement('article');
+      relatedCard.className = 'law-card-mini';
+      relatedCard.dataset.lawId = '8';
+      el.querySelector('[data-related-laws-list]')!.appendChild(relatedCard);
+      relatedCard.click();
+
+      expect(onNavigate).toHaveBeenCalledWith('law', '8');
+      expect(track).toHaveBeenCalledWith('related_law_opened', {
+        law_id: '8', source_law_id: '7', position: 1, open_method: 'card_click', page_path: '/law/7'
+      });
+    });
+
     describe('describeLawLoadFailure', () => {
       it.each([
         [new Error('Failed to fetch law: 404'), { failure_reason: 'not_found', http_status: 404 }],
