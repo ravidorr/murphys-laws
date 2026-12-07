@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, it, expect } from 'vitest';
 import {
   EMBED_DEFAULT_HEIGHT,
@@ -49,9 +51,26 @@ describe('law embed helpers', () => {
     expect(html).toContain('title="A &quot;quoted&quot; &lt;law&gt; &amp; more"');
   });
 
-  it('advertises the oEmbed endpoint for a law page', () => {
-    expect(oembedDiscoveryLink(5)).toBe(
+  it('advertises the oEmbed endpoint for a law page by its slug, or by its id before it has one', () => {
+    expect(oembedDiscoveryLink({ id: 5, slug: 'when-in-doubt-motor-out' })).toBe(
+      `<link rel="alternate" type="application/json+oembed" href="https://murphys-laws.com/api/v1/oembed?url=${encodeURIComponent('https://murphys-laws.com/law/when-in-doubt-motor-out')}" title="Murphy's Law oEmbed">`
+    );
+    expect(oembedDiscoveryLink({ id: 5 })).toBe(
       `<link rel="alternate" type="application/json+oembed" href="https://murphys-laws.com/api/v1/oembed?url=${encodeURIComponent('https://murphys-laws.com/law/5')}" title="Murphy's Law oEmbed">`
     );
+  });
+
+  it('names the law by its id when the slug is empty or only spaces', () => {
+    const byId = oembedDiscoveryLink({ id: 5 });
+    expect(oembedDiscoveryLink({ id: 5, slug: '' })).toBe(byId);
+    expect(oembedDiscoveryLink({ id: 5, slug: '  ' })).toBe(byId);
+    expect(oembedDiscoveryLink({ id: 5, slug: null })).toBe(byId);
+  });
+
+  it.each(['llms.txt', 'llms-full.txt'])('keeps route placeholders and numeric law addresses out of %s, where a crawler would follow them as links', (file) => {
+    const text = readFileSync(resolve(__dirname, '..', 'public', file), 'utf8');
+    expect(text).toContain('https://murphys-laws.com/');
+    expect(text).not.toMatch(/\/(?:embed\/)?law\/[:<]/);
+    expect(text).not.toMatch(/\/(?:embed\/)?law\/\d+(?![\w-])/);
   });
 });

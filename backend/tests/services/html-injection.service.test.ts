@@ -218,6 +218,14 @@ describe('HtmlInjectionService', () => {
       expect(html).toContain('<link rel="alternate" type="application/json+oembed" href="https://murphys-laws.com/api/v1/oembed?url=https%3A%2F%2Fmurphys-laws.com%2Flaw%2F11"');
     });
 
+    it('advertises the oEmbed endpoint with the slug address of a law that has a slug', async () => {
+      mockLawService.getLaw.mockResolvedValue({ id: 11, slug: 'test-law', title: 'Test Law', text: 'Test text.', attributions: [] });
+
+      const html = await lawHtml(service, 'test-law');
+
+      expect(html).toContain('oembed?url=https%3A%2F%2Fmurphys-laws.com%2Flaw%2Ftest-law"');
+    });
+
     it('includes attribution when present', async () => {
       mockLawService.getLaw.mockResolvedValue({
         id: 2,
