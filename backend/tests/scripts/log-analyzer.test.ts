@@ -592,6 +592,9 @@ describe('log-analyzer.sh suspicious User-Agents', () => {
     mindfulbot: 'Mozilla/5.0 (compatible; MindfulBot/0.2; +https://api.mindfulbrowser.com/bot)',
     'inetdex-bot': 'Mozilla/5.0 (compatible; INETDEX-BOT/2.0; +https://inetdex.com/bot.html)',
     bertinabot: 'Mozilla/5.0 (compatible; BertinaBot/1.0; +https://search.bertina.ir/bot)',
+    freeserpaibot: 'Mozilla/5.0 (compatible; FreeSerpAIBot/1.0; +https://freeserp.ai)',
+    halobot: 'Mozilla/5.0 (compatible; HaloBot/1.0; +https://halomelette.com/)',
+    'epochal-search': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36 (compatible; Epochal-Search/1.0; +https://crawler.epochal.com)',
   };
   // Hostile or unrecognised agents that must stay in the report, one request each.
   const UNKNOWN = [
@@ -619,8 +622,7 @@ describe('log-analyzer.sh suspicious User-Agents', () => {
     // 28 November 2026: a scanner by name (kx360-lane-a-widescan asked for /graphql), and an agent with no owner page.
     // fresh-domain-watch names only a mailto opt-out address, so it stays listed.
     'Mozilla/5.0 (compatible; kx360-lane-a-widescan/1.0)',
-    // 29 November 2026: no owner page (HaloBot, WebCrawler, OKX-dolphin-crawler), or a scanner by name (OrionScan).
-    'Mozilla/5.0 (compatible; HaloBot/1.0)',
+    // 29 November 2026: no owner page (WebCrawler, OKX-dolphin-crawler), or a scanner by name (OrionScan).
     'Mozilla/5.0 (compatible; WebCrawler/1.0)',
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/110.0.0.0 Safari/537.36 OKX-dolphin-crawler',
     'Mozilla/5.0 (compatible; OrionScan/1.0)',
@@ -637,6 +639,11 @@ describe('log-analyzer.sh suspicious User-Agents', () => {
     // 6 December 2026: LinkResearchBot gives no owner or info page (only "polite crawler") and asked for /submissions and
     // /write-an-article-for-our-site, i.e. link-building outreach, so unknown.
     'Mozilla/5.0 (compatible; LinkResearchBot/1.0; polite crawler, honours robots.txt, 1 req/s per site)',
+    // 7 December 2026: visionheight.com/scan is a scanner by name. 360Spider arrives as a browser string with a stray
+    // `User-Agent:` prefix, and its addresses (180.153.236.x) have no reverse DNS, so nothing confirms it is Qihoo's crawler: unknown.
+    // (Browser-looking agents with no bot word reach the report only through the request line, so they are not pinned here.)
+    'visionheight.com/scan Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/126.0.0.0 Safari/537.36',
+    'User-Agent:Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 Edg/140.0.0.0; 360Spider',
   ];
 
   // Agents with no `bot`, `crawler` or `spider` in them whose name says `scan`: only the `scan` rule lists them.
@@ -713,6 +720,7 @@ describe('log-analyzer.sh suspicious User-Agents', () => {
     'Hello from Palo Alto Networks, find out more about our scans in https://docs-cortex.paloaltonetworks.com/r/1/Cortex-Xpanse/Scanning-activity Googlebot/2.1',
     'Mozilla/5.0 (compatible; WP-Safe-Scanner/1.0; SemrushBot/7)',
     'SkillScan/1.0 (compatible; Googlebot/2.1)',
+    'visionheight.com/scan Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/126.0.0.0 Safari/537.36 FreeSerpAIBot/1.0',
     'Mozilla/5.0 (compatible; FlowIQLabsBot/1.0; +https://flowiq-labs.com/scanning-info) Reflectionbot/1.0',
   ])('reports an attack tool that also names a known bot: %s', (userAgent) => {
     expect(agentRows(runAnalyzer(sandbox(), requests([userAgent])))).toEqual([`  1 - ${userAgent}`]);
