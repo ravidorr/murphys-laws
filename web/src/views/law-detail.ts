@@ -95,6 +95,17 @@ export function getReferrerPath(): string | undefined {
   }
 }
 
+// The law card's save button shows "Save" or "Saved" beside its icon. Its accessible name starts with
+// the same word (WCAG 2.5.3, Label in Name), so voice control can say what the button shows.
+function setFavoriteButtonState(button: HTMLElement, isFavorite: boolean): void {
+  const name = isFavorite ? 'Saved, remove from favorites' : 'Save to favorites';
+  button.classList.toggle('favorited', isFavorite);
+  button.setAttribute('aria-label', name);
+  button.setAttribute('data-tooltip', name);
+  const label = button.querySelector('.btn-text');
+  if (label) label.textContent = isFavorite ? 'Saved' : 'Save';
+}
+
 export function LawDetail({ lawId, onNavigate, onSearch, onStructuredData, prerendered }: LawDetailProps): HTMLDivElement {
   const el = document.createElement('div');
   el.className = 'container page law-detail pt-0';
@@ -228,9 +239,7 @@ export function LawDetail({ lawId, onNavigate, onSearch, onStructuredData, prere
         if (!isFavoritesEnabled()) {
           favoriteBtn.hidden = true;
         } else if (isFavorite(favoriteBtn.dataset.id ?? '')) {
-          favoriteBtn.classList.add('favorited');
-          favoriteBtn.setAttribute('aria-label', 'Remove from favorites');
-          favoriteBtn.setAttribute('data-tooltip', 'Remove from favorites');
+          setFavoriteButtonState(favoriteBtn, true);
         }
       }
       hydrateIcons(prerenderedState);
@@ -453,11 +462,8 @@ export function LawDetail({ lawId, onNavigate, onSearch, onStructuredData, prere
       favoriteBtn.setAttribute('data-id', safeId);
       
       const isFav = isFavorite(law.id);
-      const favoriteTooltip = isFav ? 'Remove from favorites' : 'Add to favorites';
       if (isFav) {
-        favoriteBtn.classList.add('favorited');
-        favoriteBtn.setAttribute('aria-label', favoriteTooltip);
-        favoriteBtn.setAttribute('data-tooltip', favoriteTooltip);
+        setFavoriteButtonState(favoriteBtn, true);
         // Use filled bookmark icon (same for add/remove)
         const iconEl = favoriteBtn.querySelector('[data-icon]');
         /* v8 ignore start -- iconEl is always present inside the favoriteBtn template clone */
@@ -839,10 +845,7 @@ export function LawDetail({ lawId, onNavigate, onSearch, onStructuredData, prere
 
       // Update button visual state
       /* v8 ignore start -- both tooltip states tested; icon always present in hydrated button */
-      const newTooltip = isNowFavorite ? 'Remove from favorites' : 'Add to favorites';
-      favoriteBtn.classList.toggle('favorited', isNowFavorite);
-      favoriteBtn.setAttribute('aria-label', newTooltip);
-      favoriteBtn.setAttribute('data-tooltip', newTooltip);
+      setFavoriteButtonState(favoriteBtn, isNowFavorite);
 
       // Update icon (always use filled bookmark for add/remove)
       const iconEl = favoriteBtn.querySelector('svg[data-icon-name]');

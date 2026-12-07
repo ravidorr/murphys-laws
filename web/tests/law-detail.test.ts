@@ -2315,12 +2315,12 @@ describe('LawDetail prerendered law', () => {
       const saveButton = el.querySelector<HTMLButtonElement>('[data-prerendered-law] [data-favorite-btn]')!;
       expect(saveButton.hidden).toBe(false);
       expect(saveButton.disabled).toBe(false);
-      expect(saveButton.getAttribute('aria-label')).toBe('Add to favorites');
+      expect(saveButton.getAttribute('aria-label')).toBe('Save to favorites');
 
       saveButton.click();
 
       expect(saveButton.classList.contains('favorited')).toBe(true);
-      expect(saveButton.getAttribute('aria-label')).toBe('Remove from favorites');
+      expect(saveButton.getAttribute('aria-label')).toBe('Saved, remove from favorites');
       expect(JSON.parse(localStorage.getItem('murphys_favorites')!)['7']).toEqual(expect.objectContaining({ id: '7', text: 'Prerendered text', title: 'Prerendered Law' }));
     });
 
@@ -2331,8 +2331,8 @@ describe('LawDetail prerendered law', () => {
 
       const saveButton = el.querySelector<HTMLButtonElement>('[data-prerendered-law] [data-favorite-btn]')!;
       expect(saveButton.classList.contains('favorited')).toBe(true);
-      expect(saveButton.getAttribute('aria-label')).toBe('Remove from favorites');
-      expect(saveButton.getAttribute('data-tooltip')).toBe('Remove from favorites');
+      expect(saveButton.getAttribute('aria-label')).toBe('Saved, remove from favorites');
+      expect(saveButton.getAttribute('data-tooltip')).toBe('Saved, remove from favorites');
       expect(saveButton.disabled).toBe(false);
       expect(saveButton.hidden).toBe(false);
     });
