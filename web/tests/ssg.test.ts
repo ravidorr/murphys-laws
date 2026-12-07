@@ -945,7 +945,10 @@ describe('SSG SEO output', () => {
       expect(button.dataset.id).toBe('7');
       expect(button.dataset.lawText).toBe('Text & more');
       expect(button.dataset.lawTitle).toBe('A "quoted" <law>');
-      expect(button.getAttribute('aria-label')).toBe('Add to favorites');
+      expect(button.getAttribute('aria-label')).toBe('Save to favorites');
+      expect(button.querySelector('.btn-text')?.textContent).toBe('Save');
+      // The group around the button must not keep the old name, which would contradict the button's
+      expect(button.closest('[role="group"]')?.getAttribute('aria-label')).toBe('Favorites');
       expect(button.querySelector('[data-icon="bookmarkFilled"]')).toBeTruthy();
     });
 
