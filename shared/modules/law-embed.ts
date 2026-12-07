@@ -6,6 +6,7 @@
  */
 
 import { escapeAttribute } from './html-escape.ts';
+import { lawPath, type LawPathInput } from './law-path.ts';
 
 export const EMBED_ORIGIN = 'https://murphys-laws.com';
 export const EMBED_DEFAULT_WIDTH = 600;
@@ -63,9 +64,10 @@ export function buildEmbedIframe({
 
 /**
  * `<link>` that lets oEmbed consumers (WordPress, Notion, Slack and others) discover the embed
- * for a law page.
+ * for a law page. Its `url` parameter is the page address from `lawPath(law)`: `/law/<slug>`, or `/law/<id>` for a law
+ * without a slug yet. It is never the `/law/<id>` address of a law that has a slug, which answers with a 301.
  */
-export function oembedDiscoveryLink(lawId: number | string): string {
-  const lawUrl = encodeURIComponent(`${EMBED_ORIGIN}/law/${lawId}`);
+export function oembedDiscoveryLink(law: LawPathInput): string {
+  const lawUrl = encodeURIComponent(`${EMBED_ORIGIN}${lawPath(law)}`);
   return `<link rel="alternate" type="application/json+oembed" href="${EMBED_ORIGIN}/api/v1/oembed?url=${lawUrl}" title="Murphy's Law oEmbed">`;
 }

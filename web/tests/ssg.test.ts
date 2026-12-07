@@ -859,6 +859,11 @@ describe('SSG SEO output', () => {
     expect(html).toContain('<link rel="alternate" type="application/json+oembed" href="https://murphys-laws.com/api/v1/oembed?url=https%3A%2F%2Fmurphys-laws.com%2Flaw%2F31"');
   });
 
+  it('advertises the oEmbed endpoint with the slug address of a law that has a slug', () => {
+    const html = generateLawPage({ id: 31, slug: 'hofstadters-law', title: 'Hofstadter', text: 'It takes longer.' }, lawTemplate);
+    expect(html).toContain('oembed?url=https%3A%2F%2Fmurphys-laws.com%2Flaw%2Fhofstadters-law"');
+  });
+
   describe('corollaries', () => {
     const parent = { id: 10, title: 'The Start-Stop Synchronicity', text: 'A red light turns green one second after the engine stops.', category_slug: 'cars', category_name: 'Cars' };
     const second = { id: 12, title: 'Corollary', text: 'The light stays green just long enough to miss it.', upvotes: 2, downvotes: 1, corollary_of_id: 10 };

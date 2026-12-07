@@ -1285,7 +1285,7 @@ function generateLawPage(law: Law, template: string, relatedLaws: Law[] = [], se
   });
 
   pageHtml = injectJsonLd(pageHtml, breadcrumbJsonLd);
-  pageHtml = pageHtml.replace('</head>', `${oembedDiscoveryLink(law.id)}\n</head>`);
+  pageHtml = pageHtml.replace('</head>', `${oembedDiscoveryLink(law)}\n</head>`);
   
   return pageHtml;
 }

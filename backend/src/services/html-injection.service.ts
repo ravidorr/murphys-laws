@@ -173,7 +173,7 @@ export class HtmlInjectionService {
         'cssSelector': ['.law-text', '.card-title', '.attribution'],
       },
     }).replaceAll('<', '\\u003c');
-    html = html.replace('</head>', `<script type="application/ld+json">${jsonLd}</script>\n${oembedDiscoveryLink(law.id)}\n</head>`);
+    html = html.replace('</head>', `<script type="application/ld+json">${jsonLd}</script>\n${oembedDiscoveryLink(law)}\n</head>`);
 
     return html;
   }
