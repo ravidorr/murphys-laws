@@ -920,6 +920,12 @@ describe('command line', () => {
 
   it('runs when started as a script, with the exit code of run()', () => {
     const dist = fakeDist();
+    // The spawned script reads the real clock, so the "recent" files
+    // must be recent now, not 5 days before the fixed NOW.
+    const recently = new Date(Date.now() - 5 * DAY);
+    for (const name of ['recent-NEW1.js', 'recent-NEW1.js.map']) {
+      utimesSync(path.join(dist, 'assets', name), recently, recently);
+    }
     const before = listing(dist);
 
     const dry = node(script, '--dry-run', dist);

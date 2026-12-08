@@ -595,6 +595,8 @@ describe('log-analyzer.sh suspicious User-Agents', () => {
     freeserpaibot: 'Mozilla/5.0 (compatible; FreeSerpAIBot/1.0; +https://freeserp.ai)',
     halobot: 'Mozilla/5.0 (compatible; HaloBot/1.0; +https://halomelette.com/)',
     'epochal-search': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36 (compatible; Epochal-Search/1.0; +https://crawler.epochal.com)',
+    spiderling: 'Mozilla/5.0 (compatible; SpiderLing; +https://www.sketchengine.eu/crawler/)',
+    bravebot: 'Bravebot/1.0 (+https://search.brave.com/help/brave-search-crawler)',
   };
   // Hostile or unrecognised agents that must stay in the report, one request each.
   const UNKNOWN = [
@@ -720,6 +722,7 @@ describe('log-analyzer.sh suspicious User-Agents', () => {
     'Hello from Palo Alto Networks, find out more about our scans in https://docs-cortex.paloaltonetworks.com/r/1/Cortex-Xpanse/Scanning-activity Googlebot/2.1',
     'Mozilla/5.0 (compatible; WP-Safe-Scanner/1.0; SemrushBot/7)',
     'SkillScan/1.0 (compatible; Googlebot/2.1)',
+    'Mozilla/5.0 (X11; Linux x86_64) Chrome/140.0.0.0 Safari/537.36 ModatScanner/1.2 (+https://modat.io/) SpiderLing',
     'visionheight.com/scan Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/126.0.0.0 Safari/537.36 FreeSerpAIBot/1.0',
     'Mozilla/5.0 (compatible; FlowIQLabsBot/1.0; +https://flowiq-labs.com/scanning-info) Reflectionbot/1.0',
   ])('reports an attack tool that also names a known bot: %s', (userAgent) => {
