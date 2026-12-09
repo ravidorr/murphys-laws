@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import readline from 'node:readline';
 import Database from 'better-sqlite3';
 import { assignPublishedLawSlugs } from '../src/utils/law-slug.ts';
+import { DELETE_MERGED_LAW_SQL } from './merge-laws-sql.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -350,7 +351,7 @@ async function mergeLaws(keepId: number, deleteId: number): Promise<void> {
 
   await runSqlJson(`UPDATE attributions SET law_id = ? WHERE law_id = ?`, [keepId, deleteId]);
   await runSqlJson(`UPDATE votes SET law_id = ? WHERE law_id = ?`, [keepId, deleteId]);
-  await runSqlJson(`DELETE FROM laws WHERE id = ?`, [deleteId]);
+  await runSqlJson(DELETE_MERGED_LAW_SQL, [deleteId]);
 
   console.log('Laws merged successfully!\n');
 }
