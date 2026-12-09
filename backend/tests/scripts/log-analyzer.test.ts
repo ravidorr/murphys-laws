@@ -597,6 +597,8 @@ describe('log-analyzer.sh suspicious User-Agents', () => {
     'epochal-search': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36 (compatible; Epochal-Search/1.0; +https://crawler.epochal.com)',
     spiderling: 'Mozilla/5.0 (compatible; SpiderLing; +https://www.sketchengine.eu/crawler/)',
     bravebot: 'Bravebot/1.0 (+https://search.brave.com/help/brave-search-crawler)',
+    yisouspider: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/103.0.0.0 Safari/537.36 YisouSpider/5.0',
+    checkmarknetwork: 'CheckMarkNetwork/1.0 (+http://www.checkmarknetwork.com/spider.html)',
   };
   // Hostile or unrecognised agents that must stay in the report, one request each.
   const UNKNOWN = [
@@ -646,6 +648,12 @@ describe('log-analyzer.sh suspicious User-Agents', () => {
     // (Browser-looking agents with no bot word reach the report only through the request line, so they are not pinned here.)
     'visionheight.com/scan Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/126.0.0.0 Safari/537.36',
     'User-Agent:Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 Edg/140.0.0.0; 360Spider',
+    // 9 December 2026: HeyFeedBot has an info URL but no documented owner (a web search finds none), dead-link-checker's
+    // URL is a private Tencent git host (git.woa.com) with no public page, and VortexBot's info URL is the placeholder
+    // example.com. All three are unknown.
+    'Mozilla/5.0 (compatible; HeyFeedBot/1.0; +https://www.heyfeed.ai/bot)',
+    'Mozilla/5.0 (compatible; dead-link-checker/0.1; +https://git.woa.com/web_search/spider/fetcher/databus/agent-browser)',
+    'VortexBot/1.0 (+https://example.com/vortexbot)',
   ];
 
   // Agents with no `bot`, `crawler` or `spider` in them whose name says `scan`: only the `scan` rule lists them.
