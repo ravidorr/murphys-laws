@@ -599,6 +599,7 @@ describe('log-analyzer.sh suspicious User-Agents', () => {
     bravebot: 'Bravebot/1.0 (+https://search.brave.com/help/brave-search-crawler)',
     yisouspider: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/103.0.0.0 Safari/537.36 YisouSpider/5.0',
     checkmarknetwork: 'CheckMarkNetwork/1.0 (+http://www.checkmarknetwork.com/spider.html)',
+    jambot: 'Mozilla/5.0 (compatible; Jambot/1.0.0; +https://jambot.com/webmaster.html; crawler@jambot.com)',
   };
   // Hostile or unrecognised agents that must stay in the report, one request each.
   const UNKNOWN = [
@@ -654,6 +655,10 @@ describe('log-analyzer.sh suspicious User-Agents', () => {
     'Mozilla/5.0 (compatible; HeyFeedBot/1.0; +https://www.heyfeed.ai/bot)',
     'Mozilla/5.0 (compatible; dead-link-checker/0.1; +https://git.woa.com/web_search/spider/fetcher/databus/agent-browser)',
     'VortexBot/1.0 (+https://example.com/vortexbot)',
+    // 10 December 2026: FlowIQLabsBot has an info URL, but it is named scanning-info and the agent carries `scan`, so the
+    // scan rule always lists it. research-scan names itself a scanner and gives no owner.
+    'Mozilla/5.0 (compatible; FlowIQLabsBot/1.0; +https://flowiq-labs.com/scanning-info)',
+    'Mozilla/5.0 (compatible; research-scan/1.0)',
   ];
 
   // Agents with no `bot`, `crawler` or `spider` in them whose name says `scan`: only the `scan` rule lists them.
