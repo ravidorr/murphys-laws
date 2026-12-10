@@ -424,6 +424,12 @@ const CONTENT_ROUTES = [
   'murphys-laws-about-work', 'murphys-laws-about-technology', 'murphys-law-vs-sods-law', 'cranes-law',
 ];
 CONTENT_ROUTES.forEach((name) => definePreload(name, loadContentViews));
+// The service worker precaches no legacy chunk, so a browser on the legacy build fetches this one when idle and the
+// worker's runtime cache keeps it: those pages then open offline as they did when their code was in the entry. A
+// failed fetch here is retried by the preload when a Markdown page is opened.
+if (import.meta.env.LEGACY) {
+  window.setTimeout(() => { loadContentViews().catch(() => {}); }, 3000);
+}
 
 const notFoundRoute = () => {
   clearPageStructuredData();
