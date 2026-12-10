@@ -1199,6 +1199,7 @@ describe('nginx legacy /murphy/ pages', () => {
     ['life-by-murphys-law.html', '/examples'],
     ['about.html', '/about'],
     ['contact.html', '/contact'],
+    ['murphy-book-store.html', '/books'],
     ['murphy-laws', '/category/murphys-laws'],
     ['murphy-laws.html', '/category/murphys-laws'],
     ['murphy-love.html', '/category/murphys-love-laws'],
@@ -1238,7 +1239,6 @@ describe('nginx legacy /murphy/ pages', () => {
   // Pages that have no current equivalent, and bad backlinks: they must get the 410, not a redirect
   const goneUrls = [
     '/murphy/links.html',
-    '/murphy/murphy-book-store.html',
     '/murphy/murphy-original.html',
     '/murphy/murphy-true.html:D',
     '/murphy/murphy-true.htmland',
@@ -1274,7 +1274,7 @@ describe('nginx legacy /murphy/ pages', () => {
     expect(headers.filter((header, index) => headers.indexOf(header) !== index)).toEqual([]);
   });
 
-  it('redirects only to category pages and content pages that exist', () => {
+  it('redirects only to category pages, content pages and app routes that exist', () => {
     // A category's slug is its file name in shared/data, except where nginx renames it (the data files kept
     // the slugs the API later corrected), so apply the renames before checking.
     const renames = new Map(
@@ -1296,13 +1296,28 @@ describe('nginx legacy /murphy/ pages', () => {
         .map((name) => `/${name.slice(0, -'.md'.length)}`),
     );
     expect(exactBlocks.length).toBe(pageRedirects.length);
+    // Routes the app defines itself (the static app routes in ssg.ts and the route in main.ts), not Markdown pages
+    const appRoutes = new Set(['/books']);
+    const ssgSource = readFileSync(resolve(root, 'web', 'scripts', 'ssg.ts'), 'utf-8');
+    const mainSource = readFileSync(resolve(root, 'web', 'src', 'main.ts'), 'utf-8');
+    for (const route of appRoutes) {
+      const name = route.slice(1);
+      // The prerender entry (which also puts an indexable route in the sitemap) and the app's route, read as blocks
+      const entry = new RegExp(`pathParts: \\['${name}'\\][\\s\\S]*?\\n    \\},`).exec(ssgSource)?.[0] ?? '';
+      expect(entry, `${route} is prerendered`).not.toBe('');
+      expect(entry, `${route} is in the sitemap`).not.toContain('indexable: false');
+      expect(entry, `${route} is prerendered with its page`).toContain('content: renderBooksPage()');
+      const handler = new RegExp(`\\n  ${name}: \\(\\) => \\{[\\s\\S]*?\\n  \\},`).exec(mainSource)?.[0] ?? '';
+      expect(handler, `${route} is a route of the app`).not.toBe('');
+      expect(handler, `${route} hides covers that fail`).toContain('hideMissingCovers(container)');
+    }
     for (const match of exactBlocks) {
       const target = match[2] as string;
       // No $is_args$args: these rules are written for the path without its query string and drop it
       expect(target, `${match[1]} must not forward the query string`).not.toContain('$');
       const category = /^\/category\/([\w-]+)$/.exec(target)?.[1];
       if (category !== undefined) expect(slugs.has(category), `${match[1]} -> ${target}`).toBe(true);
-      else expect(contentPages.has(target), `${match[1]} -> ${target}`).toBe(true);
+      else expect(contentPages.has(target) || appRoutes.has(target), `${match[1]} -> ${target}`).toBe(true);
     }
   });
 
@@ -1312,6 +1327,12 @@ describe('nginx legacy /murphy/ pages', () => {
     // selectLocation reads the apex server block only, so the rule cannot hide in a redirect-only block
     expect(selectLocation('/Murphy/Murphy-true.html')).toBe('= /Murphy/Murphy-true.html');
     expect(selectLocation('/Murphy/Murphy-true.html?utm_source=x')).toBe('= /Murphy/Murphy-true.html');
+  });
+
+  it('does not treat /books, where the old book store URL now goes, as a scanner', () => {
+    expect(isScannerPath('/books')).toBe(false);
+    // The same location as an ordinary page, so no rule of its own (block, 410 or redirect) answers it
+    expect(selectLocation('/books')).toBe(selectLocation('/about'));
   });
 
   it('does not treat any legacy URL as a scanner, so none is dropped with 444 or counted by fail2ban', () => {

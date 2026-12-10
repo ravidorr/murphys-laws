@@ -58,6 +58,8 @@ The services below process information as described above. They operate under th
 
 **Email and push delivery:** The daily email is sent through an email delivery provider, and browser notifications are delivered through your browser's push service, as described above.
 
+**Open Library:** The books page shows book covers loaded from covers.openlibrary.org, so that site receives a normal image request from your browser, including your IP address. Your browser does not tell it which page you came from. The page's links to Amazon are affiliate links: if you follow one, Amazon's own cookies and privacy terms apply.
+
 **Creative Commons:** The footer shows a license icon loaded from mirrors.creativecommons.org, so that site receives a normal image request from your browser.
 
 ## Data Retention
