@@ -108,6 +108,31 @@ mark {
   margin: 0 0.25rem;
 }
 
+/* Loading bar while a page's code loads (router.ts), shown after a short delay */
+.route-loading::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: var(--btn-primary-bg);
+  transform-origin: left;
+  animation: route-loading 1.2s ease-in-out infinite;
+  z-index: 9999;
+}
+
+@keyframes route-loading {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-loading::before {
+    animation: none;
+  }
+}
+
 /* Creative Commons license icons */
 .cc-icon {
   max-width: 1em;

@@ -17,6 +17,21 @@ export function defineRoute(name: string, renderFn: RouteRenderFn): void {
 const routePreloads = new Map<string, () => Promise<unknown>>();
 // Loaders that finished. Routes can share one, so the next of them renders in the same tick.
 const finishedPreloads = new Set<() => Promise<unknown>>();
+// A route's chunk that takes longer than this shows a loading bar, so a click does not look dead
+const LOADING_CUE_DELAY_MS = 300;
+let loadingCueTimer: ReturnType<typeof setTimeout> | undefined;
+
+function setLoadingCue(on: boolean): void {
+  clearTimeout(loadingCueTimer);
+  document.documentElement.classList.remove('route-loading');
+  if (on) {
+    loadingCueTimer = setTimeout(() => document.documentElement.classList.add('route-loading'), LOADING_CUE_DELAY_MS);
+  }
+}
+
+/** A full page load, the way out when a route's chunk cannot be fetched. Replaced in tests. */
+export const pageLoader = { load: (url: string): void => location.assign(url) };
+
 // Counts render() calls, so a chunk that arrives after the visitor moved on does not render its stale route
 let renderCount = 0;
 
@@ -153,11 +168,13 @@ export function startRouter(rootEl: HTMLElement, notFoundRender: RouteRenderFn |
 
   function render() {
     const renderId = ++renderCount;
+    setLoadingCue(false);
     const routeName = currentRoute().name;
     const registered = routePreloads.get(routeName);
     const preload = registered && !finishedPreloads.has(registered) ? registered : undefined;
     if (preload) {
       // Nothing of the current page is touched until the chunk is here
+      setLoadingCue(true);
       preload().then(
         () => {
           finishedPreloads.add(preload);
@@ -167,7 +184,12 @@ export function startRouter(rootEl: HTMLElement, notFoundRender: RouteRenderFn |
           console.error('Failed to load the page code:', error);
           // Handled here, so nothing else reports it; a stale chunk after a deploy would otherwise go unseen
           Sentry.captureException(error, { tags: { stage: 'route-chunk-load' }, extra: { route: routeName } });
-          if (renderId === renderCount) showErrorBanner();
+          if (renderId !== renderCount) return;
+          setLoadingCue(false);
+          // In the app the address already names the new page, so load it from the server (the prerendered page, and
+          // a current chunk after a deploy). On the first render that load is this one: keep the page and say so.
+          if (isInitialRender) showErrorBanner();
+          else pageLoader.load(location.href);
         },
       );
       return;
