@@ -1467,6 +1467,24 @@ describe('nginx legacy URL redirects', () => {
     expect(isScannerPath('/law')).toBe(false);
   });
 
+  it('redirects /index.html to the home page from the requested address, never from an exact location', () => {
+    const rule = conf.match(/^\s*if \(\$request_uri ~ "(\^\/index\\\.html\(\\\?\|\$\))"\) \{\s*return 301 https:\/\/murphys-laws\.com\/;\s*\}/m);
+    const source = rule?.[1];
+    expect(source, 'nginx.conf has no $request_uri rule for /index.html').toBeDefined();
+    const pattern = new RegExp(source as string);
+    // The address a client asks for matches, with or without a query string
+    expect(pattern.test('/index.html')).toBe(true);
+    expect(pattern.test('/index.html?utm_source=x')).toBe(true);
+    // The home page and look-alikes do not: "index index.html;" re-requests /index.html internally for /, which keeps
+    // $request_uri as "/", so the file is still served; an exact location would loop here.
+    expect(pattern.test('/')).toBe(false);
+    expect(pattern.test('/?source=overture')).toBe(false);
+    expect(pattern.test('/index.html5')).toBe(false);
+    expect(pattern.test('/old/index.html')).toBe(false);
+    expect(conf).toMatch(/^\s*index index\.html;$/m);
+    expect(conf).not.toContain('location = /index.html {');
+  });
+
   it('sends an old /murphy/ link home in two hops: the trailing-slash rewrite, then the exact redirect', () => {
     expect(conf).toMatch(/^\s*rewrite \^\/\(\?!law\/\\d\+\/\$\)\(\.\+\)\/\$ \/\$1 permanent;$/m);
     expect('/murphy/'.replace(/^\/(.+)\/$/, '/$1')).toBe('/murphy');

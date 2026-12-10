@@ -71,11 +71,6 @@ function collectPrecacheEntries(
       };
     });
 
-  const rootIndex = entries.find((entry) => entry.url === "/");
-  if (rootIndex) {
-    entries.push({ ...rootIndex, url: "/index.html" });
-  }
-
   return [...new Map(entries.map((entry) => [entry.url, entry])).values()].sort(
     (left, right) => left.url.localeCompare(right.url),
   );
@@ -240,10 +235,10 @@ self.addEventListener('fetch', (event) => {
   const isApi = sameOrigin && url.pathname.startsWith('/api/');
 
   if (request.mode === 'navigate' && sameOrigin) {
-    // /admin and /embed/ are backend-rendered pages, not SPA routes: never cache them or fall back to index.html.
+    // /admin and /embed/ are backend-rendered pages, not SPA routes: never cache them or fall back to the app shell.
     if (isApi || /^\\/admin\\/?$/.test(url.pathname) || /^\\/embed\\/(law\\/\\d+|law-of-day)\\/?$/.test(url.pathname) || /^\\/subscription\\/(confirm|unsubscribe)\\/?$/.test(url.pathname) || STATIC_FILE_PATTERN.test(url.pathname + url.search)) return;
     event.respondWith(
-      networkFirst(request, RUNTIME, '/index.html')
+      networkFirst(request, RUNTIME, '/')
         .catch(() => caches.match('/offline.html'))
     );
     return;
