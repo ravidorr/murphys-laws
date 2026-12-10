@@ -2,6 +2,7 @@
 // Routes map path -> render function
 import * as Sentry from '@sentry/browser';
 import { setRobotsMeta } from './utils/dom.ts';
+import { showErrorBanner } from './utils/error-banner.ts';
 import { splitLocalePath } from '../../shared/i18n/locales.ts';
 import type { CleanableElement, RouteInfo, RouteRenderFn } from './types/app.d.ts';
 
@@ -9,6 +10,19 @@ export const routes: Record<string, RouteRenderFn> = {};
 
 export function defineRoute(name: string, renderFn: RouteRenderFn): void {
   routes[name] = renderFn;
+}
+
+// Routes whose code is a separate chunk: the chunk is requested before the route renders, and the page on
+// screen (or the prerendered markup) stays until it arrives.
+const routePreloads = new Map<string, () => Promise<unknown>>();
+// Loaders that finished. Routes can share one, so the next of them renders in the same tick.
+const finishedPreloads = new Set<() => Promise<unknown>>();
+// Counts render() calls, so a chunk that arrives after the visitor moved on does not render its stale route
+let renderCount = 0;
+
+/** Registers the loader of a route's chunk. Render functions for that route can rely on it having finished. */
+export function definePreload(name: string, load: () => Promise<unknown>): void {
+  routePreloads.set(name, load);
 }
 
 const BASE_PATH = ''; // Change this if deploying to a subdirectory
@@ -138,6 +152,24 @@ export function startRouter(rootEl: HTMLElement, notFoundRender: RouteRenderFn |
   let isInitialRender = true;
 
   function render() {
+    const renderId = ++renderCount;
+    const routeName = currentRoute().name;
+    const registered = routePreloads.get(routeName);
+    const preload = registered && !finishedPreloads.has(registered) ? registered : undefined;
+    if (preload) {
+      // Nothing of the current page is touched until the chunk is here
+      preload().then(
+        () => {
+          finishedPreloads.add(preload);
+          if (renderId === renderCount) render();
+        },
+        (error: unknown) => {
+          console.error('Failed to load the page code:', error);
+          if (renderId === renderCount) showErrorBanner();
+        },
+      );
+      return;
+    }
     normalizeTrailingSlash();
     // Call cleanup functions from previous render
     currentCleanup.forEach(fn => {

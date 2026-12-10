@@ -12,7 +12,7 @@ vi.mock('@sentry/browser', () => ({
 }));
 
 import * as Sentry from '@sentry/browser';
-import { defineRoute, navigate, currentRoute, routes, startRouter, forceRender, __injectCleanupForTesting } from '../src/router.ts';
+import { defineRoute, definePreload, navigate, currentRoute, routes, startRouter, forceRender, __injectCleanupForTesting } from '../src/router.ts';
 
 describe('Router', () => {
   beforeEach(() => {
@@ -813,5 +813,109 @@ describe('Router', () => {
     expect(location.pathname).toBe('/examples');
     expect(history.state).toEqual({});
     document.body.removeChild(rootEl);
+  });
+  describe('route preloads', () => {
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+    function setup(path: string) {
+      const rootEl = document.createElement('div');
+      rootEl.innerHTML = '<main>prerendered</main>';
+      document.body.appendChild(rootEl);
+      history.replaceState(null, '', path);
+      return rootEl;
+    }
+
+    it('keeps the page on screen and skips its cleanup until the chunk has loaded, then renders the route', async () => {
+      let finish!: () => void;
+      const loader = vi.fn(() => new Promise<void>((resolve) => { finish = resolve; }));
+      const render = vi.fn(() => {
+        const el = document.createElement('div');
+        el.id = 'chunked';
+        return el;
+      });
+      defineRoute('chunked', render);
+      definePreload('chunked', loader);
+      const rootEl = setup('/chunked');
+
+      startRouter(rootEl);
+      expect(rootEl.innerHTML).toBe('<main>prerendered</main>');
+      expect(render).not.toHaveBeenCalled();
+
+      finish();
+      await settle();
+      expect(rootEl.querySelector('#chunked')).not.toBeNull();
+      expect(render).toHaveBeenCalledTimes(1);
+      rootEl.remove();
+    });
+
+    it('renders in the same tick once the loader has finished, also for another route sharing it', async () => {
+      const loader = vi.fn(() => Promise.resolve());
+      defineRoute('shared-a', () => document.createElement('div'));
+      defineRoute('shared-b', () => { const el = document.createElement('div'); el.id = 'b'; return el; });
+      definePreload('shared-a', loader);
+      definePreload('shared-b', loader);
+      const rootEl = setup('/shared-a');
+      startRouter(rootEl);
+      await settle();
+
+      navigate('shared-b');
+      expect(rootEl.querySelector('#b')).not.toBeNull();
+      expect(loader).toHaveBeenCalledTimes(1);
+      rootEl.remove();
+    });
+
+    it('drops a chunk that arrives after the visitor moved to another page', async () => {
+      let finish!: () => void;
+      const slowRender = vi.fn(() => document.createElement('div'));
+      defineRoute('slow-page', slowRender);
+      defineRoute('fast-page', () => { const el = document.createElement('div'); el.id = 'fast'; return el; });
+      definePreload('slow-page', () => new Promise<void>((resolve) => { finish = resolve; }));
+      const rootEl = setup('/slow-page');
+      startRouter(rootEl);
+
+      navigate('fast-page');
+      expect(rootEl.querySelector('#fast')).not.toBeNull();
+      finish();
+      await settle();
+      expect(slowRender).not.toHaveBeenCalled();
+      expect(rootEl.querySelector('#fast')).not.toBeNull();
+      rootEl.remove();
+    });
+
+    it('shows the error banner and keeps the page when the chunk fails to load', async () => {
+      const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const render = vi.fn(() => document.createElement('div'));
+      defineRoute('broken-chunk', render);
+      definePreload('broken-chunk', () => Promise.reject(new Error('Failed to fetch dynamically imported module')));
+      const rootEl = setup('/broken-chunk');
+
+      startRouter(rootEl);
+      await settle();
+
+      expect(render).not.toHaveBeenCalled();
+      expect(rootEl.innerHTML).toBe('<main>prerendered</main>');
+      expect(document.querySelector('.error-boundary-banner')).not.toBeNull();
+      expect(consoleError).toHaveBeenCalled();
+      consoleError.mockRestore();
+      document.querySelector('.error-boundary-banner')?.remove();
+      rootEl.remove();
+    });
+
+    it('does not show the banner for a failed chunk of a page the visitor already left', async () => {
+      const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+      let fail!: (error: Error) => void;
+      defineRoute('late-fail', () => document.createElement('div'));
+      defineRoute('landing', () => document.createElement('div'));
+      definePreload('late-fail', () => new Promise<void>((_resolve, reject) => { fail = reject; }));
+      const rootEl = setup('/late-fail');
+      startRouter(rootEl);
+      navigate('landing');
+
+      fail(new Error('offline'));
+      await settle();
+      expect(document.querySelector('.error-boundary-banner')).toBeNull();
+      consoleError.mockRestore();
+      rootEl.remove();
+    });
   });
 });

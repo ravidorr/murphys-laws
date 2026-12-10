@@ -43,6 +43,8 @@ test.beforeEach(async ({ page }) => {
 
 test('the menu sits between the download button and the theme toggle', async ({ page }) => {
   await page.goto('/examples');
+  // The Markdown pages load as their own chunk, so the header can arrive just after the load event
+  await page.locator('.header-utility-actions').waitFor();
   const ids = await page.locator('.header-utility-actions > *').evaluateAll((elements) => elements.map((element) => element.id || element.className.split(' ')[0]));
   expect(ids).toEqual(['export-menu-container', 'locale-menu-container', 'theme-toggle']);
 });
