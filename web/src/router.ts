@@ -165,6 +165,8 @@ export function startRouter(rootEl: HTMLElement, notFoundRender: RouteRenderFn |
         },
         (error: unknown) => {
           console.error('Failed to load the page code:', error);
+          // Handled here, so nothing else reports it; a stale chunk after a deploy would otherwise go unseen
+          Sentry.captureException(error, { tags: { stage: 'route-chunk-load' }, extra: { route: routeName } });
           if (renderId === renderCount) showErrorBanner();
         },
       );
