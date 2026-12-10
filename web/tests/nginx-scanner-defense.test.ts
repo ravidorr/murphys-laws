@@ -102,6 +102,8 @@ describe('nginx scanner defense', () => {
     '/leistungen',
     '/our-team',
     '/products',
+    '/products.json',
+    '/products.json?limit=250&fields=title,handle,product_type,tags,images,vendor&page=1',
     '/services',
     '/servicios',
     '/team',
@@ -939,6 +941,9 @@ describe('nginx scanner defense', () => {
     '/Murphy/Murphy-true.html',
     // The 28 November 2026 patterns: real routes, searches and the real API stay open.
     '/law/build-sh-tips',
+    '/law/products.json',
+    '/browse?q=products.json',
+    '/products.jsonx',
     '/browse?q=build.sh',
     '/app/config',
     '/application',
