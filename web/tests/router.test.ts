@@ -13,7 +13,7 @@ vi.mock('@sentry/browser', () => ({
 
 import * as Sentry from '@sentry/browser';
 import { resetErrorBannerForTesting } from '../src/utils/error-banner.ts';
-import { defineRoute, definePreload, navigate, currentRoute, routes, startRouter, forceRender, __injectCleanupForTesting } from '../src/router.ts';
+import { defineRoute, definePreload, pageLoader, navigate, currentRoute, routes, startRouter, forceRender, __injectCleanupForTesting } from '../src/router.ts';
 
 describe('Router', () => {
   beforeEach(() => {
@@ -991,6 +991,64 @@ describe('Router', () => {
       expect(rootEl.innerHTML).toBe('<main>prerendered</main>');
       expect(Sentry.captureException).toHaveBeenCalledTimes(1);
       consoleError.mockRestore();
+      rootEl.remove();
+    });
+
+    it('loads the page from the server when a chunk fails during in-app navigation', async () => {
+      const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const load = vi.spyOn(pageLoader, 'load').mockImplementation(() => {});
+      defineRoute('start-page', () => document.createElement('div'));
+      defineRoute('next-page', () => document.createElement('div'));
+      definePreload('next-page', () => Promise.reject(new Error('stale chunk')));
+      const rootEl = setup('/start-page');
+      startRouter(rootEl);
+
+      navigate('next-page');
+      await settle();
+      expect(load).toHaveBeenCalledWith(location.href);
+      expect(location.pathname).toBe('/next-page');
+      expect(document.querySelector('.error-boundary-banner')).toBeNull();
+      load.mockRestore();
+      consoleError.mockRestore();
+      rootEl.remove();
+    });
+
+    it('pageLoader asks the browser to load the address', () => {
+      // jsdom does not navigate; it reports the attempt as a "not implemented" error
+      const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+      expect(() => pageLoader.load('/somewhere-else')).not.toThrow();
+      consoleError.mockRestore();
+    });
+
+    it('shows a loading bar once a chunk takes longer than the delay, and removes it when the chunk arrives', async () => {
+      vi.useFakeTimers();
+      let finish!: () => void;
+      defineRoute('bar-page', () => document.createElement('div'));
+      definePreload('bar-page', () => new Promise<void>((resolve) => { finish = resolve; }));
+      const rootEl = setup('/bar-page');
+      startRouter(rootEl);
+
+      vi.advanceTimersByTime(299);
+      expect(document.documentElement.classList.contains('route-loading')).toBe(false);
+      vi.advanceTimersByTime(1);
+      expect(document.documentElement.classList.contains('route-loading')).toBe(true);
+
+      finish();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(document.documentElement.classList.contains('route-loading')).toBe(false);
+      vi.useRealTimers();
+      rootEl.remove();
+    });
+
+    it('shows no loading bar when the chunk is quick', async () => {
+      vi.useFakeTimers();
+      defineRoute('quick-page', () => document.createElement('div'));
+      definePreload('quick-page', () => Promise.resolve());
+      const rootEl = setup('/quick-page');
+      startRouter(rootEl);
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(document.documentElement.classList.contains('route-loading')).toBe(false);
+      vi.useRealTimers();
       rootEl.remove();
     });
 

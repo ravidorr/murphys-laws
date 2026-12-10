@@ -23,13 +23,14 @@ test('a Markdown page opened from another page renders, and Back and Forward sti
   await expect(page.locator('.content-page h1')).toBeVisible();
 });
 
-test('a chunk that fails to load keeps the page and shows the error banner', async ({ page }) => {
+test('a chunk that fails to load during in-app navigation falls back to loading the page from the server', async ({ page }) => {
   // The dev server serves src/views/content-pages.ts, a build serves assets/content-pages-<hash>.js
   await page.route(/content-pages(-[\w-]+)?\.(ts|js)/, (route) => route.abort());
   await page.goto('/browse');
   await expect(page.getByRole('heading', { level: 1, name: /Browse.*All.*Murphy's Laws/i })).toBeVisible();
 
   await page.locator('footer a[href="/about"]').click();
+  // The full page load that follows is the first render, which cannot get the chunk either: it says so
+  await expect(page).toHaveURL(/\/about$/);
   await expect(page.locator('.error-boundary-banner')).toBeVisible();
-  await expect(page.getByRole('heading', { level: 1, name: /Browse.*All.*Murphy's Laws/i })).toBeVisible();
 });
