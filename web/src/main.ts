@@ -59,7 +59,7 @@ const updateSW = registerServiceWorker({
   }
 });
 
-import { defineRoute, navigate, startRouter, forceRender, currentRoute } from './router.ts';
+import { defineRoute, definePreload, navigate, startRouter, forceRender, currentRoute } from './router.ts';
 import { Header } from './components/header.ts';
 import { Footer } from './components/footer.ts';
 import { initBackToTop } from './components/back-to-top.ts';
@@ -78,16 +78,6 @@ import { Favorites } from './views/favorites.ts';
 import { SubmitLawSection } from './components/submit-law.ts';
 import { Calculator } from './views/sods-calculator.ts';
 import { ButteredToastCalculator } from './views/buttered-toast-calculator.ts';
-import { OriginStory } from './views/origin-story.ts';
-import { About } from './views/about.ts';
-import { Privacy } from './views/privacy.ts';
-import { Terms } from './views/terms.ts';
-import { Contact } from './views/contact.ts';
-import { Examples } from './views/examples.ts';
-import { WhyMurphysLawFeelsTrue } from './views/why-murphys-law-feels-true.ts';
-import { MurphysLawProjectManagement } from './views/murphys-law-project-management.ts';
-import { Developers } from './views/developers.ts';
-import { ContentPageView } from './views/content-page.ts';
 import { NotFound } from './views/not-found.ts';
 import { isFavoritesEnabled } from './utils/feature-flags.ts';
 import { toggleFavorite } from './utils/favorites.ts';
@@ -226,6 +216,11 @@ function layout(node: HTMLElement, { hideAds = false, socialImage = SITE_DEFAULT
   return wrap;
 }
 
+// The Markdown pages (with `marked` and their text) are one chunk, loaded before the first of those routes renders
+type ContentViews = typeof import('./views/content-pages.ts');
+let contentViews: ContentViews;
+const loadContentViews = () => import('./views/content-pages.ts').then((module) => { contentViews = module; });
+
 // Define routes
 const routesMap = {
   home: () => {
@@ -326,27 +321,27 @@ const routesMap = {
   'origin-story': () => {
     trackPageView();
     setContentBreadcrumbStructuredData([{ name: "The Origin of Murphy's Law", path: '/origin-story' }]);
-    return layout(OriginStory({ onNavigate }));
+    return layout(contentViews.OriginStory({ onNavigate }));
   },
   about: () => {
     trackPageView();
     setContentBreadcrumbStructuredData([{ name: "About Murphy's Law Archive", path: '/about' }]);
-    return layout(About({ onNavigate }));
+    return layout(contentViews.About({ onNavigate }));
   },
   privacy: () => {
     trackPageView();
     setContentBreadcrumbStructuredData([{ name: 'Privacy Policy', path: '/privacy' }]);
-    return layout(Privacy({ onNavigate }));
+    return layout(contentViews.Privacy({ onNavigate }));
   },
   terms: () => {
     trackPageView();
     setContentBreadcrumbStructuredData([{ name: 'Terms of Service', path: '/terms' }]);
-    return layout(Terms({ onNavigate }));
+    return layout(contentViews.Terms({ onNavigate }));
   },
   contact: () => {
     trackPageView();
     setContentBreadcrumbStructuredData([{ name: "Contact Murphy's Law Archive", path: '/contact' }]);
-    return layout(Contact({ onNavigate }));
+    return layout(contentViews.Contact({ onNavigate }));
   },
   examples: ({ param }: { param?: string | null }) => {
     trackPageView();
@@ -362,7 +357,7 @@ const routesMap = {
         { name: "Murphy's Law Examples", path: '/examples' },
         { name: title, path: `/examples/${param}` }
       ]);
-      return layout(ContentPageView({
+      return layout(contentViews.ContentPageView({
         page: `examples/${param}` as const,
         title,
         description: `${title} with linked laws and practical risk-reduction notes.`,
@@ -370,58 +365,64 @@ const routesMap = {
       }));
     }
     setContentBreadcrumbStructuredData([{ name: "Murphy's Law Examples", path: '/examples' }]);
-    return layout(Examples({ onNavigate }));
+    return layout(contentViews.Examples({ onNavigate }));
   },
   'why-murphys-law-feels-true': () => {
     trackPageView();
     setContentBreadcrumbStructuredData([{ name: 'Why the Universe Hates Your Toast (And Other Lies We Tell Ourselves)', path: '/why-murphys-law-feels-true' }]);
-    return layout(WhyMurphysLawFeelsTrue({ onNavigate }));
+    return layout(contentViews.WhyMurphysLawFeelsTrue({ onNavigate }));
   },
   'murphys-law-project-management': () => {
     trackPageView();
     setContentBreadcrumbStructuredData([{ name: 'Project Management vs. The Universe: A Survival Guide', path: '/murphys-law-project-management' }]);
-    return layout(MurphysLawProjectManagement({ onNavigate }));
+    return layout(contentViews.MurphysLawProjectManagement({ onNavigate }));
   },
   developers: () => {
     trackPageView();
     setContentBreadcrumbStructuredData([{ name: 'Developers', path: '/developers' }]);
-    return layout(Developers({ onNavigate }));
+    return layout(contentViews.Developers({ onNavigate }));
   },
   'best-murphys-laws': () => {
     trackPageView();
     setContentBreadcrumbStructuredData([{ name: "Best Murphy's Laws", path: '/best-murphys-laws' }]);
-    return layout(ContentPageView({ page: 'best-murphys-laws', title: "Best Murphy's Laws", description: "A curated starting point for the best Murphy's Laws.", onNavigate }));
+    return layout(contentViews.ContentPageView({ page: 'best-murphys-laws', title: "Best Murphy's Laws", description: "A curated starting point for the best Murphy's Laws.", onNavigate }));
   },
   'funniest-murphys-laws': () => {
     trackPageView();
     setContentBreadcrumbStructuredData([{ name: "Funniest Murphy's Laws", path: '/funniest-murphys-laws' }]);
-    return layout(ContentPageView({ page: 'funniest-murphys-laws', title: "Funniest Murphy's Laws", description: "Funny Murphy's Laws that capture familiar failures.", onNavigate }));
+    return layout(contentViews.ContentPageView({ page: 'funniest-murphys-laws', title: "Funniest Murphy's Laws", description: "Funny Murphy's Laws that capture familiar failures.", onNavigate }));
   },
   'murphys-laws-about-work': () => {
     trackPageView();
     setContentBreadcrumbStructuredData([{ name: "Murphy's Laws About Work", path: '/murphys-laws-about-work' }]);
-    return layout(ContentPageView({ page: 'murphys-laws-about-work', title: "Murphy's Laws About Work", description: "Murphy's Laws for work, offices, meetings, and projects.", onNavigate }));
+    return layout(contentViews.ContentPageView({ page: 'murphys-laws-about-work', title: "Murphy's Laws About Work", description: "Murphy's Laws for work, offices, meetings, and projects.", onNavigate }));
   },
   'murphys-laws-about-technology': () => {
     trackPageView();
     setContentBreadcrumbStructuredData([{ name: "Murphy's Laws About Technology", path: '/murphys-laws-about-technology' }]);
-    return layout(ContentPageView({ page: 'murphys-laws-about-technology', title: "Murphy's Laws About Technology", description: "Murphy's Laws about technology, software, and systems.", onNavigate }));
+    return layout(contentViews.ContentPageView({ page: 'murphys-laws-about-technology', title: "Murphy's Laws About Technology", description: "Murphy's Laws about technology, software, and systems.", onNavigate }));
   },
   'murphys-law-vs-sods-law': () => {
     trackPageView();
     setContentBreadcrumbStructuredData([{ name: "Murphy's Law vs Sod's Law", path: '/murphys-law-vs-sods-law' }]);
-    return layout(ContentPageView({ page: 'murphys-law-vs-sods-law', title: SODS_LAW_VS_MURPHYS_SNIPPET.title, description: SODS_LAW_VS_MURPHYS_SNIPPET.description, fullTitle: true, onNavigate }));
+    return layout(contentViews.ContentPageView({ page: 'murphys-law-vs-sods-law', title: SODS_LAW_VS_MURPHYS_SNIPPET.title, description: SODS_LAW_VS_MURPHYS_SNIPPET.description, fullTitle: true, onNavigate }));
   },
   'cranes-law': () => {
     trackPageView();
     setContentBreadcrumbStructuredData([{ name: CRANES_LAW_PAGE.title, path: '/cranes-law' }]);
-    return layout(ContentPageView({ page: 'cranes-law', title: CRANES_LAW_PAGE.title, description: CRANES_LAW_PAGE.description, onNavigate }));
+    return layout(contentViews.ContentPageView({ page: 'cranes-law', title: CRANES_LAW_PAGE.title, description: CRANES_LAW_PAGE.description, onNavigate }));
   },
 };
 
 Object.entries(routesMap).forEach(([name, render]) => {
   defineRoute(name, render);
 });
+// Every route that renders a Markdown page
+[
+  'origin-story', 'about', 'privacy', 'terms', 'contact', 'examples', 'why-murphys-law-feels-true',
+  'murphys-law-project-management', 'developers', 'best-murphys-laws', 'funniest-murphys-laws',
+  'murphys-laws-about-work', 'murphys-laws-about-technology', 'murphys-law-vs-sods-law', 'cranes-law',
+].forEach((name) => definePreload(name, loadContentViews));
 
 const notFoundRoute = () => {
   clearPageStructuredData();
