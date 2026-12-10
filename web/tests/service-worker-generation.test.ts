@@ -49,7 +49,6 @@ describe("service worker generation", () => {
       "/",
       "/assets/main.js",
       "/assets/site.css",
-      "/index.html",
       "/manifest.webmanifest",
     ]);
   });
@@ -65,7 +64,10 @@ describe("service worker generation", () => {
     expect(source).toContain("event.data?.type === 'SKIP_WAITING'");
     expect(source).toContain("self.location.hostname === 'murphys-laws.com'");
     expect(source).toContain("self.registration.unregister()");
-    expect(source).toContain("networkFirst(request, RUNTIME, '/index.html')");
+    expect(source).toContain("networkFirst(request, RUNTIME, '/')");
+    // /index.html answers a 301 to /, and a redirected response cannot answer a navigation request, so it is neither
+    // precached nor the offline fallback
+    expect(source).not.toContain("'/index.html'");
     expect(source).not.toContain("cached || networkFirst(request, RUNTIME");
     expect(source).not.toMatch(/workbox|react|babel/i);
   });
