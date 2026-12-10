@@ -26,6 +26,7 @@ const SERVICES = [
   { file: '../src/utils/ads.ts', loads: 'pagead2.googlesyndication.com', lead: 'Google AdSense (advertising cookies)', named: ['Google AdSense', '"__gads"', 'adssettings.google.com'] },
   { file: '../src/utils/novus-agent.ts', loads: 'cdn.pendo.io', lead: 'Pendo / Novus by Pendo analytics', named: ['visitor ID', 'local storage'] },
   { file: '../src/main.ts', loads: '@sentry/browser', lead: 'Sentry (error and performance reporting)', named: ['error message', 'timing'] },
+  { file: '../src/utils/books.ts', loads: 'covers.openlibrary.org', lead: 'Open Library', named: ['covers.openlibrary.org', 'IP address', 'Amazon'] },
   { file: '../src/components/templates/footer.html', loads: 'mirrors.creativecommons.org', lead: 'Creative Commons', named: ['mirrors.creativecommons.org'] },
 ];
 
