@@ -417,12 +417,13 @@ const routesMap = {
 Object.entries(routesMap).forEach(([name, render]) => {
   defineRoute(name, render);
 });
-// Every route that renders a Markdown page
-[
+// Every route whose handler uses `contentViews` (tests/content-routes.test.ts keeps this list in step with routesMap)
+const CONTENT_ROUTES = [
   'origin-story', 'about', 'privacy', 'terms', 'contact', 'examples', 'why-murphys-law-feels-true',
   'murphys-law-project-management', 'developers', 'best-murphys-laws', 'funniest-murphys-laws',
   'murphys-laws-about-work', 'murphys-laws-about-technology', 'murphys-law-vs-sods-law', 'cranes-law',
-].forEach((name) => definePreload(name, loadContentViews));
+];
+CONTENT_ROUTES.forEach((name) => definePreload(name, loadContentViews));
 
 const notFoundRoute = () => {
   clearPageStructuredData();

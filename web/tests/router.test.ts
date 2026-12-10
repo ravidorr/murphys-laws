@@ -12,6 +12,7 @@ vi.mock('@sentry/browser', () => ({
 }));
 
 import * as Sentry from '@sentry/browser';
+import { resetErrorBannerForTesting } from '../src/utils/error-banner.ts';
 import { defineRoute, definePreload, navigate, currentRoute, routes, startRouter, forceRender, __injectCleanupForTesting } from '../src/router.ts';
 
 describe('Router', () => {
@@ -817,6 +818,12 @@ describe('Router', () => {
   describe('route preloads', () => {
     const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
+    beforeEach(() => {
+      resetErrorBannerForTesting();
+      document.querySelector('.error-boundary-banner')?.remove();
+      vi.mocked(Sentry.captureException).mockClear();
+    });
+
     function setup(path: string) {
       const rootEl = document.createElement('div');
       rootEl.innerHTML = '<main>prerendered</main>';
@@ -895,9 +902,95 @@ describe('Router', () => {
       expect(render).not.toHaveBeenCalled();
       expect(rootEl.innerHTML).toBe('<main>prerendered</main>');
       expect(document.querySelector('.error-boundary-banner')).not.toBeNull();
-      expect(consoleError).toHaveBeenCalled();
+      expect(consoleError).toHaveBeenCalledWith('Failed to load the page code:', expect.any(Error));
+      expect(Sentry.captureException).toHaveBeenCalledWith(expect.any(Error), {
+        tags: { stage: 'route-chunk-load' },
+        extra: { route: 'broken-chunk' },
+      });
       consoleError.mockRestore();
       document.querySelector('.error-boundary-banner')?.remove();
+      rootEl.remove();
+    });
+
+
+    it('retries a loader that failed the next time its route renders', async () => {
+      const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const loader = vi.fn()
+        .mockRejectedValueOnce(new Error('offline'))
+        .mockResolvedValueOnce(undefined);
+      defineRoute('retry-page', () => { const el = document.createElement('div'); el.id = 'retried'; return el; });
+      definePreload('retry-page', loader);
+      const rootEl = setup('/retry-page');
+
+      startRouter(rootEl);
+      await settle();
+      expect(rootEl.querySelector('#retried')).toBeNull();
+
+      forceRender();
+      await settle();
+      expect(loader).toHaveBeenCalledTimes(2);
+      expect(rootEl.querySelector('#retried')).not.toBeNull();
+      consoleError.mockRestore();
+      rootEl.remove();
+    });
+
+    it('renders a loaded route in the same tick on Back, and drops a pending one when the visitor goes back', async () => {
+      let finish!: () => void;
+      const loader = vi.fn(() => Promise.resolve());
+      defineRoute('loaded-page', () => { const el = document.createElement('div'); el.id = 'loaded'; return el; });
+      defineRoute('plain-page', () => { const el = document.createElement('div'); el.id = 'plain'; return el; });
+      const slowRender = vi.fn(() => document.createElement('div'));
+      defineRoute('pending-page', slowRender);
+      definePreload('loaded-page', loader);
+      definePreload('pending-page', () => new Promise<void>((resolve) => { finish = resolve; }));
+      const rootEl = setup('/loaded-page');
+      startRouter(rootEl);
+      await settle();
+
+      history.pushState({}, '', '/plain-page');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+      expect(rootEl.querySelector('#plain')).not.toBeNull();
+
+      history.pushState({}, '', '/pending-page');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+      history.pushState({}, '', '/loaded-page');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+      expect(rootEl.querySelector('#loaded')).not.toBeNull();
+      expect(loader).toHaveBeenCalledTimes(1);
+
+      finish();
+      await settle();
+      expect(slowRender).not.toHaveBeenCalled();
+      expect(rootEl.querySelector('#loaded')).not.toBeNull();
+      rootEl.remove();
+    });
+
+    it('renders once when a forced render arrives while the chunk is still loading', async () => {
+      let finish!: () => void;
+      const render = vi.fn(() => document.createElement('div'));
+      defineRoute('forced-page', render);
+      definePreload('forced-page', () => new Promise<void>((resolve) => { finish = resolve; }));
+      const rootEl = setup('/forced-page');
+      startRouter(rootEl);
+
+      forceRender();
+      finish();
+      await settle();
+      expect(render).toHaveBeenCalledTimes(1);
+      rootEl.remove();
+    });
+
+    it('puts the prerendered markup back when the route throws on the first render after its chunk loaded', async () => {
+      const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+      defineRoute('throwing-page', () => { throw new Error('boom'); });
+      definePreload('throwing-page', () => Promise.resolve());
+      const rootEl = setup('/throwing-page');
+
+      startRouter(rootEl);
+      await settle();
+      expect(rootEl.innerHTML).toBe('<main>prerendered</main>');
+      expect(Sentry.captureException).toHaveBeenCalledTimes(1);
+      consoleError.mockRestore();
       rootEl.remove();
     });
 
@@ -914,6 +1007,8 @@ describe('Router', () => {
       fail(new Error('offline'));
       await settle();
       expect(document.querySelector('.error-boundary-banner')).toBeNull();
+      // The failure is still reported, only the banner is skipped
+      expect(Sentry.captureException).toHaveBeenCalledTimes(1);
       consoleError.mockRestore();
       rootEl.remove();
     });
