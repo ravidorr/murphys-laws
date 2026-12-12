@@ -114,7 +114,7 @@ export class SubscriptionController {
   private formTokens: FormTokenService;
   private novus: NovusTrackService;
   private turnstile: TurnstileService;
-  /** Signups past the daily limit check whose confirmation email is not recorded yet. */
+  /** Signups that passed the person check and are still being recorded and mailed. They count against the daily limit. */
   private pendingSignups = 0;
 
   constructor(
@@ -184,22 +184,22 @@ export class SubscriptionController {
       return badRequest(res, FORM_EXPIRED_MESSAGE, req);
     }
 
-    // Before the address is touched, so a refused request does not use up its per-address limit
-    if (this.subscriptions.dailyCapReached(Date.now(), this.pendingSignups)) {
-      console.warn('[subscribe] refused: the daily limit of confirmation emails is reached');
-      return rateLimitExceeded(res, Date.now() + DAILY_CAP_RETRY_MS, req, DAILY_CAP_MESSAGE);
-    }
-
-    // Held until the request ends (Turnstile and the mail server are awaited), so overlapping requests count each other
-    this.pendingSignups += 1;
-    try {
-      return await this.startSubscription(req, res, body, rateLimit);
-    } finally {
-      this.pendingSignups -= 1;
-    }
+    // Before Turnstile is asked and before the address is touched, so a refused request costs neither
+    if (this.dailyLimitReached()) return this.refuseDailyLimit(req, res);
+    return this.startSubscription(req, res, body, rateLimit);
   }
 
-  /** The part of subscribe() that checks Turnstile, records the address and sends the confirmation email. */
+  /** True once the day's confirmation emails, and the signups being mailed right now, fill the site-wide limit. */
+  private dailyLimitReached(): boolean {
+    return this.subscriptions.dailyCapReached(Date.now(), this.pendingSignups);
+  }
+
+  private refuseDailyLimit(req: IncomingMessage, res: ServerResponse): void {
+    console.warn('[subscribe] refused: the daily limit of confirmation emails is reached');
+    return rateLimitExceeded(res, Date.now() + DAILY_CAP_RETRY_MS, req, DAILY_CAP_MESSAGE);
+  }
+
+  /** The part of subscribe() that checks Turnstile, then records the address and sends the confirmation email. */
   private async startSubscription(
     req: IncomingMessage,
     res: ServerResponse,
@@ -218,6 +218,25 @@ export class SubscriptionController {
       }
     }
 
+    // Only a signup that passed the person check holds a place, so refused traffic cannot fill the limit.
+    // Checked again here because other signups may have been reserved while Turnstile was awaited; nothing is
+    // awaited between this check and the reservation. The place is held until the mail server has answered.
+    if (this.dailyLimitReached()) return this.refuseDailyLimit(req, res);
+    this.pendingSignups += 1;
+    try {
+      return await this.recordAndMail(req, res, body, rateLimit);
+    } finally {
+      this.pendingSignups -= 1;
+    }
+  }
+
+  /** Records the address and sends its confirmation email. */
+  private async recordAndMail(
+    req: IncomingMessage,
+    res: ServerResponse,
+    body: { email?: unknown; visitor_id?: unknown },
+    rateLimit: ReturnType<typeof checkRateLimit>
+  ): Promise<void> {
     const result = this.subscriptions.subscribe(body.email);
     if (result.status === 'invalid') {
       return badRequest(res, 'A valid email address is required', req);

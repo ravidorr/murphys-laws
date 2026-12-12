@@ -170,6 +170,37 @@ describe('SubscriptionController', () => {
         expect(subscriptions.dailyCapReached).toHaveBeenCalledWith(expect.any(Number), 0);
       });
 
+      it('does not hold a place while Turnstile is still being asked, so refused traffic cannot fill the limit', async () => {
+        subscriptions.dailyCapReached.mockImplementation((_now?: number, pending?: number) => (pending ?? 0) >= 1);
+        turnstile.isEnabled.mockReturnValue(true);
+        let answer: (value: string) => void = () => undefined;
+        turnstile.verify.mockResolvedValue('ok').mockReturnValueOnce(new Promise<string>((resolve) => { answer = resolve; }));
+        const first = { writeHead: vi.fn(), end: vi.fn() } as unknown as ServerResponse;
+
+        const firstDone = controller.subscribe(request(JSON.stringify({ email: 'ann@example.com', token: 't', turnstile_token: 'x' }), nextIp()), first);
+        await vi.waitFor(() => expect(turnstile.verify).toHaveBeenCalledTimes(1));
+        // A second request arrives while the first waits for Cloudflare: it is not turned away
+        await controller.subscribe(request(JSON.stringify({ email: 'bob@example.com', token: 't', turnstile_token: 'y' }), nextIp()), res);
+        expect(status()).toBe(202);
+
+        answer('failed');
+        await firstDone;
+        expect(vi.mocked(first.writeHead).mock.calls[0][0]).toBe(400);
+        expect(subscriptions.dailyCapReached.mock.calls.every(([, pending]) => pending === 0)).toBe(true);
+      });
+
+      it('checks the limit again once Turnstile has accepted the request, since others may have filled it meanwhile', async () => {
+        turnstile.isEnabled.mockReturnValue(true);
+        turnstile.verify.mockResolvedValue('ok');
+        subscriptions.dailyCapReached.mockReturnValueOnce(false).mockReturnValueOnce(true);
+        await controller.subscribe(request(JSON.stringify({ email: 'ann@example.com', token: 't', turnstile_token: 'x' }), nextIp()), res);
+        expect(turnstile.verify).toHaveBeenCalledTimes(1);
+        expect(subscriptions.dailyCapReached).toHaveBeenCalledTimes(2);
+        expect(status()).toBe(429);
+        expect(json().error).toBe(DAILY_CAP_MESSAGE);
+        expect(subscriptions.subscribe).not.toHaveBeenCalled();
+      });
+
       it('releases its place when the mail server fails, too', async () => {
         emailService.sendSubscriptionConfirmationEmail.mockRejectedValueOnce(new Error('smtp down'));
         await expect(controller.subscribe(request(JSON.stringify({ email: 'ann@example.com', token: 't' }), nextIp()), res)).rejects.toThrow('smtp down');
