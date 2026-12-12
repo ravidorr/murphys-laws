@@ -76,13 +76,19 @@ describe('the books list', () => {
 });
 
 describe('the book reviews', () => {
-  it('gives every book a very short review, shown under its details', () => {
+  // The two editions read from the Amazon links only (title unverified, no author, year or cover) carry no review, so
+  // an opinion that reads as firsthand does not sit above a sponsored link for a book nobody has checked
+  it('gives every verified book a very short review, shown under its details, and the unverified editions none', () => {
     for (const book of BOOKS) {
-      expect(book.review, book.asin).toBeTruthy();
-      expect(book.review!.length, book.asin).toBeLessThanOrEqual(200);
+      if (book.author) {
+        expect(book.review, book.asin).toBeTruthy();
+        expect(book.review!.length, book.asin).toBeLessThanOrEqual(200);
+      } else {
+        expect(book.review, book.asin).toBeUndefined();
+      }
     }
     const root = render();
-    expect(root.querySelectorAll('.book-review')).toHaveLength(BOOKS.length);
+    expect(root.querySelectorAll('.book-details .book-review')).toHaveLength(BOOKS.filter((book) => book.review).length);
   });
 
   it('shows no review paragraph for a book without one, and escapes one that has one', () => {
