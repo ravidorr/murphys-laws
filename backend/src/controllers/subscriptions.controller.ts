@@ -3,7 +3,7 @@ import { checkRateLimit } from '../middleware/rate-limit.ts';
 import type { EmailService } from '../services/email.service.ts';
 import { NovusTrackService } from '../services/novus-track.service.ts';
 import type { SubscriptionService } from '../services/subscriptions.service.ts';
-import { TurnstileService } from '../services/turnstile.service.ts';
+import { TurnstileService, TURNSTILE_MAX_TOKEN_LENGTH } from '../services/turnstile.service.ts';
 import { SITE_URL } from '../utils/constants.ts';
 import { confirmUrl } from '../utils/subscription-links.ts';
 import { FormTokenService } from '../utils/subscription-form-token.ts';
@@ -17,7 +17,8 @@ import {
 } from '../utils/http-helpers.ts';
 
 const TOKEN_PATTERN = /^[a-f0-9]{48}$/;
-const MAX_BODY_BYTES = 2048;
+/** Room for the longest Turnstile token the service accepts, plus the address, form token, visitor id and JSON around them. */
+const MAX_BODY_BYTES = TURNSTILE_MAX_TOKEN_LENGTH + 2048;
 
 /** The form shows this as its error; the page matches it to fetch a fresh token and try once more. */
 export const FORM_EXPIRED_MESSAGE = 'The sign-up form expired. Please try again.';

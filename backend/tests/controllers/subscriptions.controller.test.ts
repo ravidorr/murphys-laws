@@ -308,6 +308,17 @@ describe('SubscriptionController', () => {
       expect(json().error).toBe('Request body too large');
     });
 
+    it('accepts a body that carries the longest Turnstile token the service accepts', async () => {
+      turnstile.isEnabled.mockReturnValue(true);
+      turnstile.verify.mockResolvedValue('ok');
+      const longToken = 'x'.repeat(2048);
+      const body = JSON.stringify({ email: 'ann@example.com', token: 'a'.repeat(48), turnstile_token: longToken, visitor_id: 'v'.repeat(64) });
+      expect(Buffer.byteLength(body)).toBeGreaterThan(2048);
+      await controller.subscribe(request(body, nextIp()), res);
+      expect(status()).toBe(202);
+      expect(turnstile.verify).toHaveBeenCalledWith(longToken);
+    });
+
     it('answers 503 when email is not configured', async () => {
       emailService.isConfigured.mockReturnValue(false);
       await controller.subscribe(request(JSON.stringify({ email: 'a@example.com' }), nextIp()), res);
