@@ -600,6 +600,7 @@ describe('log-analyzer.sh suspicious User-Agents', () => {
     yisouspider: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/103.0.0.0 Safari/537.36 YisouSpider/5.0',
     checkmarknetwork: 'CheckMarkNetwork/1.0 (+http://www.checkmarknetwork.com/spider.html)',
     jambot: 'Mozilla/5.0 (compatible; Jambot/1.0.0; +https://jambot.com/webmaster.html; crawler@jambot.com)',
+    adnimationbot: 'Mozilla/5.0 (compatible; AdnimationBot/1.0; ads.txt and app-ads.txt verification; +https://adncdn.net/bot; support@adnimation.com)',
   };
   // Hostile or unrecognised agents that must stay in the report, one request each.
   const UNKNOWN = [
@@ -738,6 +739,7 @@ describe('log-analyzer.sh suspicious User-Agents', () => {
     'Mozilla/5.0 (X11; Linux x86_64) Chrome/140.0.0.0 Safari/537.36 ModatScanner/1.2 (+https://modat.io/) SpiderLing',
     'visionheight.com/scan Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/126.0.0.0 Safari/537.36 FreeSerpAIBot/1.0',
     'Mozilla/5.0 (compatible; FlowIQLabsBot/1.0; +https://flowiq-labs.com/scanning-info) Reflectionbot/1.0',
+    'Mozilla/5.0 (X11; Linux x86_64) Chrome/140.0.0.0 Safari/537.36 ModatScanner/1.2 (+https://modat.io/) AdnimationBot/1.0',
   ])('reports an attack tool that also names a known bot: %s', (userAgent) => {
     expect(agentRows(runAnalyzer(sandbox(), requests([userAgent])))).toEqual([`  1 - ${userAgent}`]);
   });
