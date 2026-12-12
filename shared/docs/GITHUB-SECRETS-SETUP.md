@@ -68,6 +68,10 @@ An optional secret that is not set is left out of the server's `.env` (an empty 
 - **Value**: An address for health-check alerts only
 - **Description**: Overrides `ALERT_EMAIL` and `EMAIL_TO` for `health-check.ts` and `health-check.sh` when they run by themselves. It does not change production alerts: `health-monitor.sh` runs the check with `--no-email` and sends its own mail to `ALERT_EMAIL`, then `EMAIL_TO`. See `HEALTH-CHECK.md` for how to add and remove it.
 
+### TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY
+- **Value**: The site key and the secret key of a Cloudflare Turnstile widget for `murphys-laws.com` (Cloudflare dashboard -> Turnstile -> Add widget, mode Managed; add `www.murphys-laws.com` to its hostnames if the site is served there)
+- **Description**: Turn on the Turnstile check of the daily-email signup form. Both are needed: with either one empty the check stays off (the API logs a warning at startup if only one is set), and signups work as before. The deploy rewrites `backend/.env` from the secrets on every run, so the keys must live here; a value typed into the server's `.env` by hand is lost at the next deploy. The site key is public (the form fetches it from the API); keep the secret key private. To rotate the secret, use Settings -> Rotate Secret Key on the widget, then update this secret within the two hours both keys are valid, and deploy.
+
 ## How to Add/Update Secrets
 
 1. Go to your GitHub repository
