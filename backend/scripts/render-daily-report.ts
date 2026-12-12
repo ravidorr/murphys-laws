@@ -1670,8 +1670,8 @@ export function collectSignupDbStats(dbPath: string, day: Date): SignupDbStats |
 
 /**
  * The signup protection section for one UTC day (`dayLabel`, such as 2026-11-04): how many signup attempts the
- * form got, how many the token check refused, and how many confirmation emails still went out. Many emails with few confirmations means bots
- * are getting past the token check, which is when a CAPTCHA such as Turnstile is worth adding.
+ * form got, how many the token and Turnstile checks refused, and how many confirmation emails still went out. Many emails with few
+ * confirmations means bots are getting past the checks (Turnstile stays off until both of its keys are set).
  */
 export function buildSignupProtectionSection(db: SignupDbStats | null, requests: SignupRequestStats | null, dayLabel: string): ReportSection {
   const emailsSent = db === null ? 0 : db.emailsSent;
@@ -1680,11 +1680,12 @@ export function buildSignupProtectionSection(db: SignupDbStats | null, requests:
     items.push({ label: 'Signup Attempts', value: 'Unavailable - see the daily-report log', tone: 'warning' });
   } else {
     items.push({ label: 'Signup Attempts', value: `${requests.attempts} on ${dayLabel} (UTC)` });
-    // 400 covers a missing or bad form token, an invalid email address and an unreadable or oversized body
-    items.push({ label: 'Refused (400: bad token, email or body)', value: String(requests.refused) });
+    // 400 covers a missing or bad form token, a refused Turnstile check, an invalid email address and an unreadable or oversized body
+    items.push({ label: 'Refused (400: bad token, check, email or body)', value: String(requests.refused) });
+    // 429 covers the per-visitor limit and the site-wide daily limit of confirmation emails
     items.push({ label: 'Rate Limited', value: String(requests.rateLimited) });
     items.push({
-      label: 'Failed (email not sent)',
+      label: 'Failed (502/503: email or Turnstile unavailable)',
       value: String(requests.failed),
       tone: requests.failed > 0 ? 'warning' : 'neutral',
     });
@@ -1710,7 +1711,7 @@ export function buildSignupProtectionSection(db: SignupDbStats | null, requests:
     if (suspicious) {
       items.push({
         label: 'Assessment',
-        value: 'Many confirmation emails and few confirmations: bots may be getting past the token check. Consider adding Turnstile.',
+        value: 'Many confirmation emails and few confirmations: bots may be getting past the checks. Turnstile stops them once TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY are set in backend/.env; if they are set, look at the Refused count and the signup log.',
         tone: 'warning',
       });
     }

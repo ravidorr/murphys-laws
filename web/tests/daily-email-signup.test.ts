@@ -22,6 +22,8 @@ vi.mock('../src/utils/push-notifications.ts', () => ({
   disablePush: () => push.disablePush(),
 }));
 vi.mock('../src/utils/metrics.ts', () => ({ trackProductEvent: (...args: unknown[]) => trackProductEvent(...args) }));
+const loadScript = vi.fn();
+vi.mock('../src/utils/third-party.ts', () => ({ loadScript: (...args: unknown[]) => loadScript(...args) }));
 const getConsentedVisitorId = vi.fn();
 vi.mock('../src/utils/novus-agent.ts', () => ({ getConsentedVisitorId: () => getConsentedVisitorId() }));
 
@@ -38,7 +40,8 @@ describe('DailyEmailSignup', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    apiGet.mockResolvedValue({ token: 'tok-1' });
+    apiGet.mockResolvedValue({ token: 'tok-1', turnstile_site_key: null });
+    loadScript.mockResolvedValue(undefined);
     getConsentedVisitorId.mockReturnValue('');
     push.isPushSupported.mockReturnValue(false);
     section = DailyEmailSignup();
@@ -177,6 +180,255 @@ describe('DailyEmailSignup', () => {
     expect(apiPost).toHaveBeenCalledWith('/api/v1/subscriptions', expect.objectContaining({ token: null }));
   });
 
+  describe('Turnstile', () => {
+    const SITE_KEY = '1x00000000000000000000AA';
+    type Options = {
+      sitekey: string;
+      action: string;
+      appearance: string;
+      callback: (token: string) => void;
+      'expired-callback': () => void;
+      'error-callback': (code?: unknown) => void;
+    };
+    const turnstile = { render: vi.fn(), reset: vi.fn(), remove: vi.fn() };
+    const options = () => turnstile.render.mock.calls[0]?.[1] as Options;
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+    const open = async () => {
+      apiGet.mockResolvedValue({ token: 'tok-1', turnstile_site_key: SITE_KEY });
+      section = DailyEmailSignup();
+      document.body.replaceChildren(section);
+      input = section.querySelector('input')!;
+      status = section.querySelector('[data-daily-email-status]')!;
+      await settle();
+    };
+
+    beforeEach(() => {
+      turnstile.render.mockReturnValue('widget-1');
+      (window as unknown as { turnstile?: unknown }).turnstile = turnstile;
+    });
+    afterEach(() => {
+      delete (window as unknown as { turnstile?: unknown }).turnstile;
+    });
+
+    it('draws no widget, loads no script and sends no Turnstile token while the server hands out no site key', async () => {
+      apiPost.mockResolvedValue({ status: 'check_your_email' });
+      input.value = 'ann@example.com';
+      await submit();
+      expect(loadScript).not.toHaveBeenCalled();
+      expect(turnstile.render).not.toHaveBeenCalled();
+      expect((apiPost.mock.calls[0]?.[1] as Record<string, unknown>).turnstile_token).toBeUndefined();
+      expect(section.querySelector('[data-daily-email-turnstile]')!.children).toHaveLength(0);
+    });
+
+    it('loads Cloudflare\'s script for explicit rendering and draws a widget that shows itself only when it doubts the visitor', async () => {
+      await open();
+      expect(loadScript).toHaveBeenCalledWith('https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit');
+      expect(turnstile.render).toHaveBeenCalledWith(
+        section.querySelector('[data-daily-email-turnstile]'),
+        expect.objectContaining({ sitekey: SITE_KEY, action: 'subscribe', appearance: 'interaction-only' }),
+      );
+    });
+
+    it('sends the widget\'s token with the address and asks the widget for a new one afterwards', async () => {
+      await open();
+      options().callback('cf-token');
+      apiPost.mockResolvedValue({ status: 'check_your_email' });
+      input.value = 'ann@example.com';
+      await submit();
+      expect(apiPost).toHaveBeenCalledWith('/api/v1/subscriptions', expect.objectContaining({ email: 'ann@example.com', token: 'tok-1', turnstile_token: 'cf-token' }));
+      expect(turnstile.reset).toHaveBeenCalledWith('widget-1');
+
+      // The token was used up: the next try waits for the widget's new one
+      input.value = 'bob@example.com';
+      await submit();
+      expect(apiPost).toHaveBeenCalledTimes(1);
+    });
+
+    it('asks the widget for a new token after a failed try as well', async () => {
+      await open();
+      options().callback('cf-token');
+      apiPost.mockRejectedValue(new Error('boom'));
+      input.value = 'ann@example.com';
+      await submit();
+      expect(turnstile.reset).toHaveBeenCalledWith('widget-1');
+      expect(status.textContent).toContain('could not be started');
+    });
+
+    it('does not post, spend a form token or lock the form while the widget has no token yet, and says why', async () => {
+      await open();
+      input.value = 'ann@example.com';
+      await submit();
+      expect(apiPost).not.toHaveBeenCalled();
+      expect(status.textContent).toContain('checking that you are a person');
+      expect(section.querySelector('button')!.disabled).toBe(false);
+      expect(input.value).toBe('ann@example.com');
+
+      options().callback('cf-token');
+      apiPost.mockResolvedValue({ status: 'check_your_email' });
+      await submit();
+      expect(apiPost).toHaveBeenCalledTimes(1);
+    });
+
+    it('forgets a token that expired or errored, so it is never sent', async () => {
+      await open();
+      for (const callback of [options()['expired-callback'], () => options()['error-callback']()]) {
+        options().callback('cf-token');
+        callback();
+        input.value = 'ann@example.com';
+        await submit();
+        expect(apiPost).not.toHaveBeenCalled();
+      }
+    });
+
+    it('tells the visitor to reload when the script cannot load, and never posts without the check', async () => {
+      loadScript.mockRejectedValue(new Error('Failed to load script'));
+      await open();
+      input.value = 'ann@example.com';
+      await submit();
+      expect(apiPost).not.toHaveBeenCalled();
+      expect(status.textContent).toContain('could not run');
+    });
+
+    it('treats a script that loaded without starting Turnstile as a failed load', async () => {
+      delete (window as unknown as { turnstile?: unknown }).turnstile;
+      await open();
+      input.value = 'ann@example.com';
+      await submit();
+      expect(status.textContent).toContain('could not run');
+    });
+
+    it('reuses the widget\'s token for the retry after a refused form token, since Turnstile was not asked yet', async () => {
+      vi.useFakeTimers();
+      try {
+        apiGet.mockResolvedValue({ token: 'tok-1', turnstile_site_key: SITE_KEY });
+        section = DailyEmailSignup();
+        document.body.replaceChildren(section);
+        input = section.querySelector('input')!;
+        await vi.advanceTimersByTimeAsync(0);
+        options().callback('cf-token');
+        apiPost.mockRejectedValueOnce(new Error('The sign-up form expired. Please try again.')).mockResolvedValueOnce({ status: 'check_your_email' });
+        input.value = 'ann@example.com';
+        section.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+        await vi.advanceTimersByTimeAsync(4000);
+        expect(apiPost).toHaveBeenCalledTimes(2);
+        expect(apiPost).toHaveBeenNthCalledWith(1, '/api/v1/subscriptions', expect.objectContaining({ turnstile_token: 'cf-token' }));
+        expect(apiPost).toHaveBeenNthCalledWith(2, '/api/v1/subscriptions', expect.objectContaining({ turnstile_token: 'cf-token' }));
+        expect(turnstile.reset).toHaveBeenCalledTimes(1);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it.each([
+      'The check that you are a person could not be completed. Please try again.',
+      'The check that you are a person is not available right now. Please try again in a minute.',
+    ])('shows the server\'s own text when the check is refused: %s', async (message) => {
+      await open();
+      options().callback('cf-token');
+      apiPost.mockRejectedValue(new Error(message));
+      input.value = 'ann@example.com';
+      await submit();
+      expect(status.textContent).toBe(message);
+    });
+
+    it('tells the visitor the check cannot run when the widget reports an error, and clears that once it produces a token', async () => {
+      await open();
+      options()['error-callback']();
+      input.value = 'ann@example.com';
+      await submit();
+      expect(apiPost).not.toHaveBeenCalled();
+      expect(status.textContent).toContain('could not run');
+      expect(status.textContent).toContain('challenges.cloudflare.com');
+
+      options().callback('cf-token');
+      apiPost.mockResolvedValue({ status: 'check_your_email' });
+      await submit();
+      expect(apiPost).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not leave the button stuck when the widget cannot be reset after a try', async () => {
+      await open();
+      options().callback('cf-token');
+      turnstile.reset.mockImplementation(() => { throw new Error('widget removed'); });
+      apiPost.mockResolvedValue({ status: 'check_your_email' });
+      input.value = 'ann@example.com';
+      await submit();
+      expect(section.querySelector('button')!.disabled).toBe(false);
+      input.value = 'bob@example.com';
+      await submit();
+      expect(status.textContent).toContain('could not run');
+      expect(apiPost).toHaveBeenCalledTimes(1);
+    });
+
+    it('ignores a second press while the first is still being handled', async () => {
+      await open();
+      options().callback('cf-token');
+      let finish: (value: unknown) => void = () => {};
+      apiPost.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
+      input.value = 'ann@example.com';
+      const form = section.querySelector('form')!;
+      form.dispatchEvent(new Event('submit', { cancelable: true }));
+      form.dispatchEvent(new Event('submit', { cancelable: true }));
+      await settle();
+      expect(apiPost).toHaveBeenCalledTimes(1);
+      finish({ status: 'check_your_email' });
+      await settle();
+    });
+
+    it('draws the widget from a later token fetch when the first one failed', async () => {
+      apiGet.mockRejectedValueOnce(new Error('offline')).mockResolvedValue({ token: 'tok-2', turnstile_site_key: SITE_KEY });
+      section = DailyEmailSignup();
+      document.body.replaceChildren(section);
+      input = section.querySelector('input')!;
+      status = section.querySelector('[data-daily-email-status]')!;
+      await settle();
+      expect(turnstile.render).not.toHaveBeenCalled();
+
+      // The first try goes out without a Turnstile token and is refused; the fetch after it brings the site key
+      apiPost.mockRejectedValue(new Error('The check that you are a person could not be completed. Please try again.'));
+      input.value = 'ann@example.com';
+      await submit();
+      await settle();
+      expect(turnstile.render).toHaveBeenCalledTimes(1);
+      expect(loadScript).toHaveBeenCalledTimes(1);
+    });
+
+    it('draws the widget only once however many token fetches bring the site key', async () => {
+      await open();
+      options().callback('cf-token');
+      apiPost.mockResolvedValue({ status: 'check_your_email' });
+      input.value = 'ann@example.com';
+      await submit();
+      await settle();
+      expect(turnstile.render).toHaveBeenCalledTimes(1);
+    });
+
+    it('removes the widget when the form goes away, and copes with Cloudflare\'s script being gone', async () => {
+      await open();
+      (section as unknown as { cleanup: () => void }).cleanup();
+      expect(turnstile.remove).toHaveBeenCalledWith('widget-1');
+
+      delete (window as unknown as { turnstile?: unknown }).turnstile;
+      expect(() => (section as unknown as { cleanup: () => void }).cleanup()).not.toThrow();
+    });
+
+    it('has nothing to remove when no widget was drawn', () => {
+      (section as unknown as { cleanup: () => void }).cleanup();
+      expect(turnstile.remove).not.toHaveBeenCalled();
+    });
+
+    it('treats an empty or non-string site key as Turnstile being off', async () => {
+      for (const key of ['', 5]) {
+        apiGet.mockResolvedValue({ token: 'tok-1', turnstile_site_key: key });
+        section = DailyEmailSignup();
+        document.body.replaceChildren(section);
+        await settle();
+      }
+      expect(loadScript).not.toHaveBeenCalled();
+    });
+  });
+
   describe('when the server says the form expired', () => {
     beforeEach(() => vi.useFakeTimers());
     afterEach(() => vi.useRealTimers());
@@ -251,6 +503,12 @@ describe('DailyEmailSignup', () => {
   it('retries on the exact text the backend sends for a refused token', () => {
     const source = readFileSync(resolve(import.meta.dirname, '../../backend/src/controllers/subscriptions.controller.ts'), 'utf8');
     expect(source).toContain("export const FORM_EXPIRED_MESSAGE = 'The sign-up form expired. Please try again.';");
+  });
+
+  it('shows the exact texts the backend sends for a refused or unavailable Turnstile check', () => {
+    const source = readFileSync(resolve(import.meta.dirname, '../../backend/src/controllers/subscriptions.controller.ts'), 'utf8');
+    expect(source).toContain("export const TURNSTILE_FAILED_MESSAGE = 'The check that you are a person could not be completed. Please try again.';");
+    expect(source).toContain("export const TURNSTILE_UNAVAILABLE_MESSAGE = 'The check that you are a person is not available right now. Please try again in a minute.';");
   });
 
   it('uses a new token for the next try after any failure, since the server spent the old one', async () => {
