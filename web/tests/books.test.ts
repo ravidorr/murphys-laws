@@ -75,6 +75,24 @@ describe('the books list', () => {
   });
 });
 
+describe('the book reviews', () => {
+  it('gives every book a very short review, shown under its details', () => {
+    for (const book of BOOKS) {
+      expect(book.review, book.asin).toBeTruthy();
+      expect(book.review!.length, book.asin).toBeLessThanOrEqual(200);
+    }
+    const root = render();
+    expect(root.querySelectorAll('.book-review')).toHaveLength(BOOKS.length);
+  });
+
+  it('shows no review paragraph for a book without one, and escapes one that has one', () => {
+    expect(renderBooksPage([{ asin: '0000000000', title: 'T' }])).not.toContain('book-review');
+    const root = render([{ asin: '0000000000', title: 'T', review: '<b>Fun</b> & quick' }]);
+    expect(root.querySelector('.book-review b')).toBeNull();
+    expect(root.querySelector('.book-review')?.textContent).toBe('<b>Fun</b> & quick');
+  });
+});
+
 describe('the books page', () => {
   it('opens with the Amazon Associates disclosure, before the first book', () => {
     const root = render();

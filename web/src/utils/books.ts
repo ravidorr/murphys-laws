@@ -26,6 +26,8 @@ export interface Book {
   format?: string;
   /** The ISBN whose Open Library cover is shown. A Kindle edition has none, so it names the print edition it matches. */
   coverIsbn?: string;
+  /** A very short personal review, one or two sentences. */
+  review?: string;
 }
 
 // The titles, publishers and years of the first three entries come from the Wikipedia bibliography of Arthur Bloch
@@ -36,12 +38,12 @@ export interface Book {
 // year, and no cover (Open Library had none for either when last tried, 2026-12-10). Entries with a bibliography
 // source come first, oldest first.
 export const BOOKS: readonly Book[] = [
-  { asin: '0843104287', coverIsbn: '0843104287', title: "Murphy's Law, and Other Reasons Why Things Go WRONG!", author: 'Arthur Bloch', publisher: 'Price Stern Sloan', year: 1977 },
-  { asin: '0843129689', coverIsbn: '0843129689', title: "The Complete Murphy's Law: A Definitive Collection", author: 'Arthur Bloch', publisher: 'Price Stern Sloan', year: 1990 },
-  { asin: '0399529306', coverIsbn: '0399529306', title: "Murphy's Law: 26th Anniversary Edition", author: 'Arthur Bloch', publisher: 'Perigee Books', year: 2003, format: 'Print edition' },
-  { asin: 'B00MWD7XSK', coverIsbn: '0399529306', title: "Murphy's Law: 26th Anniversary Edition", author: 'Arthur Bloch', format: 'Kindle edition' },
-  { asin: '009944545X', title: "Murphy's Law: The Complete Collection" },
-  { asin: '8183071112', title: "Murphy's Complete" }
+  { asin: '0843104287', coverIsbn: '0843104287', title: "Murphy's Law, and Other Reasons Why Things Go WRONG!", author: 'Arthur Bloch', publisher: 'Price Stern Sloan', year: 1977, review: 'The original, and still the sharpest: short, dry, and best in small doses. It starts to repeat if you read it straight through, but it is a fun, nostalgic read.' },
+  { asin: '0843129689', coverIsbn: '0843129689', title: "The Complete Murphy's Law: A Definitive Collection", author: 'Arthur Bloch', publisher: 'Price Stern Sloan', year: 1990, review: 'All the early books in one place, with plenty to quote at the next committee meeting. It is a gag book, so dip in rather than read it cover to cover.' },
+  { asin: '0399529306', coverIsbn: '0399529306', title: "Murphy's Law: 26th Anniversary Edition", author: 'Arthur Bloch', publisher: 'Perigee Books', year: 2003, format: 'Print edition', review: 'The one to get if you want the newer, tech-era rules next to the classics. Still a book for dipping into, not for reading in one sitting.' },
+  { asin: 'B00MWD7XSK', coverIsbn: '0399529306', title: "Murphy's Law: 26th Anniversary Edition", author: 'Arthur Bloch', format: 'Kindle edition', review: 'The same book as the 26th Anniversary print edition, for the phone or e-reader. It suits short bursts well.' },
+  { asin: '009944545X', title: "Murphy's Law: The Complete Collection", review: 'The UK paperback of the Complete collection. The same cynical one-liners, and the same advice: read a few pages at a time.' },
+  { asin: '8183071112', title: "Murphy's Complete", review: 'Another Complete edition, with the same one-liners as the others. A good pick for a quick laugh, not for a long read.' }
 ];
 
 /**
@@ -64,6 +66,7 @@ function renderBook(book: Book): string {
   const meta = factsText || book.format
     ? `<p class="book-meta">${factsText}${book.format ? ` <span class="book-format">${escapeHtml(book.format)}</span>` : ''}</p>`
     : '';
+  const review = book.review ? `<p class="book-review">${escapeHtml(book.review)}</p>` : '';
   const cover = book.coverIsbn
     ? `<div class="book-cover-frame"><img src="${buildCoverUrl(book.coverIsbn)}" alt="Cover of ${escapeHtml(book.title)}" class="book-cover" width="120" height="180" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>`
     : '';
@@ -75,6 +78,7 @@ function renderBook(book: Book): string {
               <div class="book-details">
                 <h2 class="book-title">${escapeHtml(book.title)}</h2>
                 ${meta}
+                ${review}
                 <a href="${buildBookUrl(book.asin)}" class="btn book-link" target="_blank" rel="sponsored noopener">
                   <span class="btn-text">${label}<span class="visually-hidden">: ${escapeHtml(book.title)} (opens in a new tab)</span></span>
                 </a>
