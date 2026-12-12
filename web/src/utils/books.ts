@@ -42,8 +42,8 @@ export const BOOKS: readonly Book[] = [
   { asin: '0843129689', coverIsbn: '0843129689', title: "The Complete Murphy's Law: A Definitive Collection", author: 'Arthur Bloch', publisher: 'Price Stern Sloan', year: 1990, review: 'All the early books in one place, with plenty to quote at the next committee meeting. It is a gag book, so dip in rather than read it cover to cover.' },
   { asin: '0399529306', coverIsbn: '0399529306', title: "Murphy's Law: 26th Anniversary Edition", author: 'Arthur Bloch', publisher: 'Perigee Books', year: 2003, format: 'Print edition', review: 'The one to get if you want the newer, tech-era rules next to the classics. Still a book for dipping into, not for reading in one sitting.' },
   { asin: 'B00MWD7XSK', coverIsbn: '0399529306', title: "Murphy's Law: 26th Anniversary Edition", author: 'Arthur Bloch', format: 'Kindle edition', review: 'Handy on a phone or e-reader, and it suits short bursts.' },
-  { asin: '009944545X', title: "Murphy's Law: The Complete Collection", review: 'A quick, cynical laugh. Best a few pages at a time.' },
-  { asin: '8183071112', title: "Murphy's Complete", review: 'Light and cynical. Dip in rather than read it straight through.' }
+  { asin: '009944545X', title: "Murphy's Law: The Complete Collection" },
+  { asin: '8183071112', title: "Murphy's Complete" }
 ];
 
 /**
