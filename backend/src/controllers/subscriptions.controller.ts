@@ -25,6 +25,8 @@ export const FORM_EXPIRED_MESSAGE = 'The sign-up form expired. Please try again.
 /** Shown when Turnstile refuses a signup, and when it cannot be asked; the form shows both as they are. Each text must equal the one in web/src/components/daily-email-signup.ts, which a test in each package pins. */
 export const TURNSTILE_FAILED_MESSAGE = 'The check that you are a person could not be completed. Please try again.';
 export const TURNSTILE_UNAVAILABLE_MESSAGE = 'The check that you are a person is not available right now. Please try again in a minute.';
+/** Shown for the site-wide daily limit; the retry time is an hour, so it must not say a minute. Must equal DAILY_CAP_MESSAGE in the web form. */
+export const DAILY_CAP_MESSAGE = 'Signups are busy right now. Please try again later.';
 const DAILY_CAP_RETRY_MS = 60 * 60 * 1000;
 
 interface ParsedQuery {
@@ -112,6 +114,8 @@ export class SubscriptionController {
   private formTokens: FormTokenService;
   private novus: NovusTrackService;
   private turnstile: TurnstileService;
+  /** Signups past the daily limit check whose confirmation email is not recorded yet. */
+  private pendingSignups = 0;
 
   constructor(
     subscriptions: SubscriptionService,
@@ -181,11 +185,27 @@ export class SubscriptionController {
     }
 
     // Before the address is touched, so a refused request does not use up its per-address limit
-    if (this.subscriptions.dailyCapReached()) {
+    if (this.subscriptions.dailyCapReached(Date.now(), this.pendingSignups)) {
       console.warn('[subscribe] refused: the daily limit of confirmation emails is reached');
-      return rateLimitExceeded(res, Date.now() + DAILY_CAP_RETRY_MS, req);
+      return rateLimitExceeded(res, Date.now() + DAILY_CAP_RETRY_MS, req, DAILY_CAP_MESSAGE);
     }
 
+    // Held until the request ends (Turnstile and the mail server are awaited), so overlapping requests count each other
+    this.pendingSignups += 1;
+    try {
+      return await this.startSubscription(req, res, body, rateLimit);
+    } finally {
+      this.pendingSignups -= 1;
+    }
+  }
+
+  /** The part of subscribe() that checks Turnstile, records the address and sends the confirmation email. */
+  private async startSubscription(
+    req: IncomingMessage,
+    res: ServerResponse,
+    body: { email?: unknown; visitor_id?: unknown; turnstile_token?: unknown },
+    rateLimit: ReturnType<typeof checkRateLimit>
+  ): Promise<void> {
     if (this.turnstile.isEnabled()) {
       const challenge = await this.turnstile.verify(body.turnstile_token);
       // A wrong secret is ours to fix, so the visitor is told to come back rather than that the check failed

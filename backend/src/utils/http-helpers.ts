@@ -124,7 +124,8 @@ export function badRequest(res: ServerResponse, msg?: string, req: IncomingMessa
 export function rateLimitExceeded(
   res: ServerResponse,
   rateLimitOrResetTime: RateLimitResult | number,
-  req: IncomingMessage | null = null
+  req: IncomingMessage | null = null,
+  message: string = 'Rate limit exceeded. Please try again later.'
 ): void {
   const rateLimit: RateLimitResult =
     typeof rateLimitOrResetTime === 'number'
@@ -154,7 +155,7 @@ export function rateLimitExceeded(
 
   res.writeHead(429, headers);
   res.end(JSON.stringify({
-    error: 'Rate limit exceeded. Please try again later.',
+    error: message,
     retryAfter
   }));
 }

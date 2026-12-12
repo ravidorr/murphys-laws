@@ -336,6 +336,12 @@ describe('SubscriptionService', () => {
       expect(service.dailyCapReached(t0 + DAILY_CONFIRMATION_WINDOW_MS + 1000)).toBe(false);
     });
 
+    it('counts signups still in flight against the cap', () => {
+      for (let i = 0; i < DAILY_CONFIRMATION_CAP - 2; i += 1) service.recordConfirmationSend(true, t0);
+      expect(service.dailyCapReached(t0, 1)).toBe(false);
+      expect(service.dailyCapReached(t0, 2)).toBe(true);
+    });
+
     it('defaults to the current time', () => {
       expect(service.dailyCapReached()).toBe(false);
       for (let i = 0; i < DAILY_CONFIRMATION_CAP; i += 1) service.recordConfirmationSend(true);

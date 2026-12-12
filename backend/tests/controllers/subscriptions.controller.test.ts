@@ -5,7 +5,7 @@ import { Readable } from 'node:stream';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { SubscriptionController } from '../../src/controllers/subscriptions.controller.ts';
 import { confirmUrl, unsubscribeUrl } from '../../src/utils/subscription-links.ts';
-import { FORM_EXPIRED_MESSAGE, TURNSTILE_FAILED_MESSAGE, TURNSTILE_UNAVAILABLE_MESSAGE } from '../../src/controllers/subscriptions.controller.ts';
+import { DAILY_CAP_MESSAGE, FORM_EXPIRED_MESSAGE, TURNSTILE_FAILED_MESSAGE, TURNSTILE_UNAVAILABLE_MESSAGE } from '../../src/controllers/subscriptions.controller.ts';
 import { TurnstileService } from '../../src/services/turnstile.service.ts';
 import { FormTokenService } from '../../src/utils/subscription-form-token.ts';
 import { DAILY_CONFIRMATION_CAP, DAILY_CONFIRMATION_WINDOW_MS, SubscriptionService } from '../../src/services/subscriptions.service.ts';
@@ -137,6 +137,45 @@ describe('SubscriptionController', () => {
         expect(emailService.sendSubscriptionConfirmationEmail).not.toHaveBeenCalled();
         expect(turnstile.verify).not.toHaveBeenCalled();
         expect(vi.mocked(console.warn).mock.calls.flat().join(' ')).toContain('daily limit');
+      });
+
+      it('tells the visitor it is busy and to come back later, not to retry in a minute', async () => {
+        subscriptions.dailyCapReached.mockReturnValue(true);
+        await controller.subscribe(request(JSON.stringify({ email: 'ann@example.com', token: 't' }), nextIp()), res);
+        expect(json().error).toBe(DAILY_CAP_MESSAGE);
+        expect(DAILY_CAP_MESSAGE).not.toMatch(/minute/);
+      });
+
+      it('counts signups that are still being mailed, so overlapping requests cannot all pass on the same count', async () => {
+        // The cap is full as soon as one signup is in flight
+        subscriptions.dailyCapReached.mockImplementation((_now?: number, pending?: number) => (pending ?? 0) >= 1);
+        let finishSend: (sent: boolean) => void = () => undefined;
+        emailService.sendSubscriptionConfirmationEmail.mockReturnValueOnce(new Promise<boolean>((resolve) => { finishSend = resolve; }));
+        const first = { writeHead: vi.fn(), end: vi.fn() } as unknown as ServerResponse;
+        const second = { writeHead: vi.fn(), end: vi.fn() } as unknown as ServerResponse;
+
+        const firstDone = controller.subscribe(request(JSON.stringify({ email: 'ann@example.com', token: 't' }), nextIp()), first);
+        await vi.waitFor(() => expect(emailService.sendSubscriptionConfirmationEmail).toHaveBeenCalledTimes(1));
+        await controller.subscribe(request(JSON.stringify({ email: 'bob@example.com', token: 't' }), nextIp()), second);
+        expect(vi.mocked(second.writeHead).mock.calls[0][0]).toBe(429);
+        expect(emailService.sendSubscriptionConfirmationEmail).toHaveBeenCalledTimes(1);
+
+        finishSend(true);
+        await firstDone;
+        expect(vi.mocked(first.writeHead).mock.calls[0][0]).toBe(202);
+        // The first request is over, so nothing is held any more
+        expect(subscriptions.dailyCapReached).toHaveBeenLastCalledWith(expect.any(Number), 1);
+        subscriptions.dailyCapReached.mockClear();
+        await controller.subscribe(request(JSON.stringify({ email: 'cy@example.com', token: 't' }), nextIp()), res);
+        expect(subscriptions.dailyCapReached).toHaveBeenCalledWith(expect.any(Number), 0);
+      });
+
+      it('releases its place when the mail server fails, too', async () => {
+        emailService.sendSubscriptionConfirmationEmail.mockRejectedValueOnce(new Error('smtp down'));
+        await expect(controller.subscribe(request(JSON.stringify({ email: 'ann@example.com', token: 't' }), nextIp()), res)).rejects.toThrow('smtp down');
+        subscriptions.dailyCapReached.mockClear();
+        await controller.subscribe(request(JSON.stringify({ email: 'bob@example.com', token: 't' }), nextIp()), res);
+        expect(subscriptions.dailyCapReached).toHaveBeenCalledWith(expect.any(Number), 0);
       });
 
       it('is checked after the form token, so a spent token is not left to a request that was refused anyway', async () => {
