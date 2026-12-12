@@ -14,6 +14,14 @@ export const CONFIRMATION_COOLDOWN_MS = 10 * 60 * 1000;
 export const CONFIRMATION_LIMIT = 2;
 export const CONFIRMATION_LIMIT_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
 
+/**
+ * The most confirmation emails the whole site sends in a rolling day, whoever asks. Real signups are a handful a
+ * day; this is a backstop against a flood (it protects the sender's reputation and the mail quota), not a bot
+ * filter: a bot that stays under it is stopped by Turnstile and the per-address limit instead.
+ */
+export const DAILY_CONFIRMATION_CAP = 100;
+export const DAILY_CONFIRMATION_WINDOW_MS = 24 * 60 * 60 * 1000;
+
 /** An address that never confirmed is dropped this long after its last confirmation email. */
 export const STALE_PENDING_MS = 14 * 24 * 60 * 60 * 1000;
 
@@ -224,6 +232,17 @@ export class SubscriptionService {
    */
   recordConfirmationSend(ok: boolean, now: number = Date.now()): void {
     this.db.prepare('INSERT INTO confirmation_sends (sent_at, ok) VALUES (?, ?)').run(sqliteTimestamp(now), ok ? 1 : 0);
+  }
+
+  /**
+   * True when the site has already sent DAILY_CONFIRMATION_CAP confirmation emails in the last 24 hours. Failed
+   * sends are not counted: they mailed nobody, and a mail outage must not lock signups for a day.
+   */
+  dailyCapReached(now: number = Date.now()): boolean {
+    const row = this.db.prepare('SELECT COUNT(*) AS n FROM confirmation_sends WHERE ok = 1 AND sent_at >= ?').get(
+      sqliteTimestamp(now - DAILY_CONFIRMATION_WINDOW_MS)
+    ) as { n: number };
+    return row.n >= DAILY_CONFIRMATION_CAP;
   }
 
   /** Deletes addresses that never confirmed and were last mailed more than STALE_PENDING_MS ago. Returns how many. */

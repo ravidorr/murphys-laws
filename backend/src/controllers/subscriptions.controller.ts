@@ -3,6 +3,7 @@ import { checkRateLimit } from '../middleware/rate-limit.ts';
 import type { EmailService } from '../services/email.service.ts';
 import { NovusTrackService } from '../services/novus-track.service.ts';
 import type { SubscriptionService } from '../services/subscriptions.service.ts';
+import { TurnstileService } from '../services/turnstile.service.ts';
 import { SITE_URL } from '../utils/constants.ts';
 import { confirmUrl } from '../utils/subscription-links.ts';
 import { FormTokenService } from '../utils/subscription-form-token.ts';
@@ -20,6 +21,11 @@ const MAX_BODY_BYTES = 2048;
 
 /** The form shows this as its error; the page matches it to fetch a fresh token and try once more. */
 export const FORM_EXPIRED_MESSAGE = 'The sign-up form expired. Please try again.';
+
+/** Shown when Turnstile refuses a signup, and when it cannot be asked; the form shows both as they are. Each text must equal the one in web/src/components/daily-email-signup.ts, which a test in each package pins. */
+export const TURNSTILE_FAILED_MESSAGE = 'The check that you are a person could not be completed. Please try again.';
+export const TURNSTILE_UNAVAILABLE_MESSAGE = 'The check that you are a person is not available right now. Please try again in a minute.';
+const DAILY_CAP_RETRY_MS = 60 * 60 * 1000;
 
 interface ParsedQuery {
   query?: Record<string, string | string[] | undefined>;
@@ -105,30 +111,42 @@ export class SubscriptionController {
   private emailService: EmailService;
   private formTokens: FormTokenService;
   private novus: NovusTrackService;
+  private turnstile: TurnstileService;
 
   constructor(
     subscriptions: SubscriptionService,
     emailService: EmailService,
     formTokens: FormTokenService = new FormTokenService(process.env.SUBSCRIPTION_FORM_SECRET),
-    novus: NovusTrackService = new NovusTrackService(process.env.NOVUS_TRACK_EVENT_SECRET)
+    novus: NovusTrackService = new NovusTrackService(process.env.NOVUS_TRACK_EVENT_SECRET),
+    turnstile: TurnstileService = new TurnstileService({
+      siteKey: process.env.TURNSTILE_SITE_KEY,
+      secretKey: process.env.TURNSTILE_SECRET_KEY,
+    })
   ) {
     this.subscriptions = subscriptions;
     this.emailService = emailService;
     this.formTokens = formTokens;
     this.novus = novus;
+    this.turnstile = turnstile;
+    if (turnstile.isHalfConfigured()) {
+      console.warn('[subscribe] Turnstile is off: set both TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY to turn it on');
+    }
   }
 
-  /** GET /api/v1/subscriptions/token: the one-time token the signup form sends back with the address. */
+  /**
+   * GET /api/v1/subscriptions/token: the one-time token the signup form sends back with the address, and the
+   * Turnstile site key (null while Turnstile is off, so the form draws no widget).
+   */
   issueToken(req: IncomingMessage, res: ServerResponse): void {
     const rateLimit = checkRateLimit(getVoterIdentifier(req), 'subscribe-token');
     if (!rateLimit.allowed) {
       return rateLimitExceeded(res, rateLimit, req);
     }
-    sendJson(res, 200, { token: this.formTokens.issue() }, req, rateLimit, { 'Cache-Control': 'no-store' });
+    sendJson(res, 200, { token: this.formTokens.issue(), turnstile_site_key: this.turnstile.siteKey() }, req, rateLimit, { 'Cache-Control': 'no-store' });
   }
 
   /**
-   * POST /api/v1/subscriptions with { email, token }. Answers the same 202 for new, known, limited and suppressed
+   * POST /api/v1/subscriptions with { email, token, turnstile_token }. Answers the same 202 for new, known, limited and suppressed
    * addresses, and for a filled-in `website` field (a hidden trap field a person never sees), so the status does
    * not tell a caller which of them it hit. Each silent outcome is logged without the address, so the effect of
    * the limits can be seen in the API log. An optional `visitor_id` (the browser's Novus visitor id, sent only after
@@ -140,7 +158,7 @@ export class SubscriptionController {
       return rateLimitExceeded(res, rateLimit, req);
     }
 
-    let body: { email?: unknown; token?: unknown; website?: unknown; visitor_id?: unknown };
+    let body: { email?: unknown; token?: unknown; website?: unknown; visitor_id?: unknown; turnstile_token?: unknown };
     try {
       body = await readBody(req, MAX_BODY_BYTES);
     } catch (error) {
@@ -160,6 +178,24 @@ export class SubscriptionController {
     if (tokenCheck !== 'ok') {
       console.warn(`[subscribe] refused: form token ${tokenCheck}`);
       return badRequest(res, FORM_EXPIRED_MESSAGE, req);
+    }
+
+    // Before the address is touched, so a refused request does not use up its per-address limit
+    if (this.subscriptions.dailyCapReached()) {
+      console.warn('[subscribe] refused: the daily limit of confirmation emails is reached');
+      return rateLimitExceeded(res, Date.now() + DAILY_CAP_RETRY_MS, req);
+    }
+
+    if (this.turnstile.isEnabled()) {
+      const challenge = await this.turnstile.verify(body.turnstile_token);
+      // A wrong secret is ours to fix, so the visitor is told to come back rather than that the check failed
+      if (challenge === 'unavailable' || challenge === 'misconfigured') {
+        return sendJson(res, 503, { error: TURNSTILE_UNAVAILABLE_MESSAGE }, req, rateLimit);
+      }
+      if (challenge !== 'ok') {
+        console.warn(`[subscribe] refused: turnstile ${challenge}`);
+        return badRequest(res, TURNSTILE_FAILED_MESSAGE, req);
+      }
     }
 
     const result = this.subscriptions.subscribe(body.email);
