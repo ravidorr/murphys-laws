@@ -8,6 +8,8 @@ import {
   CONFIRMATION_LIMIT,
   CONFIRMATION_LIMIT_WINDOW_MS,
   CONFIRMATION_SEND_RETENTION_MS,
+  DAILY_CONFIRMATION_CAP,
+  DAILY_CONFIRMATION_WINDOW_MS,
   STALE_PENDING_MS,
   SubscriptionService,
   normalizeEmail,
@@ -312,6 +314,32 @@ describe('SubscriptionService', () => {
       service.recordConfirmationSend(true, t0 + CONFIRMATION_SEND_RETENTION_MS);
       service.purgeStalePending(t0 + CONFIRMATION_SEND_RETENTION_MS + 1000);
       expect(db.prepare('SELECT sent_at FROM confirmation_sends').all()).toEqual([{ sent_at: '2027-01-31 08:00:00' }]);
+    });
+  });
+
+  describe('dailyCapReached', () => {
+    it('is false until the site has sent the cap in the last 24 hours, and then true', () => {
+      for (let i = 0; i < DAILY_CONFIRMATION_CAP - 1; i += 1) service.recordConfirmationSend(true, t0 + i);
+      expect(service.dailyCapReached(t0 + 1000)).toBe(false);
+      service.recordConfirmationSend(true, t0 + 500);
+      expect(service.dailyCapReached(t0 + 1000)).toBe(true);
+    });
+
+    it('does not count failed sends: they mailed nobody, and a mail outage must not lock signups for a day', () => {
+      for (let i = 0; i < DAILY_CONFIRMATION_CAP; i += 1) service.recordConfirmationSend(false, t0);
+      expect(service.dailyCapReached(t0)).toBe(false);
+    });
+
+    it('lets sends fall out of the window: one sent exactly 24 hours ago still counts, one a second older does not', () => {
+      for (let i = 0; i < DAILY_CONFIRMATION_CAP; i += 1) service.recordConfirmationSend(true, t0);
+      expect(service.dailyCapReached(t0 + DAILY_CONFIRMATION_WINDOW_MS)).toBe(true);
+      expect(service.dailyCapReached(t0 + DAILY_CONFIRMATION_WINDOW_MS + 1000)).toBe(false);
+    });
+
+    it('defaults to the current time', () => {
+      expect(service.dailyCapReached()).toBe(false);
+      for (let i = 0; i < DAILY_CONFIRMATION_CAP; i += 1) service.recordConfirmationSend(true);
+      expect(service.dailyCapReached()).toBe(true);
     });
   });
 

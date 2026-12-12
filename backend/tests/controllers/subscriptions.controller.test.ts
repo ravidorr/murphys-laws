@@ -5,9 +5,10 @@ import { Readable } from 'node:stream';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { SubscriptionController } from '../../src/controllers/subscriptions.controller.ts';
 import { confirmUrl, unsubscribeUrl } from '../../src/utils/subscription-links.ts';
-import { FORM_EXPIRED_MESSAGE } from '../../src/controllers/subscriptions.controller.ts';
+import { FORM_EXPIRED_MESSAGE, TURNSTILE_FAILED_MESSAGE, TURNSTILE_UNAVAILABLE_MESSAGE } from '../../src/controllers/subscriptions.controller.ts';
+import { TurnstileService } from '../../src/services/turnstile.service.ts';
 import { FormTokenService } from '../../src/utils/subscription-form-token.ts';
-import { SubscriptionService } from '../../src/services/subscriptions.service.ts';
+import { DAILY_CONFIRMATION_CAP, DAILY_CONFIRMATION_WINDOW_MS, SubscriptionService } from '../../src/services/subscriptions.service.ts';
 import { createMigratedDb } from '../helpers/migrated-db.ts';
 
 const TOKEN = 'c'.repeat(48);
@@ -28,9 +29,11 @@ describe('SubscriptionController', () => {
     unsubscribe: vi.fn(),
     setVisitorId: vi.fn(),
     takeVisitorId: vi.fn(),
+    dailyCapReached: vi.fn(),
   };
   const formTokens = { issue: vi.fn(), verify: vi.fn() };
   const novus = { track: vi.fn() };
+  const turnstile = { isEnabled: vi.fn(), isHalfConfigured: vi.fn(), siteKey: vi.fn(), verify: vi.fn() };
   const emailService = { isConfigured: vi.fn(), sendSubscriptionConfirmationEmail: vi.fn() };
   let controller: SubscriptionController;
   let res: ServerResponse;
@@ -51,7 +54,11 @@ describe('SubscriptionController', () => {
     formTokens.verify.mockReturnValue('ok');
     subscriptions.takeVisitorId.mockReturnValue(null);
     novus.track.mockResolvedValue(true);
-    controller = new SubscriptionController(subscriptions as never, emailService as never, formTokens as never, novus as never);
+    subscriptions.dailyCapReached.mockReturnValue(false);
+    turnstile.isEnabled.mockReturnValue(false);
+    turnstile.isHalfConfigured.mockReturnValue(false);
+    turnstile.siteKey.mockReturnValue(null);
+    controller = new SubscriptionController(subscriptions as never, emailService as never, formTokens as never, novus as never, turnstile as never);
     res = { writeHead: vi.fn(), end: vi.fn() } as unknown as ServerResponse;
   });
 
@@ -116,6 +123,76 @@ describe('SubscriptionController', () => {
       expect(json().error).toBe(FORM_EXPIRED_MESSAGE);
       expect(subscriptions.subscribe).not.toHaveBeenCalled();
       expect(emailService.sendSubscriptionConfirmationEmail).not.toHaveBeenCalled();
+    });
+
+    describe('daily limit', () => {
+      it('answers 429 with a retry time, sends nothing and leaves the address alone once the site-wide limit is reached', async () => {
+        subscriptions.dailyCapReached.mockReturnValue(true);
+        await controller.subscribe(request(JSON.stringify({ email: 'ann@example.com', token: 't' }), nextIp()), res);
+        expect(status()).toBe(429);
+        // One hour, from the time of the request
+        expect(Number((writeHead().mock.calls[0][1] as Record<string, unknown>)['Retry-After'])).toBeGreaterThan(3590);
+        expect(Number((writeHead().mock.calls[0][1] as Record<string, unknown>)['Retry-After'])).toBeLessThanOrEqual(3600);
+        expect(subscriptions.subscribe).not.toHaveBeenCalled();
+        expect(emailService.sendSubscriptionConfirmationEmail).not.toHaveBeenCalled();
+        expect(turnstile.verify).not.toHaveBeenCalled();
+        expect(vi.mocked(console.warn).mock.calls.flat().join(' ')).toContain('daily limit');
+      });
+
+      it('is checked after the form token, so a spent token is not left to a request that was refused anyway', async () => {
+        subscriptions.dailyCapReached.mockReturnValue(true);
+        formTokens.verify.mockReturnValue('reused');
+        await controller.subscribe(request(JSON.stringify({ email: 'ann@example.com', token: 't' }), nextIp()), res);
+        expect(status()).toBe(400);
+        expect(subscriptions.dailyCapReached).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('Turnstile', () => {
+      beforeEach(() => turnstile.isEnabled.mockReturnValue(true));
+      const send = (body: Record<string, unknown>) => controller.subscribe(request(JSON.stringify({ email: 'ann@example.com', token: 't', ...body }), nextIp()), res);
+
+      it('sends the token it was given to Cloudflare and goes on when it is accepted', async () => {
+        turnstile.verify.mockResolvedValue('ok');
+        await send({ turnstile_token: 'cf-token' });
+        expect(turnstile.verify).toHaveBeenCalledWith('cf-token');
+        expect(subscriptions.subscribe).toHaveBeenCalled();
+        expect(status()).toBe(202);
+      });
+
+      it.each(['missing', 'failed'] as const)('answers 400 and touches nothing when the check says %s', async (outcome) => {
+        turnstile.verify.mockResolvedValue(outcome);
+        await send({});
+        expect(status()).toBe(400);
+        expect(json().error).toBe(TURNSTILE_FAILED_MESSAGE);
+        expect(subscriptions.subscribe).not.toHaveBeenCalled();
+        expect(emailService.sendSubscriptionConfirmationEmail).not.toHaveBeenCalled();
+        expect(vi.mocked(console.warn).mock.calls.flat().join(' ')).toContain(`turnstile ${outcome}`);
+      });
+
+      it.each(['unavailable', 'misconfigured'] as const)('answers 503, and sends nothing, when the check is %s (Cloudflare cannot be asked, or our secret is wrong)', async (outcome) => {
+        turnstile.verify.mockResolvedValue(outcome);
+        await send({ turnstile_token: 'cf-token' });
+        expect(status()).toBe(503);
+        expect(json().error).toBe(TURNSTILE_UNAVAILABLE_MESSAGE);
+        expect(subscriptions.subscribe).not.toHaveBeenCalled();
+      });
+
+      it('is not asked for while Turnstile is off', async () => {
+        turnstile.isEnabled.mockReturnValue(false);
+        await send({});
+        expect(turnstile.verify).not.toHaveBeenCalled();
+        expect(status()).toBe(202);
+      });
+
+      it('does not spend the Turnstile token when the form token or the trap already refused the request', async () => {
+        formTokens.verify.mockReturnValue('too_fast');
+        await send({ turnstile_token: 'cf-token' });
+        expect(turnstile.verify).not.toHaveBeenCalled();
+        res = { writeHead: vi.fn(), end: vi.fn() } as unknown as ServerResponse;
+        await send({ turnstile_token: 'cf-token', website: 'http://spam.example' });
+        expect(turnstile.verify).not.toHaveBeenCalled();
+      });
     });
 
     it('answers 503 before it looks at the token when email is not configured', async () => {
@@ -238,6 +315,58 @@ describe('SubscriptionController', () => {
       expect(emailService.sendSubscriptionConfirmationEmail).not.toHaveBeenCalled();
     });
 
+    it('stops mailing at the daily limit without using up the address, and mails it once the window has moved on', async () => {
+      const subs = new SubscriptionService(db);
+      for (let i = 0; i < DAILY_CONFIRMATION_CAP; i += 1) subs.recordConfirmationSend(true, T0);
+      const token = issue();
+      vi.setSystemTime(T0 + 3000);
+      const refused = await post({ email: 'ann@example.com', token });
+      expect(refused.code).toBe(429);
+      expect(db.prepare('SELECT COUNT(*) AS n FROM email_subscriptions').get()).toEqual({ n: 0 });
+      expect(emailService.sendSubscriptionConfirmationEmail).not.toHaveBeenCalled();
+
+      vi.setSystemTime(T0 + DAILY_CONFIRMATION_WINDOW_MS + 4000);
+      const later = issue();
+      vi.setSystemTime(T0 + DAILY_CONFIRMATION_WINDOW_MS + 8000);
+      expect((await post({ email: 'ann@example.com', token: later })).code).toBe(202);
+      expect(emailService.sendSubscriptionConfirmationEmail).toHaveBeenCalledTimes(1);
+    });
+
+    it('with Turnstile on, mails only after Cloudflare accepts the token, and refuses a rejected one before writing anything', async () => {
+      const verdicts = [false, true];
+      const fetchImpl = vi.fn().mockImplementation(() => Promise.resolve({
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve({ success: verdicts.shift() }),
+      })) as unknown as typeof fetch;
+      real = new SubscriptionController(
+        new SubscriptionService(db),
+        emailService as never,
+        new FormTokenService('test-secret'),
+        novus as never,
+        new TurnstileService({ siteKey: '1x00000000000000000000AA', secretKey: '1x0000000000000000000000000000000AA', fetchImpl }),
+      );
+      const first = issue();
+      const second = issue();
+      vi.setSystemTime(T0 + 3000);
+      expect(await post({ email: 'ann@example.com', token: first, turnstile_token: 'rejected' })).toEqual({ code: 400, body: { error: TURNSTILE_FAILED_MESSAGE } });
+      expect(db.prepare('SELECT COUNT(*) AS n FROM email_subscriptions').get()).toEqual({ n: 0 });
+      expect(await post({ email: 'ann@example.com', token: second, turnstile_token: 'accepted' })).toEqual({ code: 202, body: { status: 'check_your_email' } });
+      expect(emailService.sendSubscriptionConfirmationEmail).toHaveBeenCalledTimes(1);
+      // The Turnstile token goes to Cloudflare, not the form token
+      const sentToCloudflare = vi.mocked(fetchImpl).mock.calls.map(([, init]) => (JSON.parse((init as RequestInit).body as string) as { response: string }).response);
+      expect(sentToCloudflare).toEqual(['rejected', 'accepted']);
+    });
+
+    it('records a failed send, which the daily limit does not count', async () => {
+      emailService.sendSubscriptionConfirmationEmail.mockResolvedValue(false);
+      const token = issue();
+      vi.setSystemTime(T0 + 3000);
+      expect((await post({ email: 'ann@example.com', token })).code).toBe(502);
+      expect(db.prepare('SELECT ok FROM confirmation_sends').all()).toEqual([{ ok: 0 }]);
+      expect(new SubscriptionService(db).dailyCapReached()).toBe(false);
+    });
+
     it('does not send to a suppressed address and does not reveal it', async () => {
       new SubscriptionService(db).suppress('ann@example.com', 'spam report');
       const token = issue();
@@ -247,12 +376,20 @@ describe('SubscriptionController', () => {
     });
   });
 
+  afterEach(() => vi.unstubAllEnvs());
+
   describe('issueToken', () => {
     it('hands out an uncached token', () => {
       controller.issueToken(request('', nextIp()), res);
       expect(status()).toBe(200);
-      expect(json()).toEqual({ token: '1.a.b' });
+      expect(json()).toEqual({ token: '1.a.b', turnstile_site_key: null });
       expect(writeHead().mock.calls[0][1]).toMatchObject({ 'Cache-Control': 'no-store' });
+    });
+
+    it('hands out the Turnstile site key while Turnstile is on, and null while it is off', () => {
+      turnstile.siteKey.mockReturnValue('1x00000000000000000000AA');
+      controller.issueToken(request('', nextIp()), res);
+      expect(json().turnstile_site_key).toBe('1x00000000000000000000AA');
     });
 
     it('rate limits one client', () => {
@@ -267,10 +404,32 @@ describe('SubscriptionController', () => {
       expect(status()).toBe(429);
     });
 
-    it('builds its own token service when none is given', () => {
+    it('builds its own token service and Turnstile service when none is given', () => {
       const plain = new SubscriptionController(subscriptions as never, emailService as never);
       plain.issueToken(request('', nextIp()), res);
       expect(json().token).toMatch(/^\d+\.[a-f0-9]{16}\.[a-f0-9]{64}$/);
+      expect(json().turnstile_site_key).toBeNull();
+    });
+
+    it('reads both Turnstile keys from the environment, and warns when only one is set', () => {
+      vi.stubEnv('TURNSTILE_SITE_KEY', '1x00000000000000000000AA');
+      vi.stubEnv('TURNSTILE_SECRET_KEY', '');
+      new SubscriptionController(subscriptions as never, emailService as never);
+      expect(vi.mocked(console.warn).mock.calls.flat().join(' ')).toContain('Turnstile is off');
+
+      vi.stubEnv('TURNSTILE_SECRET_KEY', '1x0000000000000000000000000000000AA');
+      res = { writeHead: vi.fn(), end: vi.fn() } as unknown as ServerResponse;
+      new SubscriptionController(subscriptions as never, emailService as never).issueToken(request('', nextIp()), res);
+      expect(json().turnstile_site_key).toBe('1x00000000000000000000AA');
+    });
+
+    it('warns at startup when Turnstile is half set, and not otherwise', () => {
+      vi.mocked(console.warn).mockClear();
+      new SubscriptionController(subscriptions as never, emailService as never, formTokens as never, novus as never, turnstile as never);
+      expect(console.warn).not.toHaveBeenCalled();
+      turnstile.isHalfConfigured.mockReturnValue(true);
+      new SubscriptionController(subscriptions as never, emailService as never, formTokens as never, novus as never, turnstile as never);
+      expect(vi.mocked(console.warn).mock.calls.flat().join(' ')).toContain('TURNSTILE_SITE_KEY');
     });
   });
 
