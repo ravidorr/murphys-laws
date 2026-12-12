@@ -255,19 +255,53 @@ describe('DailyEmailSignup', () => {
       expect(status.textContent).toContain('could not be started');
     });
 
-    it('does not post, spend a form token or lock the form while the widget has no token yet, and says why', async () => {
-      await open();
-      input.value = 'ann@example.com';
-      await submit();
-      expect(apiPost).not.toHaveBeenCalled();
-      expect(status.textContent).toContain('checking that you are a person');
-      expect(section.querySelector('button')!.disabled).toBe(false);
-      expect(input.value).toBe('ann@example.com');
+    describe('when Subscribe is pressed before the check has finished', () => {
+      beforeEach(() => vi.useFakeTimers());
+      afterEach(() => vi.useRealTimers());
 
-      options().callback('cf-token');
-      apiPost.mockResolvedValue({ status: 'check_your_email' });
-      await submit();
-      expect(apiPost).toHaveBeenCalledTimes(1);
+      const openAndPress = async () => {
+        apiGet.mockResolvedValue({ token: 'tok-1', turnstile_site_key: SITE_KEY });
+        section = DailyEmailSignup();
+        document.body.replaceChildren(section);
+        input = section.querySelector('input')!;
+        status = section.querySelector('[data-daily-email-status]')!;
+        await vi.advanceTimersByTimeAsync(0);
+        input.value = 'ann@example.com';
+        section.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+        await vi.advanceTimersByTimeAsync(0);
+      };
+
+      it('holds the press, says so, and sends by itself with the token once the check returns', async () => {
+        apiPost.mockResolvedValue({ status: 'check_your_email' });
+        await openAndPress();
+        expect(apiPost).not.toHaveBeenCalled();
+        expect(status.textContent).toBe('Checking that you are a person...');
+        expect(section.querySelector('button')!.disabled).toBe(true);
+
+        options().callback('cf-token');
+        await vi.advanceTimersByTimeAsync(0);
+        expect(apiPost).toHaveBeenCalledTimes(1);
+        expect(apiPost).toHaveBeenCalledWith('/api/v1/subscriptions', expect.objectContaining({ turnstile_token: 'cf-token' }));
+        expect(status.textContent).toContain('Check your inbox');
+      });
+
+      it('stops waiting after a while, spends no form token, unlocks the form and keeps the address', async () => {
+        await openAndPress();
+        await vi.advanceTimersByTimeAsync(20000);
+        expect(apiPost).not.toHaveBeenCalled();
+        expect(status.textContent).toContain('taking longer than expected');
+        expect(section.querySelector('button')!.disabled).toBe(false);
+        expect(input.value).toBe('ann@example.com');
+      });
+
+      it('stops waiting at once and says the check cannot run when the widget reports an error', async () => {
+        await openAndPress();
+        options()['error-callback']();
+        await vi.advanceTimersByTimeAsync(0);
+        expect(apiPost).not.toHaveBeenCalled();
+        expect(status.textContent).toContain('could not run');
+        expect(section.querySelector('button')!.disabled).toBe(false);
+      });
     });
 
     it('forgets a token that expired or errored, so it is never sent', async () => {
@@ -321,6 +355,7 @@ describe('DailyEmailSignup', () => {
     });
 
     it.each([
+      'Signups are busy right now. Please try again later.',
       'The check that you are a person could not be completed. Please try again.',
       'The check that you are a person is not available right now. Please try again in a minute.',
     ])('shows the server\'s own text when the check is refused: %s', async (message) => {
@@ -509,6 +544,7 @@ describe('DailyEmailSignup', () => {
     const source = readFileSync(resolve(import.meta.dirname, '../../backend/src/controllers/subscriptions.controller.ts'), 'utf8');
     expect(source).toContain("export const TURNSTILE_FAILED_MESSAGE = 'The check that you are a person could not be completed. Please try again.';");
     expect(source).toContain("export const TURNSTILE_UNAVAILABLE_MESSAGE = 'The check that you are a person is not available right now. Please try again in a minute.';");
+    expect(source).toContain("export const DAILY_CAP_MESSAGE = 'Signups are busy right now. Please try again later.';");
   });
 
   it('uses a new token for the next try after any failure, since the server spent the old one', async () => {

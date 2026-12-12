@@ -236,13 +236,15 @@ export class SubscriptionService {
 
   /**
    * True when the site has already sent DAILY_CONFIRMATION_CAP confirmation emails in the last 24 hours. Failed
-   * sends are not counted: they mailed nobody, and a mail outage must not lock signups for a day.
+   * sends are not counted: they mailed nobody, and a mail outage must not lock signups for a day. `pending` is
+   * the number of signups already past this check whose email is not recorded yet, so a burst of overlapping
+   * requests cannot all pass on the same count.
    */
-  dailyCapReached(now: number = Date.now()): boolean {
+  dailyCapReached(now: number = Date.now(), pending: number = 0): boolean {
     const row = this.db.prepare('SELECT COUNT(*) AS n FROM confirmation_sends WHERE ok = 1 AND sent_at >= ?').get(
       sqliteTimestamp(now - DAILY_CONFIRMATION_WINDOW_MS)
     ) as { n: number };
-    return row.n >= DAILY_CONFIRMATION_CAP;
+    return row.n + pending >= DAILY_CONFIRMATION_CAP;
   }
 
   /** Deletes addresses that never confirmed and were last mailed more than STALE_PENDING_MS ago. Returns how many. */

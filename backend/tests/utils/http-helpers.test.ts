@@ -213,6 +213,14 @@ describe('HTTP Helpers', () => {
       }));
     });
 
+    it('uses the message it is given in the body, and a generic one otherwise', () => {
+      httpHelpers.rateLimitExceeded(asRes(res), Date.now() + 60000, null, 'Busy.');
+      expect(JSON.parse(vi.mocked(res.end).mock.calls[0][0] as string).error).toBe('Busy.');
+      vi.mocked(res.end).mockClear();
+      httpHelpers.rateLimitExceeded(asRes(res), Date.now() + 60000);
+      expect(JSON.parse(vi.mocked(res.end).mock.calls[0][0] as string).error).toBe('Rate limit exceeded. Please try again later.');
+    });
+
     it('includes X-RateLimit-Limit when full rate limit result provided', () => {
       const resetTime = Date.now() + 60000;
       httpHelpers.rateLimitExceeded(asRes(res), {

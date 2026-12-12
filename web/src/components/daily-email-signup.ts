@@ -29,8 +29,9 @@ const FORM_HTML = `
   </div>
 `;
 
-/** The server's texts for a refused or unavailable Turnstile check. The form shows them as they are. Must equal TURNSTILE_FAILED_MESSAGE and TURNSTILE_UNAVAILABLE_MESSAGE in the backend controller; a test in each package pins the text. */
+/** The server's texts for a refused or unavailable Turnstile check and for the site-wide daily limit. The form shows them as they are. Must equal TURNSTILE_FAILED_MESSAGE, TURNSTILE_UNAVAILABLE_MESSAGE and DAILY_CAP_MESSAGE in the backend controller; a test in each package pins the text. */
 const SHOWN_AS_SENT = new Set([
+  'Signups are busy right now. Please try again later.',
   'The check that you are a person could not be completed. Please try again.',
   'The check that you are a person is not available right now. Please try again in a minute.',
 ]);
@@ -41,6 +42,8 @@ const TURNSTILE_BROKEN_MESSAGE = 'The check that you are a person could not run.
 const FORM_EXPIRED_MESSAGE = 'The sign-up form expired. Please try again.';
 /** The server refuses a token younger than 3 seconds, so a retry waits a little longer than that. */
 const TOKEN_RETRY_DELAY_MS = 3500;
+/** How long a press of Subscribe waits for the check that you are a person (a visitor it doubts has a challenge to solve). */
+const CHALLENGE_WAIT_MS = 20000;
 
 /** Cloudflare's widget script. `render=explicit` keeps it from scanning the page: the form draws the widget itself. */
 const TURNSTILE_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
@@ -96,10 +99,23 @@ export function DailyEmailSignup(): HTMLElement {
   let turnstileBroken = false;
   let widgetId: string | null = null;
   let challengeToken: string | null = null;
+  // Presses of Subscribe that are waiting for the check to finish
+  let challengeWaiters: Array<() => void> = [];
+  const settleChallenge = () => {
+    const waiting = challengeWaiters;
+    challengeWaiters = [];
+    waiting.forEach((resume) => resume());
+  };
+  const waitForChallenge = () => new Promise<void>((resolve) => {
+    const resume = () => { clearTimeout(timer); resolve(); };
+    const timer = setTimeout(resume, CHALLENGE_WAIT_MS);
+    challengeWaiters.push(resume);
+  });
   const markBroken = (cause: unknown) => {
     console.warn('[signup] the check that you are a person cannot run:', cause);
     challengeToken = null;
     turnstileBroken = true;
+    settleChallenge();
   };
   const resetChallenge = () => {
     challengeToken = null;
@@ -122,7 +138,7 @@ export function DailyEmailSignup(): HTMLElement {
         sitekey: siteKey,
         action: 'subscribe',
         appearance: 'interaction-only',
-        callback: (value: string) => { challengeToken = value; turnstileBroken = false; },
+        callback: (value: string) => { challengeToken = value; turnstileBroken = false; settleChallenge(); },
         'expired-callback': () => { challengeToken = null; },
         'error-callback': (code: unknown) => markBroken(`widget error ${String(code)}`),
       });
@@ -159,10 +175,15 @@ export function DailyEmailSignup(): HTMLElement {
     button.disabled = true;
     // The site key arrives with the token; the widget needs a moment after that to produce its own
     await firstSession;
+    if (turnstileRequired && !challengeToken && !turnstileBroken) {
+      // Hold the press until the check returns, then send on its own, so the visitor does not have to press again
+      status.textContent = 'Checking that you are a person...';
+      await waitForChallenge();
+    }
     if (turnstileRequired && !challengeToken) {
       status.textContent = turnstileBroken
         ? TURNSTILE_BROKEN_MESSAGE
-        : 'One moment: checking that you are a person. Press Subscribe again in a few seconds.';
+        : 'The check that you are a person is taking longer than expected. Press Subscribe to try again.';
       button.disabled = false;
       return;
     }
