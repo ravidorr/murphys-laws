@@ -1831,6 +1831,12 @@
   line-height: var(--leading-normal);
 }
 
+.book-review {
+  margin: 0 0 var(--space-5);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+}
+
 .book-format {
   display: inline-block;
   margin: var(--space-1) 0 0 var(--space-2);
