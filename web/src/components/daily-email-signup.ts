@@ -2,6 +2,7 @@ import { apiGet, apiPost } from '../utils/request.ts';
 import { trackProductEvent } from '../utils/metrics.ts';
 import { getRequestErrorType, trackPendoEvent } from '../utils/pendo.ts';
 import { getConsentedVisitorId } from '../utils/novus-agent.ts';
+import { loadScript } from '../utils/third-party.ts';
 import { disablePush, enablePush, getPushSubscription, isPushSupported } from '../utils/push-notifications.ts';
 import { registerDailyEmailTool } from '../utils/webmcp-tools.ts';
 import type { CleanableElement } from '../types/app.d.ts';
@@ -19,6 +20,7 @@ const FORM_HTML = `
       <div class="hidden" aria-hidden="true">
         <input type="text" name="website" tabindex="-1" autocomplete="off" data-daily-email-trap>
       </div>
+      <div data-daily-email-turnstile></div>
       <button type="submit" class="btn primary"><span class="btn-text">Subscribe</span></button>
     </form>
     <p class="small" role="status" data-daily-email-status></p>
@@ -27,18 +29,49 @@ const FORM_HTML = `
   </div>
 `;
 
+/** The server's texts for a refused or unavailable Turnstile check. The form shows them as they are. Must equal TURNSTILE_FAILED_MESSAGE and TURNSTILE_UNAVAILABLE_MESSAGE in the backend controller; a test in each package pins the text. */
+const SHOWN_AS_SENT = new Set([
+  'The check that you are a person could not be completed. Please try again.',
+  'The check that you are a person is not available right now. Please try again in a minute.',
+]);
+/** Shown when the widget cannot run: its script was blocked or failed, it reported an error, or it was removed. */
+const TURNSTILE_BROKEN_MESSAGE = 'The check that you are a person could not run. Reload the page and try again, or allow challenges.cloudflare.com if a content blocker is on.';
+
 /** The server's error for any form token it refuses: missing, malformed, forged, reused, too fresh or expired. Must equal FORM_EXPIRED_MESSAGE in the backend controller; a test in each package pins the text. */
 const FORM_EXPIRED_MESSAGE = 'The sign-up form expired. Please try again.';
 /** The server refuses a token younger than 3 seconds, so a retry waits a little longer than that. */
 const TOKEN_RETRY_DELAY_MS = 3500;
 
-/** One-time token the server wants back with the address; null when it could not be fetched. */
-async function fetchFormToken(): Promise<string | null> {
+/** Cloudflare's widget script. `render=explicit` keeps it from scanning the page: the form draws the widget itself. */
+const TURNSTILE_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+
+/** The part of Cloudflare's `window.turnstile` this form uses. */
+interface TurnstileApi {
+  render(container: HTMLElement, options: Record<string, unknown>): string;
+  reset(widgetId: string): void;
+  remove(widgetId: string): void;
+}
+
+function getTurnstile(): TurnstileApi | undefined {
+  return (window as unknown as { turnstile?: TurnstileApi }).turnstile;
+}
+
+/** What the server hands out for a signup: its one-time token and, while Turnstile is on, the public site key. */
+interface FormSession {
+  token: string | null;
+  siteKey: string | null;
+}
+
+/** One-time token the server wants back with the address (null when it could not be fetched), and the Turnstile site key (null while Turnstile is off). */
+async function fetchFormSession(): Promise<FormSession> {
   try {
-    const response = (await apiGet('/api/v1/subscriptions/token')) as { token?: unknown };
-    return typeof response.token === 'string' ? response.token : null;
+    const response = (await apiGet('/api/v1/subscriptions/token')) as { token?: unknown; turnstile_site_key?: unknown };
+    return {
+      token: typeof response.token === 'string' ? response.token : null,
+      siteKey: typeof response.turnstile_site_key === 'string' && response.turnstile_site_key !== '' ? response.turnstile_site_key : null,
+    };
   } catch {
-    return null;
+    return { token: null, siteKey: null };
   }
 }
 
@@ -55,9 +88,58 @@ export function DailyEmailSignup(): HTMLElement {
   const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
   const trap = form.querySelector<HTMLInputElement>('[data-daily-email-trap]')!;
   const status = section.querySelector<HTMLElement>('[data-daily-email-status]')!;
+  const turnstileBox = form.querySelector<HTMLElement>('[data-daily-email-turnstile]')!;
+
+  // Turnstile: on only while the server hands out a site key. The widget works out of sight for most visitors and
+  // shows a challenge only when it doubts one. Its token works once, so every attempt gets a fresh one.
+  let turnstileRequired = false;
+  let turnstileBroken = false;
+  let widgetId: string | null = null;
+  let challengeToken: string | null = null;
+  const markBroken = (cause: unknown) => {
+    console.warn('[signup] the check that you are a person cannot run:', cause);
+    challengeToken = null;
+    turnstileBroken = true;
+  };
+  const resetChallenge = () => {
+    challengeToken = null;
+    if (widgetId === null) return;
+    try {
+      getTurnstile()?.reset(widgetId);
+    } catch (error) {
+      markBroken(error);
+    }
+  };
+  /** Draws the widget once, from whichever token fetch first brings a site key (the first one can fail and a later one succeed). */
+  const setUpTurnstile = async (siteKey: string) => {
+    if (turnstileRequired) return;
+    turnstileRequired = true;
+    try {
+      await loadScript(TURNSTILE_SRC);
+      const api = getTurnstile();
+      if (!api) throw new Error('Turnstile did not start');
+      widgetId = api.render(turnstileBox, {
+        sitekey: siteKey,
+        action: 'subscribe',
+        appearance: 'interaction-only',
+        callback: (value: string) => { challengeToken = value; turnstileBroken = false; },
+        'expired-callback': () => { challengeToken = null; },
+        'error-callback': (code: unknown) => markBroken(`widget error ${String(code)}`),
+      });
+    } catch (error) {
+      markBroken(error);
+    }
+  };
 
   // Fetched when the form appears, so it is old enough by the time a person has typed an address
-  let token = fetchFormToken();
+  let token: Promise<string | null>;
+  const fetchFormToken = (): Promise<FormSession> => {
+    const session = fetchFormSession();
+    token = session.then((value) => value.token);
+    session.then(({ siteKey }) => (siteKey ? setUpTurnstile(siteKey) : undefined));
+    return session;
+  };
+  const firstSession = fetchFormToken();
 
   // The visitor id lets the server record the confirmation (on a page with no analytics) for this visitor
   const send = async (email: string) => apiPost('/api/v1/subscriptions', {
@@ -65,6 +147,7 @@ export function DailyEmailSignup(): HTMLElement {
     token: await token,
     website: trap.value,
     visitor_id: getConsentedVisitorId() || undefined,
+    turnstile_token: challengeToken || undefined,
   });
 
   form.addEventListener('submit', async (event) => {
@@ -72,7 +155,18 @@ export function DailyEmailSignup(): HTMLElement {
     const email = input.value.trim();
     if (!email) return;
 
+    if (button.disabled) return;
     button.disabled = true;
+    // The site key arrives with the token; the widget needs a moment after that to produce its own
+    await firstSession;
+    if (turnstileRequired && !challengeToken) {
+      status.textContent = turnstileBroken
+        ? TURNSTILE_BROKEN_MESSAGE
+        : 'One moment: checking that you are a person. Press Subscribe again in a few seconds.';
+      button.disabled = false;
+      return;
+    }
+
     status.textContent = 'Sending the confirmation email...';
     try {
       try {
@@ -80,29 +174,36 @@ export function DailyEmailSignup(): HTMLElement {
       } catch (error) {
         if (!(error instanceof Error) || error.message !== FORM_EXPIRED_MESSAGE) throw error;
         // The token was spent, too fresh, or from before a server restart: fetch another and try once more
-        token = fetchFormToken();
+        fetchFormToken();
         // The delay starts once the new token exists, so it is old enough when it is sent back
         await token;
         await new Promise((resolve) => setTimeout(resolve, TOKEN_RETRY_DELAY_MS));
         await send(email);
       }
-      token = fetchFormToken();
+      fetchFormToken();
       trackProductEvent('subscribe.email', { surface: 'home', result: 'requested' });
       trackPendoEvent('email_signup_requested', { surface: 'home' });
       status.textContent = 'Check your inbox and confirm your address to start the daily email. Not seeing it? Check your spam folder.';
       form.reset();
     } catch (error) {
       // The server spends a token on every try that gets past the form check (a mistyped address too)
-      token = fetchFormToken();
+      fetchFormToken();
       trackProductEvent('subscribe.email', { surface: 'home', result: 'error' });
       trackPendoEvent('email_signup_failed', { surface: 'home', error_type: getRequestErrorType(error) });
-      status.textContent = 'The subscription could not be started. Check the address and try again in a minute.';
+      status.textContent = error instanceof Error && SHOWN_AS_SENT.has(error.message)
+        ? error.message
+        : 'The subscription could not be started. Check the address and try again in a minute.';
     } finally {
+      resetChallenge();
       button.disabled = false;
     }
   });
 
-  (section as CleanableElement).cleanup = registerDailyEmailTool(form, input);
+  const unregisterTool = registerDailyEmailTool(form, input);
+  (section as CleanableElement).cleanup = () => {
+    unregisterTool();
+    if (widgetId !== null) getTurnstile()?.remove(widgetId);
+  };
 
   setUpPushToggle(section);
   return section;

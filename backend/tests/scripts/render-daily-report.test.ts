@@ -1192,9 +1192,9 @@ describe('signup protection section', () => {
       const built = buildSignupProtectionSection(db, requests, '2026-11-04');
       expect(built.title).toBe('SIGNUP PROTECTION');
       expect(row(built, 'Signup Attempts')?.value).toBe('60 on 2026-11-04 (UTC)');
-      expect(row(built, 'Refused (400: bad token, email or body)')?.value).toBe('38');
+      expect(row(built, 'Refused (400: bad token, check, email or body)')?.value).toBe('38');
       expect(row(built, 'Rate Limited')?.value).toBe('1');
-      expect(row(built, 'Failed (email not sent)')).toMatchObject({ value: '1', tone: 'warning' });
+      expect(row(built, 'Failed (502/503: email or Turnstile unavailable)')).toMatchObject({ value: '1', tone: 'warning' });
       expect(row(built, 'Answered 202, No Email')?.value).toMatch(/^14 /);
       expect(row(built, 'Confirmation Emails Sent')).toMatchObject({ value: '6 (3 confirmed that day)', tone: 'neutral' });
       expect(row(built, 'Unconfirmed Addresses')?.value).toBe('40');
@@ -1204,14 +1204,14 @@ describe('signup protection section', () => {
 
     it('does not warn about a failed count of zero, and never shows a negative 202 count', () => {
       const built = buildSignupProtectionSection({ ...db, emailsSent: 9 }, { ...requests, accepted: 2, failed: 0 }, '2026-11-04');
-      expect(row(built, 'Failed (email not sent)')?.tone).toBe('neutral');
+      expect(row(built, 'Failed (502/503: email or Turnstile unavailable)')?.tone).toBe('neutral');
       expect(row(built, 'Answered 202, No Email')?.value).toMatch(/^0 /);
     });
 
     it('does not blame bots for an email outage: nothing was sent, so the sent count is zero whatever failed', () => {
       const outage = buildSignupProtectionSection({ ...db, emailsSent: 0, confirmedThatDay: 0 }, { ...requests, accepted: 0, failed: 12 }, '2026-11-04');
       expect(row(outage, 'Confirmation Emails Sent')).toMatchObject({ value: '0 (0 confirmed that day)', tone: 'neutral' });
-      expect(row(outage, 'Failed (email not sent)')).toMatchObject({ value: '12', tone: 'warning' });
+      expect(row(outage, 'Failed (502/503: email or Turnstile unavailable)')).toMatchObject({ value: '12', tone: 'warning' });
       expect(row(outage, 'Assessment')).toBeUndefined();
     });
 
@@ -1265,7 +1265,7 @@ describe('signup protection section', () => {
       const text = renderPlainTextReport(report);
       expect(text).toContain('SIGNUP PROTECTION');
       expect(text).toMatch(/Signup Attempts\W+58 on 2026-11-04/);
-      expect(text).toMatch(/Refused \(400: bad token, email or body\)\W+38/);
+      expect(text).toMatch(/Refused \(400: bad token, check, email or body\)\W+38/);
       expect(renderHtmlReport(report)).toContain('SIGNUP PROTECTION');
     });
 
