@@ -39,6 +39,7 @@ import type { BreadcrumbItem, LawSeo } from '../src/utils/seo.ts';
 import { oembedDiscoveryLink } from '../../shared/modules/law-embed.ts';
 import { lawPath } from '../../shared/modules/law-path.ts';
 import type { ContentPage } from '../src/utils/markdown-content.ts';
+import { renderBooksPage, BOOKS_PAGE_TITLE, BOOKS_PAGE_DESCRIPTION } from '../src/utils/books.ts';
 
 // External citations open in a new tab, matching the client renderer
 marked.use(externalLinkRenderer);
@@ -2230,6 +2231,20 @@ ${articleArchive.submitAction}
         'name': 'Submit a Murphy\'s Law',
         'url': `${SITE_URL}/submit`,
         'description': 'Submit a Murphy\'s Law for human review.'
+      }
+    },
+    {
+      pathParts: ['books'],
+      title: `${BOOKS_PAGE_TITLE} - Murphy's Law Archive`,
+      description: BOOKS_PAGE_DESCRIPTION,
+      content: renderBooksPage(),
+      breadcrumb: { id: 'content-page-breadcrumbs', name: BOOKS_PAGE_TITLE },
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        'name': BOOKS_PAGE_TITLE,
+        'url': `${SITE_URL}/books`,
+        'description': BOOKS_PAGE_DESCRIPTION
       }
     },
     {

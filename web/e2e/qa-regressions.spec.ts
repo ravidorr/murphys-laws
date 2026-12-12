@@ -200,6 +200,7 @@ test.describe('QA regressions', () => {
     '/category/murphys-computer-laws',
     '/law/2',
     '/submit',
+    '/books',
     '/calculator/sods-law',
     '/calculator/buttered-toast',
   ]) {
