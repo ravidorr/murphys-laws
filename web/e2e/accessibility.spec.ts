@@ -147,6 +147,7 @@ test.describe('Accessibility - WCAG AA Compliance', () => {
     '/category/murphys-computer-laws',
     '/law/2',
     '/examples',
+    '/books',
     '/murphys-law-vs-sods-law',
     '/submit',
     '/favorites',
