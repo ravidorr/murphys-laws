@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 3600" width="2400" height="3600">
+<title>MURPHY'S HORSE LAWS collection poster (print)</title>
+<style>@font-face{font-family:"Work Sans";font-weight:100 900;src:local("Work Sans"),url("fonts/WorkSans-VariableFont_wght.ttf") format("truetype")}</style>
+<rect id="background" width="2400" height="3600" fill="#fff"/>
+<rect id="frame" x="120" y="120" width="2160" height="3360" fill="none" stroke="#030213" stroke-width="8"/>
+<g id="title">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="381.1" letter-spacing="-7.6" fill="#030213"><tspan x="196.8" y="517">MURPHY'S</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="309.1" letter-spacing="-6.2" fill="#4338CA"><tspan x="201.2" y="803">HORSE LAWS</tspan></text>
+
+<rect x="220" y="903" width="1960" height="6" fill="#030213"/>
+</g>
+<g id="laws">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="100" fill="#030213"><tspan x="220" y="1118">If you're wondering</tspan><tspan x="220" y="1245">if you latched the</tspan><tspan x="220" y="1372">pasture gate, you</tspan><tspan x="220" y="1499">didn't.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="100" fill="#4338CA"><tspan x="220" y="1696">No one notices</tspan><tspan x="220" y="1823">how you ride until</tspan><tspan x="220" y="1950">you fall off.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="100" fill="#030213"><tspan x="220" y="2147">Tack you hate</tspan><tspan x="220" y="2274">never wears out.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="100" fill="#4338CA"><tspan x="220" y="2471">Blankets you hate</tspan><tspan x="220" y="2598">cannot be</tspan><tspan x="220" y="2725">destroyed.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="100" fill="#030213"><tspan x="220" y="2922">Clipper blades will</tspan><tspan x="220" y="3049">become dull only</tspan><tspan x="220" y="3176">when the horse is</tspan><tspan x="220" y="3303">half finished.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="100" fill="#030213"><tspan x="1250" y="1118">If you don't</tspan><tspan x="1250" y="1245">thoroughly check</tspan><tspan x="1250" y="1372">your trailer before</tspan><tspan x="1250" y="1499">hauling, your truck</tspan><tspan x="1250" y="1626">will break down.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="100" fill="#4338CA"><tspan x="1250" y="1823">A horse's</tspan><tspan x="1250" y="1950">misbehavior will be</tspan><tspan x="1250" y="2077">proportional to the</tspan><tspan x="1250" y="2204">number of people</tspan><tspan x="1250" y="2331">watching.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="100" fill="#030213"><tspan x="1250" y="2528">Horses you hate</tspan><tspan x="1250" y="2655">cannot be sold and</tspan><tspan x="1250" y="2782">will outlive you.</tspan></text>
+</g>
+</svg>

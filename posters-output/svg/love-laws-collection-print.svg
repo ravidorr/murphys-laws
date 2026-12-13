@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 3600" width="2400" height="3600">
+<title>MURPHY'S LOVE LAWS collection poster (print)</title>
+<style>@font-face{font-family:"Work Sans";font-weight:100 900;src:local("Work Sans"),url("fonts/WorkSans-VariableFont_wght.ttf") format("truetype")}</style>
+<rect id="background" width="2400" height="3600" fill="#fff"/>
+<rect id="frame" x="120" y="120" width="2160" height="3360" fill="none" stroke="#030213" stroke-width="8"/>
+<g id="title">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="381.1" letter-spacing="-7.6" fill="#030213"><tspan x="196.8" y="517">MURPHY'S</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="354.3" letter-spacing="-7.1" fill="#4338CA"><tspan x="198.4" y="835">LOVE LAWS</tspan></text>
+
+<rect x="220" y="935" width="1960" height="6" fill="#030213"/>
+</g>
+<g id="laws">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="108" fill="#030213"><tspan x="220" y="1222">If the person isn't</tspan><tspan x="220" y="1359">taken, there's a</tspan><tspan x="220" y="1496">reason.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="108" fill="#4338CA"><tspan x="220" y="1709">Money can't buy</tspan><tspan x="220" y="1846">love, but it gives</tspan><tspan x="220" y="1983">you a great</tspan><tspan x="220" y="2120">bargaining</tspan><tspan x="220" y="2257">position.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="108" fill="#030213"><tspan x="220" y="2470">Every kind action</tspan><tspan x="220" y="2607">has a not-so-kind</tspan><tspan x="220" y="2744">reaction.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="108" fill="#4338CA"><tspan x="220" y="2957">It is always the</tspan><tspan x="220" y="3094">wrong time of</tspan><tspan x="220" y="3231">month.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="108" fill="#030213"><tspan x="1250" y="1222">The nicer</tspan><tspan x="1250" y="1359">someone is, the</tspan><tspan x="1250" y="1496">farther away they</tspan><tspan x="1250" y="1633">are from you.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="108" fill="#4338CA"><tspan x="1250" y="1846">The best things in</tspan><tspan x="1250" y="1983">the world are free</tspan><tspan x="1250" y="2120">— and worth</tspan><tspan x="1250" y="2257">every penny of it.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="108" fill="#030213"><tspan x="1250" y="2470">Nice guys (girls)</tspan><tspan x="1250" y="2607">finish last.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="108" fill="#4338CA"><tspan x="1250" y="2820">If it seems too</tspan><tspan x="1250" y="2957">good to be true, it</tspan><tspan x="1250" y="3094">probably is.</tspan></text>
+</g>
+</svg>

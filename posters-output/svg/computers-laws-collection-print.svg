@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 3600" width="2400" height="3600">
+<title>MURPHY'S COMPUTER LAWS collection poster (print)</title>
+<style>@font-face{font-family:"Work Sans";font-weight:100 900;src:local("Work Sans"),url("fonts/WorkSans-VariableFont_wght.ttf") format("truetype")}</style>
+<rect id="background" width="2400" height="3600" fill="#fff"/>
+<rect id="frame" x="120" y="120" width="2160" height="3360" fill="none" stroke="#030213" stroke-width="8"/>
+<g id="title">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="381.1" letter-spacing="-7.6" fill="#030213"><tspan x="196.8" y="517">MURPHY'S</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="228.1" letter-spacing="-4.6" fill="#4338CA"><tspan x="211.7" y="747">COMPUTER LAWS</tspan></text>
+
+<rect x="220" y="847" width="1960" height="6" fill="#030213"/>
+</g>
+<g id="laws">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="104" fill="#030213"><tspan x="220" y="1081">Failure is not an</tspan><tspan x="220" y="1213">option; it's</tspan><tspan x="220" y="1345">included with the</tspan><tspan x="220" y="1477">software.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="104" fill="#4338CA"><tspan x="220" y="1682">Any given program</tspan><tspan x="220" y="1814">costs more and</tspan><tspan x="220" y="1946">takes longer each</tspan><tspan x="220" y="2078">time it is run.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="104" fill="#030213"><tspan x="220" y="2283">Any given program</tspan><tspan x="220" y="2415">will expand to fill</tspan><tspan x="220" y="2547">all the available</tspan><tspan x="220" y="2679">memory.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="104" fill="#4338CA"><tspan x="220" y="2884">Every non-trivial</tspan><tspan x="220" y="3016">program has at</tspan><tspan x="220" y="3148">least one bug.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="104" fill="#030213"><tspan x="1250" y="1081">Any given</tspan><tspan x="1250" y="1213">program, when</tspan><tspan x="1250" y="1345">running, is</tspan><tspan x="1250" y="1477">obsolete.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="104" fill="#4338CA"><tspan x="1250" y="1682">If a program is</tspan><tspan x="1250" y="1814">useful, it will have</tspan><tspan x="1250" y="1946">to be changed.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="104" fill="#030213"><tspan x="1250" y="2151">If a program is</tspan><tspan x="1250" y="2283">useless, it will</tspan><tspan x="1250" y="2415">have to be</tspan><tspan x="1250" y="2547">documented.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="104" fill="#4338CA"><tspan x="1250" y="2752">A program's value</tspan><tspan x="1250" y="2884">is inversely</tspan><tspan x="1250" y="3016">proportional to</tspan><tspan x="1250" y="3148">the weight of its</tspan><tspan x="1250" y="3280">output.</tspan></text>
+</g>
+</svg>

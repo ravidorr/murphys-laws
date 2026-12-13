@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 3600" width="2400" height="3600">
+<title>MURPHY'S LOTTO LAWS collection poster (print)</title>
+<style>@font-face{font-family:"Work Sans";font-weight:100 900;src:local("Work Sans"),url("fonts/WorkSans-VariableFont_wght.ttf") format("truetype")}</style>
+<rect id="background" width="2400" height="3600" fill="#fff"/>
+<rect id="frame" x="120" y="120" width="2160" height="3360" fill="none" stroke="#030213" stroke-width="8"/>
+<g id="title">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="381.1" letter-spacing="-7.6" fill="#030213"><tspan x="196.8" y="517">MURPHY'S</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="314.9" letter-spacing="-6.3" fill="#4338CA"><tspan x="200.8" y="807">LOTTO LAWS</tspan></text>
+
+<rect x="220" y="907" width="1960" height="6" fill="#030213"/>
+</g>
+<g id="laws">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="98" fill="#030213"><tspan x="220" y="1120">You matched four</tspan><tspan x="220" y="1244">numbers, but you</tspan><tspan x="220" y="1368">lost your ticket.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="98" fill="#4338CA"><tspan x="220" y="1561">The only time you</tspan><tspan x="220" y="1685">win, it's a pitifully</tspan><tspan x="220" y="1809">small amount.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="98" fill="#030213"><tspan x="220" y="2002">You finally hit it big,</tspan><tspan x="220" y="2126">then you die the</tspan><tspan x="220" y="2250">same day.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="98" fill="#4338CA"><tspan x="220" y="2443">Whoever wins is</tspan><tspan x="220" y="2567">already rich or has</tspan><tspan x="220" y="2691">won at least once</tspan><tspan x="220" y="2815">before.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="98" fill="#030213"><tspan x="1250" y="1120">Three thousand</tspan><tspan x="1250" y="1244">others also took</tspan><tspan x="1250" y="1368">first place.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="98" fill="#4338CA"><tspan x="1250" y="1561">Your spouse wins,</tspan><tspan x="1250" y="1685">then leaves you.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="98" fill="#030213"><tspan x="1250" y="1878">You finally hit it big,</tspan><tspan x="1250" y="2002">and then you</tspan><tspan x="1250" y="2126">discover all the</tspan><tspan x="1250" y="2250">friends you never</tspan><tspan x="1250" y="2374">had.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="98" fill="#4338CA"><tspan x="1250" y="2567">You check the</tspan><tspan x="1250" y="2691">paper and find that</tspan><tspan x="1250" y="2815">you have all six</tspan><tspan x="1250" y="2939">numbers, but then</tspan><tspan x="1250" y="3063">you find that the</tspan><tspan x="1250" y="3187">newspaper</tspan><tspan x="1250" y="3311">misprinted two.</tspan></text>
+</g>
+</svg>

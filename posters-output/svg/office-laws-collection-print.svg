@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 3600" width="2400" height="3600">
+<title>MURPHY'S OFFICE LAWS collection poster (print)</title>
+<style>@font-face{font-family:"Work Sans";font-weight:100 900;src:local("Work Sans"),url("fonts/WorkSans-VariableFont_wght.ttf") format("truetype")}</style>
+<rect id="background" width="2400" height="3600" fill="#fff"/>
+<rect id="frame" x="120" y="120" width="2160" height="3360" fill="none" stroke="#030213" stroke-width="8"/>
+<g id="title">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="381.1" letter-spacing="-7.6" fill="#030213"><tspan x="196.8" y="517">MURPHY'S</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="302.1" letter-spacing="-6.0" fill="#4338CA"><tspan x="209.0" y="798">OFFICE LAWS</tspan></text>
+
+<rect x="220" y="898" width="1960" height="6" fill="#030213"/>
+</g>
+<g id="laws">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="104" fill="#030213"><tspan x="220" y="1116">The coffee</tspan><tspan x="220" y="1248">machine will be</tspan><tspan x="220" y="1380">empty when you</tspan><tspan x="220" y="1512">need coffee most.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="104" fill="#4338CA"><tspan x="220" y="1717">The client will call</tspan><tspan x="220" y="1849">only when you</tspan><tspan x="220" y="1981">have left for a</tspan><tspan x="220" y="2113">coffee break.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="104" fill="#030213"><tspan x="220" y="2318">The better your</tspan><tspan x="220" y="2450">presentation, the</tspan><tspan x="220" y="2582">less the impact.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="104" fill="#4338CA"><tspan x="220" y="2787">A person's mail</tspan><tspan x="220" y="2919">frequency varies</tspan><tspan x="220" y="3051">inversely with the</tspan><tspan x="220" y="3183">amount of work at</tspan><tspan x="220" y="3315">hand.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="104" fill="#030213"><tspan x="1250" y="1116">The telephones</tspan><tspan x="1250" y="1248">won't work when</tspan><tspan x="1250" y="1380">you need to call</tspan><tspan x="1250" y="1512">long-distance</tspan><tspan x="1250" y="1644">urgently.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="104" fill="#4338CA"><tspan x="1250" y="1849">When you're busy,</tspan><tspan x="1250" y="1981">all your colleagues</tspan><tspan x="1250" y="2113">will chat just</tspan><tspan x="1250" y="2245">outside your</tspan><tspan x="1250" y="2377">cabin.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="104" fill="#030213"><tspan x="1250" y="2582">The stapler will be</tspan><tspan x="1250" y="2714">out of pins when</tspan><tspan x="1250" y="2846">needed.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="104" fill="#4338CA"><tspan x="1250" y="3051">Paper is always</tspan><tspan x="1250" y="3183">strongest at the</tspan><tspan x="1250" y="3315">perforations.</tspan></text>
+</g>
+</svg>

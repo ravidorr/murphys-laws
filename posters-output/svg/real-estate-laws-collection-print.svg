@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 3600" width="2400" height="3600">
+<title>MURPHY'S REAL ESTATE LAWS collection poster (print)</title>
+<style>@font-face{font-family:"Work Sans";font-weight:100 900;src:local("Work Sans"),url("fonts/WorkSans-VariableFont_wght.ttf") format("truetype")}</style>
+<rect id="background" width="2400" height="3600" fill="#fff"/>
+<rect id="frame" x="120" y="120" width="2160" height="3360" fill="none" stroke="#030213" stroke-width="8"/>
+<g id="title">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="381.1" letter-spacing="-7.6" fill="#030213"><tspan x="196.8" y="517">MURPHY'S</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="208.2" letter-spacing="-4.2" fill="#4338CA"><tspan x="207.3" y="733">REAL ESTATE LAWS</tspan></text>
+
+<rect x="220" y="833" width="1960" height="6" fill="#030213"/>
+</g>
+<g id="laws">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="100" fill="#030213"><tspan x="220" y="1052">The hardware store</tspan><tspan x="220" y="1179">closes five minutes</tspan><tspan x="220" y="1306">before you get</tspan><tspan x="220" y="1433">there.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="100" fill="#4338CA"><tspan x="220" y="1630">Every lost pet will</tspan><tspan x="220" y="1757">find its way to your</tspan><tspan x="220" y="1884">rental.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="100" fill="#030213"><tspan x="220" y="2081">Tenants swear</tspan><tspan x="220" y="2208">under oath that the</tspan><tspan x="220" y="2335">window was</tspan><tspan x="220" y="2462">broken when they</tspan><tspan x="220" y="2589">moved in.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="100" fill="#4338CA"><tspan x="220" y="2786">If it is raining, you</tspan><tspan x="220" y="2913">can be sure the</tspan><tspan x="220" y="3040">windows are open</tspan><tspan x="220" y="3167">at one or more of</tspan><tspan x="220" y="3294">your units.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="100" fill="#030213"><tspan x="1250" y="1052">When a furnace</tspan><tspan x="1250" y="1179">breaks in</tspan><tspan x="1250" y="1306">mid-winter, it is</tspan><tspan x="1250" y="1433">always the heat</tspan><tspan x="1250" y="1560">exchanger.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="100" fill="#4338CA"><tspan x="1250" y="1757">Your best tenants</tspan><tspan x="1250" y="1884">always get job</tspan><tspan x="1250" y="2011">transfers during</tspan><tspan x="1250" y="2138">the worst rental</tspan><tspan x="1250" y="2265">markets.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="100" fill="#030213"><tspan x="1250" y="2462">If you have any</tspan><tspan x="1250" y="2589">questions about</tspan><tspan x="1250" y="2716">anything, ask your</tspan><tspan x="1250" y="2843">tenants.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="100" fill="#4338CA"><tspan x="1250" y="3040">Proper disposal of</tspan><tspan x="1250" y="3167">chewing gum is on</tspan><tspan x="1250" y="3294">the carpet.</tspan></text>
+</g>
+</svg>

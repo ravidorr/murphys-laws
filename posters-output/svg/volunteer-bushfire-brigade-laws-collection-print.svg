@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 3600" width="2400" height="3600">
+<title>MURPHY'S BUSHFIRE BRIGADE LAWS collection poster (print)</title>
+<style>@font-face{font-family:"Work Sans";font-weight:100 900;src:local("Work Sans"),url("fonts/WorkSans-VariableFont_wght.ttf") format("truetype")}</style>
+<rect id="background" width="2400" height="3600" fill="#fff"/>
+<rect id="frame" x="120" y="120" width="2160" height="3360" fill="none" stroke="#030213" stroke-width="8"/>
+<g id="title">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="381.1" letter-spacing="-7.6" fill="#030213"><tspan x="196.8" y="517">MURPHY'S</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="157.2" letter-spacing="-3.1" fill="#4338CA"><tspan x="210.4" y="697">BUSHFIRE BRIGADE LAWS</tspan></text>
+
+<rect x="220" y="797" width="1960" height="6" fill="#030213"/>
+</g>
+<g id="laws">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="116" fill="#030213"><tspan x="220" y="1026">If orders can be</tspan><tspan x="220" y="1173">misunderstood,</tspan><tspan x="220" y="1320">they have been.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="116" fill="#4338CA"><tspan x="220" y="1548">Uniforms only</tspan><tspan x="220" y="1695">come in two</tspan><tspan x="220" y="1842">sizes: too small</tspan><tspan x="220" y="1989">and too large.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="116" fill="#030213"><tspan x="220" y="2217">A clean and dry</tspan><tspan x="220" y="2364">set of overalls is</tspan><tspan x="220" y="2511">a magnet for</tspan><tspan x="220" y="2658">mud and rain.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="116" fill="#4338CA"><tspan x="220" y="2886">You don't get</tspan><tspan x="220" y="3033">field experience</tspan><tspan x="220" y="3180">until just after</tspan><tspan x="220" y="3327">you need it.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="116" fill="#030213"><tspan x="1250" y="1026">Falling trees</tspan><tspan x="1250" y="1173">have the right of</tspan><tspan x="1250" y="1320">way.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="116" fill="#4338CA"><tspan x="1250" y="1548">Never worry</tspan><tspan x="1250" y="1695">about the falling</tspan><tspan x="1250" y="1842">tree branch with</tspan><tspan x="1250" y="1989">your name on it.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="116" fill="#030213"><tspan x="1250" y="2217">The worse the</tspan><tspan x="1250" y="2364">weather, the</tspan><tspan x="1250" y="2511">more you must</tspan><tspan x="1250" y="2658">be in it.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="116" fill="#4338CA"><tspan x="1250" y="2886">The important</tspan><tspan x="1250" y="3033">things are</tspan><tspan x="1250" y="3180">always simple.</tspan></text>
+</g>
+</svg>

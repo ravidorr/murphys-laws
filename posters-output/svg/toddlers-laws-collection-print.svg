@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 3600" width="2400" height="3600">
+<title>MURPHY'S TODDLER LAWS collection poster (print)</title>
+<style>@font-face{font-family:"Work Sans";font-weight:100 900;src:local("Work Sans"),url("fonts/WorkSans-VariableFont_wght.ttf") format("truetype")}</style>
+<rect id="background" width="2400" height="3600" fill="#fff"/>
+<rect id="frame" x="120" y="120" width="2160" height="3360" fill="none" stroke="#030213" stroke-width="8"/>
+<g id="title">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="381.1" letter-spacing="-7.6" fill="#030213"><tspan x="196.8" y="517">MURPHY'S</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="257.0" letter-spacing="-5.1" fill="#4338CA"><tspan x="214.3" y="767">TODDLER LAWS</tspan></text>
+
+<rect x="220" y="867" width="1960" height="6" fill="#030213"/>
+</g>
+<g id="laws">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="112" fill="#030213"><tspan x="220" y="1092">If I can take it</tspan><tspan x="220" y="1234">from you, it is</tspan><tspan x="220" y="1376">mine.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="112" fill="#4338CA"><tspan x="220" y="1596">When you want</tspan><tspan x="220" y="1738">them to walk,</tspan><tspan x="220" y="1880">they will want to</tspan><tspan x="220" y="2022">be carried.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="112" fill="#030213"><tspan x="220" y="2242">When you forget</tspan><tspan x="220" y="2384">the stroller, they</tspan><tspan x="220" y="2526">will want to ride.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="112" fill="#4338CA"><tspan x="220" y="2746">If you had it, you</tspan><tspan x="220" y="2888">put it down; it is</tspan><tspan x="220" y="3030">now mine.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="112" fill="#030213"><tspan x="1250" y="1092">When you need</tspan><tspan x="1250" y="1234">to carry a child,</tspan><tspan x="1250" y="1376">they will want to</tspan><tspan x="1250" y="1518">walk.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="112" fill="#4338CA"><tspan x="1250" y="1738">When you bring</tspan><tspan x="1250" y="1880">the stroller, they</tspan><tspan x="1250" y="2022">will want to</tspan><tspan x="1250" y="2164">walk.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="112" fill="#030213"><tspan x="1250" y="2384">A child's favorite</tspan><tspan x="1250" y="2526">one day is never</tspan><tspan x="1250" y="2668">a favorite the</tspan><tspan x="1250" y="2810">next day.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="112" fill="#4338CA"><tspan x="1250" y="3030">If it looks like</tspan><tspan x="1250" y="3172">the one I have at</tspan><tspan x="1250" y="3314">home, it is mine.</tspan></text>
+</g>
+</svg>

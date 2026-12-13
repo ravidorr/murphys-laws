@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 3600" width="2400" height="3600">
+<title>MURPHY'S 4X4 CAR LAWS collection poster (print)</title>
+<style>@font-face{font-family:"Work Sans";font-weight:100 900;src:local("Work Sans"),url("fonts/WorkSans-VariableFont_wght.ttf") format("truetype")}</style>
+<rect id="background" width="2400" height="3600" fill="#fff"/>
+<rect id="frame" x="120" y="120" width="2160" height="3360" fill="none" stroke="#030213" stroke-width="8"/>
+<g id="title">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="381.1" letter-spacing="-7.6" fill="#030213"><tspan x="196.8" y="517">MURPHY'S</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="274.2" letter-spacing="-5.5" fill="#4338CA"><tspan x="208.2" y="779">4X4 CAR LAWS</tspan></text>
+
+<rect x="220" y="879" width="1960" height="6" fill="#030213"/>
+</g>
+<g id="laws">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="110" fill="#030213"><tspan x="220" y="1173">There is no 4X4</tspan><tspan x="220" y="1313">better than a</tspan><tspan x="220" y="1453">rental car.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="110" fill="#4338CA"><tspan x="220" y="1670">Mud tends to go</tspan><tspan x="220" y="1810">where you do not</tspan><tspan x="220" y="1950">want it.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="110" fill="#030213"><tspan x="220" y="2167">The heavier the</tspan><tspan x="220" y="2307">car, the deeper it</tspan><tspan x="220" y="2447">sinks.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="110" fill="#4338CA"><tspan x="220" y="2664">The bigger the</tspan><tspan x="220" y="2804">tire, the deeper</tspan><tspan x="220" y="2944">the track.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="110" fill="#030213"><tspan x="1250" y="1173">Mud pools are</tspan><tspan x="1250" y="1313">always deeper</tspan><tspan x="1250" y="1453">than they appear.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="110" fill="#4338CA"><tspan x="1250" y="1670">You blow a tire</tspan><tspan x="1250" y="1810">when in the</tspan><tspan x="1250" y="1950">middle of the</tspan><tspan x="1250" y="2090">mud.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="110" fill="#030213"><tspan x="1250" y="2307">There's never a</tspan><tspan x="1250" y="2447">tree around</tspan><tspan x="1250" y="2587">when you're</tspan><tspan x="1250" y="2727">stuck in the mud.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="110" fill="#4338CA"><tspan x="1250" y="2944">The tire blows</tspan><tspan x="1250" y="3084">when it is most</tspan><tspan x="1250" y="3224">needed.</tspan></text>
+</g>
+</svg>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 3600" width="2400" height="3600">
+<title>MURPHY'S MUSIC LAWS collection poster (print)</title>
+<style>@font-face{font-family:"Work Sans";font-weight:100 900;src:local("Work Sans"),url("fonts/WorkSans-VariableFont_wght.ttf") format("truetype")}</style>
+<rect id="background" width="2400" height="3600" fill="#fff"/>
+<rect id="frame" x="120" y="120" width="2160" height="3360" fill="none" stroke="#030213" stroke-width="8"/>
+<g id="title">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="381.1" letter-spacing="-7.6" fill="#030213"><tspan x="196.8" y="517">MURPHY'S</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="316.9" letter-spacing="-6.3" fill="#4338CA"><tspan x="200.7" y="809">MUSIC LAWS</tspan></text>
+
+<rect x="220" y="909" width="1960" height="6" fill="#030213"/>
+</g>
+<g id="laws">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="94" fill="#030213"><tspan x="220" y="1119">The Least Credible</tspan><tspan x="220" y="1238">Sentence in</tspan><tspan x="220" y="1357">Conducting: One</tspan><tspan x="220" y="1476">more time.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="94" fill="#4338CA"><tspan x="220" y="1661">When accidentally</tspan><tspan x="220" y="1780">dropped, a pad rolls</tspan><tspan x="220" y="1899">to the least</tspan><tspan x="220" y="2018">accessible part of</tspan><tspan x="220" y="2137">the bandroom.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="94" fill="#030213"><tspan x="220" y="2322">Law of Selective</tspan><tspan x="220" y="2441">Operation: Brass</tspan><tspan x="220" y="2560">valves will stick on</tspan><tspan x="220" y="2679">contest days.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="94" fill="#4338CA"><tspan x="220" y="2864">Small Band</tspan><tspan x="220" y="2983">Dilemma: The drum</tspan><tspan x="220" y="3102">major is always the</tspan><tspan x="220" y="3221">best trumpeter.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="94" fill="#030213"><tspan x="1250" y="1119">Law of Lost</tspan><tspan x="1250" y="1238">Drumsticks:</tspan><tspan x="1250" y="1357">Percussionists will</tspan><tspan x="1250" y="1476">lose sticks.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="94" fill="#4338CA"><tspan x="1250" y="1661">Mouthpiece Inertia</tspan><tspan x="1250" y="1780">Principle: Brass</tspan><tspan x="1250" y="1899">mouthpieces are</tspan><tspan x="1250" y="2018">easier to jam than to</tspan><tspan x="1250" y="2137">dislodge.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="94" fill="#030213"><tspan x="1250" y="2322">Left-Right Principle:</tspan><tspan x="1250" y="2441">At least one person</tspan><tspan x="1250" y="2560">is out of step in any</tspan><tspan x="1250" y="2679">orchestra.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="94" fill="#4338CA"><tspan x="1250" y="2864">Alternate Amnesia</tspan><tspan x="1250" y="2983">Axiom: Any alternate</tspan><tspan x="1250" y="3102">fingerings taught</tspan><tspan x="1250" y="3221">will be promptly</tspan><tspan x="1250" y="3340">forgotten.</tspan></text>
+</g>
+</svg>

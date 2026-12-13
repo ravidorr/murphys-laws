@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 3600" width="2400" height="3600">
+<title>MURPHY'S LAWS collection poster (print)</title>
+<style>@font-face{font-family:"Work Sans";font-weight:100 900;src:local("Work Sans"),url("fonts/WorkSans-VariableFont_wght.ttf") format("truetype")}</style>
+<rect id="background" width="2400" height="3600" fill="#fff"/>
+<rect id="frame" x="120" y="120" width="2160" height="3360" fill="none" stroke="#030213" stroke-width="8"/>
+<g id="title">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="381.1" letter-spacing="-7.6" fill="#030213"><tspan x="196.8" y="517">MURPHY'S</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="173.6" letter-spacing="-3.5" fill="#4338CA"><tspan x="209.4" y="709">MISCELLANEOUS LAWS</tspan></text>
+
+<rect x="220" y="809" width="1960" height="6" fill="#030213"/>
+</g>
+<g id="laws">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="102" fill="#030213"><tspan x="220" y="1026">Sooner or later,</tspan><tspan x="220" y="1156">you will spill your</tspan><tspan x="220" y="1286">beer.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="102" fill="#4338CA"><tspan x="220" y="1487">Everybody wants</tspan><tspan x="220" y="1617">to use the</tspan><tspan x="220" y="1747">bathroom at the</tspan><tspan x="220" y="1877">same time.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="102" fill="#030213"><tspan x="220" y="2078">You might forget</tspan><tspan x="220" y="2208">your past, but your</tspan><tspan x="220" y="2338">past will never</tspan><tspan x="220" y="2468">forget you.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="102" fill="#4338CA"><tspan x="220" y="2669">You need</tspan><tspan x="220" y="2799">something the</tspan><tspan x="220" y="2929">most, only after</tspan><tspan x="220" y="3059">you realize you've</tspan><tspan x="220" y="3189">permanently lost</tspan><tspan x="220" y="3319">it.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="102" fill="#030213"><tspan x="1250" y="1026">Never look up</tspan><tspan x="1250" y="1156">when dragonflies</tspan><tspan x="1250" y="1286">fly overhead.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="102" fill="#4338CA"><tspan x="1250" y="1487">The squeakiness</tspan><tspan x="1250" y="1617">of floorboards is</tspan><tspan x="1250" y="1747">directly</tspan><tspan x="1250" y="1877">proportional to the</tspan><tspan x="1250" y="2007">need to remain</tspan><tspan x="1250" y="2137">unnoticed.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="102" fill="#030213"><tspan x="1250" y="2338">All generalizations</tspan><tspan x="1250" y="2468">are false, including</tspan><tspan x="1250" y="2598">this.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="102" fill="#4338CA"><tspan x="1250" y="2799">Spending enough</tspan><tspan x="1250" y="2929">time and money</tspan><tspan x="1250" y="3059">can explain all</tspan><tspan x="1250" y="3189">human behavior</tspan><tspan x="1250" y="3319">psychologically.</tspan></text>
+</g>
+</svg>

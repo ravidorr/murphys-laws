@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 3600" width="2400" height="3600">
+<title>MURPHY'S TECHNOLOGY LAWS collection poster (print)</title>
+<style>@font-face{font-family:"Work Sans";font-weight:100 900;src:local("Work Sans"),url("fonts/WorkSans-VariableFont_wght.ttf") format("truetype")}</style>
+<rect id="background" width="2400" height="3600" fill="#fff"/>
+<rect id="frame" x="120" y="120" width="2160" height="3360" fill="none" stroke="#030213" stroke-width="8"/>
+<g id="title">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="381.1" letter-spacing="-7.6" fill="#030213"><tspan x="196.8" y="517">MURPHY'S</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="201.9" letter-spacing="-4.0" fill="#4338CA"><tspan x="215.5" y="728">TECHNOLOGY LAWS</tspan></text>
+
+<rect x="220" y="828" width="1960" height="6" fill="#030213"/>
+</g>
+<g id="laws">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="108" fill="#030213"><tspan x="220" y="1050">If an experiment</tspan><tspan x="220" y="1187">works, something</tspan><tspan x="220" y="1324">has gone wrong.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="108" fill="#4338CA"><tspan x="220" y="1537">Technology is</tspan><tspan x="220" y="1674">dominated by</tspan><tspan x="220" y="1811">those who</tspan><tspan x="220" y="1948">manage what</tspan><tspan x="220" y="2085">they do not</tspan><tspan x="220" y="2222">understand.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="108" fill="#030213"><tspan x="220" y="2435">Always draw your</tspan><tspan x="220" y="2572">curves, then plot</tspan><tspan x="220" y="2709">your reading.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="108" fill="#4338CA"><tspan x="220" y="2922">A meeting is</tspan><tspan x="220" y="3059">when minutes are</tspan><tspan x="220" y="3196">saved and hours</tspan><tspan x="220" y="3333">are lost.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="108" fill="#030213"><tspan x="1250" y="1050">Logic is a</tspan><tspan x="1250" y="1187">systematic</tspan><tspan x="1250" y="1324">method of</tspan><tspan x="1250" y="1461">coming to the</tspan><tspan x="1250" y="1598">wrong conclusion</tspan><tspan x="1250" y="1735">with confidence.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="108" fill="#4338CA"><tspan x="1250" y="1948">A computer's</tspan><tspan x="1250" y="2085">attention span is</tspan><tspan x="1250" y="2222">only as long as its</tspan><tspan x="1250" y="2359">electrical cord.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="108" fill="#030213"><tspan x="1250" y="2572">Nothing ever gets</tspan><tspan x="1250" y="2709">built on schedule</tspan><tspan x="1250" y="2846">or within budget.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="108" fill="#4338CA"><tspan x="1250" y="3059">The first myth of</tspan><tspan x="1250" y="3196">management is</tspan><tspan x="1250" y="3333">that it exists.</tspan></text>
+</g>
+</svg>

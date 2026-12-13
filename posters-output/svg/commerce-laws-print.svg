@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 3600" width="2400" height="3600">
+<title>MURPHY'S COMMERCE LAWS poster (print)</title>
+<style>@font-face{font-family:"Work Sans";font-weight:100 900;src:local("Work Sans"),url("fonts/WorkSans-VariableFont_wght.ttf") format("truetype")}</style>
+<rect id="background" width="2400" height="3600" fill="#FFFFFF"/>
+<rect id="frame" x="120" y="120" width="2160" height="3360" fill="none" stroke="#030213" stroke-width="8"/>
+<g id="title">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="381.1" letter-spacing="-7.6" fill="#030213"><tspan x="196.8" y="517">MURPHY'S</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="223.9" letter-spacing="-4.5" fill="#4338CA"><tspan x="211.9" y="744">COMMERCE LAWS</tspan></text>
+<rect x="220" y="814" width="1960" height="6" fill="#030213"/>
+</g>
+<text id="law" font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="207" letter-spacing="-4" fill="#030213"><tspan x="220" y="1200">You can go</tspan><tspan x="220" y="1421">anywhere you want</tspan><tspan x="220" y="1642">if you look serious</tspan><tspan x="220" y="1863">and carry</tspan><tspan x="220" y="2084">a clipboard.</tspan></text>
+<g id="illustration" transform="translate(400 2250)">
+<text x="800" y="780" text-anchor="middle" font-family="Apple Color Emoji, Noto Color Emoji, Segoe UI Emoji, sans-serif" font-size="900">📋</text>
+</g>
+</svg>

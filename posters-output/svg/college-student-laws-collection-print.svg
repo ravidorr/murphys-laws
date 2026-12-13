@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 3600" width="2400" height="3600">
+<title>MURPHY'S COLLEGE STUDENT LAWS collection poster (print)</title>
+<style>@font-face{font-family:"Work Sans";font-weight:100 900;src:local("Work Sans"),url("fonts/WorkSans-VariableFont_wght.ttf") format("truetype")}</style>
+<rect id="background" width="2400" height="3600" fill="#fff"/>
+<rect id="frame" x="120" y="120" width="2160" height="3360" fill="none" stroke="#030213" stroke-width="8"/>
+<g id="title">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="381.1" letter-spacing="-7.6" fill="#030213"><tspan x="196.8" y="517">MURPHY'S</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="158.6" letter-spacing="-3.2" fill="#4338CA"><tspan x="214.2" y="698">COLLEGE STUDENT LAWS</tspan></text>
+
+<rect x="220" y="798" width="1960" height="6" fill="#030213"/>
+</g>
+<g id="laws">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="108" fill="#030213"><tspan x="220" y="1020">Pizza makes a</tspan><tspan x="220" y="1157">complete meal,</tspan><tspan x="220" y="1294">hot or cold.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="108" fill="#4338CA"><tspan x="220" y="1507">Dining dollars are</tspan><tspan x="220" y="1644">always scarce.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="108" fill="#030213"><tspan x="220" y="1857">The professor</tspan><tspan x="220" y="1994">never sticks to</tspan><tspan x="220" y="2131">the syllabus.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="108" fill="#4338CA"><tspan x="220" y="2344">One college</tspan><tspan x="220" y="2481">student in a hot</tspan><tspan x="220" y="2618">rod car has half a</tspan><tspan x="220" y="2755">brain; two have</tspan><tspan x="220" y="2892">no brain.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="108" fill="#030213"><tspan x="1250" y="1020">No matter what</tspan><tspan x="1250" y="1157">the problem is,</tspan><tspan x="1250" y="1294">alcohol will</tspan><tspan x="1250" y="1431">always solve it.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="108" fill="#4338CA"><tspan x="1250" y="1644">Your parents</tspan><tspan x="1250" y="1781">never call you on</tspan><tspan x="1250" y="1918">your cell phone</tspan><tspan x="1250" y="2055">when you're at a</tspan><tspan x="1250" y="2192">party.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="108" fill="#030213"><tspan x="1250" y="2405">What is "obvious"</tspan><tspan x="1250" y="2542">to everyone else</tspan><tspan x="1250" y="2679">won't be to you.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="108" fill="#4338CA"><tspan x="1250" y="2892">Notes written in</tspan><tspan x="1250" y="3029">class are</tspan><tspan x="1250" y="3166">hieroglyphics at</tspan><tspan x="1250" y="3303">home.</tspan></text>
+</g>
+</svg>

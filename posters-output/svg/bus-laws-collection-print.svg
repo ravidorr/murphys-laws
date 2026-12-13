@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 3600" width="2400" height="3600">
+<title>MURPHY'S BUS LAWS collection poster (print)</title>
+<style>@font-face{font-family:"Work Sans";font-weight:100 900;src:local("Work Sans"),url("fonts/WorkSans-VariableFont_wght.ttf") format("truetype")}</style>
+<rect id="background" width="2400" height="3600" fill="#fff"/>
+<rect id="frame" x="120" y="120" width="2160" height="3360" fill="none" stroke="#030213" stroke-width="8"/>
+<g id="title">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="381.1" letter-spacing="-7.6" fill="#030213"><tspan x="196.8" y="517">MURPHY'S</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="393.3" letter-spacing="-7.9" fill="#4338CA"><tspan x="196.1" y="862">BUS LAWS</tspan></text>
+
+<rect x="220" y="962" width="1960" height="6" fill="#030213"/>
+</g>
+<g id="laws">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="100" fill="#030213"><tspan x="220" y="1180">If you're early, the</tspan><tspan x="220" y="1307">bus is late.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="100" fill="#4338CA"><tspan x="220" y="1504">If you're running</tspan><tspan x="220" y="1631">late, the bus will</tspan><tspan x="220" y="1758">be too.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="100" fill="#030213"><tspan x="220" y="1955">The other people</tspan><tspan x="220" y="2082">at the bus stop are</tspan><tspan x="220" y="2209">waiting for the bus</tspan><tspan x="220" y="2336">that has just pulled</tspan><tspan x="220" y="2463">in.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="100" fill="#4338CA"><tspan x="220" y="2660">The customer can</tspan><tspan x="220" y="2787">be thrown off the</tspan><tspan x="220" y="2914">bus at any time,</tspan><tspan x="220" y="3041">without any</tspan><tspan x="220" y="3168">explanation.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="100" fill="#030213"><tspan x="1250" y="1180">If it's raining, cold,</tspan><tspan x="1250" y="1307">or both, the bus</tspan><tspan x="1250" y="1434">will be late.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="100" fill="#4338CA"><tspan x="1250" y="1631">If you think you</tspan><tspan x="1250" y="1758">have lots of time</tspan><tspan x="1250" y="1885">before your bus,</tspan><tspan x="1250" y="2012">you've read the</tspan><tspan x="1250" y="2139">timetable wrong.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="100" fill="#030213"><tspan x="1250" y="2336">If you have no</tspan><tspan x="1250" y="2463">change, the bus</tspan><tspan x="1250" y="2590">driver won't have</tspan><tspan x="1250" y="2717">any.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="100" fill="#4338CA"><tspan x="1250" y="2914">Two buses for the</tspan><tspan x="1250" y="3041">same place will</tspan><tspan x="1250" y="3168">always pull</tspan><tspan x="1250" y="3295">together.</tspan></text>
+</g>
+</svg>

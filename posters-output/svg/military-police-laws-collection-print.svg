@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 3600" width="2400" height="3600">
+<title>MURPHY'S MILITARY POLICE LAWS collection poster (print)</title>
+<style>@font-face{font-family:"Work Sans";font-weight:100 900;src:local("Work Sans"),url("fonts/WorkSans-VariableFont_wght.ttf") format("truetype")}</style>
+<rect id="background" width="2400" height="3600" fill="#fff"/>
+<rect id="frame" x="120" y="120" width="2160" height="3360" fill="none" stroke="#030213" stroke-width="8"/>
+<g id="title">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="381.1" letter-spacing="-7.6" fill="#030213"><tspan x="196.8" y="517">MURPHY'S</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="171.7" letter-spacing="-3.4" fill="#4338CA"><tspan x="209.6" y="707">MILITARY POLICE LAWS</tspan></text>
+
+<rect x="220" y="807" width="1960" height="6" fill="#030213"/>
+</g>
+<g id="laws">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="108" fill="#030213"><tspan x="220" y="1029">The alley you</tspan><tspan x="220" y="1166">sprint down is</tspan><tspan x="220" y="1303">the wrong alley.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="108" fill="#4338CA"><tspan x="220" y="1516">Don't look</tspan><tspan x="220" y="1653">conspicuous — it</tspan><tspan x="220" y="1790">antagonizes</tspan><tspan x="220" y="1927">officers.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="108" fill="#030213"><tspan x="220" y="2140">Not wearing body</tspan><tspan x="220" y="2277">armor attracts</tspan><tspan x="220" y="2414">bullets and</tspan><tspan x="220" y="2551">knives.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="108" fill="#4338CA"><tspan x="220" y="2764">The warrant you</tspan><tspan x="220" y="2901">don't read is the</tspan><tspan x="220" y="3038">one you'll serve</tspan><tspan x="220" y="3175">at the wrong</tspan><tspan x="220" y="3312">quarters.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="108" fill="#030213"><tspan x="1250" y="1029">Your brassard and</tspan><tspan x="1250" y="1166">badge will not</tspan><tspan x="1250" y="1303">stop bullets.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="108" fill="#4338CA"><tspan x="1250" y="1516">When in doubt,</tspan><tspan x="1250" y="1653">empty your</tspan><tspan x="1250" y="1790">shotgun.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="108" fill="#030213"><tspan x="1250" y="2003">Never share a</tspan><tspan x="1250" y="2140">patrol car with</tspan><tspan x="1250" y="2277">anyone braver</tspan><tspan x="1250" y="2414">than you.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="108" fill="#4338CA"><tspan x="1250" y="2627">If your response</tspan><tspan x="1250" y="2764">goes well, you're</tspan><tspan x="1250" y="2901">at the wrong</tspan><tspan x="1250" y="3038">barracks.</tspan></text>
+</g>
+</svg>

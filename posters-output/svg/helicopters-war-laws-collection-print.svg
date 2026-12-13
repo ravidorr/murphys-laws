@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 3600" width="2400" height="3600">
+<title>MURPHY'S HELICOPTER LAWS collection poster (print)</title>
+<style>@font-face{font-family:"Work Sans";font-weight:100 900;src:local("Work Sans"),url("fonts/WorkSans-VariableFont_wght.ttf") format("truetype")}</style>
+<rect id="background" width="2400" height="3600" fill="#fff"/>
+<rect id="frame" x="120" y="120" width="2160" height="3360" fill="none" stroke="#030213" stroke-width="8"/>
+<g id="title">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="381.1" letter-spacing="-7.6" fill="#030213"><tspan x="196.8" y="517">MURPHY'S</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="213.7" letter-spacing="-4.3" fill="#4338CA"><tspan x="207.0" y="737">HELICOPTER LAWS</tspan></text>
+
+<rect x="220" y="837" width="1960" height="6" fill="#030213"/>
+</g>
+<g id="laws">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="90" fill="#030213"><tspan x="220" y="1053">There are 'old' pilots</tspan><tspan x="220" y="1167">and 'bold' pilots, but</tspan><tspan x="220" y="1281">there are no 'old,</tspan><tspan x="220" y="1395">bold' pilots.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="90" fill="#4338CA"><tspan x="220" y="1572">The further you fly</tspan><tspan x="220" y="1686">into the mountains,</tspan><tspan x="220" y="1800">the louder the</tspan><tspan x="220" y="1914">strange engine noises</tspan><tspan x="220" y="2028">become.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="90" fill="#030213"><tspan x="220" y="2205">It is mathematically</tspan><tspan x="220" y="2319">impossible for</tspan><tspan x="220" y="2433">hummingbirds or</tspan><tspan x="220" y="2547">helicopters to fly.</tspan><tspan x="220" y="2661">Fortunately, neither is</tspan><tspan x="220" y="2775">aware of this.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="90" fill="#4338CA"><tspan x="220" y="2952">The terms Protective</tspan><tspan x="220" y="3066">Armor and Helicopter</tspan><tspan x="220" y="3180">are mutually</tspan><tspan x="220" y="3294">exclusive.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="90" fill="#030213"><tspan x="1250" y="1053">Helicopter tail rotors</tspan><tspan x="1250" y="1167">are naturally drawn</tspan><tspan x="1250" y="1281">toward trees,</tspan><tspan x="1250" y="1395">stumps, rocks, etc.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="90" fill="#4338CA"><tspan x="1250" y="1572">Running out of</tspan><tspan x="1250" y="1686">airspeed, altitude,</tspan><tspan x="1250" y="1800">and ideas all at once</tspan><tspan x="1250" y="1914">is bad.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="90" fill="#030213"><tspan x="1250" y="2091">Any helicopter pilot</tspan><tspan x="1250" y="2205">story that starts</tspan><tspan x="1250" y="2319">"There I was..." will</tspan><tspan x="1250" y="2433">be either true or</tspan><tspan x="1250" y="2547">false.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="90" fill="#4338CA"><tspan x="1250" y="2724">The engine and rotor</tspan><tspan x="1250" y="2838">RPM must both be</tspan><tspan x="1250" y="2952">kept in the green.</tspan></text>
+</g>
+</svg>

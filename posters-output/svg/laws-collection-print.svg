@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 3600" width="2400" height="3600">
+<title>MURPHY'S LAWS collection poster (print)</title>
+<style>@font-face{font-family:"Work Sans";font-weight:100 900;src:local("Work Sans"),url("fonts/WorkSans-VariableFont_wght.ttf") format("truetype")}</style>
+<rect id="background" width="2400" height="3600" fill="#fff"/>
+<rect id="frame" x="120" y="120" width="2160" height="3360" fill="none" stroke="#030213" stroke-width="8"/>
+<g id="title">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="381.1" letter-spacing="-7.6" fill="#030213"><tspan x="196.8" y="517">MURPHY'S</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="714.3" letter-spacing="-14.3" fill="#4338CA"><tspan x="176.6" y="1087">LAWS</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="500" font-size="92" fill="#030213"><tspan x="220" y="1239">Murphy was an extreme optimist!</tspan></text>
+<rect x="220" y="1339" width="1960" height="6" fill="#030213"/>
+</g>
+<g id="laws">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="96" fill="#030213"><tspan x="220" y="1551">If anything can go</tspan><tspan x="220" y="1673">wrong, it will.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="96" fill="#4338CA"><tspan x="220" y="1862">Everything takes</tspan><tspan x="220" y="1984">longer than you</tspan><tspan x="220" y="2106">think.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="96" fill="#030213"><tspan x="220" y="2295">Nature always sides</tspan><tspan x="220" y="2417">with the hidden</tspan><tspan x="220" y="2539">flaw.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="96" fill="#4338CA"><tspan x="220" y="2728">It is impossible to</tspan><tspan x="220" y="2850">make anything</tspan><tspan x="220" y="2972">foolproof because</tspan><tspan x="220" y="3094">fools are so</tspan><tspan x="220" y="3216">ingenious.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="96" fill="#030213"><tspan x="1250" y="1551">Smile. Tomorrow</tspan><tspan x="1250" y="1673">will be worse.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="96" fill="#4338CA"><tspan x="1250" y="1862">Every solution</tspan><tspan x="1250" y="1984">creates new</tspan><tspan x="1250" y="2106">problems.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="96" fill="#030213"><tspan x="1250" y="2295">If everything seems</tspan><tspan x="1250" y="2417">to be going well,</tspan><tspan x="1250" y="2539">you have</tspan><tspan x="1250" y="2661">overlooked</tspan><tspan x="1250" y="2783">something.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="96" fill="#4338CA"><tspan x="1250" y="2972">A falling object will</tspan><tspan x="1250" y="3094">always land where</tspan><tspan x="1250" y="3216">it can do the most</tspan><tspan x="1250" y="3338">damage.</tspan></text>
+</g>
+</svg>
