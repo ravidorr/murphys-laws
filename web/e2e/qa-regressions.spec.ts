@@ -201,6 +201,7 @@ test.describe('QA regressions', () => {
     '/law/2',
     '/submit',
     '/books',
+    '/posters',
     '/calculator/sods-law',
     '/calculator/buttered-toast',
   ]) {

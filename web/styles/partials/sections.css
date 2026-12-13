@@ -1906,3 +1906,51 @@
 :root[data-theme="dark"] .book-format {
   border-color: var(--dark-surface-border);
 }
+
+.poster-section-title {
+  margin: 0 0 var(--space-5);
+  font-size: var(--text-xl);
+  font-weight: var(--font-semibold);
+  line-height: var(--leading-snug);
+}
+
+.poster-amazon {
+  margin: var(--space-10) 0 0;
+}
+
+.poster-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Margins, not flex gap, space the tiles: the Kindle browser ignores flex gap (DESIGN.md, Kindle browser baseline) */
+.poster-item {
+  margin: 0 0 var(--space-6);
+  padding: var(--space-5);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--rounded-xl);
+  background: var(--surface);
+}
+
+.poster-image {
+  display: block;
+  width: 100%;
+  max-width: 21rem;
+  height: auto;
+  margin: 0 auto var(--space-5);
+  border-radius: var(--rounded-sm);
+}
+
+.poster-link {
+  min-height: var(--component-control-min-size);
+  white-space: normal;
+}
+
+@media (width >= 720px) {
+  .poster-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+    column-gap: var(--space-6);
+  }
+}

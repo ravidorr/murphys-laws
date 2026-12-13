@@ -77,6 +77,7 @@ import { Categories } from './views/categories.ts';
 import { Favorites } from './views/favorites.ts';
 import { SubmitLawSection } from './components/submit-law.ts';
 import { renderBooksPage, hideMissingCovers, BOOKS_PAGE_TITLE, BOOKS_PAGE_DESCRIPTION } from './utils/books.ts';
+import { renderPostersPage, POSTERS_PAGE_TITLE, POSTERS_PAGE_DESCRIPTION } from './utils/posters.ts';
 import { Calculator } from './views/sods-calculator.ts';
 import { ButteredToastCalculator } from './views/buttered-toast-calculator.ts';
 import { NotFound } from './views/not-found.ts';
@@ -311,6 +312,18 @@ const routesMap = {
     container.innerHTML = renderBooksPage();
     hideMissingCovers(container);
     setContentBreadcrumbStructuredData([{ name: BOOKS_PAGE_TITLE, path: '/books' }]);
+    return layout(container);
+  },
+  posters: () => {
+    trackPageView();
+    updatePageMetadata({
+      title: `${POSTERS_PAGE_TITLE} | Murphy's Law Archive`,
+      description: POSTERS_PAGE_DESCRIPTION,
+      path: '/posters'
+    });
+    const container = document.createElement('div');
+    container.innerHTML = renderPostersPage();
+    setContentBreadcrumbStructuredData([{ name: POSTERS_PAGE_TITLE, path: '/posters' }]);
     return layout(container);
   },
   calculator: ({ param }: { param?: string | null }) => {

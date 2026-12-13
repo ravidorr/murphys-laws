@@ -40,6 +40,7 @@ import { oembedDiscoveryLink } from '../../shared/modules/law-embed.ts';
 import { lawPath } from '../../shared/modules/law-path.ts';
 import type { ContentPage } from '../src/utils/markdown-content.ts';
 import { renderBooksPage, BOOKS_PAGE_TITLE, BOOKS_PAGE_DESCRIPTION } from '../src/utils/books.ts';
+import { renderPostersPage, POSTERS_PAGE_TITLE, POSTERS_PAGE_DESCRIPTION } from '../src/utils/posters.ts';
 
 // External citations open in a new tab, matching the client renderer
 marked.use(externalLinkRenderer);
@@ -2245,6 +2246,20 @@ ${articleArchive.submitAction}
         'name': BOOKS_PAGE_TITLE,
         'url': `${SITE_URL}/books`,
         'description': BOOKS_PAGE_DESCRIPTION
+      }
+    },
+    {
+      pathParts: ['posters'],
+      title: `${POSTERS_PAGE_TITLE} - Murphy's Law Archive`,
+      description: POSTERS_PAGE_DESCRIPTION,
+      content: renderPostersPage(),
+      breadcrumb: { id: 'content-page-breadcrumbs', name: POSTERS_PAGE_TITLE },
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        'name': POSTERS_PAGE_TITLE,
+        'url': `${SITE_URL}/posters`,
+        'description': POSTERS_PAGE_DESCRIPTION
       }
     },
     {

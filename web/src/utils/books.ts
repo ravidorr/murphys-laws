@@ -1,6 +1,6 @@
 // The build renders this page in Node, where there is no DOM, and a title also goes into an attribute (the cover's alt
 // text), so the text is escaped here, quotes included, rather than with the DOM-based helper in sanitize.ts.
-function escapeHtml(text: string): string {
+export function escapeHtml(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 

@@ -104,6 +104,7 @@ describe('Footer component', () => {
     expect(el.querySelector('[data-nav="terms"]')).toBeTruthy();
     expect(el.querySelector('[data-nav="contact"]')).toBeTruthy();
     expect(el.querySelector('a[href="/books"][data-nav="books"]')).toBeTruthy();
+    expect(el.querySelector('a[href="/posters"][data-nav="posters"]')).toBeTruthy();
   });
 
   it('triggers onNavigate when clicking nav link', () => {
