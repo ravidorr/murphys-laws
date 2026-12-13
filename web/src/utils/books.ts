@@ -33,17 +33,12 @@ export interface Book {
 // The titles, publishers and years of the first three entries come from the Wikipedia bibliography of Arthur Bloch
 // (the ASIN is the ISBN-10 of the ISBN-13 listed there). The Kindle edition (`B00MWD7XSK`) is not in that bibliography:
 // its title, author and cover are taken from the 2003 Perigee edition it appears to be, which is still to be confirmed
-// (see TODO.md), so it carries no publisher or year. The last two titles are read from the Amazon links and not yet
-// checked: `009944545X` is a UK imprint and `8183071112` an Indian edition, so they carry no author, publisher or
-// year, and no cover (Open Library had none for either when last tried, 2026-12-10). Entries with a bibliography
-// source come first, oldest first.
+// (see TODO.md), so it carries no publisher or year. Entries with a bibliography source come first, oldest first.
 export const BOOKS: readonly Book[] = [
   { asin: '0843104287', coverIsbn: '0843104287', title: "Murphy's Law, and Other Reasons Why Things Go WRONG!", author: 'Arthur Bloch', publisher: 'Price Stern Sloan', year: 1977, review: 'The original, and still the sharpest: short, dry, and best in small doses. It starts to repeat if you read it straight through, but it is a fun, nostalgic read.' },
   { asin: '0843129689', coverIsbn: '0843129689', title: "The Complete Murphy's Law: A Definitive Collection", author: 'Arthur Bloch', publisher: 'Price Stern Sloan', year: 1990, review: 'All the early books in one place, with plenty to quote at the next committee meeting. It is a gag book, so dip in rather than read it cover to cover.' },
   { asin: '0399529306', coverIsbn: '0399529306', title: "Murphy's Law: 26th Anniversary Edition", author: 'Arthur Bloch', publisher: 'Perigee Books', year: 2003, format: 'Print edition', review: 'The one to get if you want the newer, tech-era rules next to the classics. Still a book for dipping into, not for reading in one sitting.' },
-  { asin: 'B00MWD7XSK', coverIsbn: '0399529306', title: "Murphy's Law: 26th Anniversary Edition", author: 'Arthur Bloch', format: 'Kindle edition', review: 'Handy on a phone or e-reader, and it suits short bursts.' },
-  { asin: '009944545X', title: "Murphy's Law: The Complete Collection" },
-  { asin: '8183071112', title: "Murphy's Complete" }
+  { asin: 'B00MWD7XSK', coverIsbn: '0399529306', title: "Murphy's Law: 26th Anniversary Edition", author: 'Arthur Bloch', format: 'Kindle edition', review: 'Handy on a phone or e-reader, and it suits short bursts.' }
 ];
 
 /**
