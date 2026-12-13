@@ -76,19 +76,13 @@ describe('the books list', () => {
 });
 
 describe('the book reviews', () => {
-  // The two editions read from the Amazon links only (title unverified, no author, year or cover) carry no review, so
-  // an opinion that reads as firsthand does not sit above a sponsored link for a book nobody has checked
-  it('gives every verified book a very short review, shown under its details, and the unverified editions none', () => {
+  it('gives every book a very short review, shown under its details', () => {
     for (const book of BOOKS) {
-      if (book.author) {
-        expect(book.review, book.asin).toBeTruthy();
-        expect(book.review!.length, book.asin).toBeLessThanOrEqual(200);
-      } else {
-        expect(book.review, book.asin).toBeUndefined();
-      }
+      expect(book.review, book.asin).toBeTruthy();
+      expect(book.review!.length, book.asin).toBeLessThanOrEqual(200);
     }
     const root = render();
-    expect(root.querySelectorAll('.book-details .book-review')).toHaveLength(BOOKS.filter((book) => book.review).length);
+    expect(root.querySelectorAll('.book-details .book-review')).toHaveLength(BOOKS.length);
   });
 
   it('shows no review paragraph for a book without one, and escapes one that has one', () => {
@@ -166,11 +160,10 @@ describe('the books page', () => {
     expect(html).toContain(' <span class="book-format">Kindle edition</span>');
   });
 
-  it('puts the verified books first, oldest first, and the unchecked titles last', () => {
+  it('lists the books with a year first, oldest first', () => {
     const verified = BOOKS.filter((book) => book.year !== undefined);
     expect(verified.map((book) => book.year)).toEqual([...verified.map((book) => book.year)].sort((a, b) => (a ?? 0) - (b ?? 0)));
-    const firstUnchecked = BOOKS.findIndex((book) => book.author === undefined);
-    expect(BOOKS.slice(firstUnchecked).every((book) => book.author === undefined)).toBe(true);
+    expect(BOOKS.slice(0, verified.length)).toEqual(verified);
   });
 
   it('titles each book with an h2 under the page h1, in a list', () => {
