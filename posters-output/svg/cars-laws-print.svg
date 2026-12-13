@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 3600" width="2400" height="3600">
+<title>MURPHY'S CAR LAWS poster (print)</title>
+<style>@font-face{font-family:"Work Sans";font-weight:100 900;src:local("Work Sans"),url("fonts/WorkSans-VariableFont_wght.ttf") format("truetype")}</style>
+<rect id="background" width="2400" height="3600" fill="#FFFFFF"/>
+<rect id="frame" x="120" y="120" width="2160" height="3360" fill="none" stroke="#030213" stroke-width="8"/>
+<g id="title">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="381.1" letter-spacing="-7.6" fill="#030213"><tspan x="196.8" y="517">MURPHY'S</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="390.8" letter-spacing="-7.8" fill="#4338CA"><tspan x="205.8" y="861">CAR LAWS</tspan></text>
+<rect x="220" y="931" width="1960" height="6" fill="#030213"/>
+</g>
+<text id="law" font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="238" letter-spacing="-5" fill="#030213"><tspan x="220" y="1329">Washing your car</tspan><tspan x="220" y="1584">constitutes a</tspan><tspan x="220" y="1839">rain dance to</tspan><tspan x="220" y="2094">the raining gods.</tspan></text>
+<g id="illustration" transform="translate(400 2250)">
+<text x="800" y="780" text-anchor="middle" font-family="Apple Color Emoji, Noto Color Emoji, Segoe UI Emoji, sans-serif" font-size="900">🚗</text>
+</g>
+</svg>

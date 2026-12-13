@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 3600" width="2400" height="3600">
+<title>MURPHY'S MARTIAL ARTS LAWS collection poster (print)</title>
+<style>@font-face{font-family:"Work Sans";font-weight:100 900;src:local("Work Sans"),url("fonts/WorkSans-VariableFont_wght.ttf") format("truetype")}</style>
+<rect id="background" width="2400" height="3600" fill="#fff"/>
+<rect id="frame" x="120" y="120" width="2160" height="3360" fill="none" stroke="#030213" stroke-width="8"/>
+<g id="title">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="381.1" letter-spacing="-7.6" fill="#030213"><tspan x="196.8" y="517">MURPHY'S</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="190.3" letter-spacing="-3.8" fill="#4338CA"><tspan x="208.4" y="720">MARTIAL ARTS LAWS</tspan></text>
+
+<rect x="220" y="820" width="1960" height="6" fill="#030213"/>
+</g>
+<g id="laws">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="84" fill="#030213"><tspan x="220" y="1021">After a flawless</tspan><tspan x="220" y="1128">demonstration, you</tspan><tspan x="220" y="1235">will trip on your way</tspan><tspan x="220" y="1342">back to your seat.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="84" fill="#4338CA"><tspan x="220" y="1508">The sensei will only</tspan><tspan x="220" y="1615">use you during</tspan><tspan x="220" y="1722">demonstrations for</tspan><tspan x="220" y="1829">joint-locking</tspan><tspan x="220" y="1936">techniques.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="84" fill="#030213"><tspan x="220" y="2102">If you have to use your</tspan><tspan x="220" y="2209">training in</tspan><tspan x="220" y="2316">self-defense, your</tspan><tspan x="220" y="2423">attacker's father will</tspan><tspan x="220" y="2530">be a lawyer.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="84" fill="#4338CA"><tspan x="220" y="2696">No matter how often</tspan><tspan x="220" y="2803">you take care of it</tspan><tspan x="220" y="2910">before your promotion</tspan><tspan x="220" y="3017">exam, you will</tspan><tspan x="220" y="3124">invariably have to go to</tspan><tspan x="220" y="3231">the bathroom when it's</tspan><tspan x="220" y="3338">your turn.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="84" fill="#030213"><tspan x="1250" y="1021">The referee will always</tspan><tspan x="1250" y="1128">be looking the other</tspan><tspan x="1250" y="1235">way when you score.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="84" fill="#4338CA"><tspan x="1250" y="1401">The sensei will be sick</tspan><tspan x="1250" y="1508">the day you leave work</tspan><tspan x="1250" y="1615">early to make it to</tspan><tspan x="1250" y="1722">class on time.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="84" fill="#030213"><tspan x="1250" y="1888">The other person in an</tspan><tspan x="1250" y="1995">otherwise vacant</tspan><tspan x="1250" y="2102">locker room will have</tspan><tspan x="1250" y="2209">the locker next to</tspan><tspan x="1250" y="2316">yours.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="84" fill="#4338CA"><tspan x="1250" y="2482">After years of training</tspan><tspan x="1250" y="2589">without a single injury,</tspan><tspan x="1250" y="2696">you will pull a groin</tspan><tspan x="1250" y="2803">muscle the night</tspan><tspan x="1250" y="2910">before your black belt</tspan><tspan x="1250" y="3017">exam.</tspan></text>
+</g>
+</svg>

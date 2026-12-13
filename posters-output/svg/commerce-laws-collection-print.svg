@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 3600" width="2400" height="3600">
+<title>MURPHY'S COMMERCE LAWS collection poster (print)</title>
+<style>@font-face{font-family:"Work Sans";font-weight:100 900;src:local("Work Sans"),url("fonts/WorkSans-VariableFont_wght.ttf") format("truetype")}</style>
+<rect id="background" width="2400" height="3600" fill="#fff"/>
+<rect id="frame" x="120" y="120" width="2160" height="3360" fill="none" stroke="#030213" stroke-width="8"/>
+<g id="title">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="381.1" letter-spacing="-7.6" fill="#030213"><tspan x="196.8" y="517">MURPHY'S</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="223.9" letter-spacing="-4.5" fill="#4338CA"><tspan x="211.9" y="744">COMMERCE LAWS</tspan></text>
+
+<rect x="220" y="844" width="1960" height="6" fill="#030213"/>
+</g>
+<g id="laws">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="96" fill="#030213"><tspan x="220" y="1056">You can go</tspan><tspan x="220" y="1178">anywhere you want</tspan><tspan x="220" y="1300">if you look serious</tspan><tspan x="220" y="1422">and carry a</tspan><tspan x="220" y="1544">clipboard.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="96" fill="#4338CA"><tspan x="220" y="1733">A pat on the back is</tspan><tspan x="220" y="1855">only a few inches</tspan><tspan x="220" y="1977">from a kick in the</tspan><tspan x="220" y="2099">pants.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="96" fill="#030213"><tspan x="220" y="2288">When the bosses</tspan><tspan x="220" y="2410">talk about</tspan><tspan x="220" y="2532">improving</tspan><tspan x="220" y="2654">productivity, they</tspan><tspan x="220" y="2776">never talk about</tspan><tspan x="220" y="2898">themselves.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="96" fill="#4338CA"><tspan x="220" y="3087">Keep your boss's</tspan><tspan x="220" y="3209">boss off your boss's</tspan><tspan x="220" y="3331">back.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="96" fill="#030213"><tspan x="1250" y="1056">The first 90% of a</tspan><tspan x="1250" y="1178">project takes 90%</tspan><tspan x="1250" y="1300">of the time, and the</tspan><tspan x="1250" y="1422">last 10% takes the</tspan><tspan x="1250" y="1544">other 90%.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="96" fill="#4338CA"><tspan x="1250" y="1733">Don't be</tspan><tspan x="1250" y="1855">irreplaceable; you</tspan><tspan x="1250" y="1977">can't be promoted if</tspan><tspan x="1250" y="2099">you can't be</tspan><tspan x="1250" y="2221">replaced.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="96" fill="#030213"><tspan x="1250" y="2410">Mother said there</tspan><tspan x="1250" y="2532">would be days like</tspan><tspan x="1250" y="2654">this, but she never</tspan><tspan x="1250" y="2776">said there would be</tspan><tspan x="1250" y="2898">so many.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="96" fill="#4338CA"><tspan x="1250" y="3087">Everything can be</tspan><tspan x="1250" y="3209">filed under</tspan><tspan x="1250" y="3331">"miscellaneous".</tspan></text>
+</g>
+</svg>

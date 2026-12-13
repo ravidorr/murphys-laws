@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 3600" width="2400" height="3600">
+<title>MURPHY'S PHOTOGRAPHY LAWS collection poster (print)</title>
+<style>@font-face{font-family:"Work Sans";font-weight:100 900;src:local("Work Sans"),url("fonts/WorkSans-VariableFont_wght.ttf") format("truetype")}</style>
+<rect id="background" width="2400" height="3600" fill="#fff"/>
+<rect id="frame" x="120" y="120" width="2160" height="3360" fill="none" stroke="#030213" stroke-width="8"/>
+<g id="title">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="381.1" letter-spacing="-7.6" fill="#030213"><tspan x="196.8" y="517">MURPHY'S</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="186.6" letter-spacing="-3.7" fill="#4338CA"><tspan x="208.7" y="718">PHOTOGRAPHY LAWS</tspan></text>
+
+<rect x="220" y="818" width="1960" height="6" fill="#030213"/>
+</g>
+<g id="laws">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="104" fill="#030213"><tspan x="220" y="1067">The most critical</tspan><tspan x="220" y="1199">roll of film is</tspan><tspan x="220" y="1331">fogged.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="104" fill="#4338CA"><tspan x="220" y="1536">No photo</tspan><tspan x="220" y="1668">assignment</tspan><tspan x="220" y="1800">remains</tspan><tspan x="220" y="1932">unchanged after</tspan><tspan x="220" y="2064">the first day of</tspan><tspan x="220" y="2196">shooting.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="104" fill="#030213"><tspan x="220" y="2401">Long-life batteries</tspan><tspan x="220" y="2533">only last for a</tspan><tspan x="220" y="2665">couple of rolls.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="104" fill="#4338CA"><tspan x="220" y="2870">For every action,</tspan><tspan x="220" y="3002">there is an equal</tspan><tspan x="220" y="3134">and opposite</tspan><tspan x="220" y="3266">criticism.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="104" fill="#030213"><tspan x="1250" y="1067">If you can't</tspan><tspan x="1250" y="1199">remember, you</tspan><tspan x="1250" y="1331">left the film at</tspan><tspan x="1250" y="1463">home.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="104" fill="#4338CA"><tspan x="1250" y="1668">The lab will lose</tspan><tspan x="1250" y="1800">the film if a photo</tspan><tspan x="1250" y="1932">shoot goes too</tspan><tspan x="1250" y="2064">smoothly.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="104" fill="#030213"><tspan x="1250" y="2269">If you forgot, you</tspan><tspan x="1250" y="2401">did not rewind the</tspan><tspan x="1250" y="2533">film.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="104" fill="#4338CA"><tspan x="1250" y="2738">Everything always</tspan><tspan x="1250" y="2870">works in your</tspan><tspan x="1250" y="3002">head.</tspan></text>
+</g>
+</svg>

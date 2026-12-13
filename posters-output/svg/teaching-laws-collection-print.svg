@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 3600" width="2400" height="3600">
+<title>MURPHY'S TEACHING LAWS collection poster (print)</title>
+<style>@font-face{font-family:"Work Sans";font-weight:100 900;src:local("Work Sans"),url("fonts/WorkSans-VariableFont_wght.ttf") format("truetype")}</style>
+<rect id="background" width="2400" height="3600" fill="#fff"/>
+<rect id="frame" x="120" y="120" width="2160" height="3360" fill="none" stroke="#030213" stroke-width="8"/>
+<g id="title">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="381.1" letter-spacing="-7.6" fill="#030213"><tspan x="196.8" y="517">MURPHY'S</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="243.7" letter-spacing="-4.9" fill="#4338CA"><tspan x="214.6" y="758">TEACHING LAWS</tspan></text>
+
+<rect x="220" y="858" width="1960" height="6" fill="#030213"/>
+</g>
+<g id="laws">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="102" fill="#030213"><tspan x="220" y="1105">Clocks will run</tspan><tspan x="220" y="1235">faster during free</tspan><tspan x="220" y="1365">time.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="102" fill="#4338CA"><tspan x="220" y="1566">A subject</tspan><tspan x="220" y="1696">interesting to the</tspan><tspan x="220" y="1826">teacher will bore</tspan><tspan x="220" y="1956">students.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="102" fill="#030213"><tspan x="220" y="2157">A meeting's length</tspan><tspan x="220" y="2287">will be directly</tspan><tspan x="220" y="2417">proportional to the</tspan><tspan x="220" y="2547">boredom the</tspan><tspan x="220" y="2677">speaker produces.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="102" fill="#4338CA"><tspan x="220" y="2878">The problem child</tspan><tspan x="220" y="3008">will be a school</tspan><tspan x="220" y="3138">board member's</tspan><tspan x="220" y="3268">son.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="102" fill="#030213"><tspan x="1250" y="1105">The instructor's</tspan><tspan x="1250" y="1235">room clock will be</tspan><tspan x="1250" y="1365">wrong.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="102" fill="#4338CA"><tspan x="1250" y="1566">The time a teacher</tspan><tspan x="1250" y="1696">takes to explain is</tspan><tspan x="1250" y="1826">proportional to the</tspan><tspan x="1250" y="1956">information</tspan><tspan x="1250" y="2086">students retain.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="102" fill="#030213"><tspan x="1250" y="2287">Students who are</tspan><tspan x="1250" y="2417">doing better are</tspan><tspan x="1250" y="2547">credited with</tspan><tspan x="1250" y="2677">working harder.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="102" fill="#4338CA"><tspan x="1250" y="2878">New students</tspan><tspan x="1250" y="3008">come from schools</tspan><tspan x="1250" y="3138">that do not teach</tspan><tspan x="1250" y="3268">anything.</tspan></text>
+</g>
+</svg>

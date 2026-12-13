@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 3600" width="2400" height="3600">
+<title>MURPHY'S NURSE LAWS collection poster (print)</title>
+<style>@font-face{font-family:"Work Sans";font-weight:100 900;src:local("Work Sans"),url("fonts/WorkSans-VariableFont_wght.ttf") format("truetype")}</style>
+<rect id="background" width="2400" height="3600" fill="#fff"/>
+<rect id="frame" x="120" y="120" width="2160" height="3360" fill="none" stroke="#030213" stroke-width="8"/>
+<g id="title">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="381.1" letter-spacing="-7.6" fill="#030213"><tspan x="196.8" y="517">MURPHY'S</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="310.2" letter-spacing="-6.2" fill="#4338CA"><tspan x="201.1" y="804">NURSE LAWS</tspan></text>
+
+<rect x="220" y="904" width="1960" height="6" fill="#030213"/>
+</g>
+<g id="laws">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="102" fill="#030213"><tspan x="220" y="1128">The last thing you</tspan><tspan x="220" y="1258">want a doctor to</tspan><tspan x="220" y="1388">say is 'whoops'.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="102" fill="#4338CA"><tspan x="220" y="1589">It's your first night</tspan><tspan x="220" y="1719">shift in three</tspan><tspan x="220" y="1849">years. And it's a</tspan><tspan x="220" y="1979">full moon.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="102" fill="#030213"><tspan x="220" y="2180">Your nose will itch</tspan><tspan x="220" y="2310">when your gloved</tspan><tspan x="220" y="2440">hands get</tspan><tspan x="220" y="2570">contaminated with</tspan><tspan x="220" y="2700">bodily fluids.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="102" fill="#4338CA"><tspan x="220" y="2901">You always forget</tspan><tspan x="220" y="3031">what you wanted</tspan><tspan x="220" y="3161">after you get to</tspan><tspan x="220" y="3291">the supply room.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="102" fill="#030213"><tspan x="1250" y="1128">You never use foul</tspan><tspan x="1250" y="1258">language, except</tspan><tspan x="1250" y="1388">when the boss</tspan><tspan x="1250" y="1518">stands behind you.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="102" fill="#4338CA"><tspan x="1250" y="1719">As soon as you</tspan><tspan x="1250" y="1849">finish dressing a</tspan><tspan x="1250" y="1979">wound, the doctor</tspan><tspan x="1250" y="2109">will examine it.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="102" fill="#030213"><tspan x="1250" y="2310">When</tspan><tspan x="1250" y="2440">management</tspan><tspan x="1250" y="2570">smiles at you, be</tspan><tspan x="1250" y="2700">very, very afraid.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="102" fill="#4338CA"><tspan x="1250" y="2901">Doctors only ask</tspan><tspan x="1250" y="3031">your name when</tspan><tspan x="1250" y="3161">the patient isn't</tspan><tspan x="1250" y="3291">doing well.</tspan></text>
+</g>
+</svg>

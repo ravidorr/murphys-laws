@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 3600" width="2400" height="3600">
+<title>MURPHY'S SEWING LAWS collection poster (print)</title>
+<style>@font-face{font-family:"Work Sans";font-weight:100 900;src:local("Work Sans"),url("fonts/WorkSans-VariableFont_wght.ttf") format("truetype")}</style>
+<rect id="background" width="2400" height="3600" fill="#fff"/>
+<rect id="frame" x="120" y="120" width="2160" height="3360" fill="none" stroke="#030213" stroke-width="8"/>
+<g id="title">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="381.1" letter-spacing="-7.6" fill="#030213"><tspan x="196.8" y="517">MURPHY'S</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="279.9" letter-spacing="-5.6" fill="#4338CA"><tspan x="218.2" y="783">SEWING LAWS</tspan></text>
+
+<rect x="220" y="883" width="1960" height="6" fill="#030213"/>
+</g>
+<g id="laws">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="100" fill="#030213"><tspan x="220" y="1141">The seam you</tspan><tspan x="220" y="1268">meant to rip out is</tspan><tspan x="220" y="1395">invariably the other</tspan><tspan x="220" y="1522">one.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="100" fill="#4338CA"><tspan x="220" y="1719">When you are in a</tspan><tspan x="220" y="1846">hurry, the needle</tspan><tspan x="220" y="1973">eye is always too</tspan><tspan x="220" y="2100">small.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="100" fill="#030213"><tspan x="220" y="2297">The pattern you</tspan><tspan x="220" y="2424">wanted to make</tspan><tspan x="220" y="2551">again will have one</tspan><tspan x="220" y="2678">key piece missing.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="100" fill="#4338CA"><tspan x="220" y="2875">The magnitude of</tspan><tspan x="220" y="3002">the goof is in direct</tspan><tspan x="220" y="3129">proportion to the</tspan><tspan x="220" y="3256">cost of the fabric.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="100" fill="#030213"><tspan x="1250" y="1141">Fusible interfacings</tspan><tspan x="1250" y="1268">always fuse to the</tspan><tspan x="1250" y="1395">iron.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="100" fill="#4338CA"><tspan x="1250" y="1592">You will find five</tspan><tspan x="1250" y="1719">buttons in your box</tspan><tspan x="1250" y="1846">if you need six.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="100" fill="#030213"><tspan x="1250" y="2043">The fabric you</tspan><tspan x="1250" y="2170">forgot to</tspan><tspan x="1250" y="2297">pre-shrink will</tspan><tspan x="1250" y="2424">always shrink the</tspan><tspan x="1250" y="2551">most.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="100" fill="#4338CA"><tspan x="1250" y="2748">Whenever the</tspan><tspan x="1250" y="2875">construction</tspan><tspan x="1250" y="3002">process is going</tspan><tspan x="1250" y="3129">well, the bobbin</tspan><tspan x="1250" y="3256">thread runs out.</tspan></text>
+</g>
+</svg>

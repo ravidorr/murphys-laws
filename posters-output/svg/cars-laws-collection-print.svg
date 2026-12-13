@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 3600" width="2400" height="3600">
+<title>MURPHY'S CAR LAWS collection poster (print)</title>
+<style>@font-face{font-family:"Work Sans";font-weight:100 900;src:local("Work Sans"),url("fonts/WorkSans-VariableFont_wght.ttf") format("truetype")}</style>
+<rect id="background" width="2400" height="3600" fill="#fff"/>
+<rect id="frame" x="120" y="120" width="2160" height="3360" fill="none" stroke="#030213" stroke-width="8"/>
+<g id="title">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="381.1" letter-spacing="-7.6" fill="#030213"><tspan x="196.8" y="517">MURPHY'S</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="390.8" letter-spacing="-7.8" fill="#4338CA"><tspan x="205.8" y="861">CAR LAWS</tspan></text>
+
+<rect x="220" y="961" width="1960" height="6" fill="#030213"/>
+</g>
+<g id="laws">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="100" fill="#030213"><tspan x="220" y="1180">Washing your car</tspan><tspan x="220" y="1307">constitutes a rain</tspan><tspan x="220" y="1434">dance to the</tspan><tspan x="220" y="1561">raining gods.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="100" fill="#4338CA"><tspan x="220" y="1758">You're only pulled</tspan><tspan x="220" y="1885">over when you</tspan><tspan x="220" y="2012">were just trying to</tspan><tspan x="220" y="2139">make the light.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="100" fill="#030213"><tspan x="220" y="2336">You finally save up</tspan><tspan x="220" y="2463">enough to fix your</tspan><tspan x="220" y="2590">car and get fired.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="100" fill="#4338CA"><tspan x="220" y="2787">The cleaner the</tspan><tspan x="220" y="2914">windscreen, the</tspan><tspan x="220" y="3041">stronger the</tspan><tspan x="220" y="3168">magnetism to</tspan><tspan x="220" y="3295">insects.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="100" fill="#030213"><tspan x="1250" y="1180">Being dead right</tspan><tspan x="1250" y="1307">doesn't make you</tspan><tspan x="1250" y="1434">any less dead.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="100" fill="#4338CA"><tspan x="1250" y="1631">The largest vehicle</tspan><tspan x="1250" y="1758">always has the</tspan><tspan x="1250" y="1885">right of way.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="100" fill="#030213"><tspan x="1250" y="2082">Hot rods are never</tspan><tspan x="1250" y="2209">seen, but often</tspan><tspan x="1250" y="2336">heard.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="100" fill="#4338CA"><tspan x="1250" y="2533">No matter how</tspan><tspan x="1250" y="2660">well-kept the car</tspan><tspan x="1250" y="2787">is, an oil leak will</tspan><tspan x="1250" y="2914">develop.</tspan></text>
+</g>
+</svg>

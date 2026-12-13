@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 3600" width="2400" height="3600">
+<title>MURPHY'S OPEN ROAD LAWS collection poster (print)</title>
+<style>@font-face{font-family:"Work Sans";font-weight:100 900;src:local("Work Sans"),url("fonts/WorkSans-VariableFont_wght.ttf") format("truetype")}</style>
+<rect id="background" width="2400" height="3600" fill="#fff"/>
+<rect id="frame" x="120" y="120" width="2160" height="3360" fill="none" stroke="#030213" stroke-width="8"/>
+<g id="title">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="381.1" letter-spacing="-7.6" fill="#030213"><tspan x="196.8" y="517">MURPHY'S</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="225.4" letter-spacing="-4.5" fill="#4338CA"><tspan x="211.8" y="745">OPEN ROAD LAWS</tspan></text>
+
+<rect x="220" y="845" width="1960" height="6" fill="#030213"/>
+</g>
+<g id="laws">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="92" fill="#030213"><tspan x="220" y="1087">The red light is</tspan><tspan x="220" y="1204">always longer than</tspan><tspan x="220" y="1321">the green one.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="92" fill="#4338CA"><tspan x="220" y="1502">Whichever side of</tspan><tspan x="220" y="1619">the pump you park</tspan><tspan x="220" y="1736">your car on, the tank</tspan><tspan x="220" y="1853">lid will be on the</tspan><tspan x="220" y="1970">other side.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="92" fill="#030213"><tspan x="220" y="2151">Regardless of how</tspan><tspan x="220" y="2268">fast you go, someone</tspan><tspan x="220" y="2385">behind you is in a</tspan><tspan x="220" y="2502">hurry.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="92" fill="#4338CA"><tspan x="220" y="2683">A quiet intersection</tspan><tspan x="220" y="2800">never has traffic</tspan><tspan x="220" y="2917">until you are ready to</tspan><tspan x="220" y="3034">cross it.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="92" fill="#030213"><tspan x="1250" y="1087">Your car never</tspan><tspan x="1250" y="1204">depreciates more</tspan><tspan x="1250" y="1321">than when your</tspan><tspan x="1250" y="1438">neighbor buys a new</tspan><tspan x="1250" y="1555">one.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="92" fill="#4338CA"><tspan x="1250" y="1736">If you treat your car</tspan><tspan x="1250" y="1853">like a racing car, then</tspan><tspan x="1250" y="1970">it will develop</tspan><tspan x="1250" y="2087">expensive racing</tspan><tspan x="1250" y="2204">problems.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="92" fill="#030213"><tspan x="1250" y="2385">Regardless of how</tspan><tspan x="1250" y="2502">fast you go, someone</tspan><tspan x="1250" y="2619">will delay you.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="92" fill="#4338CA"><tspan x="1250" y="2800">The louder the car</tspan><tspan x="1250" y="2917">alarm, the more</tspan><tspan x="1250" y="3034">likely everyone but</tspan><tspan x="1250" y="3151">the owner will hear</tspan><tspan x="1250" y="3268">it.</tspan></text>
+</g>
+</svg>

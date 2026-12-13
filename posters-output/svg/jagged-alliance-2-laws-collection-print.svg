@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 3600" width="2400" height="3600">
+<title>MURPHY'S MERCENARY GAME LAWS collection poster (print)</title>
+<style>@font-face{font-family:"Work Sans";font-weight:100 900;src:local("Work Sans"),url("fonts/WorkSans-VariableFont_wght.ttf") format("truetype")}</style>
+<rect id="background" width="2400" height="3600" fill="#fff"/>
+<rect id="frame" x="120" y="120" width="2160" height="3360" fill="none" stroke="#030213" stroke-width="8"/>
+<g id="title">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="381.1" letter-spacing="-7.6" fill="#030213"><tspan x="196.8" y="517">MURPHY'S</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="159.8" letter-spacing="-3.2" fill="#4338CA"><tspan x="210.3" y="699">MERCENARY GAME LAWS</tspan></text>
+
+<rect x="220" y="799" width="1960" height="6" fill="#030213"/>
+</g>
+<g id="laws">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="98" fill="#030213"><tspan x="220" y="1012">Regeneration</tspan><tspan x="220" y="1136">boosters,</tspan><tspan x="220" y="1260">explosives, and</tspan><tspan x="220" y="1384">enough ammo. Pick</tspan><tspan x="220" y="1508">two.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="98" fill="#4338CA"><tspan x="220" y="1701">Never count on</tspan><tspan x="220" y="1825">even mortally</tspan><tspan x="220" y="1949">wounded enemies</tspan><tspan x="220" y="2073">missing you.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="98" fill="#030213"><tspan x="220" y="2266">There is no such</tspan><tspan x="220" y="2390">thing as a</tspan><tspan x="220" y="2514">guaranteed hit.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="98" fill="#4338CA"><tspan x="220" y="2707">Few people have</tspan><tspan x="220" y="2831">less grasp of</tspan><tspan x="220" y="2955">tactics than your</tspan><tspan x="220" y="3079">enemies. Your</tspan><tspan x="220" y="3203">militiamen are</tspan><tspan x="220" y="3327">some of them.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="98" fill="#030213"><tspan x="1250" y="1012">You never run out</tspan><tspan x="1250" y="1136">of medical kits.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="98" fill="#4338CA"><tspan x="1250" y="1329">If an enemy is dug</tspan><tspan x="1250" y="1453">in, you'll have</tspan><tspan x="1250" y="1577">forgotten to bring a</tspan><tspan x="1250" y="1701">mortar.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="98" fill="#030213"><tspan x="1250" y="1894">After spending five</tspan><tspan x="1250" y="2018">minutes hunting</tspan><tspan x="1250" y="2142">down the last</tspan><tspan x="1250" y="2266">enemy, he will flee</tspan><tspan x="1250" y="2390">the sector.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="98" fill="#4338CA"><tspan x="1250" y="2583">No matter how</tspan><tspan x="1250" y="2707">good your</tspan><tspan x="1250" y="2831">lock-picking expert</tspan><tspan x="1250" y="2955">gets, the locks get</tspan><tspan x="1250" y="3079">better.</tspan></text>
+</g>
+</svg>

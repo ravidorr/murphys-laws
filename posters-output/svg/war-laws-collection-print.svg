@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 3600" width="2400" height="3600">
+<title>MURPHY'S WAR LAWS collection poster (print)</title>
+<style>@font-face{font-family:"Work Sans";font-weight:100 900;src:local("Work Sans"),url("fonts/WorkSans-VariableFont_wght.ttf") format("truetype")}</style>
+<rect id="background" width="2400" height="3600" fill="#fff"/>
+<rect id="frame" x="120" y="120" width="2160" height="3360" fill="none" stroke="#030213" stroke-width="8"/>
+<g id="title">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="381.1" letter-spacing="-7.6" fill="#030213"><tspan x="196.8" y="517">MURPHY'S</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="368.3" letter-spacing="-7.4" fill="#4338CA"><tspan x="219.9" y="845">WAR LAWS</tspan></text>
+
+<rect x="220" y="945" width="1960" height="6" fill="#030213"/>
+</g>
+<g id="laws">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="108" fill="#030213"><tspan x="220" y="1167">If your attack is</tspan><tspan x="220" y="1304">going well, it's an</tspan><tspan x="220" y="1441">ambush.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="108" fill="#4338CA"><tspan x="220" y="1654">If you are ahead</tspan><tspan x="220" y="1791">of your position,</tspan><tspan x="220" y="1928">your artillery will</tspan><tspan x="220" y="2065">fall short.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="108" fill="#030213"><tspan x="220" y="2278">Remember, the</tspan><tspan x="220" y="2415">lowest bidder</tspan><tspan x="220" y="2552">made your</tspan><tspan x="220" y="2689">weapon.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="108" fill="#4338CA"><tspan x="220" y="2902">There is no such</tspan><tspan x="220" y="3039">thing as a perfect</tspan><tspan x="220" y="3176">plan.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="108" fill="#030213"><tspan x="1250" y="1167">If at first you</tspan><tspan x="1250" y="1304">don't succeed,</tspan><tspan x="1250" y="1441">call in an air</tspan><tspan x="1250" y="1578">strike.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="108" fill="#4338CA"><tspan x="1250" y="1791">Never share a</tspan><tspan x="1250" y="1928">foxhole with</tspan><tspan x="1250" y="2065">anyone braver</tspan><tspan x="1250" y="2202">than yourself.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="108" fill="#030213"><tspan x="1250" y="2415">The enemy</tspan><tspan x="1250" y="2552">diversion you're</tspan><tspan x="1250" y="2689">ignoring is their</tspan><tspan x="1250" y="2826">main attack.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="108" fill="#4338CA"><tspan x="1250" y="3039">Five-second</tspan><tspan x="1250" y="3176">fuses always burn</tspan><tspan x="1250" y="3313">three seconds.</tspan></text>
+</g>
+</svg>

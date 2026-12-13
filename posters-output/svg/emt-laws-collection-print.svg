@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 3600" width="2400" height="3600">
+<title>MURPHY'S EMT LAWS collection poster (print)</title>
+<style>@font-face{font-family:"Work Sans";font-weight:100 900;src:local("Work Sans"),url("fonts/WorkSans-VariableFont_wght.ttf") format("truetype")}</style>
+<rect id="background" width="2400" height="3600" fill="#fff"/>
+<rect id="frame" x="120" y="120" width="2160" height="3360" fill="none" stroke="#030213" stroke-width="8"/>
+<g id="title">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="381.1" letter-spacing="-7.6" fill="#030213"><tspan x="196.8" y="517">MURPHY'S</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="379.8" letter-spacing="-7.6" fill="#4338CA"><tspan x="196.9" y="853">EMT LAWS</tspan></text>
+
+<rect x="220" y="953" width="1960" height="6" fill="#030213"/>
+</g>
+<g id="laws">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="102" fill="#030213"><tspan x="220" y="1170">Nothing is as scary</tspan><tspan x="220" y="1300">as a quiet child.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="102" fill="#4338CA"><tspan x="220" y="1501">Try not to discuss</tspan><tspan x="220" y="1631">"your day" at the</tspan><tspan x="220" y="1761">family dinner</tspan><tspan x="220" y="1891">table.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="102" fill="#030213"><tspan x="220" y="2092">It was wrong if it</tspan><tspan x="220" y="2222">felt good to say it</tspan><tspan x="220" y="2352">when dealing with</tspan><tspan x="220" y="2482">citizens.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="102" fill="#4338CA"><tspan x="220" y="2683">If it's wet and</tspan><tspan x="220" y="2813">sticky and not</tspan><tspan x="220" y="2943">yours — leave it</tspan><tspan x="220" y="3073">alone!</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="102" fill="#030213"><tspan x="1250" y="1170">Air goes in and</tspan><tspan x="1250" y="1300">out, blood goes</tspan><tspan x="1250" y="1430">round and round.</tspan><tspan x="1250" y="1560">Any variation on</tspan><tspan x="1250" y="1690">this is bad.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="102" fill="#4338CA"><tspan x="1250" y="1891">You may not install</tspan><tspan x="1250" y="2021">a "car catcher" on</tspan><tspan x="1250" y="2151">the front of the</tspan><tspan x="1250" y="2281">ambulance.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="102" fill="#030213"><tspan x="1250" y="2482">All bleeding stops.</tspan><tspan x="1250" y="2612">Eventually.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="102" fill="#4338CA"><tspan x="1250" y="2813">"Riding shotgun"</tspan><tspan x="1250" y="2943">does not mean you</tspan><tspan x="1250" y="3073">shoot the tires of</tspan><tspan x="1250" y="3203">non-yielding</tspan><tspan x="1250" y="3333">vehicles.</tspan></text>
+</g>
+</svg>

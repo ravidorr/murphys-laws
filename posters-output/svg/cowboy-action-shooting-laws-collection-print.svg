@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 3600" width="2400" height="3600">
+<title>MURPHY'S COWBOY ACTION SHOOTING LAWS collection poster (print)</title>
+<style>@font-face{font-family:"Work Sans";font-weight:100 900;src:local("Work Sans"),url("fonts/WorkSans-VariableFont_wght.ttf") format("truetype")}</style>
+<rect id="background" width="2400" height="3600" fill="#fff"/>
+<rect id="frame" x="120" y="120" width="2160" height="3360" fill="none" stroke="#030213" stroke-width="8"/>
+<g id="title">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="381.1" letter-spacing="-7.6" fill="#030213"><tspan x="196.8" y="517">MURPHY'S</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="117.6" letter-spacing="-2.4" fill="#4338CA"><tspan x="215.7" y="669">COWBOY ACTION SHOOTING LAWS</tspan></text>
+
+<rect x="220" y="769" width="1960" height="6" fill="#030213"/>
+</g>
+<g id="laws">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="98" fill="#030213"><tspan x="220" y="983">If used, sunscreen</tspan><tspan x="220" y="1107">will always get into</tspan><tspan x="220" y="1231">your eyes.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="98" fill="#4338CA"><tspan x="220" y="1424">If it's dark outside,</tspan><tspan x="220" y="1548">boots will always</tspan><tspan x="220" y="1672">go on the wrong</tspan><tspan x="220" y="1796">feet.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="98" fill="#030213"><tspan x="220" y="1989">No matter how</tspan><tspan x="220" y="2113">many carts you</tspan><tspan x="220" y="2237">have, you will</tspan><tspan x="220" y="2361">always be urged to</tspan><tspan x="220" y="2485">build just one more.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="98" fill="#4338CA"><tspan x="220" y="2678">If the rifle is the</tspan><tspan x="220" y="2802">first gun used on a</tspan><tspan x="220" y="2926">stage, it will always</tspan><tspan x="220" y="3050">jam on the second</tspan><tspan x="220" y="3174">round.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="98" fill="#030213"><tspan x="1250" y="983">Spurs can be put</tspan><tspan x="1250" y="1107">on backwards and</tspan><tspan x="1250" y="1231">upside down, no</tspan><tspan x="1250" y="1355">matter which side</tspan><tspan x="1250" y="1479">the buckle is on.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="98" fill="#4338CA"><tspan x="1250" y="1672">The whiter the hat,</tspan><tspan x="1250" y="1796">the deeper the mud</tspan><tspan x="1250" y="1920">hole it falls in.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="98" fill="#030213"><tspan x="1250" y="2113">No matter how</tspan><tspan x="1250" y="2237">often they are</tspan><tspan x="1250" y="2361">cycled at home,</tspan><tspan x="1250" y="2485">new guns will lock</tspan><tspan x="1250" y="2609">up at the first</tspan><tspan x="1250" y="2733">match.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="98" fill="#4338CA"><tspan x="1250" y="2926">Your spare gun will</tspan><tspan x="1250" y="3050">never work when</tspan><tspan x="1250" y="3174">needed for that</tspan><tspan x="1250" y="3298">purpose.</tspan></text>
+</g>
+</svg>

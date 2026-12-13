@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 3600" width="2400" height="3600">
+<title>MURPHY'S GIANT ROBOT LAWS collection poster (print)</title>
+<style>@font-face{font-family:"Work Sans";font-weight:100 900;src:local("Work Sans"),url("fonts/WorkSans-VariableFont_wght.ttf") format("truetype")}</style>
+<rect id="background" width="2400" height="3600" fill="#fff"/>
+<rect id="frame" x="120" y="120" width="2160" height="3360" fill="none" stroke="#030213" stroke-width="8"/>
+<g id="title">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="381.1" letter-spacing="-7.6" fill="#030213"><tspan x="196.8" y="517">MURPHY'S</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="202.0" letter-spacing="-4.0" fill="#4338CA"><tspan x="212.7" y="728">GIANT ROBOT LAWS</tspan></text>
+
+<rect x="220" y="828" width="1960" height="6" fill="#030213"/>
+</g>
+<g id="laws">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="80" fill="#030213"><tspan x="220" y="1026">If your leader carries a</tspan><tspan x="220" y="1128">big cannon on his right</tspan><tspan x="220" y="1230">arm, respectfully</tspan><tspan x="220" y="1332">request a transfer.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="80" fill="#4338CA"><tspan x="220" y="1490">The typical job interview</tspan><tspan x="220" y="1592">will begin with "So,</tspan><tspan x="220" y="1694">what cultural</tspan><tspan x="220" y="1796">stereotype do you</tspan><tspan x="220" y="1898">represent?"</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="80" fill="#030213"><tspan x="220" y="2056">Murphy's Nitpicking</tspan><tspan x="220" y="2158">Note: Every character</tspan><tspan x="220" y="2260">has an aspect that can</tspan><tspan x="220" y="2362">and will be insulted and</tspan><tspan x="220" y="2464">ridiculed at length.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="80" fill="#4338CA"><tspan x="220" y="2622">Corollary: Your inner</tspan><tspan x="220" y="2724">workings are not</tspan><tspan x="220" y="2826">stressed to withstand</tspan><tspan x="220" y="2928">hits by directed energy</tspan><tspan x="220" y="3030">weaponry.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="80" fill="#030213"><tspan x="1250" y="1026">Nobody ever dies;</tspan><tspan x="1250" y="1128">everyone returns to bug</tspan><tspan x="1250" y="1230">you and make you</tspan><tspan x="1250" y="1332">waste ammunition on</tspan><tspan x="1250" y="1434">them.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="80" fill="#4338CA"><tspan x="1250" y="1592">When you think you've</tspan><tspan x="1250" y="1694">cornered someone,</tspan><tspan x="1250" y="1796">they'll call in their</tspan><tspan x="1250" y="1898">friends and combine</tspan><tspan x="1250" y="2000">into a huge lumbering</tspan><tspan x="1250" y="2102">giant who will promptly</tspan><tspan x="1250" y="2204">crush you.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="80" fill="#030213"><tspan x="1250" y="2362">Corollary: There are no</tspan><tspan x="1250" y="2464">original characters, just</tspan><tspan x="1250" y="2566">stereotypes that have</tspan><tspan x="1250" y="2668">yet to become</tspan><tspan x="1250" y="2770">prominent.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="80" fill="#4338CA"><tspan x="1250" y="2928">Corollary: You're the</tspan><tspan x="1250" y="3030">exception, since you're</tspan><tspan x="1250" y="3132">unpopular and will be</tspan><tspan x="1250" y="3234">phased out of the</tspan><tspan x="1250" y="3336">series.</tspan></text>
+</g>
+</svg>

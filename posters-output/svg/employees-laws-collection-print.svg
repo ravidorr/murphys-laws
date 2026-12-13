@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 3600" width="2400" height="3600">
+<title>MURPHY'S EMPLOYEE LAWS collection poster (print)</title>
+<style>@font-face{font-family:"Work Sans";font-weight:100 900;src:local("Work Sans"),url("fonts/WorkSans-VariableFont_wght.ttf") format("truetype")}</style>
+<rect id="background" width="2400" height="3600" fill="#fff"/>
+<rect id="frame" x="120" y="120" width="2160" height="3360" fill="none" stroke="#030213" stroke-width="8"/>
+<g id="title">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="381.1" letter-spacing="-7.6" fill="#030213"><tspan x="196.8" y="517">MURPHY'S</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="236.8" letter-spacing="-4.7" fill="#4338CA"><tspan x="205.6" y="753">EMPLOYEE LAWS</tspan></text>
+
+<rect x="220" y="853" width="1960" height="6" fill="#030213"/>
+</g>
+<g id="laws">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="106" fill="#030213"><tspan x="220" y="1128">Your boss will</tspan><tspan x="220" y="1263">always call you</tspan><tspan x="220" y="1398">when you aren't</tspan><tspan x="220" y="1533">at your desk.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="106" fill="#4338CA"><tspan x="220" y="1742">Someone always</tspan><tspan x="220" y="1877">gets the good jobs</tspan><tspan x="220" y="2012">first.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="106" fill="#030213"><tspan x="220" y="2221">The ideal job for</tspan><tspan x="220" y="2356">you was filled</tspan><tspan x="220" y="2491">before you knew</tspan><tspan x="220" y="2626">it.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="106" fill="#4338CA"><tspan x="220" y="2835">Your current boss</tspan><tspan x="220" y="2970">is the worst</tspan><tspan x="220" y="3105">you've ever had</tspan><tspan x="220" y="3240">until the next one.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="106" fill="#030213"><tspan x="1250" y="1128">The more work</tspan><tspan x="1250" y="1263">you are promised,</tspan><tspan x="1250" y="1398">the harder it is to</tspan><tspan x="1250" y="1533">find.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="106" fill="#4338CA"><tspan x="1250" y="1742">Your</tspan><tspan x="1250" y="1877">unemployment</tspan><tspan x="1250" y="2012">check always</tspan><tspan x="1250" y="2147">comes after you</tspan><tspan x="1250" y="2282">find work.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="106" fill="#030213"><tspan x="1250" y="2491">The happiest</tspan><tspan x="1250" y="2626">person in the</tspan><tspan x="1250" y="2761">company can</tspan><tspan x="1250" y="2896">never be trusted.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="106" fill="#4338CA"><tspan x="1250" y="3105">Free thought is a</tspan><tspan x="1250" y="3240">capital crime.</tspan></text>
+</g>
+</svg>

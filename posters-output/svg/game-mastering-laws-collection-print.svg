@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 3600" width="2400" height="3600">
+<title>MURPHY'S GAME MASTERING LAWS collection poster (print)</title>
+<style>@font-face{font-family:"Work Sans";font-weight:100 900;src:local("Work Sans"),url("fonts/WorkSans-VariableFont_wght.ttf") format("truetype")}</style>
+<rect id="background" width="2400" height="3600" fill="#fff"/>
+<rect id="frame" x="120" y="120" width="2160" height="3360" fill="none" stroke="#030213" stroke-width="8"/>
+<g id="title">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="381.1" letter-spacing="-7.6" fill="#030213"><tspan x="196.8" y="517">MURPHY'S</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="163.2" letter-spacing="-3.3" fill="#4338CA"><tspan x="214.1" y="701">GAME MASTERING LAWS</tspan></text>
+
+<rect x="220" y="801" width="1960" height="6" fill="#030213"/>
+</g>
+<g id="laws">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="98" fill="#030213"><tspan x="220" y="1061">If the players must</tspan><tspan x="220" y="1185">notice something,</tspan><tspan x="220" y="1309">they will not.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="98" fill="#4338CA"><tspan x="220" y="1502">Players will always</tspan><tspan x="220" y="1626">find the hidden</tspan><tspan x="220" y="1750">flaw in your master</tspan><tspan x="220" y="1874">plan.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="98" fill="#030213"><tspan x="220" y="2067">The one time you</tspan><tspan x="220" y="2191">bend the rules for</tspan><tspan x="220" y="2315">someone is the one</tspan><tspan x="220" y="2439">time everyone</tspan><tspan x="220" y="2563">notices it.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="98" fill="#4338CA"><tspan x="220" y="2756">Any jokes will be</tspan><tspan x="220" y="2880">misunderstood as</tspan><tspan x="220" y="3004">insults, clues, or</tspan><tspan x="220" y="3128">just plain missed.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="98" fill="#030213"><tspan x="1250" y="1061">When you finally</tspan><tspan x="1250" y="1185">find the perfect</tspan><tspan x="1250" y="1309">game, no one is</tspan><tspan x="1250" y="1433">available.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="98" fill="#4338CA"><tspan x="1250" y="1626">If players mustn't</tspan><tspan x="1250" y="1750">use meta-game</tspan><tspan x="1250" y="1874">knowledge, they</tspan><tspan x="1250" y="1998">will.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="98" fill="#030213"><tspan x="1250" y="2191">The amount of</tspan><tspan x="1250" y="2315">missed attack rolls</tspan><tspan x="1250" y="2439">is inversely</tspan><tspan x="1250" y="2563">proportional to the</tspan><tspan x="1250" y="2687">battle's importance.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="98" fill="#4338CA"><tspan x="1250" y="2880">Luck in dice rolls</tspan><tspan x="1250" y="3004">varies inversely</tspan><tspan x="1250" y="3128">with role-playing</tspan><tspan x="1250" y="3252">ability.</tspan></text>
+</g>
+</svg>

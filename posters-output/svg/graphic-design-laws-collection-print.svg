@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 3600" width="2400" height="3600">
+<title>MURPHY'S GRAPHIC DESIGN LAWS collection poster (print)</title>
+<style>@font-face{font-family:"Work Sans";font-weight:100 900;src:local("Work Sans"),url("fonts/WorkSans-VariableFont_wght.ttf") format("truetype")}</style>
+<rect id="background" width="2400" height="3600" fill="#fff"/>
+<rect id="frame" x="120" y="120" width="2160" height="3360" fill="none" stroke="#030213" stroke-width="8"/>
+<g id="title">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="381.1" letter-spacing="-7.6" fill="#030213"><tspan x="196.8" y="517">MURPHY'S</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="173.0" letter-spacing="-3.5" fill="#4338CA"><tspan x="213.7" y="708">GRAPHIC DESIGN LAWS</tspan></text>
+
+<rect x="220" y="808" width="1960" height="6" fill="#030213"/>
+</g>
+<g id="laws">
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="102" fill="#030213"><tspan x="220" y="1080">Speed. Quality.</tspan><tspan x="220" y="1210">Affordability. Pick</tspan><tspan x="220" y="1340">two.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="102" fill="#4338CA"><tspan x="220" y="1541">The salesperson</tspan><tspan x="220" y="1671">will promise</tspan><tspan x="220" y="1801">anything.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="102" fill="#030213"><tspan x="220" y="2002">If the run is wrong,</tspan><tspan x="220" y="2132">it's never the press</tspan><tspan x="220" y="2262">operator's fault.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="102" fill="#4338CA"><tspan x="220" y="2463">If three designs</tspan><tspan x="220" y="2593">are shown to a</tspan><tspan x="220" y="2723">client, your least</tspan><tspan x="220" y="2853">favorite will be</tspan><tspan x="220" y="2983">chosen.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="102" fill="#030213"><tspan x="1250" y="1080">If you have two</tspan><tspan x="1250" y="1210">versions of a</tspan><tspan x="1250" y="1340">photo, you will</tspan><tspan x="1250" y="1470">send the wrong</tspan><tspan x="1250" y="1600">one to the printer.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="102" fill="#4338CA"><tspan x="1250" y="1801">If the text consists</tspan><tspan x="1250" y="1931">of two words, one</tspan><tspan x="1250" y="2061">will be misspelled.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="102" fill="#030213"><tspan x="1250" y="2262">The index entry</tspan><tspan x="1250" y="2392">you leave out will</tspan><tspan x="1250" y="2522">be the first one</tspan><tspan x="1250" y="2652">the client looks</tspan><tspan x="1250" y="2782">under.</tspan></text>
+<text font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="600" font-size="102" fill="#4338CA"><tspan x="1250" y="2983">If two designs are</tspan><tspan x="1250" y="3113">shown, a third will</tspan><tspan x="1250" y="3243">be requested.</tspan></text>
+</g>
+</svg>
