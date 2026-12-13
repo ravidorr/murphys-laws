@@ -1,6 +1,6 @@
 {
   "name": "murphys-laws-web",
-  "version": "3.7.37",
+  "version": "3.7.38",
   "description": "Murphy's Laws Web Application",
   "type": "module",
   "scripts": {
@@ -22,6 +22,7 @@
     "lint:css": "stylelint \"styles/**/*.css\" \"public/styles/**/*.css\"",
     "lint:css:fix": "stylelint \"styles/**/*.css\" \"public/styles/**/*.css\" --fix",
     "lint:html": "html-validate \"index.html\" \"public/*.html\" \"src/**/*.html\" \"e2e/**/*.html\"",
+    "posters": "tsx scripts/generate-posters.ts",
     "optimize:images": "tsx scripts/optimize-images.ts",
     "optimize:images:dry-run": "tsx scripts/optimize-images.ts --dry-run"
   },

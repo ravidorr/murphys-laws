@@ -148,6 +148,7 @@ test.describe('Accessibility - WCAG AA Compliance', () => {
     '/law/2',
     '/examples',
     '/books',
+    '/posters',
     '/murphys-law-vs-sods-law',
     '/submit',
     '/favorites',
