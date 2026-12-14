@@ -5,6 +5,7 @@ import { sentryVitePlugin } from '@sentry/vite-plugin';
 import legacy from '@vitejs/plugin-legacy';
 import { earlyApiBasePlugin } from './scripts/early-api-base.ts';
 import { resolveAppRelease } from './scripts/app-release.ts';
+import { printPostersPlugin } from './scripts/dev-print-posters.ts';
 import rootPackage from '../package.json';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -33,6 +34,8 @@ export default defineConfig({
   plugins: [
     // The inline early Law of the Day request in index.html must target the API the app is built for
     earlyApiBasePlugin(),
+    // /posters/print/ in development: the build copies those files into dist
+    printPostersPlugin(),
     // Older embedded browsers (Kindle) cannot run the modern module bundle; emit a
     // transpiled nomodule bundle with polyfills for them. Modern browsers are unaffected.
     legacy({

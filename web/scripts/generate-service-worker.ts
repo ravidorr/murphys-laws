@@ -49,6 +49,8 @@ function collectPrecacheEntries(
   const entries = files
     .map((file) => path.relative(distRoot, file).split(path.sep).join("/"))
     .filter((file) => file !== "404.html" && file !== "sw.js")
+    // The poster previews and the print files (about 110 MB) are downloads, not part of the app shell
+    .filter((file) => !file.startsWith("posters/preview/") && !file.startsWith("posters/print/"))
     .filter((file) => PRECACHE_EXTENSIONS.has(path.extname(file)))
     // Legacy (nomodule) bundles are only used by browsers that cannot run the modern build
     .filter((file) => !/-legacy-[^/]*\.js$/.test(file))
@@ -233,6 +235,10 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   const sameOrigin = url.origin === self.location.origin;
   const isApi = sameOrigin && url.pathname.startsWith('/api/');
+
+  // The poster print files (1 to 2 MB each, opened or downloaded by a plain navigation) and their previews are left to
+  // the network: the worker neither caches them nor answers a failed request with the app shell
+  if (sameOrigin && /^\\/posters\\/(?:print|preview)\\//.test(url.pathname)) return;
 
   if (request.mode === 'navigate' && sameOrigin) {
     // /admin and /embed/ are backend-rendered pages, not SPA routes: never cache them or fall back to the app shell.
