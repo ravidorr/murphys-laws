@@ -1,4 +1,5 @@
 import type fs from "node:fs";
+import vm from "node:vm";
 import { describe, expect, it, vi } from "vitest";
 import {
   collectPrecacheUrls,
@@ -58,11 +59,31 @@ describe("service worker generation", () => {
     ]);
   });
 
-  it("leaves the poster print files to the network and does not cache them at runtime", () => {
+  it("leaves the poster print files and previews to the network, before any navigation or image handling", () => {
     const source = renderServiceWorker({ revision: "test-revision", urls: ["/"] });
-    const skip = source.indexOf("url.pathname.startsWith('/posters/print/')");
+    const skip = source.indexOf("/posters\\/(?:print|preview)\\/");
     expect(skip).toBeGreaterThan(-1);
+    expect(skip).toBeLessThan(source.indexOf("request.mode === 'navigate'"));
     expect(skip).toBeLessThan(source.indexOf("-images"));
+  });
+
+  it.each([
+    ["navigate", "/posters/print/bus-laws-print.png", false],
+    ["no-cors", "/posters/print/bus-laws-print.png", false],
+    ["no-cors", "/posters/preview/bus-laws-print.webp", false],
+    ["no-cors", "/posters/other.png", true],
+    ["navigate", "/posters", true],
+  ])("answers a %s request for %s itself: %s", (mode, pathname, handled) => {
+    const source = renderServiceWorker({ revision: "test-revision", urls: ["/"] });
+    const listeners = new Map<string, (event: unknown) => void>();
+    const self = {
+      location: { hostname: "murphys-laws.com", origin: "https://murphys-laws.com" },
+      addEventListener: (type: string, listener: (event: unknown) => void) => listeners.set(type, listener),
+    };
+    vm.runInNewContext(source, { self, caches: { match: () => Promise.resolve(undefined), open: () => Promise.reject(new Error("cache used")) }, fetch: () => Promise.reject(new Error("network")), URL, Promise });
+    let responded = false;
+    listeners.get("fetch")?.({ request: { method: "GET", mode, url: `https://murphys-laws.com${pathname}` }, respondWith: (answer: Promise<unknown>) => { responded = true; answer.catch(() => undefined); } });
+    expect(responded).toBe(handled);
   });
 
   it("emits native service-worker caching without Workbox or runtime UI frameworks", () => {

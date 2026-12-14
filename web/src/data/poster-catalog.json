@@ -27,7 +27,7 @@
   {
     "slug": "cars-4x4-laws-print",
     "kind": "single",
-    "category": "murphys-cars-4x4-laws",
+    "category": "murphys-4x4-car-laws",
     "name": "4x4 Car",
     "bytes": 1555821,
     "law": "There is no 4X4 better than a rental car."
@@ -35,7 +35,7 @@
   {
     "slug": "cars-4x4-laws-collection-print",
     "kind": "collection",
-    "category": "murphys-cars-4x4-laws",
+    "category": "murphys-4x4-car-laws",
     "name": "4x4 Car",
     "bytes": 1412300,
     "laws": [
@@ -177,7 +177,7 @@
   {
     "slug": "computers-laws-print",
     "kind": "single",
-    "category": "murphys-computers-laws",
+    "category": "murphys-computer-laws",
     "name": "Computer",
     "bytes": 1067287,
     "law": "Failure is not an option; it's included with the software."
@@ -185,7 +185,7 @@
   {
     "slug": "computers-laws-collection-print",
     "kind": "collection",
-    "category": "murphys-computers-laws",
+    "category": "murphys-computer-laws",
     "name": "Computer",
     "bytes": 1663997,
     "laws": [
@@ -227,7 +227,7 @@
   {
     "slug": "cowboy-action-shooting-laws-print",
     "kind": "single",
-    "category": "murphys-cowboy-action-shooting-laws",
+    "category": "murphys-cowboy-action-shooting-cas-laws",
     "name": "Cowboy Action Shooting",
     "bytes": 1135201,
     "law": "If used, sunscreen will always get into your eyes."
@@ -235,7 +235,7 @@
   {
     "slug": "cowboy-action-shooting-laws-collection-print",
     "kind": "collection",
-    "category": "murphys-cowboy-action-shooting-laws",
+    "category": "murphys-cowboy-action-shooting-cas-laws",
     "name": "Cowboy Action Shooting",
     "bytes": 1876255,
     "laws": [
@@ -393,7 +393,7 @@
   {
     "slug": "helicopters-war-laws-print",
     "kind": "single",
-    "category": "murphys-helicopters-war-laws",
+    "category": "murphys-helicopters-warfare-laws",
     "name": "Helicopter",
     "bytes": 1463660,
     "law": "There are 'old' pilots and 'bold' pilots, but there are no 'old, bold' pilots."
@@ -401,7 +401,7 @@
   {
     "slug": "helicopters-war-laws-collection-print",
     "kind": "collection",
-    "category": "murphys-helicopters-war-laws",
+    "category": "murphys-helicopters-warfare-laws",
     "name": "Helicopter",
     "bytes": 1771296,
     "laws": [
@@ -676,7 +676,7 @@
   {
     "slug": "cars-open-road-laws-print",
     "kind": "single",
-    "category": "murphys-cars-open-road-laws",
+    "category": "murphys-law-of-the-open-road",
     "name": "Open Road",
     "bytes": 1278552,
     "law": "The red light is always longer than the green one."
@@ -684,7 +684,7 @@
   {
     "slug": "cars-open-road-laws-collection-print",
     "kind": "collection",
-    "category": "murphys-cars-open-road-laws",
+    "category": "murphys-law-of-the-open-road",
     "name": "Open Road",
     "bytes": 1793638,
     "laws": [

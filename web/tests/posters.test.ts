@@ -20,7 +20,7 @@ import {
   type AmazonPoster,
   type Poster
 } from '../src/utils/posters.ts';
-import { buildCatalog, lawFromSvg, nameFromTitle, writePreviews } from '../scripts/generate-poster-catalog.ts';
+import { buildCatalog, lawFromSvg, nameFromTitle, writePreviews, type CatalogPoster } from '../scripts/generate-poster-catalog.ts';
 import { copyPrintPosters } from '../scripts/copy-print-posters.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -41,13 +41,13 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-describe('the poster catalog', () => {
-  const singles = POSTERS.filter((poster) => poster.kind === 'single');
-  const collections = POSTERS.filter((poster) => poster.kind === 'collection');
+const singles = POSTERS.filter((poster) => poster.kind === 'single');
+const collections = POSTERS.filter((poster) => poster.kind === 'collection');
 
+describe('the poster catalog', () => {
   it('lists 39 single-law and 34 collection posters with distinct slugs', () => {
-    expect(singles).toHaveLength(39);
-    expect(collections).toHaveLength(34);
+    // The one place the numbers are pinned: the page copy and the description say 73
+    expect([singles.length, collections.length]).toEqual([39, 34]);
     expect(new Set(POSTERS.map((poster) => poster.slug)).size).toBe(POSTERS.length);
   });
 
@@ -85,13 +85,16 @@ describe('the poster catalog', () => {
   it('starts with the original laws and then lists the categories A to Z, a single-law poster before its collection', () => {
     expect(POSTERS.slice(0, 2).map((poster) => poster.slug)).toEqual(['laws-print', 'laws-collection-print']);
     const names = POSTERS.slice(2).filter((poster) => poster.kind === 'single').map((poster) => poster.name);
-    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'en')));
     expect(POSTERS[2]?.kind).toBe('single');
     expect(POSTERS[3]?.name).toBe(POSTERS[2]?.name);
   });
 
-  it('links every poster to a category that exists in the archive', () => {
-    for (const poster of POSTERS) expect(fs.existsSync(path.join(lawsDirectory, `${poster.category}.md`)), poster.category).toBe(true);
+  it('links every poster to a category page that exists', () => {
+    // llms-full.txt names every category page by its slug; the category files keep old names for five of them
+    const pages = fs.readFileSync(path.resolve(here, '..', 'public', 'llms-full.txt'), 'utf-8');
+    for (const poster of POSTERS.filter((entry) => entry.category !== 'murphys-laws')) expect(pages, poster.category).toContain(poster.category);
+    expect(POSTERS.filter((entry) => entry.category === 'murphys-laws').map((entry) => entry.name)).toEqual(['Original', 'Original']);
   });
 
   it('has no Amazon poster until one is checked', () => {
@@ -111,6 +114,43 @@ describe('the generator helpers', () => {
   it('reads the law from the SVG and decodes it', () => {
     expect(lawFromSvg('<text id="law" x="1"><tspan x="1">If you&apos;re early,</tspan><tspan x="1">the &amp; bus.</tspan></text>')).toBe("If you're early, the & bus.");
     expect(() => lawFromSvg('<svg/>')).toThrow('no law element');
+  });
+
+  it('removes the preview of a poster that is no longer listed, and rejects a file that is not 2:3', async () => {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'previews-'));
+    try {
+      const source = path.join(directory, 'source');
+      const out = path.join(directory, 'out');
+      fs.mkdirSync(path.join(source, 'png'), { recursive: true });
+      fs.mkdirSync(out);
+      fs.writeFileSync(path.join(out, 'gone-print.webp'), 'old');
+      await sharp({ create: { width: 200, height: 300, channels: 3, background: '#ffffff' } }).png().toFile(path.join(source, 'png', 'a-print.png'));
+      await sharp({ create: { width: 200, height: 200, channels: 3, background: '#ffffff' } }).png().toFile(path.join(source, 'png', 'b-print.png'));
+      const entry = (slug: string): CatalogPoster => ({ slug, kind: 'single', category: 'murphys-a', name: 'A', law: 'x', bytes: 1 });
+      await writePreviews([entry('a-print')], source, out);
+      expect(fs.readdirSync(out)).toEqual(['a-print.webp']);
+      await expect(writePreviews([entry('b-print')], source, out)).rejects.toThrow('b-print.png is 200 x 200 px, not 2:3');
+    } finally {
+      fs.rmSync(directory, { recursive: true, force: true });
+    }
+  });
+
+  it('names the file in a poster that has no law, and rejects a collection with the wrong number of laws', () => {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'catalog-'));
+    try {
+      fs.mkdirSync(path.join(directory, 'svg'));
+      fs.mkdirSync(path.join(directory, 'png'));
+      fs.writeFileSync(path.join(directory, 'collection-laws-used.json'), JSON.stringify({ 'x-laws': ['one'] }));
+      fs.writeFileSync(path.join(directory, 'svg', 'x-laws-collection-print.svg'), '<title>X</title>');
+      fs.writeFileSync(path.join(directory, 'png', 'x-laws-collection-print.png'), '');
+      expect(() => buildCatalog(directory)).toThrow('x-laws-collection-print lists 1 laws, not 8');
+      fs.rmSync(path.join(directory, 'svg', 'x-laws-collection-print.svg'));
+      fs.writeFileSync(path.join(directory, 'svg', 'y-laws-print.svg'), '<title>Y</title>');
+      fs.writeFileSync(path.join(directory, 'png', 'y-laws-print.png'), '');
+      expect(() => buildCatalog(directory)).toThrow('no law element in y-laws-print.svg');
+    } finally {
+      fs.rmSync(directory, { recursive: true, force: true });
+    }
   });
 
   it('names a poster without a title from its file name', () => {
@@ -159,9 +199,11 @@ describe('the generator helpers', () => {
     const source = fs.mkdtempSync(path.join(os.tmpdir(), 'print-src-'));
     const dist = fs.mkdtempSync(path.join(os.tmpdir(), 'print-dist-'));
     try {
+      fs.mkdirSync(path.join(dist, 'posters', 'preview'), { recursive: true });
+      fs.writeFileSync(path.join(dist, 'posters', 'preview', 'a-print.webp'), 'p');
       fs.writeFileSync(path.join(source, 'a-print.png'), 'a');
       fs.writeFileSync(path.join(source, 'notes.txt'), 'x');
-      expect(copyPrintPosters(source, dist)).toEqual(['a-print.png']);
+      expect(copyPrintPosters(source, dist, ['a-print'])).toEqual(['a-print.png']);
       expect(fs.readFileSync(path.join(dist, 'posters', 'print', 'a-print.png'), 'utf-8')).toBe('a');
       expect(fs.existsSync(path.join(dist, 'posters', 'print', 'notes.txt'))).toBe(false);
     } finally {
@@ -169,6 +211,33 @@ describe('the generator helpers', () => {
       fs.rmSync(dist, { recursive: true, force: true });
     }
   });
+
+  it('fails the build when a print file or a preview is missing, or the source folder is', () => {
+    const source = fs.mkdtempSync(path.join(os.tmpdir(), 'print-src-'));
+    const dist = fs.mkdtempSync(path.join(os.tmpdir(), 'print-dist-'));
+    try {
+      fs.mkdirSync(path.join(dist, 'posters', 'preview'), { recursive: true });
+      fs.writeFileSync(path.join(source, 'a-print.png'), 'a');
+      expect(() => copyPrintPosters(source, dist, ['a-print', 'b-print'])).toThrow(/Print PNGs.*b-print/);
+      expect(() => copyPrintPosters(source, dist, ['a-print'])).toThrow(/Previews.*a-print/);
+      expect(() => copyPrintPosters(path.join(source, 'nowhere'), dist, ['a-print'])).toThrow('Run npm run posters');
+      expect(fs.existsSync(path.join(dist, 'posters', 'print'))).toBe(false);
+    } finally {
+      fs.rmSync(source, { recursive: true, force: true });
+      fs.rmSync(dist, { recursive: true, force: true });
+    }
+  });
+
+  it('copies exactly the catalog by default', () => {
+    const dist = fs.mkdtempSync(path.join(os.tmpdir(), 'print-dist-'));
+    try {
+      fs.cpSync(previewDirectory, path.join(dist, 'posters', 'preview'), { recursive: true });
+      expect(copyPrintPosters(printDirectory, dist).sort()).toEqual(POSTERS.map((poster) => `${poster.slug}.png`).sort());
+    } finally {
+      fs.rmSync(dist, { recursive: true, force: true });
+    }
+  });
+
 });
 
 describe('formatting', () => {
@@ -184,7 +253,7 @@ describe('the posters page', () => {
     const page = render();
     expect(POSTERS_PAGE_TITLE).toBe("Murphy's Law Posters");
     expect(page.querySelector('h1')?.innerHTML).toBe('<span class="accent-text">Murphy\'s</span> Law Posters');
-    expect(POSTERS_PAGE_DESCRIPTION).toContain('73 free printable posters');
+    expect(POSTERS_PAGE_DESCRIPTION).toContain(`${POSTERS.length} free printable posters`);
   });
 
   it('explains how to print and how the posters may be used', () => {
@@ -192,15 +261,15 @@ describe('the posters page', () => {
     expect(page.querySelector('#poster-print-heading')?.textContent).toBe('How to print');
     expect(page.querySelectorAll('.poster-help-list li').length).toBeGreaterThanOrEqual(4);
     expect(page.querySelector('.poster-help-note')?.textContent).toContain('Free for personal use');
-    expect(page.querySelector('.lead')?.textContent).toContain('73 posters');
+    expect(page.querySelector('.lead')?.textContent).toContain(`${POSTERS.length} posters`);
   });
 
   it('has two sections with a jump link each, singles first, with counts', () => {
     const page = render();
-    expect(page.querySelectorAll('[data-kind="single"]')).toHaveLength(39);
-    expect(page.querySelectorAll('[data-kind="collection"]')).toHaveLength(34);
+    expect(page.querySelectorAll('[data-kind="single"]')).toHaveLength(singles.length);
+    expect(page.querySelectorAll('[data-kind="collection"]')).toHaveLength(collections.length);
     const links = [...page.querySelectorAll<HTMLAnchorElement>('.poster-jump-link')];
-    expect(links.map((link) => link.textContent)).toEqual(['Single-law posters (39)', 'Collections (34)', 'How to print']);
+    expect(links.map((link) => link.textContent)).toEqual([`Single-law posters (${singles.length})`, `Collections (${collections.length})`, 'How to print']);
     for (const link of links) expect(page.querySelector(link.getAttribute('href') as string), link.href).not.toBeNull();
     const headings = [...page.querySelectorAll('h2')].map((heading) => heading.textContent);
     expect(headings).toEqual(['Single-law posters', 'Collection posters', 'How to print']);
@@ -226,7 +295,7 @@ describe('the posters page', () => {
 
   it('loads the first previews at once and the rest lazily, with the first at high priority', () => {
     const images = [...render().querySelectorAll('img')];
-    expect(images).toHaveLength(73);
+    expect(images).toHaveLength(POSTERS.length);
     images.forEach((image, index) => {
       expect(image.getAttribute('loading'), String(index)).toBe(index < EAGER_PREVIEWS ? 'eager' : 'lazy');
       expect(image.hasAttribute('fetchpriority')).toBe(index === 0);

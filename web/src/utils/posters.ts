@@ -33,8 +33,6 @@ export interface AmazonPoster {
 export const AMAZON_POSTERS: readonly AmazonPoster[] = [];
 
 /** The print files are 2:3 (7200 x 10800 px, 24 x 36 in at 300 dpi); the previews are the same ratio. */
-export const PRINT_WIDTH = 7200;
-export const PRINT_HEIGHT = 10800;
 export const PREVIEW_WIDTH = 600;
 export const PREVIEW_HEIGHT = 900;
 /** The previews at the top of the page are loaded at once; the rest wait until they are near the screen. */

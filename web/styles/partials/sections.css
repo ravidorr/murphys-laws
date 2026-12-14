@@ -1968,20 +1968,21 @@
   background: var(--surface);
 }
 
-/* The posters are white sheets: a border keeps their edge visible on a dark page */
+/* The poster is a link to the full-size file */
 .poster-preview {
   display: block;
   margin: 0 0 var(--space-4);
 }
 
 .poster-image {
+  /* The posters are white sheets: the border keeps their edge visible on a dark page */
   display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 2 / 3;
   border: 1px solid var(--surface-border);
   border-radius: var(--rounded-sm);
-  background: #fff;
+  background: var(--white);
 }
 
 .poster-title {
@@ -2002,10 +2003,10 @@
 
 .poster-link {
   /* margin-top: auto pushes the button to the bottom of the tile, so the buttons line up across a row */
-  display: block;
+  display: flex;
+  justify-content: center;
   min-height: var(--component-control-min-size);
   margin: auto 0 var(--space-3);
-  text-align: center;
   white-space: normal;
 }
 
