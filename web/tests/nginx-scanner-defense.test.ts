@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { INDEXNOW_KEY } from '../scripts/indexnow-key.ts';
-import { OWN_POSTERS, POSTER_VARIANTS, posterPath } from '../src/utils/posters.ts';
+import { POSTERS, previewPath, printPath } from '../src/utils/posters.ts';
 
 const root = resolve(__dirname, '..', '..');
 const conf = readFileSync(resolve(root, 'nginx.conf'), 'utf8');
@@ -1348,7 +1348,7 @@ describe('nginx legacy /murphy/ pages', () => {
     expect(isScannerPath('/posters')).toBe(false);
     expect(selectLocation('/posters')).toBe(selectLocation('/about'));
     // The slugs come from the law text, so a future one must not hit a rule such as keys, config or backup
-    for (const poster of OWN_POSTERS) for (const variant of POSTER_VARIANTS) expect(isScannerPath(posterPath(poster, variant)), poster.slug).toBe(false);
+    for (const poster of POSTERS) for (const file of [printPath(poster), previewPath(poster)]) expect(isScannerPath(file), poster.slug).toBe(false);
   });
 
   it('does not treat any legacy URL as a scanner, so none is dropped with 444 or counted by fail2ban', () => {

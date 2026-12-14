@@ -1,0 +1,892 @@
+[
+  {
+    "slug": "laws-print",
+    "kind": "single",
+    "category": "murphys-laws",
+    "name": "Original",
+    "bytes": 1421172,
+    "law": "Smile. Tomorrow will be worse."
+  },
+  {
+    "slug": "laws-collection-print",
+    "kind": "collection",
+    "category": "murphys-laws",
+    "name": "Original",
+    "bytes": 1591139,
+    "laws": [
+      "If anything can go wrong, it will.",
+      "Everything takes longer than you think.",
+      "Nature always sides with the hidden flaw.",
+      "It is impossible to make anything foolproof because fools are so ingenious.",
+      "Smile. Tomorrow will be worse.",
+      "Every solution creates new problems.",
+      "If everything seems to be going well, you have overlooked something.",
+      "A falling object will always land where it can do the most damage."
+    ]
+  },
+  {
+    "slug": "cars-4x4-laws-print",
+    "kind": "single",
+    "category": "murphys-4x4-car-laws",
+    "name": "4x4 Car",
+    "bytes": 1555821,
+    "law": "There is no 4X4 better than a rental car."
+  },
+  {
+    "slug": "cars-4x4-laws-collection-print",
+    "kind": "collection",
+    "category": "murphys-4x4-car-laws",
+    "name": "4x4 Car",
+    "bytes": 1412300,
+    "laws": [
+      "There is no 4X4 better than a rental car.",
+      "Mud tends to go where you do not want it.",
+      "The heavier the car, the deeper it sinks.",
+      "The bigger the tire, the deeper the track.",
+      "Mud pools are always deeper than they appear.",
+      "You blow a tire when in the middle of the mud.",
+      "There's never a tree around when you're stuck in the mud.",
+      "The tire blows when it is most needed."
+    ]
+  },
+  {
+    "slug": "bus-laws-print",
+    "kind": "single",
+    "category": "murphys-bus-laws",
+    "name": "Bus",
+    "bytes": 1640525,
+    "law": "If you're early, the bus is late."
+  },
+  {
+    "slug": "bus-laws-collection-print",
+    "kind": "collection",
+    "category": "murphys-bus-laws",
+    "name": "Bus",
+    "bytes": 1657033,
+    "laws": [
+      "If you're early, the bus is late.",
+      "If you're running late, the bus will be too.",
+      "The other people at the bus stop are waiting for the bus that has just pulled in.",
+      "The customer can be thrown off the bus at any time, without any explanation.",
+      "If it's raining, cold, or both, the bus will be late.",
+      "If you think you have lots of time before your bus, you've read the timetable wrong.",
+      "If you have no change, the bus driver won't have any.",
+      "Two buses for the same place will always pull together."
+    ]
+  },
+  {
+    "slug": "volunteer-bushfire-brigade-laws-print",
+    "kind": "single",
+    "category": "murphys-volunteer-bushfire-brigade-laws",
+    "name": "Bushfire Brigade",
+    "bytes": 1332092,
+    "law": "If orders can be misunderstood, they have been."
+  },
+  {
+    "slug": "volunteer-bushfire-brigade-laws-collection-print",
+    "kind": "collection",
+    "category": "murphys-volunteer-bushfire-brigade-laws",
+    "name": "Bushfire Brigade",
+    "bytes": 1641158,
+    "laws": [
+      "If orders can be misunderstood, they have been.",
+      "Uniforms only come in two sizes: too small and too large.",
+      "A clean and dry set of overalls is a magnet for mud and rain.",
+      "You don't get field experience until just after you need it.",
+      "Falling trees have the right of way.",
+      "Never worry about the falling tree branch with your name on it.",
+      "The worse the weather, the more you must be in it.",
+      "The important things are always simple."
+    ]
+  },
+  {
+    "slug": "cars-laws-print",
+    "kind": "single",
+    "category": "murphys-cars-laws",
+    "name": "Car",
+    "bytes": 1692525,
+    "law": "Washing your car constitutes a rain dance to the raining gods."
+  },
+  {
+    "slug": "cars-laws-collection-print",
+    "kind": "collection",
+    "category": "murphys-cars-laws",
+    "name": "Car",
+    "bytes": 1684604,
+    "laws": [
+      "Washing your car constitutes a rain dance to the raining gods.",
+      "You're only pulled over when you were just trying to make the light.",
+      "You finally save up enough to fix your car and get fired.",
+      "The cleaner the windscreen, the stronger the magnetism to insects.",
+      "Being dead right doesn't make you any less dead.",
+      "The largest vehicle always has the right of way.",
+      "Hot rods are never seen, but often heard.",
+      "No matter how well-kept the car is, an oil leak will develop."
+    ]
+  },
+  {
+    "slug": "college-student-laws-print",
+    "kind": "single",
+    "category": "murphys-college-student-laws",
+    "name": "College Student",
+    "bytes": 1548284,
+    "law": "Pizza makes a complete meal, hot or cold."
+  },
+  {
+    "slug": "college-student-laws-collection-print",
+    "kind": "collection",
+    "category": "murphys-college-student-laws",
+    "name": "College Student",
+    "bytes": 1657441,
+    "laws": [
+      "Pizza makes a complete meal, hot or cold.",
+      "Dining dollars are always scarce.",
+      "The professor never sticks to the syllabus.",
+      "One college student in a hot rod car has half a brain; two have no brain.",
+      "No matter what the problem is, alcohol will always solve it.",
+      "Your parents never call you on your cell phone when you're at a party.",
+      "What is \"obvious\" to everyone else won't be to you.",
+      "Notes written in class are hieroglyphics at home."
+    ]
+  },
+  {
+    "slug": "commerce-laws-print",
+    "kind": "single",
+    "category": "murphys-commerce-laws",
+    "name": "Commerce",
+    "bytes": 1415999,
+    "law": "You can go anywhere you want if you look serious and carry a clipboard."
+  },
+  {
+    "slug": "commerce-laws-collection-print",
+    "kind": "collection",
+    "category": "murphys-commerce-laws",
+    "name": "Commerce",
+    "bytes": 1887698,
+    "laws": [
+      "You can go anywhere you want if you look serious and carry a clipboard.",
+      "A pat on the back is only a few inches from a kick in the pants.",
+      "When the bosses talk about improving productivity, they never talk about themselves.",
+      "Keep your boss's boss off your boss's back.",
+      "The first 90% of a project takes 90% of the time, and the last 10% takes the other 90%.",
+      "Don't be irreplaceable; you can't be promoted if you can't be replaced.",
+      "Mother said there would be days like this, but she never said there would be so many.",
+      "Everything can be filed under \"miscellaneous\"."
+    ]
+  },
+  {
+    "slug": "computers-laws-print",
+    "kind": "single",
+    "category": "murphys-computer-laws",
+    "name": "Computer",
+    "bytes": 1067287,
+    "law": "Failure is not an option; it's included with the software."
+  },
+  {
+    "slug": "computers-laws-collection-print",
+    "kind": "collection",
+    "category": "murphys-computer-laws",
+    "name": "Computer",
+    "bytes": 1663997,
+    "laws": [
+      "Failure is not an option; it's included with the software.",
+      "Any given program costs more and takes longer each time it is run.",
+      "Any given program will expand to fill all the available memory.",
+      "Every non-trivial program has at least one bug.",
+      "Any given program, when running, is obsolete.",
+      "If a program is useful, it will have to be changed.",
+      "If a program is useless, it will have to be documented.",
+      "A program's value is inversely proportional to the weight of its output."
+    ]
+  },
+  {
+    "slug": "cops-laws-print",
+    "kind": "single",
+    "category": "murphys-cops-laws",
+    "name": "Cop",
+    "bytes": 1613477,
+    "law": "Dogs do not see the badge as a person of authority; they see lunch."
+  },
+  {
+    "slug": "cops-laws-collection-print",
+    "kind": "collection",
+    "category": "murphys-cops-laws",
+    "name": "Cop",
+    "bytes": 1793515,
+    "laws": [
+      "Dogs do not see the badge as a person of authority; they see lunch.",
+      "Any suspect with a rifle is a better shot than any cop with a pistol.",
+      "The longer you've been a cop, the shorter your flashlight and your temper get.",
+      "Nobody needs a cop while the cop is around.",
+      "The bigger they are, the harder they fall. They punch, kick, and choke harder, too.",
+      "There will always be more 'bad guys' than 'good guys' on any call.",
+      "Cops arrive late to the crime scene.",
+      "The number of years on the job is directly proportional to your waistline."
+    ]
+  },
+  {
+    "slug": "cowboy-action-shooting-laws-print",
+    "kind": "single",
+    "category": "murphys-cowboy-action-shooting-cas-laws",
+    "name": "Cowboy Action Shooting",
+    "bytes": 1135201,
+    "law": "If used, sunscreen will always get into your eyes."
+  },
+  {
+    "slug": "cowboy-action-shooting-laws-collection-print",
+    "kind": "collection",
+    "category": "murphys-cowboy-action-shooting-cas-laws",
+    "name": "Cowboy Action Shooting",
+    "bytes": 1876255,
+    "laws": [
+      "If used, sunscreen will always get into your eyes.",
+      "If it's dark outside, boots will always go on the wrong feet.",
+      "No matter how many carts you have, you will always be urged to build just one more.",
+      "If the rifle is the first gun used on a stage, it will always jam on the second round.",
+      "Spurs can be put on backwards and upside down, no matter which side the buckle is on.",
+      "The whiter the hat, the deeper the mud hole it falls in.",
+      "No matter how often they are cycled at home, new guns will lock up at the first match.",
+      "Your spare gun will never work when needed for that purpose."
+    ]
+  },
+  {
+    "slug": "employees-laws-print",
+    "kind": "single",
+    "category": "murphys-employees-laws",
+    "name": "Employee",
+    "bytes": 1295558,
+    "law": "Your boss will always call you when you aren't at your desk."
+  },
+  {
+    "slug": "employees-laws-collection-print",
+    "kind": "collection",
+    "category": "murphys-employees-laws",
+    "name": "Employee",
+    "bytes": 1618444,
+    "laws": [
+      "Your boss will always call you when you aren't at your desk.",
+      "Someone always gets the good jobs first.",
+      "The ideal job for you was filled before you knew it.",
+      "Your current boss is the worst you've ever had until the next one.",
+      "The more work you are promised, the harder it is to find.",
+      "Your unemployment check always comes after you find work.",
+      "The happiest person in the company can never be trusted.",
+      "Free thought is a capital crime."
+    ]
+  },
+  {
+    "slug": "emt-laws-print",
+    "kind": "single",
+    "category": "murphys-emt-laws",
+    "name": "Emt",
+    "bytes": 1527737,
+    "law": "Nothing is as scary as a quiet child."
+  },
+  {
+    "slug": "emt-laws-collection-print",
+    "kind": "collection",
+    "category": "murphys-emt-laws",
+    "name": "Emt",
+    "bytes": 1645324,
+    "laws": [
+      "Nothing is as scary as a quiet child.",
+      "Try not to discuss \"your day\" at the family dinner table.",
+      "It was wrong if it felt good to say it when dealing with citizens.",
+      "If it's wet and sticky and not yours — leave it alone!",
+      "Air goes in and out, blood goes round and round. Any variation on this is bad.",
+      "You may not install a \"car catcher\" on the front of the ambulance.",
+      "All bleeding stops. Eventually.",
+      "\"Riding shotgun\" does not mean you shoot the tires of non-yielding vehicles."
+    ]
+  },
+  {
+    "slug": "fighting-airplanes-laws-print",
+    "kind": "single",
+    "category": "murphys-fighting-airplanes-laws",
+    "name": "Fighting Airplane",
+    "bytes": 1593029,
+    "law": "'Armor' is a fantasy invented by your C.O. to make you feel better."
+  },
+  {
+    "slug": "game-mastering-laws-print",
+    "kind": "single",
+    "category": "murphys-game-mastering-laws",
+    "name": "Game Mastering",
+    "bytes": 1180419,
+    "law": "If the players must notice something, they will not."
+  },
+  {
+    "slug": "game-mastering-laws-collection-print",
+    "kind": "collection",
+    "category": "murphys-game-mastering-laws",
+    "name": "Game Mastering",
+    "bytes": 1754863,
+    "laws": [
+      "If the players must notice something, they will not.",
+      "Players will always find the hidden flaw in your master plan.",
+      "The one time you bend the rules for someone is the one time everyone notices it.",
+      "Any jokes will be misunderstood as insults, clues, or just plain missed.",
+      "When you finally find the perfect game, no one is available.",
+      "If players mustn't use meta-game knowledge, they will.",
+      "The amount of missed attack rolls is inversely proportional to the battle's importance.",
+      "Luck in dice rolls varies inversely with role-playing ability."
+    ]
+  },
+  {
+    "slug": "transformers-laws-print",
+    "kind": "single",
+    "category": "murphys-transformers-laws",
+    "name": "Giant Robot",
+    "bytes": 1601748,
+    "law": "If your leader carries a big cannon on his right arm, respectfully request a transfer."
+  },
+  {
+    "slug": "transformers-laws-collection-print",
+    "kind": "collection",
+    "category": "murphys-transformers-laws",
+    "name": "Giant Robot",
+    "bytes": 1926521,
+    "laws": [
+      "If your leader carries a big cannon on his right arm, respectfully request a transfer.",
+      "The typical job interview will begin with \"So, what cultural stereotype do you represent?\"",
+      "Murphy's Nitpicking Note: Every character has an aspect that can and will be insulted and ridiculed at length.",
+      "Corollary: Your inner workings are not stressed to withstand hits by directed energy weaponry.",
+      "Nobody ever dies; everyone returns to bug you and make you waste ammunition on them.",
+      "When you think you've cornered someone, they'll call in their friends and combine into a huge lumbering giant who will promptly crush you.",
+      "Corollary: There are no original characters, just stereotypes that have yet to become prominent.",
+      "Corollary: You're the exception, since you're unpopular and will be phased out of the series."
+    ]
+  },
+  {
+    "slug": "golf-laws-print",
+    "kind": "single",
+    "category": "murphys-golf-laws",
+    "name": "Golf",
+    "bytes": 1368217,
+    "law": "Rain on a golf course is God's way of telling you that you're playing too slowly."
+  },
+  {
+    "slug": "graphic-design-laws-print",
+    "kind": "single",
+    "category": "murphys-graphic-design-laws",
+    "name": "Graphic Design",
+    "bytes": 1799334,
+    "law": "Speed. Quality. Affordability. Pick two."
+  },
+  {
+    "slug": "graphic-design-laws-collection-print",
+    "kind": "collection",
+    "category": "murphys-graphic-design-laws",
+    "name": "Graphic Design",
+    "bytes": 1703564,
+    "laws": [
+      "Speed. Quality. Affordability. Pick two.",
+      "The salesperson will promise anything.",
+      "If the run is wrong, it's never the press operator's fault.",
+      "If three designs are shown to a client, your least favorite will be chosen.",
+      "If you have two versions of a photo, you will send the wrong one to the printer.",
+      "If the text consists of two words, one will be misspelled.",
+      "The index entry you leave out will be the first one the client looks under.",
+      "If two designs are shown, a third will be requested."
+    ]
+  },
+  {
+    "slug": "helicopters-war-laws-print",
+    "kind": "single",
+    "category": "murphys-helicopters-warfare-laws",
+    "name": "Helicopter",
+    "bytes": 1463660,
+    "law": "There are 'old' pilots and 'bold' pilots, but there are no 'old, bold' pilots."
+  },
+  {
+    "slug": "helicopters-war-laws-collection-print",
+    "kind": "collection",
+    "category": "murphys-helicopters-warfare-laws",
+    "name": "Helicopter",
+    "bytes": 1771296,
+    "laws": [
+      "There are 'old' pilots and 'bold' pilots, but there are no 'old, bold' pilots.",
+      "The further you fly into the mountains, the louder the strange engine noises become.",
+      "It is mathematically impossible for hummingbirds or helicopters to fly. Fortunately, neither is aware of this.",
+      "The terms Protective Armor and Helicopter are mutually exclusive.",
+      "Helicopter tail rotors are naturally drawn toward trees, stumps, rocks, etc.",
+      "Running out of airspeed, altitude, and ideas all at once is bad.",
+      "Any helicopter pilot story that starts \"There I was...\" will be either true or false.",
+      "The engine and rotor RPM must both be kept in the green."
+    ]
+  },
+  {
+    "slug": "horse-laws-print",
+    "kind": "single",
+    "category": "murphys-horse-laws",
+    "name": "Horse",
+    "bytes": 1550662,
+    "law": "If you're wondering if you latched the pasture gate, you didn't."
+  },
+  {
+    "slug": "horse-laws-collection-print",
+    "kind": "collection",
+    "category": "murphys-horse-laws",
+    "name": "Horse",
+    "bytes": 1660223,
+    "laws": [
+      "If you're wondering if you latched the pasture gate, you didn't.",
+      "No one notices how you ride until you fall off.",
+      "Tack you hate never wears out.",
+      "Blankets you hate cannot be destroyed.",
+      "Clipper blades will become dull only when the horse is half finished.",
+      "If you don't thoroughly check your trailer before hauling, your truck will break down.",
+      "A horse's misbehavior will be proportional to the number of people watching.",
+      "Horses you hate cannot be sold and will outlive you."
+    ]
+  },
+  {
+    "slug": "lotto-laws-print",
+    "kind": "single",
+    "category": "murphys-lotto-laws",
+    "name": "Lotto",
+    "bytes": 1518635,
+    "law": "You matched four numbers, but you lost your ticket."
+  },
+  {
+    "slug": "lotto-laws-collection-print",
+    "kind": "collection",
+    "category": "murphys-lotto-laws",
+    "name": "Lotto",
+    "bytes": 1623880,
+    "laws": [
+      "You matched four numbers, but you lost your ticket.",
+      "The only time you win, it's a pitifully small amount.",
+      "You finally hit it big, then you die the same day.",
+      "Whoever wins is already rich or has won at least once before.",
+      "Three thousand others also took first place.",
+      "Your spouse wins, then leaves you.",
+      "You finally hit it big, and then you discover all the friends you never had.",
+      "You check the paper and find that you have all six numbers, but then you find that the newspaper misprinted two."
+    ]
+  },
+  {
+    "slug": "love-laws-print",
+    "kind": "single",
+    "category": "murphys-love-laws",
+    "name": "Love",
+    "bytes": 1423687,
+    "law": "If the person isn't taken, there's a reason."
+  },
+  {
+    "slug": "love-laws-collection-print",
+    "kind": "collection",
+    "category": "murphys-love-laws",
+    "name": "Love",
+    "bytes": 1539012,
+    "laws": [
+      "If the person isn't taken, there's a reason.",
+      "Money can't buy love, but it gives you a great bargaining position.",
+      "Every kind action has a not-so-kind reaction.",
+      "It is always the wrong time of month.",
+      "The nicer someone is, the farther away they are from you.",
+      "The best things in the world are free — and worth every penny of it.",
+      "Nice guys (girls) finish last.",
+      "If it seems too good to be true, it probably is."
+    ]
+  },
+  {
+    "slug": "martial-arts-laws-print",
+    "kind": "single",
+    "category": "murphys-martial-arts-laws",
+    "name": "Martial Arts",
+    "bytes": 1718132,
+    "law": "After a flawless demonstration, you will trip on your way back to your seat."
+  },
+  {
+    "slug": "martial-arts-laws-collection-print",
+    "kind": "collection",
+    "category": "murphys-martial-arts-laws",
+    "name": "Martial Arts",
+    "bytes": 1771226,
+    "laws": [
+      "After a flawless demonstration, you will trip on your way back to your seat.",
+      "The sensei will only use you during demonstrations for joint-locking techniques.",
+      "If you have to use your training in self-defense, your attacker's father will be a lawyer.",
+      "No matter how often you take care of it before your promotion exam, you will invariably have to go to the bathroom when it's your turn.",
+      "The referee will always be looking the other way when you score.",
+      "The sensei will be sick the day you leave work early to make it to class on time.",
+      "The other person in an otherwise vacant locker room will have the locker next to yours.",
+      "After years of training without a single injury, you will pull a groin muscle the night before your black belt exam."
+    ]
+  },
+  {
+    "slug": "jagged-alliance-2-laws-print",
+    "kind": "single",
+    "category": "murphys-jagged-alliance-2-laws",
+    "name": "Mercenary Game",
+    "bytes": 1541283,
+    "law": "Regeneration boosters, explosives, and enough ammo. Pick two."
+  },
+  {
+    "slug": "jagged-alliance-2-laws-collection-print",
+    "kind": "collection",
+    "category": "murphys-jagged-alliance-2-laws",
+    "name": "Mercenary Game",
+    "bytes": 1763581,
+    "laws": [
+      "Regeneration boosters, explosives, and enough ammo. Pick two.",
+      "Never count on even mortally wounded enemies missing you.",
+      "There is no such thing as a guaranteed hit.",
+      "Few people have less grasp of tactics than your enemies. Your militiamen are some of them.",
+      "You never run out of medical kits.",
+      "If an enemy is dug in, you'll have forgotten to bring a mortar.",
+      "After spending five minutes hunting down the last enemy, he will flee the sector.",
+      "No matter how good your lock-picking expert gets, the locks get better."
+    ]
+  },
+  {
+    "slug": "military-police-laws-print",
+    "kind": "single",
+    "category": "murphys-military-police-laws",
+    "name": "Military Police",
+    "bytes": 1386615,
+    "law": "The alley you sprint down is the wrong alley."
+  },
+  {
+    "slug": "military-police-laws-collection-print",
+    "kind": "collection",
+    "category": "murphys-military-police-laws",
+    "name": "Military Police",
+    "bytes": 1624872,
+    "laws": [
+      "The alley you sprint down is the wrong alley.",
+      "Don't look conspicuous — it antagonizes officers.",
+      "Not wearing body armor attracts bullets and knives.",
+      "The warrant you don't read is the one you'll serve at the wrong quarters.",
+      "Your brassard and badge will not stop bullets.",
+      "When in doubt, empty your shotgun.",
+      "Never share a patrol car with anyone braver than you.",
+      "If your response goes well, you're at the wrong barracks."
+    ]
+  },
+  {
+    "slug": "miscellaneous-laws-print",
+    "kind": "single",
+    "category": "murphys-miscellaneous-laws",
+    "name": "Miscellaneous",
+    "bytes": 1695484,
+    "law": "Sooner or later, you will spill your beer."
+  },
+  {
+    "slug": "miscellaneous-laws-collection-print",
+    "kind": "collection",
+    "category": "murphys-miscellaneous-laws",
+    "name": "Miscellaneous",
+    "bytes": 1784860,
+    "laws": [
+      "Sooner or later, you will spill your beer.",
+      "Everybody wants to use the bathroom at the same time.",
+      "You might forget your past, but your past will never forget you.",
+      "You need something the most, only after you realize you've permanently lost it.",
+      "Never look up when dragonflies fly overhead.",
+      "The squeakiness of floorboards is directly proportional to the need to remain unnoticed.",
+      "All generalizations are false, including this.",
+      "Spending enough time and money can explain all human behavior psychologically."
+    ]
+  },
+  {
+    "slug": "music-laws-print",
+    "kind": "single",
+    "category": "murphys-music-laws",
+    "name": "Music",
+    "bytes": 1090034,
+    "law": "The Least Credible Sentence in Conducting: One more time."
+  },
+  {
+    "slug": "music-laws-collection-print",
+    "kind": "collection",
+    "category": "murphys-music-laws",
+    "name": "Music",
+    "bytes": 1884392,
+    "laws": [
+      "The Least Credible Sentence in Conducting: One more time.",
+      "When accidentally dropped, a pad rolls to the least accessible part of the bandroom.",
+      "Law of Selective Operation: Brass valves will stick on contest days.",
+      "Small Band Dilemma: The drum major is always the best trumpeter.",
+      "Law of Lost Drumsticks: Percussionists will lose sticks.",
+      "Mouthpiece Inertia Principle: Brass mouthpieces are easier to jam than to dislodge.",
+      "Left-Right Principle: At least one person is out of step in any orchestra.",
+      "Alternate Amnesia Axiom: Any alternate fingerings taught will be promptly forgotten."
+    ]
+  },
+  {
+    "slug": "nurses-laws-print",
+    "kind": "single",
+    "category": "murphys-nurses-laws",
+    "name": "Nurse",
+    "bytes": 1199365,
+    "law": "The last thing you want a doctor to say is 'whoops'."
+  },
+  {
+    "slug": "nurses-laws-collection-print",
+    "kind": "collection",
+    "category": "murphys-nurses-laws",
+    "name": "Nurse",
+    "bytes": 1837464,
+    "laws": [
+      "The last thing you want a doctor to say is 'whoops'.",
+      "It's your first night shift in three years. And it's a full moon.",
+      "Your nose will itch when your gloved hands get contaminated with bodily fluids.",
+      "You always forget what you wanted after you get to the supply room.",
+      "You never use foul language, except when the boss stands behind you.",
+      "As soon as you finish dressing a wound, the doctor will examine it.",
+      "When management smiles at you, be very, very afraid.",
+      "Doctors only ask your name when the patient isn't doing well."
+    ]
+  },
+  {
+    "slug": "office-laws-print",
+    "kind": "single",
+    "category": "murphys-office-laws",
+    "name": "Office",
+    "bytes": 1420142,
+    "law": "The coffee machine will be empty when you need coffee most."
+  },
+  {
+    "slug": "office-laws-collection-print",
+    "kind": "collection",
+    "category": "murphys-office-laws",
+    "name": "Office",
+    "bytes": 1739993,
+    "laws": [
+      "The coffee machine will be empty when you need coffee most.",
+      "The client will call only when you have left for a coffee break.",
+      "The better your presentation, the less the impact.",
+      "A person's mail frequency varies inversely with the amount of work at hand.",
+      "The telephones won't work when you need to call long-distance urgently.",
+      "When you're busy, all your colleagues will chat just outside your cabin.",
+      "The stapler will be out of pins when needed.",
+      "Paper is always strongest at the perforations."
+    ]
+  },
+  {
+    "slug": "role-playing-by-internet-message-board-laws-print",
+    "kind": "single",
+    "category": "murphys-role-playing-by-internet-message-board-laws",
+    "name": "Online Role-playing",
+    "bytes": 1105159,
+    "law": "Nobody knows whose fault it is that the story isn't moving."
+  },
+  {
+    "slug": "cars-open-road-laws-print",
+    "kind": "single",
+    "category": "murphys-law-of-the-open-road",
+    "name": "Open Road",
+    "bytes": 1278552,
+    "law": "The red light is always longer than the green one."
+  },
+  {
+    "slug": "cars-open-road-laws-collection-print",
+    "kind": "collection",
+    "category": "murphys-law-of-the-open-road",
+    "name": "Open Road",
+    "bytes": 1793638,
+    "laws": [
+      "The red light is always longer than the green one.",
+      "Whichever side of the pump you park your car on, the tank lid will be on the other side.",
+      "Regardless of how fast you go, someone behind you is in a hurry.",
+      "A quiet intersection never has traffic until you are ready to cross it.",
+      "Your car never depreciates more than when your neighbor buys a new one.",
+      "If you treat your car like a racing car, then it will develop expensive racing problems.",
+      "Regardless of how fast you go, someone will delay you.",
+      "The louder the car alarm, the more likely everyone but the owner will hear it."
+    ]
+  },
+  {
+    "slug": "photography-laws-print",
+    "kind": "single",
+    "category": "murphys-photography-laws",
+    "name": "Photography",
+    "bytes": 1482332,
+    "law": "The most critical roll of film is fogged."
+  },
+  {
+    "slug": "photography-laws-collection-print",
+    "kind": "collection",
+    "category": "murphys-photography-laws",
+    "name": "Photography",
+    "bytes": 1523492,
+    "laws": [
+      "The most critical roll of film is fogged.",
+      "No photo assignment remains unchanged after the first day of shooting.",
+      "Long-life batteries only last for a couple of rolls.",
+      "For every action, there is an equal and opposite criticism.",
+      "If you can't remember, you left the film at home.",
+      "The lab will lose the film if a photo shoot goes too smoothly.",
+      "If you forgot, you did not rewind the film.",
+      "Everything always works in your head."
+    ]
+  },
+  {
+    "slug": "political-laws-print",
+    "kind": "single",
+    "category": "murphys-political-laws",
+    "name": "Political",
+    "bytes": 1413949,
+    "law": "No matter who gets elected, the Government always gets in."
+  },
+  {
+    "slug": "real-estate-laws-print",
+    "kind": "single",
+    "category": "murphys-real-estate-laws",
+    "name": "Real Estate",
+    "bytes": 1651114,
+    "law": "The hardware store closes five minutes before you get there."
+  },
+  {
+    "slug": "real-estate-laws-collection-print",
+    "kind": "collection",
+    "category": "murphys-real-estate-laws",
+    "name": "Real Estate",
+    "bytes": 1793425,
+    "laws": [
+      "The hardware store closes five minutes before you get there.",
+      "Every lost pet will find its way to your rental.",
+      "Tenants swear under oath that the window was broken when they moved in.",
+      "If it is raining, you can be sure the windows are open at one or more of your units.",
+      "When a furnace breaks in mid-winter, it is always the heat exchanger.",
+      "Your best tenants always get job transfers during the worst rental markets.",
+      "If you have any questions about anything, ask your tenants.",
+      "Proper disposal of chewing gum is on the carpet."
+    ]
+  },
+  {
+    "slug": "sewing-laws-print",
+    "kind": "single",
+    "category": "murphys-sewing-laws",
+    "name": "Sewing",
+    "bytes": 1782510,
+    "law": "The seam you meant to rip out is invariably the other one."
+  },
+  {
+    "slug": "sewing-laws-collection-print",
+    "kind": "collection",
+    "category": "murphys-sewing-laws",
+    "name": "Sewing",
+    "bytes": 1735517,
+    "laws": [
+      "The seam you meant to rip out is invariably the other one.",
+      "When you are in a hurry, the needle eye is always too small.",
+      "The pattern you wanted to make again will have one key piece missing.",
+      "The magnitude of the goof is in direct proportion to the cost of the fabric.",
+      "Fusible interfacings always fuse to the iron.",
+      "You will find five buttons in your box if you need six.",
+      "The fabric you forgot to pre-shrink will always shrink the most.",
+      "Whenever the construction process is going well, the bobbin thread runs out."
+    ]
+  },
+  {
+    "slug": "teaching-laws-print",
+    "kind": "single",
+    "category": "murphys-teaching-laws",
+    "name": "Teaching",
+    "bytes": 1861047,
+    "law": "Clocks will run faster during free time."
+  },
+  {
+    "slug": "teaching-laws-collection-print",
+    "kind": "collection",
+    "category": "murphys-teaching-laws",
+    "name": "Teaching",
+    "bytes": 1706180,
+    "laws": [
+      "Clocks will run faster during free time.",
+      "A subject interesting to the teacher will bore students.",
+      "A meeting's length will be directly proportional to the boredom the speaker produces.",
+      "The problem child will be a school board member's son.",
+      "The instructor's room clock will be wrong.",
+      "The time a teacher takes to explain is proportional to the information students retain.",
+      "Students who are doing better are credited with working harder.",
+      "New students come from schools that do not teach anything."
+    ]
+  },
+  {
+    "slug": "technology-laws-print",
+    "kind": "single",
+    "category": "murphys-technology-laws",
+    "name": "Technology",
+    "bytes": 1464109,
+    "law": "If an experiment works, something has gone wrong."
+  },
+  {
+    "slug": "technology-laws-collection-print",
+    "kind": "collection",
+    "category": "murphys-technology-laws",
+    "name": "Technology",
+    "bytes": 1844076,
+    "laws": [
+      "If an experiment works, something has gone wrong.",
+      "Technology is dominated by those who manage what they do not understand.",
+      "Always draw your curves, then plot your reading.",
+      "A meeting is when minutes are saved and hours are lost.",
+      "Logic is a systematic method of coming to the wrong conclusion with confidence.",
+      "A computer's attention span is only as long as its electrical cord.",
+      "Nothing ever gets built on schedule or within budget.",
+      "The first myth of management is that it exists."
+    ]
+  },
+  {
+    "slug": "toddlers-laws-print",
+    "kind": "single",
+    "category": "murphys-toddlers-laws",
+    "name": "Toddler",
+    "bytes": 1586914,
+    "law": "If I can take it from you, it is mine."
+  },
+  {
+    "slug": "toddlers-laws-collection-print",
+    "kind": "collection",
+    "category": "murphys-toddlers-laws",
+    "name": "Toddler",
+    "bytes": 1557797,
+    "laws": [
+      "If I can take it from you, it is mine.",
+      "When you want them to walk, they will want to be carried.",
+      "When you forget the stroller, they will want to ride.",
+      "If you had it, you put it down; it is now mine.",
+      "When you need to carry a child, they will want to walk.",
+      "When you bring the stroller, they will want to walk.",
+      "A child's favorite one day is never a favorite the next day.",
+      "If it looks like the one I have at home, it is mine."
+    ]
+  },
+  {
+    "slug": "travel-laws-print",
+    "kind": "single",
+    "category": "murphys-travel-laws",
+    "name": "Travel",
+    "bytes": 1797317,
+    "law": "The first escalator you find is always going the wrong way."
+  },
+  {
+    "slug": "war-laws-print",
+    "kind": "single",
+    "category": "murphys-war-laws",
+    "name": "War",
+    "bytes": 1474729,
+    "law": "If your attack is going well, it's an ambush."
+  },
+  {
+    "slug": "war-laws-collection-print",
+    "kind": "collection",
+    "category": "murphys-war-laws",
+    "name": "War",
+    "bytes": 1596626,
+    "laws": [
+      "If your attack is going well, it's an ambush.",
+      "If you are ahead of your position, your artillery will fall short.",
+      "Remember, the lowest bidder made your weapon.",
+      "There is no such thing as a perfect plan.",
+      "If at first you don't succeed, call in an air strike.",
+      "Never share a foxhole with anyone braver than yourself.",
+      "The enemy diversion you're ignoring is their main attack.",
+      "Five-second fuses always burn three seconds."
+    ]
+  }
+]
