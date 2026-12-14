@@ -887,7 +887,7 @@ function buildStaticLawDetailContent(law: Law, relatedLaws: Law[] = [], corollar
         <div class="section-body">
           <p>Keep exploring laws from this topic or browse the full archive for neighboring ideas.</p>
           ${relatedLaws.length > 0 ? `<div class="related-laws-list">${renderStaticLawCards(relatedLaws, '')}</div>` : ''}
-          ${renderInternalLinkList(getLawDetailInternalLinks({ categorySlug, categoryName, lawTitle: law.title }))}
+          ${renderInternalLinkList(getLawDetailInternalLinks({ categorySlug, categoryName, lawTitle: law.title, lawText: law.text }))}
           <div class="not-found-actions">
             ${categorySlug ? `<a href="/category/${escapeHtml(categorySlug)}" class="btn">See this category</a>` : ''}
             <a href="/browse" class="btn outline">Browse all laws</a>
