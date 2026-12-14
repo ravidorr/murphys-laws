@@ -7,8 +7,10 @@ import { AMAZON_ASSOCIATE_DISCLOSURE } from '../src/utils/books.ts';
 import {
   AMAZON_POSTERS,
   OWN_POSTERS,
+  POSTERS_PAGE_DESCRIPTION,
   POSTERS_PAGE_TITLE,
   POSTER_HEIGHT,
+  POSTER_VARIANTS,
   POSTER_WIDTH,
   posterPath,
   renderPosterSvg,
@@ -46,8 +48,19 @@ describe('the poster list', () => {
     for (const poster of OWN_POSTERS) expect(laws, poster.text).toContain(poster.text);
   });
 
-  it('has no Amazon poster until one is checked', () => {
-    expect(AMAZON_POSTERS).toEqual([]);
+  it('has only well-formed Amazon posters', () => {
+    const asins = AMAZON_POSTERS.map((poster) => poster.asin);
+    expect(new Set(asins).size).toBe(asins.length);
+    for (const poster of AMAZON_POSTERS) {
+      expect(poster.asin).toMatch(/^(?:B[0-9A-Z]{9}|\d{9}[\dX])$/);
+      expect(poster.title.trim()).not.toBe('');
+      if (poster.seller !== undefined) expect(poster.seller.trim()).not.toBe('');
+    }
+  });
+
+  it('has a page description that fits a search result and promises no Amazon section while there is none', () => {
+    expect(POSTERS_PAGE_DESCRIPTION.length).toBeLessThanOrEqual(160);
+    if (AMAZON_POSTERS.length === 0) expect(POSTERS_PAGE_DESCRIPTION).not.toMatch(/amazon/i);
   });
 });
 
@@ -66,11 +79,24 @@ describe('the poster SVG', () => {
       const svg = renderPosterSvg(poster);
       expect(svg).toContain(`viewBox="0 0 ${POSTER_WIDTH} ${POSTER_HEIGHT}"`);
       expect(svg).toContain('role="img"');
+      // No fixed size, so a poster opened on its own scales to the printed page
+      expect(svg.split('\n')[0]).not.toMatch(/\swidth=|\sheight=/);
       expect(svg).toContain('<title>');
       expect(svg).toContain('murphys-laws.com');
-      // 84px bold type is about 0.6em per character; the frame leaves 760 units inside the border
-      for (const line of wrapText(poster.text)) expect(line.length * 84 * 0.6, line).toBeLessThan(POSTER_WIDTH - 80);
+      // An estimate, not a measurement: 84px bold type is about 0.6em per character, and the frame leaves 760 units
+      for (const line of wrapText(poster.text)) {
+        expect(line.length, line).toBeLessThanOrEqual(14);
+        expect(line.length * 84 * 0.6, line).toBeLessThan(POSTER_WIDTH - 80);
+      }
     }
+  });
+
+  it('has a print variant with a white ground and dark type, and no fixed size', () => {
+    const svg = renderPosterSvg(OWN_POSTERS[0] as OwnPoster, 'print');
+    expect(svg).toContain('<rect width="840" height="1188" fill="#ffffff"/>');
+    expect(svg).toContain('fill="#030213"');
+    expect(svg.split('\n')[0]).not.toMatch(/\swidth=|\sheight=/);
+    expect(posterPath(OWN_POSTERS[0] as OwnPoster, 'print')).toBe('/posters/if-anything-can-go-wrong-print.svg');
   });
 
   it('escapes the text', () => {
@@ -78,21 +104,28 @@ describe('the poster SVG', () => {
     expect(svg).not.toContain('<script>');
     expect(svg).toContain('>A&amp;B<');
     expect(svg).toContain('&lt;script&gt;');
+    expect(svg).toContain('aria-label="A&amp;B: &lt;script&gt;&quot;x&quot;&lt;/script&gt;"');
   });
 
   it('matches the files in public/posters, one per poster and nothing else', () => {
+    const expected: string[] = [];
     for (const poster of OWN_POSTERS) {
-      expect(fs.readFileSync(path.join(publicPosters, `${poster.slug}.svg`), 'utf-8'), `run npm run posters in web/ (${poster.slug})`).toBe(renderPosterSvg(poster));
+      for (const variant of POSTER_VARIANTS) {
+        const file = path.basename(posterPath(poster, variant));
+        expected.push(file);
+        expect(fs.readFileSync(path.join(publicPosters, file), 'utf-8'), `run npm run posters in web/ (${file})`).toBe(renderPosterSvg(poster, variant));
+      }
     }
-    expect(fs.readdirSync(publicPosters).sort()).toEqual(OWN_POSTERS.map((poster) => `${poster.slug}.svg`).sort());
+    expect(fs.readdirSync(publicPosters).sort()).toEqual(expected.sort());
   });
 
   it('is written by the generator', () => {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'posters-'));
     try {
       const files = generatePosters(path.join(directory, 'nested'));
-      expect(files).toHaveLength(OWN_POSTERS.length);
-      for (const [index, file] of files.entries()) expect(fs.readFileSync(file, 'utf-8')).toBe(renderPosterSvg(OWN_POSTERS[index] as OwnPoster));
+      expect(files).toHaveLength(OWN_POSTERS.length * POSTER_VARIANTS.length);
+      expect(files.map((file) => path.basename(file))).toEqual(OWN_POSTERS.flatMap((poster) => POSTER_VARIANTS.map((variant) => path.basename(posterPath(poster, variant)))));
+      for (const file of files) expect(fs.readFileSync(file, 'utf-8')).toContain('<svg');
     } finally {
       fs.rmSync(directory, { recursive: true, force: true });
     }
@@ -118,18 +151,32 @@ describe('the posters page', () => {
       expect(image.getAttribute('width')).toBe(String(POSTER_WIDTH / 2));
       expect(image.getAttribute('height')).toBe(String(POSTER_HEIGHT / 2));
       expect(image.getAttribute('loading')).toBe('lazy');
-      const link = item.querySelector('a') as HTMLAnchorElement;
-      expect(link.getAttribute('href')).toBe(posterPath(poster));
-      expect(link.hasAttribute('download')).toBe(true);
-      expect(link.querySelector('.visually-hidden')?.textContent).toContain(poster.text);
+      const links = [...item.querySelectorAll<HTMLAnchorElement>('a')];
+      expect(links.map((link) => link.getAttribute('href'))).toEqual([posterPath(poster, 'print'), posterPath(poster, 'dark')]);
+      for (const link of links) {
+        expect(link.hasAttribute('download')).toBe(true);
+        expect(link.querySelector('.visually-hidden')?.textContent).toContain(poster.text);
+      }
+      // The visible name tells the two files apart, so the accessible name starts with the visible one (WCAG 2.5.3)
+      expect(links[0]?.textContent?.trim()).toMatch(/^Download, print-friendly/);
+      expect(links[1]?.textContent?.trim()).toMatch(/^Download, dark/);
     }
   });
 
   it('has no Amazon section, disclosure or outbound link while the Amazon list is empty', () => {
-    const root = render();
+    const root = render(OWN_POSTERS, []);
     expect(root.querySelector('.poster-amazon')).toBeNull();
     expect(root.querySelector('[data-affiliate-disclosure]')).toBeNull();
     expect(root.querySelector('a[href^="http"]')).toBeNull();
+  });
+
+  it('never skips a heading level', () => {
+    for (const amazon of [[], [{ asin: '0843104287', title: 'A poster' }]]) {
+      const levels = [...render(OWN_POSTERS, amazon).querySelectorAll('h1, h2, h3')].map((heading) => Number(heading.tagName.slice(1)));
+      expect(levels[0]).toBe(1);
+      levels.forEach((level, index) => { if (index > 0) expect(level - (levels[index - 1] as number)).toBeLessThanOrEqual(1); });
+      document.body.innerHTML = '';
+    }
   });
 
   it('shows Amazon posters under the disclosure, with the tag and sponsored links', () => {

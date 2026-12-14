@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { INDEXNOW_KEY } from '../scripts/indexnow-key.ts';
+import { OWN_POSTERS, POSTER_VARIANTS, posterPath } from '../src/utils/posters.ts';
 
 const root = resolve(__dirname, '..', '..');
 const conf = readFileSync(resolve(root, 'nginx.conf'), 'utf8');
@@ -1333,6 +1334,21 @@ describe('nginx legacy /murphy/ pages', () => {
     expect(isScannerPath('/books')).toBe(false);
     // The same location as an ordinary page, so no rule of its own (block, 410 or redirect) answers it
     expect(selectLocation('/books')).toBe(selectLocation('/about'));
+  });
+
+  it('prerenders /posters, puts it in the sitemap, routes it in the app and does not treat it or its files as scanners', () => {
+    const ssgSource = readFileSync(resolve(root, 'web', 'scripts', 'ssg.ts'), 'utf-8');
+    const mainSource = readFileSync(resolve(root, 'web', 'src', 'main.ts'), 'utf-8');
+    const entry = /pathParts: \['posters'\][\s\S]*?\n {4}\},/.exec(ssgSource)?.[0] ?? '';
+    expect(entry, '/posters is prerendered').not.toBe('');
+    expect(entry, '/posters is in the sitemap').not.toContain('indexable: false');
+    expect(entry, '/posters is prerendered with its page').toContain('content: renderPostersPage()');
+    const handler = /\n {2}posters: \(\) => \{[\s\S]*?\n {2}\},/.exec(mainSource)?.[0] ?? '';
+    expect(handler, '/posters is a route of the app').toContain('renderPostersPage()');
+    expect(isScannerPath('/posters')).toBe(false);
+    expect(selectLocation('/posters')).toBe(selectLocation('/about'));
+    // The slugs come from the law text, so a future one must not hit a rule such as keys, config or backup
+    for (const poster of OWN_POSTERS) for (const variant of POSTER_VARIANTS) expect(isScannerPath(posterPath(poster, variant)), poster.slug).toBe(false);
   });
 
   it('does not treat any legacy URL as a scanner, so none is dropped with 444 or counted by fail2ban', () => {

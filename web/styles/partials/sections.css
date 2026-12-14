@@ -1887,6 +1887,11 @@
   :root:not([data-theme="light"]) .book-format {
     border-color: var(--dark-surface-border);
   }
+
+  :root:not([data-theme="light"]) .poster-item {
+    border-color: var(--dark-surface-border);
+    background: var(--dark-surface);
+  }
 }
 
 :root[data-theme="dark"] .book-disclosure {
@@ -1907,6 +1912,11 @@
   border-color: var(--dark-surface-border);
 }
 
+:root[data-theme="dark"] .poster-item {
+  border-color: var(--dark-surface-border);
+  background: var(--dark-surface);
+}
+
 .poster-section-title {
   margin: 0 0 var(--space-5);
   font-size: var(--text-xl);
@@ -1924,7 +1934,8 @@
   list-style: none;
 }
 
-/* Margins, not flex gap, space the tiles: the Kindle browser ignores flex gap (DESIGN.md, Kindle browser baseline) */
+/* Margins, not flex gap, space the tiles: the Kindle browser ignores flex gap (DESIGN.md, Kindle browser baseline).
+   --surface and --surface-border are light-theme tokens, so the dark rules above this block override them by specificity. */
 .poster-item {
   margin: 0 0 var(--space-6);
   padding: var(--space-5);
@@ -1945,6 +1956,10 @@
 .poster-link {
   min-height: var(--component-control-min-size);
   white-space: normal;
+}
+
+.poster-link--secondary {
+  margin: var(--space-3) 0 0;
 }
 
 @media (width >= 720px) {
