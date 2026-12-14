@@ -601,6 +601,7 @@ describe('log-analyzer.sh suspicious User-Agents', () => {
     checkmarknetwork: 'CheckMarkNetwork/1.0 (+http://www.checkmarknetwork.com/spider.html)',
     jambot: 'Mozilla/5.0 (compatible; Jambot/1.0.0; +https://jambot.com/webmaster.html; crawler@jambot.com)',
     adnimationbot: 'Mozilla/5.0 (compatible; AdnimationBot/1.0; ads.txt and app-ads.txt verification; +https://adncdn.net/bot; support@adnimation.com)',
+    cartographerbot: 'Mozilla/5.0 (compatible; CartographerBot/1.0; +https://cartographer.so/bot)',
   };
   // Hostile or unrecognised agents that must stay in the report, one request each.
   const UNKNOWN = [
@@ -660,6 +661,9 @@ describe('log-analyzer.sh suspicious User-Agents', () => {
     // scan rule always lists it. research-scan names itself a scanner and gives no owner.
     'Mozilla/5.0 (compatible; FlowIQLabsBot/1.0; +https://flowiq-labs.com/scanning-info)',
     'Mozilla/5.0 (compatible; research-scan/1.0)',
+    // 14 December 2026: RecordedFuture Global Inventory Crawler gives no owner page or info URL (its name suggests an
+    // attack-surface inventory crawler, and a web search finds no crawler page), so unknown. research-scanner is already pinned above.
+    'RecordedFuture Global Inventory Crawler',
   ];
 
   // Agents with no `bot`, `crawler` or `spider` in them whose name says `scan`: only the `scan` rule lists them.
