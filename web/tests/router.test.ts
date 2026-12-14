@@ -409,6 +409,48 @@ describe('Router', () => {
     document.body.removeChild(rootEl);
   });
 
+  describe('a URL with a fragment', () => {
+    function startAt(url: string, body: (root: HTMLElement) => void): { root: HTMLElement; scrollTo: ReturnType<typeof vi.fn>; scrollIntoView: ReturnType<typeof vi.fn> } {
+      const root = document.createElement('div');
+      document.body.appendChild(root);
+      defineRoute('posters', () => {
+        const el = document.createElement('div');
+        body(el);
+        return el;
+      });
+      const scrollTo = vi.fn();
+      const scrollIntoView = vi.fn();
+      window.scrollTo = scrollTo as unknown as typeof window.scrollTo;
+      Element.prototype.scrollIntoView = scrollIntoView as unknown as typeof Element.prototype.scrollIntoView;
+      history.replaceState(null, '', url);
+      startRouter(root);
+      return { root, scrollTo, scrollIntoView };
+    }
+
+    it('scrolls to the element it names instead of the top', () => {
+      const { root, scrollTo, scrollIntoView } = startAt('/posters#poster-laws-print', (el) => {
+        el.innerHTML = '<ul><li id="poster-laws-print">Poster</li></ul>';
+      });
+      expect(scrollIntoView).toHaveBeenCalledTimes(1);
+      expect(scrollIntoView.mock.instances[0]).toBe(root.querySelector('#poster-laws-print'));
+      expect(scrollTo).not.toHaveBeenCalled();
+      document.body.removeChild(root);
+    });
+
+    it.each([
+      ['names no element', '/posters#nothing-here'],
+      ['is not a valid escape', '/posters#%E0%A4%A'],
+      ['is empty', '/posters#'],
+    ])('scrolls to the top when the fragment %s', (_name, url) => {
+      const { root, scrollTo, scrollIntoView } = startAt(url, (el) => {
+        el.innerHTML = '<p id="x">Page</p>';
+      });
+      expect(scrollIntoView).not.toHaveBeenCalled();
+      expect(scrollTo).toHaveBeenCalledWith(0, 0);
+      document.body.removeChild(root);
+    });
+  });
+
   it('sets focus on main content after navigation (WCAG 2.4.3)', () => {
     const rootEl = document.createElement('div');
     document.body.appendChild(rootEl);

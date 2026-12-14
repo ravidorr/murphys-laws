@@ -246,6 +246,7 @@ describe('CategoryDetail view', () => {
     await vi.waitFor(() => expect(el.querySelector('[data-category-hub-links]')).toBeTruthy(), { timeout: 500 });
     expect(el.querySelector('[data-category-hub-links]')?.innerHTML).toContain('/examples/travel');
     expect(el.querySelector('[data-category-hub-links]')?.innerHTML).toContain('/category/murphys-bus-laws');
+    expect(el.querySelector('[data-category-hub-links] a[href="/posters#poster-travel-laws-print"]')?.textContent).toBe('Free printable poster');
   });
 
   it('places the category hub links after the law list', () => {

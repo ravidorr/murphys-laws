@@ -83,7 +83,7 @@ export function getLawDetailInternalLinks(context: LawLinkContext): InternalLink
   const articleLink = context.lawTitle ? LAW_ARTICLE_LINKS[context.lawTitle] : undefined;
   const lead = articleLink ? [articleLink] : [];
   // After the four-link cap: a poster link is a bonus, never a reason to drop a category link
-  const poster = getLawPosterLink(context.lawText);
+  const poster = getLawPosterLink(context.lawText, context.lawTitle);
   const withPoster = (links: InternalLink[]): InternalLink[] => (poster ? [...links, poster] : links);
 
   if (!context.categorySlug) {
