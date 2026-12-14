@@ -6,9 +6,10 @@ export function posterAnchor(poster: Poster): string {
   return `poster-${poster.slug}`;
 }
 
-/** A law's text as the posters spell it: case, quotes, dashes, spacing and the final stop do not matter. */
+/** A law's text as the posters spell it: case, quotes, dashes, spacing, the final stop and a trailing "Sent by <name>." credit do not matter. */
 export function posterLawKey(text: string): string {
   return text
+    .replace(/\s+Sent by\s.*$/is, '')
     .toLowerCase()
     .replace(/[‘’`´]/g, "'")
     .replace(/[“”]/g, '"')

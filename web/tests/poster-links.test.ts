@@ -33,6 +33,13 @@ describe('poster links', () => {
     expect(getLawPosterLink('  Smile.   Tomorrow will be worse!  ')?.href).toBe(expected);
   });
 
+  it('matches a law stored with its submitter credit, as the local archive build keeps it', () => {
+    const poster = singles.find((entry) => entry.law === 'Pizza makes a complete meal, hot or cold.')!;
+    expect(poster).toBeTruthy();
+    expect(getLawPosterLink('Pizza makes a complete meal, hot or cold. Sent by John Hofstra.')?.href).toBe(`/posters#${posterAnchor(poster)}`);
+    expect(posterLawKey('A law. Sent by A. Person\nand more')).toBe('a law');
+  });
+
   it('ignores curly quotes, dash variants and spacing', () => {
     expect(posterLawKey('Murphy’s “law” — it  holds – always')).toBe('murphy\'s "law" - it holds - always');
     expect(posterLawKey('A`b´c ‘d’')).toBe("a'b'c 'd'");
