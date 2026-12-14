@@ -76,7 +76,7 @@ function renderPoster(poster: Poster, index: number): string {
   const law = poster.law ? `
               <p class="poster-law">${escapeHtml(poster.law)}</p>` : '';
   return `
-            <li class="poster-item" data-poster="${escapeHtml(poster.slug)}" data-kind="${poster.kind}">
+            <li class="poster-item" id="poster-${escapeHtml(poster.slug)}" data-poster="${escapeHtml(poster.slug)}" data-kind="${poster.kind}">
               <a href="${href}" class="poster-preview" aria-label="View the ${escapeHtml(title)} poster full size" target="_blank" rel="noopener">
                 <img src="${previewPath(poster)}" alt="${escapeHtml(posterAlt(poster))}" class="poster-image" width="${PREVIEW_WIDTH}" height="${PREVIEW_HEIGHT}" ${loading} decoding="async">
               </a>

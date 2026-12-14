@@ -665,6 +665,7 @@ export function LawDetail({ lawId, onNavigate, onSearch, onStructuredData, prere
         categorySlug: law.category_slug,
         categoryName: law.category_name,
         lawTitle: law.title,
+        lawText: law.text,
       }));
     }
 

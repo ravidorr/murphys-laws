@@ -1,4 +1,5 @@
 import type { ContentPage } from './markdown-content.ts';
+import { getCategoryPosterLink, getLawPosterLink } from './poster-links.ts';
 
 export interface InternalLink {
   href: string;
@@ -23,6 +24,7 @@ export interface ArticleArchiveLinks {
 }
 
 interface LawLinkContext {
+  lawText?: string | null;
   categorySlug?: string | null;
   categoryName?: string | null;
   lawTitle?: string | null;
@@ -80,17 +82,20 @@ const LAW_ARTICLE_LINKS: Record<string, InternalLink> = {
 export function getLawDetailInternalLinks(context: LawLinkContext): InternalLink[] {
   const articleLink = context.lawTitle ? LAW_ARTICLE_LINKS[context.lawTitle] : undefined;
   const lead = articleLink ? [articleLink] : [];
+  // After the four-link cap: a poster link is a bonus, never a reason to drop a category link
+  const poster = getLawPosterLink(context.lawText);
+  const withPoster = (links: InternalLink[]): InternalLink[] => (poster ? [...links, poster] : links);
 
   if (!context.categorySlug) {
-    return [
+    return withPoster([
       ...lead,
       { href: '/browse', label: 'Browse all laws', description: 'Search the complete archive.' },
       { href: '/categories', label: 'Browse categories', description: 'Find laws by topic.' },
       HUB_LINKS[0]!,
-    ];
+    ]);
   }
 
-  return [
+  return withPoster([
     ...lead,
     {
       href: `/category/${context.categorySlug}`,
@@ -98,14 +103,16 @@ export function getLawDetailInternalLinks(context: LawLinkContext): InternalLink
       description: 'Read more laws in this category.',
     },
     ...(CATEGORY_LINKS[context.categorySlug] ?? []),
-  ].slice(0, 4);
+  ].slice(0, 4));
 }
 
 export function getCategoryHubLinks(categorySlug: string): InternalLink[] {
-  return CATEGORY_LINKS[categorySlug] ?? [
+  const links = CATEGORY_LINKS[categorySlug] ?? [
     { href: '/best-murphys-laws', label: "Best Murphy's Laws", description: 'A curated starting point.' },
     { href: '/categories', label: 'All categories', description: 'Find neighboring topics.' },
   ];
+  const poster = getCategoryPosterLink(categorySlug);
+  return poster ? [...links, poster] : links;
 }
 
 export function getCalculatorScenarioLinks(calculator: 'sods-law' | 'buttered-toast'): InternalLink[] {

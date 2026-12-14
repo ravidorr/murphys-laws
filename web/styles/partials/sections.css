@@ -1959,6 +1959,8 @@
 }
 
 .poster-item {
+  /* Linked to as /posters#poster-<slug>: stop below the sticky header (about 81 px) instead of under it */
+  scroll-margin-top: calc(var(--space-16) + var(--space-8));
   display: flex;
   flex-direction: column;
   margin: 0 0 var(--space-6);
