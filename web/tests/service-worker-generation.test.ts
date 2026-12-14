@@ -26,9 +26,13 @@ describe("service worker generation", () => {
           entry("index.html", "file"),
           entry("law", "directory"),
           entry("manifest.webmanifest", "file"),
+          entry("posters", "directory"),
           entry("source.js.map", "file"),
         ],
       ],
+      ["/dist/posters", [entry("index.html", "file"), entry("print", "directory"), entry("preview", "directory")]],
+      ["/dist/posters/print", [entry("bus-laws-print.png", "file")]],
+      ["/dist/posters/preview", [entry("bus-laws-print.webp", "file")]],
       [
         "/dist/assets",
         [
@@ -45,12 +49,20 @@ describe("service worker generation", () => {
       (directory) => directoryEntries.get(directory) ?? [],
     );
 
+    // The poster previews and print files are downloads: they stay out of the precache
     expect(urls).toEqual([
       "/",
       "/assets/main.js",
       "/assets/site.css",
       "/manifest.webmanifest",
     ]);
+  });
+
+  it("leaves the poster print files to the network and does not cache them at runtime", () => {
+    const source = renderServiceWorker({ revision: "test-revision", urls: ["/"] });
+    const skip = source.indexOf("url.pathname.startsWith('/posters/print/')");
+    expect(skip).toBeGreaterThan(-1);
+    expect(skip).toBeLessThan(source.indexOf("-images"));
   });
 
   it("emits native service-worker caching without Workbox or runtime UI frameworks", () => {

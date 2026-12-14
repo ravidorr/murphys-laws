@@ -49,6 +49,8 @@ function collectPrecacheEntries(
   const entries = files
     .map((file) => path.relative(distRoot, file).split(path.sep).join("/"))
     .filter((file) => file !== "404.html" && file !== "sw.js")
+    // The poster previews and the print files (about 100 MB) are downloads, not part of the app shell
+    .filter((file) => !file.startsWith("posters/preview/") && !file.startsWith("posters/print/"))
     .filter((file) => PRECACHE_EXTENSIONS.has(path.extname(file)))
     // Legacy (nomodule) bundles are only used by browsers that cannot run the modern build
     .filter((file) => !/-legacy-[^/]*\.js$/.test(file))
@@ -260,6 +262,9 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(cacheFirst(request, \`\${RUNTIME}-fonts\`, 30));
     return;
   }
+
+  // The poster print files are 1 to 2 MB each: a download is not kept in the cache
+  if (sameOrigin && url.pathname.startsWith('/posters/print/')) return;
 
   if (sameOrigin && /\\.(?:png|jpe?g|svg|gif|webp)$/i.test(url.pathname)) {
     event.respondWith(cacheFirst(request, \`\${RUNTIME}-images\`, 100));

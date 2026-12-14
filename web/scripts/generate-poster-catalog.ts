@@ -1,0 +1,98 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
+
+export interface CatalogPoster {
+  /** The print file name without extension, e.g. `bus-laws-print`: `/posters/print/<slug>.png`. */
+  slug: string;
+  kind: 'single' | 'collection';
+  /** The archive category, e.g. `murphys-bus-laws`: `/category/<category>`. */
+  category: string;
+  /** The category name in title case, e.g. `Bus`. */
+  name: string;
+  /** The law on a single-law poster. */
+  law?: string;
+  /** The eight laws on a collection poster. */
+  laws?: string[];
+  /** The size of the print file in bytes. */
+  bytes: number;
+}
+
+export const PREVIEW_WIDTH = 600;
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+export const SOURCE_DIRECTORY = path.resolve(here, '..', '..', 'posters-output');
+export const CATALOG_FILE = path.resolve(here, '..', 'src', 'data', 'poster-catalog.json');
+export const PREVIEW_DIRECTORY = path.resolve(here, '..', 'public', 'posters', 'preview');
+
+const SMALL_WORDS = new Set(['by', 'of', 'the', 'and', 'on', 'in']);
+
+function decodeXml(text: string): string {
+  return text.replace(/&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+}
+
+function nameFromSlug(base: string): string {
+  return base.replace(/-laws$/, '').split('-').map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+}
+
+/** `MURPHY'S 4X4 CAR LAWS poster (print)` becomes `4x4 Car`; `MURPHY'S LAWS ...` becomes `Original`. */
+export function nameFromTitle(title: string, fallback = 'Original'): string {
+  const core = decodeXml(title).replace(/^MURPHY'S\s+/, '').replace(/\s+(collection\s+)?poster \(print\)$/, '').replace(/\s*LAWS$/, '');
+  if (core === '') return fallback;
+  return core
+    .toLowerCase()
+    .split(' ')
+    .map((word, index) => (index > 0 && SMALL_WORDS.has(word) ? word : word.charAt(0).toUpperCase() + word.slice(1)))
+    .join(' ');
+}
+
+/** The law text of a single-law poster: the text of the `law` element, line by line. */
+export function lawFromSvg(svg: string): string {
+  const element = /<text id="law"[^>]*>(.*?)<\/text>/s.exec(svg);
+  if (!element) throw new Error('no law element');
+  const lines = [...(element[1] as string).matchAll(/<tspan[^>]*>(.*?)<\/tspan>/gs)].map((match) => decodeXml(match[1] as string));
+  return lines.join(' ');
+}
+
+export function buildCatalog(sourceDirectory: string = SOURCE_DIRECTORY): CatalogPoster[] {
+  const collections = JSON.parse(fs.readFileSync(path.join(sourceDirectory, 'collection-laws-used.json'), 'utf-8')) as Record<string, string[]>;
+  const posters: CatalogPoster[] = [];
+  for (const file of fs.readdirSync(path.join(sourceDirectory, 'svg')).filter((name) => name.endsWith('-print.svg')).sort()) {
+    const slug = file.replace(/\.svg$/, '');
+    const isCollection = slug.endsWith('-collection-print');
+    const base = slug.replace(/-(collection-)?print$/, '');
+    const svg = fs.readFileSync(path.join(sourceDirectory, 'svg', file), 'utf-8');
+    const title = /<title>(.*?)<\/title>/.exec(svg)?.[1] ?? '';
+    const poster: CatalogPoster = { slug, kind: isCollection ? 'collection' : 'single', category: `murphys-${base}`, name: nameFromTitle(title, base === 'laws' ? 'Original' : nameFromSlug(base)), bytes: fs.statSync(path.join(sourceDirectory, 'png', `${slug}.png`)).size };
+    if (isCollection) {
+      const laws = collections[base];
+      if (!laws) throw new Error(`no laws listed for ${slug}`);
+      poster.laws = laws;
+    } else {
+      poster.law = lawFromSvg(svg);
+    }
+    posters.push(poster);
+  }
+  // The original laws come first, then the categories A to Z; a single-law poster before its collection
+  const rank = (poster: CatalogPoster): number => (poster.name === 'Original' ? 0 : 1);
+  return posters.sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name) || b.kind.localeCompare(a.kind));
+}
+
+export async function writePreviews(posters: readonly CatalogPoster[], sourceDirectory: string = SOURCE_DIRECTORY, outputDirectory: string = PREVIEW_DIRECTORY): Promise<void> {
+  fs.mkdirSync(outputDirectory, { recursive: true });
+  for (const poster of posters) {
+    await sharp(path.join(sourceDirectory, 'png', `${poster.slug}.png`))
+      .resize({ width: PREVIEW_WIDTH })
+      .webp({ quality: 80 })
+      .toFile(path.join(outputDirectory, `${poster.slug}.webp`));
+  }
+}
+
+/* v8 ignore next 7 */
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const posters = buildCatalog();
+  fs.writeFileSync(CATALOG_FILE, `${JSON.stringify(posters, null, 2)}\n`);
+  await writePreviews(posters);
+  console.log(`Wrote ${posters.length} posters to ${CATALOG_FILE} and their previews to ${PREVIEW_DIRECTORY}`);
+}
