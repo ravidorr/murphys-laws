@@ -1959,7 +1959,7 @@
 }
 
 .poster-item {
-  /* Linked to as /posters#poster-<slug>: stop below the sticky header (about 81 px) instead of under it */
+  /* Linked to as /posters#poster-<slug>: stop below the sticky header (81 px) instead of under it */
   scroll-margin-top: calc(var(--space-16) + var(--space-8));
   display: flex;
   flex-direction: column;
@@ -1968,6 +1968,13 @@
   border: 1px solid var(--surface-border);
   border-radius: var(--rounded-xl);
   background: var(--surface);
+}
+
+/* On a phone the header wraps its search row under the brand row and is about 121 px tall */
+@media (width <= 600px) {
+  .poster-item {
+    scroll-margin-top: calc(var(--space-16) + var(--space-16) + var(--space-3));
+  }
 }
 
 /* The poster is a link to the full-size file */

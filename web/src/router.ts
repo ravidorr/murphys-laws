@@ -42,6 +42,16 @@ export function definePreload(name: string, load: () => Promise<unknown>): void 
 
 const BASE_PATH = ''; // Change this if deploying to a subdirectory
 
+/** The element the URL's fragment names, if the page has one (a `#/` fragment is a legacy route, not an id). */
+function elementNamedByHash(): HTMLElement | null {
+  if (location.hash.length < 2) return null;
+  try {
+    return document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  } catch {
+    return null;
+  }
+}
+
 export function navigate(name: string, param?: string): void {
   const base = BASE_PATH || '';
   let path: string;
@@ -253,7 +263,10 @@ export function startRouter(rootEl: HTMLElement, notFoundRender: RouteRenderFn |
       currentCleanup.push(cleanableContent.cleanup);
     }
 
-    window.scrollTo(0, 0);
+    // A link with a fragment (/posters#poster-<slug>) lands on that element; the view replaced the page the browser was scrolling
+    const fragmentTarget = elementNamedByHash();
+    if (fragmentTarget) fragmentTarget.scrollIntoView();
+    else window.scrollTo(0, 0);
 
     // Move focus to main content for screen readers (WCAG 2.4.3)
     const mainContent = newContent.querySelector('main') || newContent.querySelector('[role="main"]');

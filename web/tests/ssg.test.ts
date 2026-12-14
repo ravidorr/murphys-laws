@@ -1867,6 +1867,12 @@ describe('buildStaticCategoryContent', () => {
     expect(content.indexOf('LAW-INDEX')).toBeGreaterThan(nearby);
   });
 
+  it('links a category that has a poster to its tile on /posters, and one that has none to nothing there', () => {
+    const page = (slug: string): string => buildStaticCategoryContent({ slug, title: 'T', descriptionText: 'D', lawCardsSection: '', lawIndex: '' });
+    expect(page('murphys-travel-laws')).toContain('href="/posters#poster-travel-laws-print"');
+    expect(page('murphys-no-such-laws')).not.toContain('/posters');
+  });
+
   it('keeps the heading and description first and links to the category hub pages', () => {
     expect(content.indexOf('<h1')).toBeLessThan(content.indexOf('CARDS'));
     expect(content).toContain('<span class="accent-text">Explore</span> nearby');

@@ -4,6 +4,7 @@ import { buildStaticLawDetailContent } from '../scripts/ssg.ts';
 import templateHtml from '@views/templates/law-detail.html?raw';
 import breadcrumbTemplate from '@components/templates/breadcrumb.html?raw';
 import { getDefaultLawContext } from '../src/utils/law-context-copy.ts';
+import { getLawDetailInternalLinks } from '../src/utils/internal-links.ts';
 
 // The law page's largest contentful paint is the law text. The prerendered card must look like the
 // card the app renders after its API request, or the app's card becomes a later, larger LCP element.
@@ -114,5 +115,14 @@ describe('prerendered law card matches the hydrated card', () => {
 
   it('leaves a one-word title unaccented, as the app does', () => {
     expect(prerenderedCard({ title: 'Hofstadter' }).querySelector('h1')?.innerHTML).toBe('Hofstadter');
+  });
+
+  it('lists the same poster link as the app does, for a law that a single-law poster shows', () => {
+    const poster = { title: 'Smile', text: 'Smile. Tomorrow will be worse.' };
+    const links = (html: string): string[] => [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('.internal-link-list a')].map((a) => a.getAttribute('href') as string);
+    const prerendered = links(buildStaticLawDetailContent({ id: 938, category_slug: 'murphys-laws', category_name: "Murphy's Laws", ...poster }));
+    expect(prerendered).toContain('/posters#poster-laws-print');
+    expect(prerendered).toEqual(getLawDetailInternalLinks({ categorySlug: 'murphys-laws', categoryName: "Murphy's Laws", lawTitle: poster.title, lawText: poster.text }).map((link) => link.href));
+    expect(links(buildStaticLawDetailContent({ id: 1, category_slug: 'murphys-laws', category_name: "Murphy's Laws", title: 'Other', text: 'No poster shows this law.' }))).not.toContain('/posters#poster-laws-print');
   });
 });

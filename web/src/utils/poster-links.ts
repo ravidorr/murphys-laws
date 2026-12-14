@@ -26,20 +26,24 @@ for (const poster of POSTERS) {
   SINGLE_POSTER_BY_LAW.set(posterLawKey(poster.law as string), poster);
 }
 
-/** The category's poster, if it has one: its single-law poster, which every category with a poster has. */
+/** The category's poster, if it has one: its single-law poster (a test checks that a category with a collection poster has one too). */
 export function getCategoryPosterLink(categorySlug: string): InternalLink | null {
   const poster = SINGLE_POSTER_BY_CATEGORY.get(categorySlug);
   if (!poster) return null;
   return {
     href: `/posters#${posterAnchor(poster)}`,
     label: 'Free printable poster',
-    description: 'Print this category as a poster.',
+    description: 'A poster of one law from this category.',
   };
 }
 
-/** A link to the poster of a law, only for the law that a single-law poster shows. */
-export function getLawPosterLink(lawText: string | null | undefined): InternalLink | null {
-  const poster = lawText ? SINGLE_POSTER_BY_LAW.get(posterLawKey(lawText)) : undefined;
+/**
+ * A link to the poster of a law, only for the law that a single-law poster shows. The poster sets a law that has a title
+ * in the archive's own way, "Title: text" ("The Least Credible Sentence in Conducting: One more time."), so that is tried too.
+ */
+export function getLawPosterLink(lawText: string | null | undefined, lawTitle?: string | null): InternalLink | null {
+  const keys = lawText ? [posterLawKey(lawText), ...(lawTitle ? [posterLawKey(`${lawTitle}: ${lawText}`)] : [])] : [];
+  const poster = keys.map((key) => SINGLE_POSTER_BY_LAW.get(key)).find(Boolean);
   if (!poster) return null;
   return {
     href: `/posters#${posterAnchor(poster)}`,

@@ -264,6 +264,18 @@ describe('LawDetail view', () => {
     expect(el.querySelector('[data-law-internal-links]')?.innerHTML).toContain('/examples/tech');
   });
 
+  it('links the law on a single-law poster to its tile on /posters, and no other law', async () => {
+    const poster = { id: '938', title: 'Smile', text: 'Smile. Tomorrow will be worse.', score: 1, category_slug: 'murphys-laws', category_name: "Murphy's Laws" };
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => poster });
+    const el = LawDetail({ lawId: '938', onNavigate: () => { } });
+    await vi.waitFor(() => expect(el.querySelector('[data-law-internal-links] a[href="/posters#poster-laws-print"]')).toBeTruthy(), { timeout: 500 });
+
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ ...poster, id: '1', text: 'No poster shows this law.' }) });
+    const other = LawDetail({ lawId: '1', onNavigate: () => { } });
+    await vi.waitFor(() => expect(other.querySelector('[data-law-internal-links] a')).toBeTruthy(), { timeout: 500 });
+    expect(other.querySelector('[data-law-internal-links]')?.innerHTML).not.toContain('/posters');
+  });
+
   it("leads Crane's law's related links with its article, and no other law's", async () => {
     const crane = {
       id: '2406',
