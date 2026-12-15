@@ -602,6 +602,7 @@ describe('log-analyzer.sh suspicious User-Agents', () => {
     jambot: 'Mozilla/5.0 (compatible; Jambot/1.0.0; +https://jambot.com/webmaster.html; crawler@jambot.com)',
     adnimationbot: 'Mozilla/5.0 (compatible; AdnimationBot/1.0; ads.txt and app-ads.txt verification; +https://adncdn.net/bot; support@adnimation.com)',
     cartographerbot: 'Mozilla/5.0 (compatible; CartographerBot/1.0; +https://cartographer.so/bot)',
+    mcpherebot: 'MCPHereBot/1.0 (+https://github.com/MoizAhmedd/mcp-here)',
   };
   // Hostile or unrecognised agents that must stay in the report, one request each.
   const UNKNOWN = [
