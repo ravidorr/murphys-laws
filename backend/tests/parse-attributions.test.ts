@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { canonicalCategorySlug, parseAttributions } from '../scripts/build-sqlite.ts';
+import { canonicalCategorySlug, parseAttributions, splitLabel, splitTitleAndBody } from '../scripts/build-sqlite.ts';
 
 describe('parseAttributions', () => {
   it('uses canonical category slugs for renamed archive files', () => {
@@ -156,5 +156,54 @@ describe('parseAttributions', () => {
       const text = 'Do not call him a mother@#?!&* in public.';
       expect(parseAttributions(text).cleanText).toBe(text);
     });
+  });
+});
+
+describe('splitTitleAndBody', () => {
+  it('splits at a real "Title:" colon', () => {
+    expect(splitTitleAndBody("Murphy's Law: Anything that can go wrong will.")).toEqual({
+      title: "Murphy's Law",
+      body: 'Anything that can go wrong will.',
+    });
+  });
+
+  it('keeps a time in the text: the colon of 4:30 is not a title separator', () => {
+    const text = 'In designing any type of construction, no overall dimension can be totaled correctly after 4:30 p.m. on Friday.';
+    expect(splitTitleAndBody(text)).toEqual({ title: null, body: text });
+  });
+
+  it('still splits at a real colon that comes after a time', () => {
+    expect(splitTitleAndBody('Meeting at 4:30 pm sharp: the room will be taken.')).toEqual({
+      title: 'Meeting at 4:30 pm sharp',
+      body: 'the room will be taken.',
+    });
+  });
+
+  it('keeps a short prefix, and a text with no colon, as body', () => {
+    expect(splitTitleAndBody('Note: it fails.')).toEqual({ title: null, body: 'Note: it fails.' });
+    expect(splitTitleAndBody('It fails.')).toEqual({ title: null, body: 'It fails.' });
+  });
+});
+
+describe('splitLabel', () => {
+  it('splits a sub-bullet at its label colon', () => {
+    expect(splitLabel('Corollary: The correct total will be clear at 8:15 a.m. on Monday.')).toEqual({
+      label: 'Corollary',
+      rest: 'The correct total will be clear at 8:15 a.m. on Monday.',
+    });
+  });
+
+  it('does not take the colon of a time for the label colon', () => {
+    const text = 'At 4:30 p.m. the room is taken.';
+    expect(splitLabel(text)).toEqual({ label: null, rest: text });
+  });
+
+  it('still splits at a real colon after a time, and at the second colon of a ratio', () => {
+    expect(splitLabel('Meet at 4:30 p.m. sharp: or lose the room.')).toEqual({ label: 'Meet at 4:30 p.m. sharp', rest: 'or lose the room.' });
+    expect(splitLabel('Rule 1:2: fails.')).toEqual({ label: 'Rule 1:2', rest: 'fails.' });
+  });
+
+  it('has no label for a text with no separator', () => {
+    expect(splitLabel('It fails.')).toEqual({ label: null, rest: 'It fails.' });
   });
 });

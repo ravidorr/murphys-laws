@@ -97,6 +97,32 @@ function attributionName(linkText: string): string {
 }
 
 /**
+ * "Title: body" splitter shared by laws and their sub-bullets. The separator is a colon that is not a time: "4:30" has a
+ * digit on both sides of its colon and stays in the text, so "...after 4:30 p.m. on Friday." is not cut after the 4.
+ */
+const LABEL_SEPARATOR = /^((?:[^:]|(?<=\d):(?=\d)){3,}?)\s*(?:(?<!\d):|:(?!\d))\s*(.+)$/;
+
+/** Splits a sub-bullet into its "Label: rest"; a text with no separator has no label and is all rest. */
+export function splitLabel(text: string): { label: string | null; rest: string } {
+  const m = LABEL_SEPARATOR.exec(text);
+  return m ? { label: m[1].trim(), rest: m[2].trim() } : { label: null, rest: text };
+}
+
+/** Splits a law's text into an optional title and its body; a text with no real "Title:" prefix is all body. */
+export function splitTitleAndBody(cleanText: string): { title: string | null; body: string } {
+  const { label: possibleTitle, rest } = splitLabel(cleanText);
+  if (possibleTitle === null) return { title: null, body: cleanText };
+  if (
+    /corollary/i.test(possibleTitle) ||
+    /(murphy|cole|law|rule|principle|theory|paradox)\b/i.test(possibleTitle) ||
+    possibleTitle.length > 12
+  ) {
+    return { title: possibleTitle, body: rest };
+  }
+  return { title: null, body: cleanText };
+}
+
+/**
  * Remove contact fragments that survive the link pass: a truncated `[Name](mailto...` at the very end of the text
  * (its closing parenthesis was lost; the link text stays, the target goes), a leftover `mailto:` target and any
  * bare address.
@@ -231,24 +257,7 @@ async function buildSQL(): Promise<string> {
       let rawMd = [stripped, ...continuation].join(' ');
       const { cleanText, attributions } = parseAttributions(rawMd);
 
-      let lawTitle: string | null = null;
-      let body = cleanText;
-
-      const colonM = /^([^:]{3,}?)\s*:\s*(.+)$/.exec(cleanText);
-      if (colonM) {
-        const possibleTitle = colonM[1].trim();
-        body = colonM[2].trim();
-
-        if (
-          /corollary/i.test(possibleTitle) ||
-          /(murphy|cole|law|rule|principle|theory|paradox)\b/i.test(possibleTitle) ||
-          possibleTitle.length > 12
-        ) {
-          lawTitle = possibleTitle;
-        } else {
-          body = cleanText;
-        }
-      }
+      let { title: lawTitle, body } = splitTitleAndBody(cleanText);
 
       const linkM = /\[([^\]]+)\]\(([^)]+)\)/s.exec(body);
       if (linkM && body.indexOf(linkM[0]) < body.length * 0.7) {
@@ -303,14 +312,8 @@ async function buildSQL(): Promise<string> {
         const subRaw = [subLine.replace(/^\s+\*\s+/, '').trim(), ...subCont].join(' ');
         const { cleanText: subCleaned, attributions: subAtts } = parseAttributions(subRaw);
         const isCor = /^([A-Za-z][^:]{0,60})?\s*Corollary\s*:\s*/i.test(subCleaned) || /^Corollary\s*:\s*/i.test(subCleaned);
-        const labelM = /^([^:]{3,}?)\s*:\s*(.+)$/.exec(subCleaned);
-        let subTitle: string | null = null;
-        let subText = subCleaned;
-        if (labelM) {
-          subTitle = labelM[1].trim();
-          subText = labelM[2].trim();
-        }
-        subText = normalizeText(subText);
+        const { label: subTitle, rest: subRest } = splitLabel(subCleaned);
+        const subText = normalizeText(subRest);
 
         statements.push(
           `INSERT INTO laws (slug, title, text, raw_markdown, origin_note, first_seen_file_path, first_seen_line_number, created_at, updated_at)\n` +
