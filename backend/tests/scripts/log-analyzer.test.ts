@@ -603,6 +603,9 @@ describe('log-analyzer.sh suspicious User-Agents', () => {
     adnimationbot: 'Mozilla/5.0 (compatible; AdnimationBot/1.0; ads.txt and app-ads.txt verification; +https://adncdn.net/bot; support@adnimation.com)',
     cartographerbot: 'Mozilla/5.0 (compatible; CartographerBot/1.0; +https://cartographer.so/bot)',
     mcpherebot: 'MCPHereBot/1.0 (+https://github.com/MoizAhmedd/mcp-here)',
+    kyprosabot: 'Mozilla/5.0 (compatible; KyprosaBot/1.0; +https://crawl.kyprosa.com)',
+    seojuice: 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; SEOJuice-SearchBot/1.0; +https://seojuice.io/bot',
+    boldwinadstxtbot: 'Mozilla/5.0 (compatible; BoldwinAdsTxtBot/2.0; +https://bold-win.com)',
   };
   // Hostile or unrecognised agents that must stay in the report, one request each.
   const UNKNOWN = [
@@ -617,7 +620,7 @@ describe('log-analyzer.sh suspicious User-Agents', () => {
     'Mozilla/5.0 (compatible; WP-Safe-Scanner/1.0)',
   ];
 
-  // Scanners and unknowns seen in the 26 November 2026 report that stay listed. Kept out of UNKNOWN because the report shows
+  // Scanners and unknowns that stay listed, dated per entry. Kept out of UNKNOWN because the report shows
   // only the top 10 rows and UNKNOWN already fills them.
   const STAY_LISTED = [
     'Mozilla/5.0 (compatible; Taktikal-Scanner/5.0; +https://taktikal.next.fasttvltd.com/bot)',
@@ -637,6 +640,9 @@ describe('log-analyzer.sh suspicious User-Agents', () => {
     'Mozilla/5.0 (compatible; fresh-domain-watch/1.0; +mailto:crawler-optout-8fcf75@euploading.com; opt-out: email UNSUB CRAWLER yourdomain.com)',
     // 1 December 2026: SecureAIBot names only a domain (secureai.one), no info page, and a web search finds no owner, so unknown.
     'Mozilla/5.0 (compatible; SecureAIBot/0.1; search index for secureai.one)',
+    // 16 December 2026: no owner or info URL (readylist-scrapper, keys-so-bot), so unknown.
+    'readylist-scrapper/0.1 (company-site crawler; obeys robots.txt)',
+    'Mozilla/5.0 (keys-so-bot)',
     // 3 December 2026: researchbot is a generic name with only a small site as owner and PlumBot names only `+staging`.
     // (TestUserAgent, which may be the owner's own test, the Safari 8 `(Gort)`, QIHU 360EE and python-httpx agents have no
     // bot word and only reach the report through /robots.txt, so they are not pinned here.)
@@ -745,6 +751,7 @@ describe('log-analyzer.sh suspicious User-Agents', () => {
     'visionheight.com/scan Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/126.0.0.0 Safari/537.36 FreeSerpAIBot/1.0',
     'Mozilla/5.0 (compatible; FlowIQLabsBot/1.0; +https://flowiq-labs.com/scanning-info) Reflectionbot/1.0',
     'Mozilla/5.0 (X11; Linux x86_64) Chrome/140.0.0.0 Safari/537.36 ModatScanner/1.2 (+https://modat.io/) AdnimationBot/1.0',
+    'research-scanner (+https://github.com/Deckris/favicon-internet-scanner) KyprosaBot/1.0 SEOJuice-SearchBot/1.0',
   ])('reports an attack tool that also names a known bot: %s', (userAgent) => {
     expect(agentRows(runAnalyzer(sandbox(), requests([userAgent])))).toEqual([`  1 - ${userAgent}`]);
   });
