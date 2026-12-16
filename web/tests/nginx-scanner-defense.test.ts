@@ -1479,6 +1479,8 @@ describe('nginx legacy URL redirects', () => {
     ['/wp-sitemap.xml', '/sitemap.xml'],
     // /law is the parent of /law/N: the law breadcrumb is Home > Browse > Category > Law
     ['/law', '/browse'],
+    // /category is the parent of /category/<slug>; Categories is the category list
+    ['/category', '/categories'],
     // Meta's crawlers extract a null URL value from law pages and /favorites
     ['/null', '/'],
     ['/law/null', '/'],
