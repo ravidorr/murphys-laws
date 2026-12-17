@@ -282,7 +282,9 @@ describe('the posters page', () => {
     const page = render();
     expect(page.querySelector('#poster-print-heading')?.textContent).toBe('How to print');
     expect(page.querySelectorAll('.poster-help-list li').length).toBeGreaterThanOrEqual(4);
-    expect(page.querySelector('.poster-help-note')?.textContent).toContain('Free for personal use');
+    expect(page.querySelector('.poster-help-note')?.textContent).toContain('Free for any use under CC0 1.0');
+    expect(page.querySelector('.poster-help-note')?.textContent).not.toMatch(/personal use|do not sell/i);
+    expect(page.querySelector('.poster-help-note')?.textContent).toContain('Noto Emoji by Google, under the Apache License 2.0');
     expect(page.querySelector('.lead')?.textContent).toBe(`${POSTERS.length} posters, free to download and print. Choose a single-law poster, or a collection. Each is a 2:3 PNG or SVG on a white background, made for a 24 x 36 in poster.`);
   });
 

@@ -11,6 +11,7 @@
 </g>
 <text id="law" font-family="Work Sans, Helvetica, Arial, sans-serif" font-weight="800" font-size="250" letter-spacing="-5" fill="#030213"><tspan x="220" y="1225">Nobody knows</tspan><tspan x="220" y="1493">whose fault it is</tspan><tspan x="220" y="1761">that the story</tspan><tspan x="220" y="2029">isn't moving.</tspan></text>
 <g id="illustration" transform="translate(400 2250)">
-<text x="800" y="780" text-anchor="middle" font-family="Apple Color Emoji, Noto Color Emoji, Segoe UI Emoji, sans-serif" font-size="900">💬</text>
+<!-- Emoji: Noto Emoji, Copyright 2013 Google, Inc., Apache License 2.0, https://github.com/googlefonts/noto-emoji -->
+<svg id="emoji" x="310" y="-46" width="980" height="980" viewBox="0 0 128 128"><path style="fill:#FFFFFF;stroke:#000000;stroke-width:6;stroke-linejoin:round;stroke-miterlimit:10;" d="M63.65,8.07 C20.99,8.29,3.72,30.53,3.39,58.23C3.21,73.7,13.18,87.06,28.46,95.21c7.45,5.27-1.42,22.54-8.52,26.95c0,0,25.1-1.71,32.02-19.4 l0,0c3.82,0.56,7.75,0.85,11.78,0.85c33.28,0,60.17-17.68,60.17-45.38S106.72,7.86,63.65,8.07z"/> <g> <circle style="fill:#54646D;" cx="32.6" cy="57" r="8"/> <circle style="fill:#54646D;" cx="64.6" cy="57" r="8"/> <circle style="fill:#54646D;" cx="95.4" cy="57" r="8"/> </g></svg>
 </g>
 </svg>

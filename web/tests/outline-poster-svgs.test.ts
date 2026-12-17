@@ -72,6 +72,15 @@ describe('outlining a poster SVG', () => {
     expect(() => outlineSvg(poster(`${line(800, '')}\n${group}`), font)).toThrow('no cut-out');
   });
 
+  it('keeps an illustration drawn as vector artwork and needs no cut-out for it', async () => {
+    const group = '<g id="illustration" transform="translate(400 2250)">\n<svg id="emoji" x="310" y="-46" width="980" height="980" viewBox="0 0 128 128"><g><path d="M0,0L128,128"/></g></svg>\n</g>';
+    const source = poster(`${line(800, '')}\n${group}`);
+    const svg = outlineSvg(source, font);
+    expect(svg).toContain(group);
+    expect(svg).not.toContain('<image');
+    expect(await cutIllustration(source, '/nowhere.png', font)).toBeUndefined();
+  });
+
   it('rejects what it cannot draw the same way', () => {
     expect(() => outlineSvg(poster('<text text-anchor="middle" font-weight="800" font-size="9" fill="#000"><tspan x="1" y="2">a</tspan></text>'), font)).toThrow('text-anchor');
     expect(() => outlineSvg(poster('<text font-size="9" fill="#000"><tspan x="1" y="2">a</tspan></text>'), font)).toThrow('numeric font-weight');
@@ -173,21 +182,19 @@ describe('cutting the illustration out of the PNG', () => {
     }
   });
 
-  it('cuts every committed single-law poster so that the picture is whole: its edges are white', async () => {
-    // A picture cut too small leaves ink on the edge of the cut-out; the faintest shadow pixel is 252 of 255
-    const files = fs.readdirSync(path.join(postersDirectory, 'svg-outlined')).filter((name) => name.endsWith('-print.svg'));
+  it('draws the emoji of every committed single-law poster as the Noto Emoji vector artwork, in the SVGs and the outlined SVGs', () => {
     let singles = 0;
-    for (const file of files) {
-      const href = /<image id="illustration"[^>]* href="data:image\/png;base64,([^"]*)"/.exec(fs.readFileSync(path.join(postersDirectory, 'svg-outlined', file), 'utf-8'))?.[1];
-      if (href === undefined) continue;
-      singles += 1;
-      const { data, info } = await sharp(Buffer.from(href, 'base64')).greyscale().raw().toBuffer({ resolveWithObject: true });
-      let darkest = 255;
-      for (let x = 0; x < info.width; x += 1) darkest = Math.min(darkest, data[x] as number, data[(info.height - 1) * info.width + x] as number);
-      for (let y = 0; y < info.height; y += 1) darkest = Math.min(darkest, data[y * info.width] as number, data[y * info.width + info.width - 1] as number);
-      expect(darkest, file).toBeGreaterThanOrEqual(250);
+    for (const directory of ['svg', 'svg-outlined']) {
+      for (const file of fs.readdirSync(path.join(postersDirectory, directory)).filter((name) => name.endsWith('-print.svg'))) {
+        const svg = fs.readFileSync(path.join(postersDirectory, directory, file), 'utf-8');
+        if (!svg.includes('<g id="illustration"')) continue;
+        singles += 1;
+        expect(svg, file).toContain('<svg id="emoji" x="310" y="-46" width="980" height="980" viewBox="0 0 128 128">');
+        expect(svg, file).not.toMatch(/Apple Color Emoji|<image\b/);
+        if (directory === 'svg-outlined') expect(svg, file).not.toContain('<text');
+      }
     }
-    expect(singles).toBe(39);
+    expect(singles).toBe(78);
   });
 });
 
