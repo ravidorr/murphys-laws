@@ -3,12 +3,12 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 // telemetry.ts holds the Sentry options. Its Sentry rate is
-// checked in the source text, like error-boundary-security.test.ts does for the banner code. When the rate is
-// lowered again after the 2026-11-19 performance report, update the expected value here.
+// checked in the source text, like error-boundary-security.test.ts does for the banner code. The rate is 10%,
+// the same as the backend's initSentry.
 const mainSource = fs.readFileSync(path.resolve(__dirname, '..', 'src', 'utils', 'telemetry.ts'), 'utf8');
 
 describe('web Sentry performance sampling', () => {
-  it('samples every transaction for the performance measurement window', () => {
-    expect(mainSource).toMatch(/^\s*tracesSampleRate:\s*1(\.0)?,\s*$/m);
+  it('samples 10% of transactions, like the backend', () => {
+    expect(mainSource).toMatch(/^\s*tracesSampleRate:\s*0\.1,\s*$/m);
   });
 });

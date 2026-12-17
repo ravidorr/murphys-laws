@@ -61,13 +61,13 @@ describe('Sentry waits for consent', () => {
     expect(sentry.init).toHaveBeenCalledTimes(1);
   });
 
-  it('sends every transaction with the options the site has always used', () => {
+  it('samples 10% of transactions with the options the site has always used', () => {
     stubProduction();
     consent.setConsent({ analytics: true, advertising: false });
     telemetry.startSentry();
     const options = sentry.init.mock.calls[0]![0];
     expect(options.dsn).toBe('https://key@example.ingest.sentry.io/1');
-    expect(options.tracesSampleRate).toBe(1.0);
+    expect(options.tracesSampleRate).toBe(0.1);
     expect(options.enabled).toBe(true);
     expect(sentry.browserTracingIntegration).toHaveBeenCalled();
   });
