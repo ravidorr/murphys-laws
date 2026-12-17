@@ -78,33 +78,21 @@ function renderPoster(poster: Poster, index: number): string {
   const href = printPath(poster);
   const priority = index === 0 ? ' fetchpriority="high"' : '';
   const loading = index < EAGER_PREVIEWS ? `loading="eager"${priority}` : 'loading="lazy"';
-  const kind = poster.kind === 'single' ? 'Single law' : '8 laws';
-  const law = poster.law ? `
-              <p class="poster-law">${escapeHtml(poster.law)}</p>` : '';
   return `
             <li class="poster-item" id="poster-${escapeHtml(poster.slug)}" data-poster="${escapeHtml(poster.slug)}" data-kind="${poster.kind}">
               <a href="${href}" class="poster-preview" aria-label="View the ${escapeHtml(title)} poster full size" target="_blank" rel="noopener">
                 <img src="${previewPath(poster)}" alt="${escapeHtml(posterAlt(poster))}" class="poster-image" width="${PREVIEW_WIDTH}" height="${PREVIEW_HEIGHT}" ${loading} decoding="async">
               </a>
               <h3 class="poster-title">${escapeHtml(title)}</h3>
-              <p class="poster-kind">${kind}</p>${law}
-              <div class="poster-downloads">
-                <a href="${href}" class="btn poster-link" download type="image/png">
-                  <span class="btn-text">Download ${escapeHtml(title)} poster (PNG)<span class="visually-hidden">, about ${formatSize(poster.bytes)}</span></span>
-                </a>
-                <a href="${printSvgPath(poster)}" class="btn poster-link" download type="image/svg+xml">
-                  <span class="btn-text">Download ${escapeHtml(title)} poster (SVG)<span class="visually-hidden">, about ${formatSize(poster.svgBytes)}</span></span>
-                </a>
-              </div>
+              <p class="poster-downloads"><span class="poster-download-label">Download the ${escapeHtml(title)} poster</span> <a href="${href}" class="btn poster-link" download type="image/png">PNG<span class="visually-hidden">, download the ${escapeHtml(title)} poster, about ${formatSize(poster.bytes)}</span></a> <a href="${printSvgPath(poster)}" class="btn poster-link" download type="image/svg+xml">SVG<span class="visually-hidden">, download the ${escapeHtml(title)} poster, about ${formatSize(poster.svgBytes)}</span></a></p>
               <a href="/category/${escapeHtml(poster.category)}" class="poster-category-link">${poster.kind === 'single' ? 'See' : 'More'} ${poster.kind === 'single' ? 'the ' : ''}${escapeHtml(categoryTitle(poster).toLowerCase().replace(/^murphy's /, ''))}</a>
             </li>`;
 }
 
-function renderPosterSection(id: string, heading: string, note: string, posters: readonly Poster[], offset: number): string {
+function renderPosterSection(id: string, heading: string, posters: readonly Poster[], offset: number): string {
   return `
           <section class="poster-section" aria-labelledby="${id}-heading">
             <h2 id="${id}-heading" class="poster-section-title">${heading}</h2>
-            <p class="poster-section-note">${note}</p>
             <ul class="poster-list" aria-label="${heading}">${posters.map((poster, index) => renderPoster(poster, offset + index)).join('')}
             </ul>
           </section>`;
@@ -145,27 +133,32 @@ export function renderPostersPage(posters: readonly Poster[] = POSTERS, amazon: 
             <a href="#singles-heading" class="poster-jump-link">Single-law posters (${singles.length})</a>
             <a href="#collections-heading" class="poster-jump-link">Collections (${collections.length})</a>
             <a href="#poster-print-heading" class="poster-jump-link">How to print</a>
-          </nav>${renderPosterSection('singles', 'Single-law posters', `One law for each of the ${singles.length} categories.`, singles, 0)}${renderPosterSection('collections', 'Collection posters', `8 laws on each of ${collections.length} posters.`, collections, singles.length)}`;
+          </nav>${renderPosterSection('singles', 'Single-law posters', singles, 0)}${renderPosterSection('collections', 'Collection posters', collections, singles.length)}`;
   return `
     <div class="container page">
       <h1 class="page-title mb-4" data-page-title="${escapeHtml(POSTERS_PAGE_TITLE)}"><span class="accent-text">Murphy's</span> Law Posters</h1>
       <article class="card card--content content-card">
         <header class="card-header content-header">
-          <p class="lead">${posters.length} posters, free to download and print. Choose a single-law poster, or a collection. Each is a 2:3 PNG or SVG on a white background, made for a 24 x 36 in poster.</p>
+          <p class="lead">Free to download and print posters. Each is a 2:3 PNG or SVG on a white background, made for a 24 x 36 inches poster.</p>
         </header>
         <div class="card-body">
 ${list}
           <section class="poster-help poster-section" aria-labelledby="poster-print-heading">
             <h2 id="poster-print-heading" class="poster-section-title">How to print</h2>
             <ul class="poster-help-list">
-              <li>24 x 36 in is the native size. It also fits the 2:3 sizes 12 x 18, 16 x 24 and 20 x 30 in.</li>
-              <li>A-series paper (A3, A2) is not 2:3, so expect slight cropping, or white borders if you choose "fit".</li>
+              <li>The poster is 24 x 36 inches. It also fits other 2:3 sizes: 12 x 18, 16 x 24 and 20 x 30 inches.</li>
+              <li>A3 and A2 paper are not 2:3. Your print will be cropped slightly, or have white borders.</li>
               <li>Use matte or semi-gloss poster paper, 150 gsm or heavier.</li>
-              <li>At home, pick "Fit to page" for borders or "Fill page" to crop, and set the paper size to match.</li>
-              <li>At a print shop, ask for a 2:3 poster size. At 300 dpi the PNG prints sharply at its full size.</li>
-              <li>The SVG is 24 x 36 in and scales to any size without losing sharpness, so use it for a larger print. Its text is converted to outlines, so no font is needed, and the emoji on a single-law poster is vector artwork too.</li>
+              <li>At home, set the paper size to match. Choose "Fit to page" for white borders or "Fill page" to crop.</li>
+              <li>At a print shop, ask for a 2:3 poster size. The PNG prints sharply at 24 x 36 inches (300 dpi).</li>
+              <li>For a larger print, use the SVG. It scales to any size without losing sharpness.</li>
+              <li>The SVG needs no fonts: its text is outlined, and the emoji on single-law posters are vector artwork.</li>
             </ul>
-            <p class="poster-help-note"><strong>Use and credit.</strong> Free for any use under CC0 1.0, including selling prints. Credit is not required, but a link back to murphys-laws.com is appreciated. The one exception is the emoji: they are Noto Emoji by Google, under the Apache License 2.0.</p>
+          </section>
+          <section class="poster-help poster-section" aria-labelledby="poster-credit-heading">
+            <h2 id="poster-credit-heading" class="poster-section-title">Use and credit</h2>
+            <p class="poster-help-text">These posters are free for any use, including selling prints, under CC0 1.0. Credit is optional, but a link to murphys-laws.com is appreciated.</p>
+            <p class="poster-help-text">The emoji on single-law posters are Noto Emoji by Google, licensed under Apache 2.0.</p>
           </section>${renderAmazonSection(amazon)}
         </div>
       </article>
