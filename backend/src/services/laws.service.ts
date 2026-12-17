@@ -1,11 +1,13 @@
 import type Database from 'better-sqlite3';
 import { safeParseJsonArray } from '../utils/helpers.ts';
 import { parseLawRef } from '../utils/law-slug.ts';
+import { sameText } from '../utils/corollary-input.ts';
 import {
   getCorollaries,
   getCorollaryOf,
   createCorollaryChildren,
   COROLLARY_RELATION,
+  WEB_COROLLARY_PATH,
   LawRelationError,
   type CorollaryChildInput,
   type RelatedLaw
@@ -245,6 +247,21 @@ export interface SubmitLawParams {
 export interface SubmittedLaw {
   id: number;
   corollaries: RelatedLaw[];
+}
+
+export interface SubmitCorollaryParams {
+  /** The published law the corollary is for. */
+  parentId: number;
+  title: string | null;
+  text: string;
+  author?: string | null;
+  email?: string | null;
+}
+
+export interface SubmittedCorollary {
+  id: number;
+  /** The parent's text, for the moderator's notification. */
+  parentText: string;
 }
 
 export class LawService {
@@ -891,5 +908,48 @@ export class LawService {
       }
       throw error;
     }
+  }
+  /**
+   * Adds one corollary, in review, to a law that is already published. Anyone may call it, so it is stricter than the
+   * corollaries that travel with a new law:
+   * - an unknown law and an unpublished one both answer "We couldn't find this law." (PARENT_NOT_FOUND), so an id says nothing
+   *   about the laws still in review;
+   * - a text that repeats the law or one of its live corollaries (in review or published) is refused;
+   * - the five-corollary limit counts live corollaries only, so rejected ones cannot fill someone else's law;
+   * - the corollary starts with the law's categories and carries the submitter's name and address.
+   * Throws LawRelationError for every rule above, so callers map the code with LAW_RELATION_ERROR_STATUS.
+   */
+  submitCorollary({ parentId, title, text, author, email }: SubmitCorollaryParams): SubmittedCorollary {
+    return this.db.transaction((): SubmittedCorollary => {
+      const parent = this.db.prepare('SELECT id, text, status FROM laws WHERE id = ?').get(parentId) as
+        | { id: number; text: string; status: string }
+        | undefined;
+      if (!parent || parent.status !== 'published') {
+        throw new LawRelationError('PARENT_NOT_FOUND', "We couldn't find this law.");
+      }
+
+      const key = sameText(text);
+      const liveSiblings = this.db
+        .prepare(
+          `SELECT c.text FROM law_relations r JOIN laws c ON c.id = r.from_law_id
+           WHERE r.to_law_id = ? AND r.relation_type = ? AND c.status != 'rejected'`
+        )
+        .all(parentId, COROLLARY_RELATION) as { text: string }[];
+      if (key === sameText(parent.text) || liveSiblings.some((sibling) => sameText(sibling.text) === key)) {
+        throw new LawRelationError('DUPLICATE_COROLLARY', 'That corollary is already listed for this law.');
+      }
+
+      const categoryIds = (this.db.prepare('SELECT category_id FROM law_categories WHERE law_id = ?').all(parentId) as { category_id: number }[])
+        .map((row) => row.category_id);
+      const [child] = createCorollaryChildren(this.db, parentId, [{ title, text }], {
+        status: 'in_review',
+        categoryIds,
+        submitterName: author || (email ? 'Anonymous' : null),
+        submitterEmail: email,
+        countRejected: false,
+        filePath: WEB_COROLLARY_PATH
+      });
+      return { id: child.id, parentText: parent.text };
+    })();
   }
 }

@@ -1,14 +1,16 @@
 import type Database from 'better-sqlite3';
 import { assignPublishedLawSlugs } from '../utils/law-slug.ts';
-import { canOfferSplit, parseCorollaries, type CorollaryItem } from '../../../shared/modules/corollary-parser.ts';
+import { canOfferSplit, MAX_COROLLARIES_PER_PARENT, parseCorollaries, type CorollaryItem } from '../../../shared/modules/corollary-parser.ts';
 import {
   COROLLARY_RELATION,
+  countCorollaries,
   createCorollaryChildren,
   getCorollaries,
   hasCorollaries,
   isChild,
   LAW_RELATION_ERROR_STATUS,
   LawRelationError,
+  WEB_COROLLARY_PATH,
   type CorollaryChildInput,
   type RelatedLaw,
 } from './law-relations.service.ts';
@@ -103,6 +105,7 @@ export type AdminUpdateResult =
     }
   | { outcome: 'invalid_category' }
   | { outcome: 'parent_not_published'; parentId: number }
+  | { outcome: 'parent_full'; parentId: number }
   | { outcome: 'conflict' }
   | { outcome: 'not_found' };
 
@@ -237,6 +240,16 @@ export class AdminLawService {
         return update.expectedUpdatedAt !== undefined && update.expectedUpdatedAt !== before.updated_at
           ? { outcome: 'conflict' }
           : { outcome: 'parent_not_published', parentId: unpublishedParent };
+      }
+
+      // Bringing a rejected corollary back must not give its law more than the maximum: a visitor's submission does not
+      // count rejected ones, so the law may be full of live ones by now.
+      const restoring = before.status === 'rejected' && update.status !== undefined && update.status !== 'rejected';
+      const parentId = restoring ? this.corollaryParentId(id) : undefined;
+      if (parentId !== undefined && countCorollaries(this.db, parentId, id, false) >= MAX_COROLLARIES_PER_PARENT) {
+        return update.expectedUpdatedAt !== undefined && update.expectedUpdatedAt !== before.updated_at
+          ? { outcome: 'conflict' }
+          : { outcome: 'parent_full', parentId };
       }
 
       if (update.categoryId !== undefined && !this.db.prepare('SELECT 1 FROM categories WHERE id = ?').get(update.categoryId)) {
@@ -376,6 +389,14 @@ export class AdminLawService {
     this.db.prepare('INSERT INTO law_categories (law_id, category_id, position) VALUES (?, ?, 0)').run(lawId, categoryId);
   }
 
+  /** The id of the law this one is a corollary of, or undefined when it is not a corollary. */
+  private corollaryParentId(lawId: number): number | undefined {
+    const row = this.db
+      .prepare('SELECT to_law_id AS id FROM law_relations WHERE from_law_id = ? AND relation_type = ? ORDER BY id LIMIT 1')
+      .get(lawId, COROLLARY_RELATION) as { id: number } | undefined;
+    return row?.id;
+  }
+
   /** The id of a parent of this law that is not published, or undefined when the law has no such parent. */
   private findUnpublishedParent(lawId: number): number | undefined {
     const row = this.db
@@ -392,7 +413,8 @@ export class AdminLawService {
    * Carries a parent's status change to its corollaries. Rejected corollaries never come back on their own.
    * Returns the number of corollary rows actually updated.
    *  - the parent leaves published: its published corollaries follow it (to review or to rejected);
-   *  - the parent is approved: its in-review corollaries are published;
+   *  - the parent is approved: its in-review corollaries are published, except the ones a visitor added to an already
+   *    published law, which nobody has reviewed and which a moderator approves on their own;
    *  - the parent is rejected: its in-review corollaries are rejected too.
    * Each moved corollary gets a new updated_at, so an admin page still showing it sees a conflict, not a stale edit.
    */
@@ -411,9 +433,10 @@ export class AdminLawService {
       .prepare(
         `UPDATE laws SET status = ?, updated_at = ${NOW}
          WHERE status IN (${placeholders})
+           AND (? = 0 OR first_seen_file_path IS NOT ?)
            AND id IN (SELECT from_law_id FROM law_relations WHERE to_law_id = ? AND relation_type = ?)`,
       )
-      .run(to, ...moving, parentId, COROLLARY_RELATION).changes;
+      .run(to, ...moving, to === 'published' ? 1 : 0, WEB_COROLLARY_PATH, parentId, COROLLARY_RELATION).changes;
   }
 
   /** Adds the split seed to in-review laws that have no corollary relation on either side. */

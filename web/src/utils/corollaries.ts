@@ -94,16 +94,32 @@ export function renderCorollaryCards(corollaries: readonly Corollary[], { intera
   }).join('');
 }
 
-/** The whole Corollaries section for a parent law, or an empty string when it has none. */
-export function renderCorollarySection(corollaries: readonly Corollary[], { interactive }: { interactive: boolean }): string {
-  if (corollaries.length === 0) return '';
+/**
+ * The whole Corollaries section for a parent law. With `parentId` (the live page of a published law that is not itself
+ * a corollary) it ends in a slot where the "Add a corollary" form is mounted, and it is also drawn for a law that has
+ * no corollaries yet, as the way to add the first. Without it (the static site, a corollary's own page) a law with no
+ * corollaries gets no section at all.
+ */
+export function renderCorollarySection(
+  corollaries: readonly Corollary[],
+  { interactive, parentId }: { interactive: boolean; parentId?: number }
+): string {
+  const addable = interactive && parentId !== undefined;
+  if (corollaries.length === 0 && !addable) return '';
+  const slot = addable ? `<div class="corollary-list-footer" data-add-corollary data-parent-id="${escapeHtml(String(parentId))}"></div>` : '';
+  if (corollaries.length === 0) {
+    return `<section class="corollary-list corollary-list--empty mb-12" aria-labelledby="corollaries-heading" data-corollaries>
+      <h2 id="corollaries-heading" class="sr-only">Corollaries</h2>
+      ${slot}
+    </section>`;
+  }
   return `<section class="corollary-list mb-12" aria-labelledby="corollaries-heading" data-corollaries>
       <div class="corollary-list-header">
         <h2 id="corollaries-heading" class="section-title" data-section-title="Corollaries"><span class="accent-text">Corollaries</span></h2>
         <span class="corollary-list-count small">${corollaryCountLabel(corollaries.length)}</span>
       </div>
       <div class="corollary-list-items" data-corollaries-list>${renderCorollaryCards(corollaries, { interactive })}</div>
-      <p class="corollary-list-footer small">Know another consequence? Corollaries are added when you <a href="/submit" data-submit-link>submit a law</a>.</p>
+      ${slot}
     </section>`;
 }
 

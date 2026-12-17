@@ -105,15 +105,18 @@ describe('LawDetail corollaries', () => {
     expect(banner.closest('[data-law-context]')).toBeNull();
   });
 
-  it('renders no section and no banner for a law without corollaries', async () => {
+  it('offers only the way to add a corollary on a law without corollaries', async () => {
     const { el } = await mount({ ...parentLaw, corollaries: [] });
-    expect(el.querySelector('.corollary-list')).toBeNull();
+    const section = el.querySelector('.corollary-list') as HTMLElement;
+    expect(section.classList.contains('corollary-list--empty')).toBe(true);
+    expect(section.querySelector('#corollaries-heading')?.classList.contains('sr-only')).toBe(true);
+    expect(section.querySelector('[data-action="open-add-corollary"]')).toBeTruthy();
     expect(el.querySelector('.parent-banner')).toBeNull();
   });
 
-  it('renders no section when an older API response has no corollary fields', async () => {
+  it('offers the way to add a corollary when an older API response has no corollary fields', async () => {
     const { el } = await mount({ id: 9, title: 'Plain', text: 'A plain law with no corollary fields at all.' });
-    expect(el.querySelector('.corollary-list')).toBeNull();
+    expect(el.querySelector('.corollary-list [data-action="open-add-corollary"]')).toBeTruthy();
     expect(el.querySelector('.parent-banner')).toBeNull();
   });
 
@@ -149,43 +152,35 @@ describe('LawDetail corollaries', () => {
     expect(track).not.toHaveBeenCalledWith('law.corollary_click', expect.anything());
   });
 
-  it('opens the submit form from the submit a law link and records the click', async () => {
+  it('ends the list with a prompt that opens the form in place and records the click', async () => {
     const track = vi.spyOn(metricsModule, 'trackProductEvent');
     const { el, onNavigate } = await mount(parentLaw);
 
-    const link = el.querySelector('.corollary-list-footer a[data-submit-link]') as HTMLAnchorElement;
-    expect(link.textContent).toBe('submit a law');
-    expect(link.parentElement?.textContent).toBe('Know another consequence? Corollaries are added when you submit a law.');
-    expect(link.getAttribute('href')).toBe('/submit');
-    const event = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 });
-    link.dispatchEvent(event);
+    expect(el.querySelector('[data-add-corollary]')).toBeNull();
+    const button = el.querySelector('.corollary-list-footer [data-action="open-add-corollary"]') as HTMLButtonElement;
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(el.querySelector('a[data-submit-link]')).toBeNull();
+    button.click();
 
-    expect(event.defaultPrevented).toBe(true);
-    expect(onNavigate).toHaveBeenCalledWith('submit');
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect((el.querySelector('[data-add-corollary-panel]') as HTMLElement).hidden).toBe(false);
+    expect(document.activeElement?.id).toBe('add-corollary-text');
+    expect(onNavigate).not.toHaveBeenCalled();
     expect(track).toHaveBeenCalledWith('law.corollary_add_click', { surface: 'law_detail' });
   });
 
-  it.each([
-    ['ctrl', { ctrlKey: true }],
-    ['meta', { metaKey: true }],
-    ['shift', { shiftKey: true }],
-    ['alt', { altKey: true }],
-    ['middle button', { button: 1 }]
-  ])('leaves a %s-click on the submit a law link to the browser', async (_name, init) => {
-    const track = vi.spyOn(metricsModule, 'trackProductEvent');
-    const { el, onNavigate } = await mount(parentLaw);
-
-    const event = new MouseEvent('click', { bubbles: true, cancelable: true, ...init });
-    (el.querySelector('a[data-submit-link]') as HTMLAnchorElement).dispatchEvent(event);
-
-    expect(event.defaultPrevented).toBe(false);
-    expect(onNavigate).not.toHaveBeenCalled();
-    expect(track).not.toHaveBeenCalledWith('law.corollary_add_click', expect.anything());
+  it('offers no form on a corollary page, because a corollary cannot have corollaries', async () => {
+    const { el } = await mount(corollaryLaw);
+    expect(el.querySelector('[data-action="open-add-corollary"]')).toBeNull();
   });
 
-  it('offers no submit a law link on a law that has no corollary section', async () => {
-    const { el } = await mount({ id: 9, title: 'Plain', text: 'A plain law with no corollary fields at all.' });
-    expect(el.querySelector('a[data-submit-link]')).toBeNull();
+  it('checks a new corollary against the law and the ones already listed', async () => {
+    const { el } = await mount(parentLaw);
+    (el.querySelector('[data-action="open-add-corollary"]') as HTMLButtonElement).click();
+    const text = el.querySelector('#add-corollary-text') as HTMLTextAreaElement;
+    text.value = parentLaw.corollaries[0]?.text ?? '';
+    text.dispatchEvent(new Event('input', { bubbles: true }));
+    expect((el.querySelector('[data-add-corollary-duplicate]') as HTMLElement).hidden).toBe(false);
   });
 
   it('votes on a corollary without voting on the parent', async () => {

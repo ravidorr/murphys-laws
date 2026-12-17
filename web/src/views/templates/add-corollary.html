@@ -1,0 +1,71 @@
+<div class="add-corollary-prompt" data-add-corollary-prompt>
+  <span class="small text-muted-fg">Know another consequence?</span>
+  <button type="button" class="btn outline" data-action="open-add-corollary" aria-expanded="false" aria-controls="add-corollary-panel">Add a corollary</button>
+</div>
+<div id="add-corollary-panel" class="add-corollary-panel" data-add-corollary-panel hidden>
+  <form class="form add-corollary-form" data-add-corollary-form aria-labelledby="add-corollary-heading" novalidate>
+    <div class="add-corollary-intro">
+      <h3 id="add-corollary-heading" class="add-corollary-heading">Add a corollary to this law</h3>
+      <p class="form-helper small text-muted-fg">A corollary is a consequence that follows from this law. A person reviews every corollary before it's published.</p>
+    </div>
+    <div class="form-group">
+      <label for="add-corollary-text" class="form-label">Corollary <span class="required" data-tooltip="required" aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
+      <textarea id="add-corollary-text" class="form-control" rows="3" maxlength="1000" placeholder="What follows from this law?"></textarea>
+      <div class="form-helper">
+        <span>10-1000 characters</span>
+        <span class="submit-char-counter" data-add-corollary-counter aria-live="polite">0 / 1000</span>
+      </div>
+      <div class="submit-duplicate-candidates" data-add-corollary-duplicate role="status" hidden></div>
+    </div>
+    <div class="form-group">
+      <label for="add-corollary-title-input" class="form-label">Corollary name (optional)</label>
+      <input id="add-corollary-title-input" type="text" class="form-control" maxlength="200" placeholder="Give your corollary a name" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label for="add-corollary-author" class="form-label">Your name (optional)</label>
+      <input id="add-corollary-author" type="text" class="form-control" placeholder="How should we credit you?">
+    </div>
+    <div class="form-group">
+      <label for="add-corollary-email" class="form-label">Email (optional)</label>
+      <input id="add-corollary-email" type="email" class="form-control" placeholder="Only if you want us to contact you about this submission" aria-describedby="add-corollary-email-helper">
+      <p id="add-corollary-email-helper" class="form-helper text-muted-fg small">Used only to contact you about your submission (for example, to verify it). Not published. Leave it blank to stay anonymous.</p>
+    </div>
+    <div class="form-group visually-hidden" aria-hidden="true">
+      <label for="add-corollary-website">Website</label>
+      <input id="add-corollary-website" type="text" name="website" tabindex="-1" autocomplete="off">
+    </div>
+    <div class="submit-checkbox-group">
+      <label class="checkbox-label">
+        <input type="checkbox" id="add-corollary-anonymous">
+        <span>Stay anonymous</span>
+      </label>
+    </div>
+    <div class="submit-checkbox-group">
+      <label class="checkbox-label">
+        <input type="checkbox" id="add-corollary-terms">
+        <span>I release this corollary into the public domain (<a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0<span class="sr-only"> (opens in a new tab)</span></a>) and understand it may be freely used, modified, and shared by anyone.<span class="required" data-tooltip="required" aria-hidden="true">*</span><span class="sr-only">(required)</span></span>
+      </label>
+    </div>
+    <div class="submit-message" role="alert" aria-live="polite" data-add-corollary-message hidden></div>
+    <div class="submit-requirements" data-add-corollary-requirements aria-live="polite">
+      <span class="submit-requirements-label" data-add-corollary-requirements-label>Still needed:</span>
+      <span class="submit-requirement" data-requirement="text">Corollary text (10+ characters)</span>
+      <span class="submit-requirement" data-requirement="terms">Accept the terms</span>
+    </div>
+    <div class="add-corollary-actions">
+      <button type="button" class="btn outline" data-action="cancel-add-corollary">Cancel</button>
+      <button type="submit" class="btn" data-add-corollary-submit disabled>
+        <span class="icon" data-icon="send" aria-hidden="true"></span>
+        <span class="btn-text">Submit corollary</span>
+      </button>
+    </div>
+  </form>
+  <div class="add-corollary-done" data-add-corollary-done role="status" tabindex="-1" hidden>
+    <h3 class="add-corollary-heading">We received your corollary</h3>
+    <p>It will appear under this law after a person approves it. You can't edit it after you submit it.</p>
+    <div class="add-corollary-actions">
+      <button type="button" class="btn outline" data-action="add-another-corollary">Add another</button>
+      <button type="button" class="btn" data-action="close-add-corollary">Close</button>
+    </div>
+  </div>
+</div>

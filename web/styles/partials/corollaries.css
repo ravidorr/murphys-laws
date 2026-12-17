@@ -33,6 +33,79 @@
   color: var(--muted-fg);
 }
 
+/* "Add a corollary": a prompt under the list that opens a form in place */
+.add-corollary-prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.add-corollary-prompt[hidden],
+.add-corollary-panel[hidden],
+.add-corollary-form[hidden],
+.add-corollary-done[hidden],
+.add-corollary .submit-requirement[hidden] {
+  display: none;
+}
+
+.add-corollary-panel {
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--rounded-xl);
+  background: color-mix(in oklab, var(--bg) 96%, var(--fg) 4%);
+}
+
+.add-corollary-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.add-corollary-intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.add-corollary-heading {
+  margin: 0;
+  color: var(--fg);
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+  line-height: var(--leading-snug);
+}
+
+.add-corollary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.add-corollary-done {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.add-corollary-done .add-corollary-actions {
+  justify-content: flex-start;
+}
+
+.add-corollary-done:focus-visible {
+  outline: 2px solid var(--btn-primary-bg);
+  outline-offset: 2px;
+}
+
+@media (width <= 640px) {
+  .add-corollary-panel {
+    padding: var(--space-3);
+  }
+}
+
 .corollary-card {
   display: flex;
   align-items: flex-start;

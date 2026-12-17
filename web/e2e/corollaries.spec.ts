@@ -102,12 +102,26 @@ test('the corollaries list fits a phone screen', async ({ page }) => {
   expect(overflow).toBe(false);
 });
 
-test('the submit a law link in the corollaries section opens the submit form', async ({ page }) => {
+test('adds a corollary to a published law from the law page', async ({ page }) => {
+  let sent: Record<string, unknown> | null = null;
+  await page.route(/\/api\/v1\/laws$/, async (route) => {
+    sent = route.request().postDataJSON();
+    await route.fulfill({ status: 201, json: { id: 77, parent_id: 901, status: 'in_review' } });
+  });
   await page.goto('/law/901');
 
-  await page.locator('section.corollary-list').getByRole('link', { name: 'submit a law' }).click();
-  await expect(page).toHaveURL(/\/submit$/);
-  await expect(page.getByRole('group', { name: /Corollaries/ })).toBeVisible();
+  const list = page.locator('section.corollary-list');
+  await list.getByRole('button', { name: 'Add a corollary' }).click();
+  const form = list.getByRole('form', { name: 'Add a corollary to this law' });
+  await expect(form).toBeVisible();
+  await expect(form.getByRole('button', { name: 'Submit corollary' })).toBeDisabled();
+
+  await form.locator('#add-corollary-text').fill('The restart takes twice as long when someone is honking behind you.');
+  await form.locator('#add-corollary-terms').check();
+  await form.getByRole('button', { name: 'Submit corollary' }).click();
+
+  await expect(list.getByText('We received your corollary')).toBeVisible();
+  expect(sent).toMatchObject({ parent_id: 901, text: 'The restart takes twice as long when someone is honking behind you.' });
 });
 
 test.describe('submitting a law with corollaries', () => {

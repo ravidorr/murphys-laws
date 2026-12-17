@@ -88,7 +88,7 @@ describe('OpenAPI contract', () => {
         title: { type: 'string' },
         author: { type: 'string' },
         email: { type: 'string', format: 'email' },
-        category_id: { type: 'integer' },
+        category_id: { type: 'integer', description: 'Not allowed together with parent_id.' },
       }),
     });
     expect(operation?.requestBody?.content['application/json'].schema.properties).not.toHaveProperty('anonymous');
@@ -100,7 +100,9 @@ describe('OpenAPI contract', () => {
         properties: { title: { type: 'string', maxLength: 200, nullable: true }, text: { type: 'string', minLength: 10, maxLength: 1000 } },
       },
     });
-    expect(Object.keys(operation!.responses)).toEqual(expect.arrayContaining(['201', '400', '413', '429']));
+    expect(operation?.requestBody?.content['application/json'].schema.properties?.parent_id).toMatchObject({ type: 'integer', minimum: 1 });
+    expect(getJsonSchema(operation!.responses['201'])).toMatchObject({ properties: { parent_id: { type: 'integer' } } });
+    expect(Object.keys(operation!.responses)).toEqual(expect.arrayContaining(['201', '400', '404', '413', '429']));
     expect(getJsonSchema(operation!.responses['201'])).toMatchObject({
       required: expect.arrayContaining(['corollaries']),
       properties: { corollaries: { type: 'array', items: { required: ['id', 'title', 'text'] } } },
