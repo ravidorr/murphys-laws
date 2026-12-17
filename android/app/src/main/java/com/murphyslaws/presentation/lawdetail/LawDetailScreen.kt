@@ -154,7 +154,7 @@ fun LawDetailScreen(
                             socialButtons.forEach { (icon, color, platform) ->
                                 DSCircularIconButton(
                                     onClick = {
-                                        val url = "https://murphys-laws.com/law/${displayLaw.id}"
+                                        val url = com.murphyslaws.util.lawShareUrl(displayLaw)
                                         val title = displayLaw.title ?: "Murphy's Law"
                                         val description = displayLaw.text
                                         com.murphyslaws.util.SocialShareHelper.shareToSocial(

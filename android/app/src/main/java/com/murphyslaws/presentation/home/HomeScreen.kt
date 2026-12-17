@@ -230,7 +230,7 @@ fun HomeScreen(
                                         onClick = {
                                             val law = uiState.lawOfDay?.law
                                             if (law != null) {
-                                                val url = "https://murphys-laws.com/law/${law.id}"
+                                                val url = com.murphyslaws.util.lawShareUrl(law)
                                                 val title = law.title ?: "Murphy's Law"
                                                 val description = law.text
                                                 com.murphyslaws.util.SocialShareHelper.shareToSocial(

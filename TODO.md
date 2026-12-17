@@ -43,9 +43,6 @@ This document outlines additional tasks and potential improvements for the Murph
 ## Law URLs
 
 - [ ] **Decide what a removed law's old address should answer:** `/law/82`, `/law/238` and `/law/2144` answered 200 until 2026-12-03 and now 404 (about 20 requests each in the 10 December report window, mostly Meta's crawler and AWS/Hetzner browsers, a few real referrals from `/law/82#main-content`). Checked read-only on production on 2026-12-10: 238 is a `rejected` row with empty text; 82 and 2144 have no row, and neither was in the 2026-11-25 backup, so the 200s came from stale prerendered pages (see the item below), not from live laws. `backend/scripts/merge-laws-sql.ts` records no kept-law id, so whether either was a merged duplicate is unknown and there is no redirect target. The 12 December report added `/law/249`, `/law/929`, `/law/2160`, `/law/2227`, `/law/2371` and `/law/2372` (2 requests each, mostly Meta's crawler; each answered 200 until 2026-11-30 or 2026-12-03, and `/api/v1/laws/<id>` is 404). The 14 December report added `/law/255`, `/law/1736`, `/law/1919` and `/law/1920` (2 to 3 requests each, mostly Meta's crawler, plus Baidu, Sogou, Bytespider and MJ12bot; `/law/<id>`, `/api/v1/laws/<id>` and the sitemap all say 404). The 16 December report added `/law/329`, `/law/2001`, `/law/2171` (2 to 4 requests each; `/law/2144`, `/law/2371`, `/law/238`, `/law/1736` and `/law/1919` repeated), again mostly Meta's crawler. Either record the kept id when laws are merged and 301 the old id to it, or accept 404 (or 410) for removed laws.
-- [ ] **Share the slug address from the Android app:** `HomeScreen.kt` and `LawDetailScreen.kt` build the share link as
-  `/law/<id>`, which the 301 resolves, but the app's `Law` model carries no `slug`. Add the field (DTO, mapper, model) and
-  share `/law/<slug>`; do it where the Android toolchain runs, then drop this item.
 
 ## Site data
 

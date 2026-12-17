@@ -10,7 +10,8 @@ data class Law(
     val title: String?,
     val upvotes: Int,
     val downvotes: Int,
-    val createdAt: String? = null
+    val createdAt: String? = null,
+    val slug: String? = null
 ) : Parcelable
 
 data class LawOfDay(
