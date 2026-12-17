@@ -17,18 +17,26 @@ function fakeResponse(): { response: ServerResponse; headers: Record<string, str
 }
 
 describe('serving the print posters in development', () => {
-  it('streams a print poster as a PNG, answers 404 for a missing one and ignores other URLs', async () => {
+  it('streams a print poster as a PNG or an outlined SVG, answers 404 for a missing one and ignores other URLs', async () => {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'dev-print-'));
     try {
-      fs.writeFileSync(path.join(directory, 'a-print.png'), 'png-bytes');
+      fs.mkdirSync(path.join(directory, 'png'));
+      fs.mkdirSync(path.join(directory, 'svg-outlined'));
+      fs.writeFileSync(path.join(directory, 'png', 'a-print.png'), 'png-bytes');
+      fs.writeFileSync(path.join(directory, 'svg-outlined', 'a-print.svg'), 'svg-bytes');
       const found = fakeResponse();
       expect(servePrintPoster({ url: '/posters/print/a-print.png?x=1' }, found.response, directory)).toBe(true);
       expect(found.headers['Content-Type']).toBe('image/png');
       expect(await found.body).toBe('png-bytes');
+      const svg = fakeResponse();
+      expect(servePrintPoster({ url: '/posters/print/a-print.svg' }, svg.response, directory)).toBe(true);
+      expect(svg.headers['Content-Type']).toBe('image/svg+xml');
+      expect(await svg.body).toBe('svg-bytes');
       const missing = fakeResponse();
       expect(servePrintPoster({ url: '/posters/print/b-print.png' }, missing.response, directory)).toBe(true);
       expect(missing.response.statusCode).toBe(404);
       expect(servePrintPoster({ url: '/posters/print/../secret.png' }, fakeResponse().response, directory)).toBe(false);
+      expect(servePrintPoster({ url: '/posters/print/a-print.webp' }, fakeResponse().response, directory)).toBe(false);
       expect(servePrintPoster({ url: '/about' }, fakeResponse().response, directory)).toBe(false);
       expect(servePrintPoster({}, fakeResponse().response, directory)).toBe(false);
     } finally {
