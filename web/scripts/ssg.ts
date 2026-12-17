@@ -22,7 +22,7 @@ import { externalLinkRenderer } from '../src/utils/markdown-links.ts';
 import { insertContentFigure } from '../src/utils/content-figures.ts';
 import { CONTENT_FIGURE_TEXT } from './content-figure-text.ts';
 import { CALCULATOR_META_DESCRIPTIONS, CRANES_LAW_PAGE, HOME_PAGE_SNIPPET, ORIGIN_STORY_SNIPPET, SODS_LAW_VS_MURPHYS_SNIPPET, SITE_URL, WIDGET_CARD_COUNT } from '../src/utils/constants.ts';
-import { renderCorollarySection, renderParentBanner, corollaryDisplayTitle } from '../src/utils/corollaries.ts';
+import { renderCorollarySection, renderParentBanner } from '../src/utils/corollaries.ts';
 import { LOCALES, type Locale } from '../../shared/i18n/locales.ts';
 import { createTranslator, type Translator } from '../../shared/i18n/chrome.ts';
 import { chromeStatus, effectiveChromeStrings, readChromeEnglish, readChromeFiles } from '../../shared/i18n/chrome-files.ts';
@@ -38,6 +38,7 @@ import { buildBreadcrumbList, buildExamplesPageJsonLd, EXAMPLES_PAGE_JSONLD_ID, 
 import type { BreadcrumbItem, LawSeo } from '../src/utils/seo.ts';
 import { oembedDiscoveryLink } from '../../shared/modules/law-embed.ts';
 import { lawPath } from '../../shared/modules/law-path.ts';
+import { lawBreadcrumbTrail, renderLawBreadcrumb, renderLawCard } from '../../shared/modules/law-card-markup.ts';
 import type { ContentPage } from '../src/utils/markdown-content.ts';
 import { renderBooksPage, BOOKS_PAGE_TITLE, BOOKS_PAGE_DESCRIPTION } from '../src/utils/books.ts';
 import { renderPostersPage, POSTERS_PAGE_TITLE, POSTERS_PAGE_DESCRIPTION } from '../src/utils/posters.ts';
@@ -767,29 +768,7 @@ function buildCorollaryIndex(laws: Law[]): Map<number, CorollaryContext> {
   return index;
 }
 
-/**
- * The breadcrumb the app renders on a law page (components/breadcrumb.ts and its template), as static markup. The same
- * classes keep the prerendered page the same height and width as the app's, so the content under it does not move when
- * the app takes over. The last item is the page itself.
- */
-function renderStaticLawBreadcrumb(trail: Array<{ label: string; href?: string }>): string {
-  const separator = '<span class="breadcrumb-separator" aria-hidden="true"> \u203A </span>';
-  const items = [{ label: 'Browse', href: '/browse' }, ...trail].map((item, index, all) => {
-    const content = index === all.length - 1
-      ? `<span class="breadcrumb-current" aria-current="page">${escapeHtml(item.label)}</span>`
-      : `<a class="breadcrumb-link" href="${escapeHtml(item.href ?? '')}">${escapeHtml(item.label)}</a>`;
-    return `<li class="breadcrumb-item">${separator}${content}</li>`;
-  });
-  return `<nav class="breadcrumb" aria-label="Breadcrumb navigation">
-        <ol class="breadcrumb-list">
-          <li class="breadcrumb-item"><a href="/" class="breadcrumb-link"><span class="icon breadcrumb-icon" data-icon="home" aria-hidden="true"></span><span>Home</span></a></li>
-          ${items.join('\n          ')}
-        </ol>
-      </nav>`;
-}
-
 function buildStaticLawDetailContent(law: Law, relatedLaws: Law[] = [], corollaryContext?: CorollaryContext): string {
-  const title = law.title || "Murphy's Law";
   const parent = corollaryContext?.parent ?? null;
   const corollaries = corollaryContext?.corollaries ?? [];
   const attributionName = getLawAttributionName(law);
@@ -805,51 +784,8 @@ function buildStaticLawDetailContent(law: Law, relatedLaws: Law[] = [], corollar
 
   return `
     <div class="container page law-detail pt-0">
-      ${renderStaticLawBreadcrumb([
-        ...(categorySlug ? [{ label: categoryName, href: `/category/${categorySlug}` }] : []),
-        ...(parent ? [{ label: corollaryDisplayTitle(parent), href: lawPath(parent) }] : []),
-        { label: parent ? corollaryDisplayTitle({ ...law, text: law.text ?? '' }) : title },
-      ])}
-      <article class="card card--section law-detail-card section-card mb-12">
-        <header class="card-header section-header">
-          <h1 class="card-title section-title">${title.includes(' ') ? wrapFirstWordWithAccent(escapeHtml(title)) : escapeHtml(title)}</h1>
-        </header>
-        <div class="card-body section-body">
-          <blockquote class="law-text lod-quote-large">${escapeHtml(law.text || '')}</blockquote>
-          ${attributionName ? `<p class="attribution lod-attrib">- ${escapeHtml(attributionName)}</p>` : ''}
-        </div>
-        <footer class="card-footer section-footer">
-          <div class="left">
-            <div class="vote-group" role="group" aria-label="Vote. Votes are anonymous; no login required.">
-              <button type="button" class="vote-btn count-up" data-vote="up" disabled data-id="${escapeHtml(String(law.id))}" aria-label="Upvote this law">
-                <span class="icon" data-icon="thumbUp" aria-hidden="true"></span>
-                <span class="count-num" data-upvote-count>${upvotes}</span>
-              </button>
-              <button type="button" class="vote-btn count-down" data-vote="down" disabled data-id="${escapeHtml(String(law.id))}" aria-label="Downvote this law">
-                <span class="icon" data-icon="thumbDown" aria-hidden="true"></span>
-                <span class="count-num" data-downvote-count>${downvotes}</span>
-              </button>
-            </div>
-            <div class="vote-group" role="group" aria-label="Favorites">
-              <button type="button" class="vote-btn count-up" data-action="favorite" disabled data-id="${escapeHtml(String(law.id))}" data-favorite-btn data-law-text="${escapeHtml(law.text || '')}" data-law-title="${escapeHtml(law.title || '')}" aria-label="Save to favorites" data-tooltip="Save to favorites">
-                <span class="icon" data-icon="bookmarkFilled" aria-hidden="true"></span>
-                <span class="btn-text">Save</span>
-                <span class="count-num"></span>
-              </button>
-            </div>
-          </div>
-          <div class="right">
-            <button type="button" class="btn outline" data-action="random-law" disabled aria-label="Open a random law">
-              <span class="icon" data-icon="refresh" aria-hidden="true"></span>
-              <span class="btn-text">Random law</span>
-            </button>
-            <a href="/browse" class="btn">
-              <span class="icon" data-icon="list" aria-hidden="true"></span>
-              <span class="btn-text">Browse All Laws</span>
-            </a>
-          </div>
-        </footer>
-      </article>
+      ${renderLawBreadcrumb(lawBreadcrumbTrail(law, { slug: categorySlug, name: law.category_name }, parent))}
+      ${renderLawCard({ id: law.id, title: law.title, text: law.text, attributionName, upvotes, downvotes })}
       ${parent ? renderParentBanner(parent) : ''}
       ${renderCorollarySection(corollaries, { interactive: false })}
       <section class="section card card--section section-card mb-12" aria-labelledby="law-context-heading">

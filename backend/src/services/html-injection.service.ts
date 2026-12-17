@@ -6,6 +6,7 @@ import { buildLawSeo } from '../../../shared/modules/law-seo.ts';
 import { oembedDiscoveryLink } from '../../../shared/modules/law-embed.ts';
 import { lawRefValue, parseLawRef } from '../utils/law-slug.ts';
 import { lawPath } from '../../../shared/modules/law-path.ts';
+import { lawBreadcrumbTrail, renderLawBreadcrumb, renderLawCard, type LawTrailLaw } from '../../../shared/modules/law-card-markup.ts';
 import { escapeHtml } from '../../../shared/modules/html-escape.ts';
 
 const SITE_URL = 'https://murphys-laws.com';
@@ -67,7 +68,6 @@ export class HtmlInjectionService {
 
   private async renderLaw(law: NonNullable<Awaited<ReturnType<LawService['getLaw']>>>): Promise<string> {
     const template = await this.readTemplate();
-    const title = (law.title ?? law.text ?? "Murphy's Law").toString();
     // Same title, description and headline as the static site build, so a law published after the
     // last build is not served with the generic "Murphy's Law" title
     const seo = buildLawSeo({
@@ -125,35 +125,39 @@ export class HtmlInjectionService {
       `<meta property="twitter:image" content="${ogImageUrl}">`
     );
 
-    const titleWords = title.split(' ');
-    const accentTitle =
-      titleWords.length > 1
-        ? `<span class="accent-text">${escapeHtml(titleWords[0])}</span> ${escapeHtml(titleWords.slice(1).join(' '))}`
-        : `<span class="accent-text">${escapeHtml(title)}</span>`;
-
     const attributionName =
       law.attributions && Array.isArray(law.attributions) && law.attributions.length > 0
         ? (law.attributions[0] as { name?: string })?.name ?? null
         : null;
 
+    // The same breadcrumb and card the static build writes (shared/modules/law-card-markup.ts), so a law added after
+    // the last build has the same, early largest contentful paint as a prerendered one
+    const parent = (law.corollary_of ?? null) as LawTrailLaw | null;
+    const trail = lawBreadcrumbTrail(
+      law,
+      {
+        slug: typeof law.category_slug === 'string' ? law.category_slug : null,
+        name: typeof law.category_name === 'string' ? law.category_name : null,
+      },
+      parent
+    );
     const staticContent = `
     <div class="container page law-detail pt-0">
-      <article class="law-detail-card card">
-        <header class="card-header">
-          <h1 class="card-title">${accentTitle}</h1>
-        </header>
-        <div class="card-body">
-          <blockquote class="law-text">${escapeHtml((law.text as string) ?? '')}</blockquote>
-          ${attributionName ? `<p class="attribution">- ${escapeHtml(attributionName)}</p>` : ''}
-        </div>
-      </article>
+      ${renderLawBreadcrumb(trail)}
+      ${renderLawCard({
+        id: law.id,
+        title: law.title,
+        text: law.text as string | null,
+        attributionName,
+        upvotes: Number(law.upvotes),
+        downvotes: Number(law.downvotes),
+      })}
     </div>
 `;
 
-    html = html.replace(
-      /<main[^>]*>[\s\S]*?<\/main>/,
-      `<main id="main-content" class="flex-1 container page" aria-label="Main content">${staticContent}</main>`
-    );
+    // A replacer function, so a `$&` or `$'` in a law's text is written as it is, not expanded
+    const lawMain = `<main id="main-content" class="flex-1 container page" aria-label="Main content">${staticContent}</main>`;
+    html = html.replace(/<main[^>]*>[\s\S]*?<\/main>/, () => lawMain);
 
     // Escape every < so law text can never close or open a tag inside the <script> block (stored XSS guard)
     const jsonLd = JSON.stringify({

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { buildStaticLawDetailContent } from '../scripts/ssg.ts';
 import templateHtml from '@views/templates/law-detail.html?raw';
 import breadcrumbTemplate from '@components/templates/breadcrumb.html?raw';
+import { lawBreadcrumbTrail, renderLawBreadcrumb, renderLawCard } from '../../shared/modules/law-card-markup.ts';
 import { getDefaultLawContext } from '../src/utils/law-context-copy.ts';
 import { getLawDetailInternalLinks } from '../src/utils/internal-links.ts';
 
@@ -124,5 +125,18 @@ describe('prerendered law card matches the hydrated card', () => {
     expect(prerendered).toContain('/posters#poster-laws-print');
     expect(prerendered).toEqual(getLawDetailInternalLinks({ categorySlug: 'murphys-laws', categoryName: "Murphy's Laws", lawTitle: poster.title, lawText: poster.text }).map((link) => link.href));
     expect(links(buildStaticLawDetailContent({ id: 1, category_slug: 'murphys-laws', category_name: "Murphy's Laws", title: 'Other', text: 'No poster shows this law.' }))).not.toContain('/posters#poster-laws-print');
+  });
+
+  it.each([
+    ['a titled law', {}, null],
+    ['an untitled law', { title: undefined }, null],
+    ['a corollary', { title: 'Corollary', text: 'Nothing is as easy as it looks.' }, { id: 1, slug: 'murphys-law', title: "Murphy's Law", text: 'Anything that can go wrong will.' }],
+  ])('writes the shared card and breadcrumb for %s, as the backend does for a law added after the build', (_name, overrides, parent) => {
+    // The build and the backend's injected page both render from the shared module; this pins the build's call to it
+    // (the backend's test pins its own), and the hydrated-template tests above pin the markup itself
+    const law = { id: 2375, title: "Grey's Law", text: 'Any sufficiently advanced incompetence is indistinguishable from malice.', category_slug: 'murphys-laws', category_name: "Murphy's Laws", attributions: [{ name: 'Robert J. Hanlon' }], upvotes: 5, downvotes: 1, slug: 'greys-law', ...overrides };
+    const html = buildStaticLawDetailContent(law, [], { corollaries: [], parent });
+    expect(html).toContain(renderLawBreadcrumb(lawBreadcrumbTrail(law, { slug: law.category_slug, name: law.category_name }, parent)));
+    expect(html).toContain(renderLawCard({ id: law.id, title: law.title, text: law.text, attributionName: 'Robert J. Hanlon', upvotes: 5, downvotes: 1 }));
   });
 });

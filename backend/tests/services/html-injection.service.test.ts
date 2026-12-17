@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type { LawService } from '../../src/services/laws.service.ts';
 import type { CategoryService } from '../../src/services/categories.service.ts';
+import { lawBreadcrumbTrail, renderLawBreadcrumb, renderLawCard } from '../../../shared/modules/law-card-markup.ts';
 import { HtmlInjectionService } from '../../src/services/html-injection.service.ts';
 
 const MINIMAL_TEMPLATE = `<!DOCTYPE html>
@@ -265,7 +266,81 @@ describe('HtmlInjectionService', () => {
 
       const html = await lawHtml(service, '4');
       expect(html).not.toBeNull();
-      expect(html).toContain('<blockquote class="law-text"></blockquote>');
+      expect(html).toContain('<blockquote class="law-text lod-quote-large"></blockquote>');
+    });
+
+    it('writes the app\'s law card: the large quote, the footer with disabled buttons and the vote counts', async () => {
+      mockLawService.getLaw.mockResolvedValue({
+        id: 9, title: 'Fresh Law', text: 'A new law.', upvotes: 7, downvotes: '2', attributions: [{ name: 'Ann' }],
+        category_slug: 'cars', category_name: 'Cars',
+      });
+      const html = (await lawHtml(service, '9'))!;
+      expect(html).toContain('<article class="card card--section law-detail-card section-card mb-12">');
+      expect(html).toContain('<h1 class="card-title section-title"><span class="accent-text">Fresh</span> Law</h1>');
+      expect(html).toContain('<blockquote class="law-text lod-quote-large">A new law.</blockquote>');
+      expect(html).toContain('<p class="attribution lod-attrib">- Ann</p>');
+      expect(html).toContain('<span class="count-num" data-upvote-count>7</span>');
+      expect(html).toContain('<span class="count-num" data-downvote-count>2</span>');
+      expect(html).toContain('<footer class="card-footer section-footer">');
+      expect(html).not.toContain('law-meta');
+      expect(html).not.toMatch(/<button(?![^>]*disabled)/);
+    });
+
+    it('writes the app\'s breadcrumb with the category, and without one when the law has none', async () => {
+      mockLawService.getLaw.mockResolvedValue({ id: 9, title: 'Fresh Law', text: 'T', attributions: [], category_slug: 'cars', category_name: 'Cars' });
+      const withCategory = (await lawHtml(service, '9'))!;
+      expect(withCategory).toContain('<nav class="breadcrumb" aria-label="Breadcrumb navigation">');
+      expect(withCategory).toContain('<a class="breadcrumb-link" href="/category/cars">Cars</a>');
+      expect(withCategory).toContain('<span class="breadcrumb-current" aria-current="page">Fresh Law</span>');
+      expect(withCategory.match(/class="breadcrumb-item"/g)).toHaveLength(4);
+
+      mockLawService.getLaw.mockResolvedValue({ id: 9, title: 'Fresh Law', text: 'T', attributions: [], category_slug: '', category_name: 7 });
+      const without = (await lawHtml(service, '9'))!;
+      expect(without).not.toContain('/category/');
+      expect(without.match(/class="breadcrumb-item"/g)).toHaveLength(3);
+
+      mockLawService.getLaw.mockResolvedValue({ id: 9, title: 'Fresh Law', text: 'T', attributions: [], category_slug: 'cars', category_name: null });
+      expect(await lawHtml(service, '9')).toContain('href="/category/cars">Murphy&#39;s Laws</a>');
+    });
+
+    it('names an untitled law as the app does, not by its whole text, and gives a corollary its parent in the breadcrumb', async () => {
+      mockLawService.getLaw.mockResolvedValue({ id: 5, title: null, text: 'Plain text of the law.', attributions: [] });
+      const untitled = (await lawHtml(service, '5'))!;
+      expect(untitled).toContain('<h1 class="card-title section-title"><span class="accent-text">Murphy&#39;s</span> Law</h1>');
+      expect(untitled).toContain('<span class="breadcrumb-current" aria-current="page">Murphy&#39;s Law</span>');
+      expect(untitled).toContain('data-law-title=""');
+
+      mockLawService.getLaw.mockResolvedValue({
+        id: 6, slug: 'child', title: 'Corollary', text: 'Nothing is as easy as it looks.', attributions: [],
+        corollary_of: { id: 5, slug: 'parent', title: 'Murphy', text: 'T' },
+      });
+      const corollary = (await lawHtml(service, 'child'))!;
+      expect(corollary).toContain('<a class="breadcrumb-link" href="/law/parent">Murphy</a>');
+      expect(corollary).toContain('<span class="breadcrumb-current" aria-current="page">Nothing is as easy as it looks</span>');
+    });
+
+    it('writes exactly the shared breadcrumb and card the static build writes', async () => {
+      const law = { id: 5, slug: 'child', title: 'Corollary', text: 'A corollary.', upvotes: 4, downvotes: 3, attributions: [{ name: 'Ann' }], category_slug: 'cars', category_name: 'Cars', corollary_of: { id: 1, slug: 'parent', title: 'Murphy', text: 'T' } };
+      mockLawService.getLaw.mockResolvedValue(law);
+      const html = (await lawHtml(service, 'child'))!;
+      expect(html).toContain(renderLawBreadcrumb(lawBreadcrumbTrail(law, { slug: 'cars', name: 'Cars' }, law.corollary_of)));
+      expect(html).toContain(renderLawCard({ id: 5, title: 'Corollary', text: 'A corollary.', attributionName: 'Ann', upvotes: 4, downvotes: 3 }));
+    });
+
+    it('writes the corollary breadcrumb and a law with no counts as literal markup', async () => {
+      mockLawService.getLaw.mockResolvedValue({ id: 5, slug: 'child', title: 'Corollary', text: 'A corollary.', attributions: [], category_slug: 'cars', category_name: 'Cars', corollary_of: { id: 1, slug: 'parent', title: 'Murphy', text: 'T' } });
+      const html = (await lawHtml(service, 'child'))!;
+      expect(html).toContain('<a class="breadcrumb-link" href="/category/cars">Cars</a>');
+      expect(html).toContain('<a class="breadcrumb-link" href="/law/parent">Murphy</a>');
+      expect(html).toContain('<span class="breadcrumb-current" aria-current="page">A corollary</span>');
+      expect(html).toContain('data-upvote-count>0<');
+      expect(html).toContain('data-downvote-count>0<');
+    });
+
+    it('writes law text containing replacement patterns as it is', async () => {
+      mockLawService.getLaw.mockResolvedValue({ id: 8, slug: 'dollars', title: 'Dollars', text: "Costs $& more, $' and $$.", attributions: [] });
+      const html = (await lawHtml(service, 'dollars'))!;
+      expect(html).toContain("Costs $&amp; more, $&#39; and $$.");
     });
 
     it('omits attribution when attributions is not an array', async () => {
