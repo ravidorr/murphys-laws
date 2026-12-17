@@ -124,7 +124,8 @@ const REQUEST_ERROR_TYPES: ReadonlyArray<readonly [RegExp, string]> = [
   [/network error|failed to fetch|load failed/i, 'network'],
   [/invalid response|non-json/i, 'invalid_response'],
   [/server encountered an error|internal server error/i, 'server_error'],
-  [/not found/i, 'not_found'],
+  [/not found|couldn't find/i, 'not_found'],
+  [/already listed|repeats the law|most a law can have/i, 'duplicate_or_full'],
   [/permission/i, 'forbidden'],
   [/must be|is required|invalid/i, 'validation'],
 ];

@@ -268,7 +268,7 @@ export class AdminController {
     }
     if (result.outcome === 'parent_full') {
       console.warn(`Admin update of law ${lawId} from ${actor} rejected: parent ${result.parentId} already has ${MAX_COROLLARIES_PER_PARENT} corollaries`);
-      return this.fail(res, 400, `This corollary cannot be restored: its law (#${result.parentId}) already has ${MAX_COROLLARIES_PER_PARENT} corollaries.`, req);
+      return this.fail(res, 400, `We can't restore this corollary because its law (#${result.parentId}) already has ${MAX_COROLLARIES_PER_PARENT} corollaries.`, req);
     }
     if (result.outcome === 'conflict') {
       console.warn(`Admin update of law ${lawId} from ${actor} rejected: law changed since it was loaded`);

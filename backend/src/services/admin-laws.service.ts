@@ -134,18 +134,32 @@ const NOW = "strftime('%Y-%m-%dT%H:%M:%fZ','now')";
 
 /**
  * True for a law that is a card of its own in the queue for this status filter: everything except a corollary whose
- * law is also in the filtered set. Its placeholders are filled from `params`.
+ * law is also in the filtered set. The exception is a visitor's corollary that is waiting for its first approval: it
+ * is always a card of its own. Its placeholders are filled from `params`.
  */
 function topLevelCondition(status: AdminLawStatus | 'all'): { sql: string; params: string[] } {
   const parentStatus = status === 'all' ? '' : ' AND p.status = ?';
   return {
-    sql: `NOT EXISTS (
-    SELECT 1 FROM law_relations nr JOIN laws p ON p.id = nr.to_law_id
-    WHERE nr.from_law_id = l.id AND nr.relation_type = ?${parentStatus}
+    // A visitor's corollary that is waiting for review is always a card of its own, even when its law is in review
+    // too: approving the law does not approve it, so nesting it would make "Approve all" promise more than it does.
+    sql: `(
+    (l.status = 'in_review' AND l.first_seen_file_path IS ? AND l.slug IS NULL)
+    OR NOT EXISTS (
+      SELECT 1 FROM law_relations nr JOIN laws p ON p.id = nr.to_law_id
+      WHERE nr.from_law_id = l.id AND nr.relation_type = ?${parentStatus}
+    )
   )`,
-    params: status === 'all' ? [COROLLARY_RELATION] : [COROLLARY_RELATION, status],
+    params: status === 'all' ? [WEB_COROLLARY_PATH, COROLLARY_RELATION] : [WEB_COROLLARY_PATH, COROLLARY_RELATION, status],
   };
 }
+
+/**
+ * A visitor's corollary that no moderator has approved yet: added to an already published law (marked
+ * WEB_COROLLARY_PATH) and never published, which a slug shows, since a law gets its permanent slug the first time it
+ * is published. The placeholder is filled with WEB_COROLLARY_PATH. One that was approved once is an ordinary
+ * corollary again: it follows its law down and up like the ones sent with a law.
+ */
+const UNREVIEWED_VISITOR_COROLLARY = '(first_seen_file_path IS ? AND slug IS NULL)';
 
 const LAW_COLUMNS = 'id, slug, title, text, status, admin_notes, first_seen_file_path, approval_email_sent_at, created_at, updated_at';
 
@@ -413,8 +427,8 @@ export class AdminLawService {
    * Carries a parent's status change to its corollaries. Rejected corollaries never come back on their own.
    * Returns the number of corollary rows actually updated.
    *  - the parent leaves published: its published corollaries follow it (to review or to rejected);
-   *  - the parent is approved: its in-review corollaries are published, except the ones a visitor added to an already
-   *    published law, which nobody has reviewed and which a moderator approves on their own;
+   *  - the parent is approved: its in-review corollaries are published, except a visitor's corollary that nobody has
+   *    approved yet (UNREVIEWED_VISITOR_COROLLARY), which a moderator approves on its own card;
    *  - the parent is rejected: its in-review corollaries are rejected too.
    * Each moved corollary gets a new updated_at, so an admin page still showing it sees a conflict, not a stale edit.
    */
@@ -433,7 +447,7 @@ export class AdminLawService {
       .prepare(
         `UPDATE laws SET status = ?, updated_at = ${NOW}
          WHERE status IN (${placeholders})
-           AND (? = 0 OR first_seen_file_path IS NOT ?)
+           AND (? = 0 OR NOT ${UNREVIEWED_VISITOR_COROLLARY})
            AND id IN (SELECT from_law_id FROM law_relations WHERE to_law_id = ? AND relation_type = ?)`,
       )
       .run(to, ...moving, to === 'published' ? 1 : 0, WEB_COROLLARY_PATH, parentId, COROLLARY_RELATION).changes;
@@ -483,7 +497,7 @@ export class AdminLawService {
     return counts;
   }
 
-  /** Attaches each law's corollaries, in the order they were linked, whatever their status. */
+  /** Attaches each law's corollaries, in the order they were linked, whatever their status, except a visitor's one still waiting for its first approval (its own card). */
   private attachChildren<T extends AdminLaw>(laws: T[]): (T & { children?: AdminChildLaw[] })[] {
     if (laws.length === 0) {
       return laws;
@@ -495,10 +509,11 @@ export class AdminLawService {
         `SELECT r.to_law_id AS parent_id, c.id, c.title, c.text, c.status, c.updated_at
          FROM law_relations r JOIN laws c ON c.id = r.from_law_id
          WHERE r.relation_type = ? AND r.to_law_id IN (${placeholders})
+           AND NOT (c.status = 'in_review' AND c.first_seen_file_path IS ? AND c.slug IS NULL)
          GROUP BY r.to_law_id, c.id
          ORDER BY MIN(r.id)`,
       )
-      .all(COROLLARY_RELATION, ...laws.map((law) => law.id)) as (AdminChildLaw & { parent_id: number })[]) {
+      .all(COROLLARY_RELATION, ...laws.map((law) => law.id), WEB_COROLLARY_PATH) as (AdminChildLaw & { parent_id: number })[]) {
       const { parent_id: parentId, ...child } = row;
       byParent.set(parentId, [...(byParent.get(parentId) ?? []), child]);
     }
