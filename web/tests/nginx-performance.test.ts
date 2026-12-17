@@ -126,13 +126,29 @@ const staticLocations = [
 
 type CacheClass = 'immutable' | 'revalidate' | 'one-year' | 'unset';
 
+// The exact-match locations at server level that serve a static file; nginx tries them before any regex location.
+const exactLocations = new Map(
+  [...apex.matchAll(/^ {4}location = (\/manifest\.webmanifest) \{\n([\s\S]*?)\n {4}\}$/gm)].map((match) => [
+    match[1] ?? '',
+    match[2] ?? '',
+  ]),
+);
+
+// The directives `location /` has of its own, before its first nested location. A nested location that matches
+// takes over and inherits none of them (add_header is inherited only from a level that sets none).
+const parentStart = apex.indexOf('\n    location / {\n');
+const parentEnd = apex.indexOf('\n        location ', parentStart);
+if (parentStart < 0 || parentEnd < 0) throw new Error('nginx.conf: `location /` or its first nested location was not found');
+const parentBody = apex.slice(parentStart, parentEnd);
+
 // What nginx sends for a file served through `location /`: the nested location a URI lands in decides it.
 function cacheFor(uri: string): { cacheClass: CacheClass; headers: string[]; expires: string | null } {
   // nginx matches a location against the path without its query string.
   const path = uri.split('?')[0] ?? uri;
-  const location = staticLocations.find(({ pattern }) => pattern.test(path));
-  const headers = [...(location?.body.matchAll(CACHE_CONTROL_VALUE) ?? [])].map((m) => m[1] ?? '');
-  const expires = /^\s*expires\s+([^;]+);/m.exec(location?.body ?? '')?.[1]?.trim() ?? null;
+  const body =
+    exactLocations.get(path) ?? staticLocations.find(({ pattern }) => pattern.test(path))?.body ?? parentBody;
+  const headers = [...body.matchAll(CACHE_CONTROL_VALUE)].map((m) => m[1] ?? '');
+  const expires = /^\s*expires\s+([^;]+);/m.exec(body)?.[1]?.trim() ?? null;
   if (headers.some((header) => header.includes('immutable'))) {
     return { cacheClass: 'immutable', headers, expires };
   }
@@ -239,18 +255,57 @@ describe('nginx caching of the files that are not hashed', () => {
     '/robots.txt',
     '/sitemap.xml',
     '/image-sitemap.xml',
+    '/',
+    '/about',
+    '/offline.html',
+    '/books',
+    '/posters',
+    '/es/about',
+    '/ads.txt',
+    '/llms.txt',
+    '/llms-full.txt',
+    '/social/home.webp',
+    '/Social/Home.WEBP',
+    '/posters/preview/bus-laws-print.webp',
+    '/manifest.webmanifest?v=1',
   ])('makes the browser revalidate %s with one no-cache header and no expires', (uri) => {
     expect(cacheFor(uri)).toEqual({ cacheClass: 'revalidate', headers: ['no-cache'], expires: null });
   });
 
-  it('serves the web app manifest as application/manifest+json, not the octet-stream fallback', () => {
-    // nginx 1.24's mime.types has no .webmanifest entry, so without default_type the manifest is sent as
+  it('serves the web app manifest as application/manifest+json from its own exact location', () => {
+    // nginx 1.24's mime.types has no .webmanifest entry, so without a type the manifest is sent as
     // application/octet-stream and browsers download it instead of showing it.
-    const body = locationBody('location ~* "^/(manifest\\.webmanifest|');
-    expect(body).toMatch(/^\s*default_type\s+application\/manifest\+json;/m);
-    // A `types { ... }` map here would replace the whole inherited map for the location and drop the mappings of
-    // robots.txt and the sitemaps.
-    expect(body.replace(/^\s*#.*$/gm, '')).not.toMatch(/^\s*types\s*\{/m);
+    const body = exactLocations.get('/manifest.webmanifest') ?? '';
+    expect(body).toMatch(/^\s*types\s*\{\s*application\/manifest\+json\s+webmanifest;\s*\}/m);
+    // An exact location wins over the regex ones and does not inherit their add_header.
+    expect(body.match(CACHE_CONTROL_DIRECTIVE)).toHaveLength(1);
+    expect(body).toContain('add_header Cache-Control "no-cache";');
+    expect(body).not.toMatch(/^\s*(expires|add_header\s+"?expires"?)\b/im);
+  });
+
+  it('keeps the manifest type out of the regex locations, where a types block would drop robots.txt and sitemap types', () => {
+    for (const { body, pattern } of staticLocations) {
+      expect(body.replace(/^\s*#.*$/gm, ''), pattern.source).not.toMatch(/^\s*(types\s*\{|default_type\b)/m);
+      expect(pattern.test('/manifest.webmanifest'), pattern.source).toBe(false);
+    }
+  });
+
+  it('revalidates the prerendered law and category pages, which their own locations would otherwise leave unset', () => {
+    for (const opening of ['location ~ ^/law/(\\d+|', 'location ~ ^/category/[^/]+$ {']) {
+      const start = apex.indexOf(opening);
+      expect(start, opening).toBeGreaterThan(-1);
+      const body = apex.slice(start, apex.indexOf('\n    }', start));
+      expect(body, opening).toContain('try_files $uri/index.html @');
+      expect(body.match(CACHE_CONTROL_DIRECTIVE), opening).toHaveLength(1);
+      expect(body, opening).toContain('add_header Cache-Control "no-cache";');
+    }
+  });
+
+  it('has `location /` revalidate whatever no nested rule claims, with one no-cache header', () => {
+    expect(parentBody).toContain('try_files $uri/index.html $uri =404;');
+    expect(parentBody.match(CACHE_CONTROL_DIRECTIVE)).toHaveLength(1);
+    expect(parentBody).toContain('add_header Cache-Control "no-cache";');
+    expect(parentBody).not.toMatch(/^\s*(expires|add_header\s+"?expires"?)\b/im);
   });
 
   it('sends a UTF-8 charset for text responses from one server-level directive', () => {
@@ -297,19 +352,12 @@ describe('nginx caching of the files that are not hashed', () => {
     },
   );
 
-  it.each([
-    '/',
-    '/about',
-    '/offline.html',
-    '/404.html',
-    '/ads.txt',
-    '/llms.txt',
-    '/social/home.webp',
-    '/assets/index-DZClfRb6.js.map',
-    '/assets/font.woff2',
-  ])('adds no cache rule to %s', (uri) => {
-    expect(cacheFor(uri)).toEqual({ cacheClass: 'unset', headers: [], expires: null });
-  });
+  it.each(['/assets/index-DZClfRb6.js.map', '/assets/font.woff2'])(
+    'revalidates %s through the rule of `location /`, as it has no rule of its own',
+    (uri) => {
+      expect(cacheFor(uri)).toEqual({ cacheClass: 'revalidate', headers: ['no-cache'], expires: null });
+    },
+  );
 
   it('is not blind to a nested location of another kind, which would take precedence in nginx', () => {
     // The parser reads `location ~* pattern` and `location ~ pattern` (in file order, like nginx does for regexes); an

@@ -654,6 +654,12 @@ describe('SubscriptionController', () => {
         expect(html()).toContain('<link rel="stylesheet" href="/styles/subscription-pages.css">');
         expect(html()).toContain('<meta name="robots" content="noindex">');
         expect(html()).toContain('class="subscription-page__brand"');
+        // The brand link is named by its visible text (the name and the tagline, like the web header): an aria-label
+        // that is not that text fails axe's label-content-name-mismatch.
+        const brand = /<a class="subscription-page__brand"[^>]*>/.exec(html())?.[0] ?? '';
+        expect(brand).not.toContain('aria-label');
+        expect(html()).toContain('<span class="subscription-page__brand-name">');
+        expect(html()).toContain('<span class="subscription-page__badge" aria-hidden="true">M</span>');
         expect(html()).toContain('href="https://murphys-laws.com/privacy"');
         expect(html()).not.toContain('style=');
         expect(writeHead().mock.calls[0][1]).toMatchObject({ 'Cache-Control': 'no-store' });

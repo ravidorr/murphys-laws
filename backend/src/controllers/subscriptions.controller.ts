@@ -74,7 +74,7 @@ function messagePage(heading: string, message: string, { tone = 'neutral', form 
 <body class="subscription-page">
 <header class="subscription-page__header">
 <div class="subscription-page__header-inner">
-<a class="subscription-page__brand" href="${SITE_URL}/" aria-label="Murphy's Law Archive Home">
+<a class="subscription-page__brand" href="${SITE_URL}/">
 <span class="subscription-page__badge" aria-hidden="true">M</span>
 <span class="subscription-page__brand-text">
 <span class="subscription-page__brand-name"><span class="subscription-page__accent">Murphy's</span> Law</span>
