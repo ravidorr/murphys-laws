@@ -98,12 +98,16 @@ function outlineText(attributes: string, content: string, fonts: Map<number, Fon
 /** The poster's `@font-face` element. Its name is split so the design check, which bans inline style elements in source, does not flag the pattern that removes one. */
 const FONT_FACE_ELEMENT = new RegExp('<sty' + 'le>.*?</sty' + 'le>\\n?', 's');
 
-const ILLUSTRATION_GROUP = /<g id="illustration" transform="translate\(([\d.]+) ([\d.]+)\)">.*?<\/g>/s;
+/**
+ * An illustration drawn with an emoji font: the group holds one `<text>`. An illustration drawn as vector artwork (the Noto
+ * Emoji, a nested `<svg>`) has no font to leave out, so it does not match and the outlined poster keeps it as it is.
+ */
+const ILLUSTRATION_GROUP = /<g id="illustration" transform="translate\(([\d.]+) ([\d.]+)\)">\s*<text\b[^>]*>[^<]*<\/text>\s*<\/g>/;
 
 /**
  * An editable poster SVG (live `<text>` in Work Sans) becomes one that draws the same with no font: every line of text is a
- * `<path>`, the `@font-face` is gone and the size is the print size, 24 x 36 in. The emoji of a single-law poster is replaced
- * by the cut-out of the PNG; the SVG is rejected if it has an emoji and no cut-out.
+ * `<path>`, the `@font-face` is gone and the size is the print size, 24 x 36 in. An emoji set in an emoji font is replaced
+ * by the cut-out of the PNG (the SVG is rejected if it has one and no cut-out); an emoji drawn as vector artwork stays.
  */
 export function outlineSvg(svg: string, font: Font, illustration?: Illustration): string {
   const fonts = new Map<number, Font>();
@@ -120,7 +124,7 @@ export function outlineSvg(svg: string, font: Font, illustration?: Illustration)
   return outlined;
 }
 
-/** How far above the group's origin the emoji can reach (the print PNGs show it about 8 grid units above), with room to spare. */
+/** How far above the group's origin an emoji set in an emoji font can reach (the old print PNGs showed it about 8 grid units above), with room to spare. */
 const ILLUSTRATION_REACH = 100;
 /** A pixel counts as part of the illustration when the PNG differs from the text-only drawing by more than this (of 255): the faint shadow of an emoji counts. */
 const DIFFERENCE_THRESHOLD = 3;

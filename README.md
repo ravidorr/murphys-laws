@@ -279,6 +279,8 @@ Press `?` anywhere on the site to see all available shortcuts:
 
 This project is licensed under CC0 1.0 Universal (Public Domain).
 
+The emoji on the single-law posters in `posters-output/` are Noto Emoji by Google, under the Apache License 2.0; see [posters-output/NOTICE.md](posters-output/NOTICE.md).
+
 ## Acknowledgments
 
 Thanks to all contributors who have submitted Murphy's Laws over the years!
