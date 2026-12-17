@@ -1,9 +1,12 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
 import { FONT_FILE, cutIllustration, loadFont, outlineSvg, writeOutlinedSvgs, type Illustration } from '../scripts/outline-poster-svgs.ts';
+
+// These tests render 7200 x 10800 px posters with sharp; a slow CI runner under coverage needs more than the 5 s default
+vi.setConfig({ testTimeout: 60_000 });
 
 const postersDirectory = path.resolve(path.dirname(FONT_FILE), '..', '..');
 const font = loadFont();
