@@ -5,6 +5,7 @@
     "category": "murphys-laws",
     "name": "Original",
     "bytes": 1421172,
+    "svgBytes": 1581282,
     "law": "Smile. Tomorrow will be worse."
   },
   {
@@ -13,6 +14,7 @@
     "category": "murphys-laws",
     "name": "Original",
     "bytes": 1591139,
+    "svgBytes": 223419,
     "laws": [
       "If anything can go wrong, it will.",
       "Everything takes longer than you think.",
@@ -30,6 +32,7 @@
     "category": "murphys-4x4-car-laws",
     "name": "4x4 Car",
     "bytes": 1555821,
+    "svgBytes": 1813424,
     "law": "There is no 4X4 better than a rental car."
   },
   {
@@ -38,6 +41,7 @@
     "category": "murphys-4x4-car-laws",
     "name": "4x4 Car",
     "bytes": 1412300,
+    "svgBytes": 174254,
     "laws": [
       "There is no 4X4 better than a rental car.",
       "Mud tends to go where you do not want it.",
@@ -55,6 +59,7 @@
     "category": "murphys-bus-laws",
     "name": "Bus",
     "bytes": 1640525,
+    "svgBytes": 2127842,
     "law": "If you're early, the bus is late."
   },
   {
@@ -63,6 +68,7 @@
     "category": "murphys-bus-laws",
     "name": "Bus",
     "bytes": 1657033,
+    "svgBytes": 205669,
     "laws": [
       "If you're early, the bus is late.",
       "If you're running late, the bus will be too.",
@@ -80,6 +86,7 @@
     "category": "murphys-volunteer-bushfire-brigade-laws",
     "name": "Bushfire Brigade",
     "bytes": 1332092,
+    "svgBytes": 1457461,
     "law": "If orders can be misunderstood, they have been."
   },
   {
@@ -88,6 +95,7 @@
     "category": "murphys-volunteer-bushfire-brigade-laws",
     "name": "Bushfire Brigade",
     "bytes": 1641158,
+    "svgBytes": 213980,
     "laws": [
       "If orders can be misunderstood, they have been.",
       "Uniforms only come in two sizes: too small and too large.",
@@ -105,6 +113,7 @@
     "category": "murphys-cars-laws",
     "name": "Car",
     "bytes": 1692525,
+    "svgBytes": 1725904,
     "law": "Washing your car constitutes a rain dance to the raining gods."
   },
   {
@@ -113,6 +122,7 @@
     "category": "murphys-cars-laws",
     "name": "Car",
     "bytes": 1684604,
+    "svgBytes": 207065,
     "laws": [
       "Washing your car constitutes a rain dance to the raining gods.",
       "You're only pulled over when you were just trying to make the light.",
@@ -130,6 +140,7 @@
     "category": "murphys-college-student-laws",
     "name": "College Student",
     "bytes": 1548284,
+    "svgBytes": 2152500,
     "law": "Pizza makes a complete meal, hot or cold."
   },
   {
@@ -138,6 +149,7 @@
     "category": "murphys-college-student-laws",
     "name": "College Student",
     "bytes": 1657441,
+    "svgBytes": 218302,
     "laws": [
       "Pizza makes a complete meal, hot or cold.",
       "Dining dollars are always scarce.",
@@ -155,6 +167,7 @@
     "category": "murphys-commerce-laws",
     "name": "Commerce",
     "bytes": 1415999,
+    "svgBytes": 1113831,
     "law": "You can go anywhere you want if you look serious and carry a clipboard."
   },
   {
@@ -163,6 +176,7 @@
     "category": "murphys-commerce-laws",
     "name": "Commerce",
     "bytes": 1887698,
+    "svgBytes": 288467,
     "laws": [
       "You can go anywhere you want if you look serious and carry a clipboard.",
       "A pat on the back is only a few inches from a kick in the pants.",
@@ -180,6 +194,7 @@
     "category": "murphys-computer-laws",
     "name": "Computer",
     "bytes": 1067287,
+    "svgBytes": 739363,
     "law": "Failure is not an option; it's included with the software."
   },
   {
@@ -188,6 +203,7 @@
     "category": "murphys-computer-laws",
     "name": "Computer",
     "bytes": 1663997,
+    "svgBytes": 241930,
     "laws": [
       "Failure is not an option; it's included with the software.",
       "Any given program costs more and takes longer each time it is run.",
@@ -205,6 +221,7 @@
     "category": "murphys-cops-laws",
     "name": "Cop",
     "bytes": 1613477,
+    "svgBytes": 1778362,
     "law": "Dogs do not see the badge as a person of authority; they see lunch."
   },
   {
@@ -213,6 +230,7 @@
     "category": "murphys-cops-laws",
     "name": "Cop",
     "bytes": 1793515,
+    "svgBytes": 268838,
     "laws": [
       "Dogs do not see the badge as a person of authority; they see lunch.",
       "Any suspect with a rifle is a better shot than any cop with a pistol.",
@@ -230,6 +248,7 @@
     "category": "murphys-cowboy-action-shooting-cas-laws",
     "name": "Cowboy Action Shooting",
     "bytes": 1135201,
+    "svgBytes": 684171,
     "law": "If used, sunscreen will always get into your eyes."
   },
   {
@@ -238,6 +257,7 @@
     "category": "murphys-cowboy-action-shooting-cas-laws",
     "name": "Cowboy Action Shooting",
     "bytes": 1876255,
+    "svgBytes": 287805,
     "laws": [
       "If used, sunscreen will always get into your eyes.",
       "If it's dark outside, boots will always go on the wrong feet.",
@@ -255,6 +275,7 @@
     "category": "murphys-employees-laws",
     "name": "Employee",
     "bytes": 1295558,
+    "svgBytes": 1142345,
     "law": "Your boss will always call you when you aren't at your desk."
   },
   {
@@ -263,6 +284,7 @@
     "category": "murphys-employees-laws",
     "name": "Employee",
     "bytes": 1618444,
+    "svgBytes": 213639,
     "laws": [
       "Your boss will always call you when you aren't at your desk.",
       "Someone always gets the good jobs first.",
@@ -280,6 +302,7 @@
     "category": "murphys-emt-laws",
     "name": "Emt",
     "bytes": 1527737,
+    "svgBytes": 1734352,
     "law": "Nothing is as scary as a quiet child."
   },
   {
@@ -288,6 +311,7 @@
     "category": "murphys-emt-laws",
     "name": "Emt",
     "bytes": 1645324,
+    "svgBytes": 234274,
     "laws": [
       "Nothing is as scary as a quiet child.",
       "Try not to discuss \"your day\" at the family dinner table.",
@@ -305,6 +329,7 @@
     "category": "murphys-fighting-airplanes-laws",
     "name": "Fighting Airplane",
     "bytes": 1593029,
+    "svgBytes": 1838745,
     "law": "'Armor' is a fantasy invented by your C.O. to make you feel better."
   },
   {
@@ -313,6 +338,7 @@
     "category": "murphys-game-mastering-laws",
     "name": "Game Mastering",
     "bytes": 1180419,
+    "svgBytes": 824446,
     "law": "If the players must notice something, they will not."
   },
   {
@@ -321,6 +347,7 @@
     "category": "murphys-game-mastering-laws",
     "name": "Game Mastering",
     "bytes": 1754863,
+    "svgBytes": 270968,
     "laws": [
       "If the players must notice something, they will not.",
       "Players will always find the hidden flaw in your master plan.",
@@ -338,6 +365,7 @@
     "category": "murphys-transformers-laws",
     "name": "Giant Robot",
     "bytes": 1601748,
+    "svgBytes": 1657972,
     "law": "If your leader carries a big cannon on his right arm, respectfully request a transfer."
   },
   {
@@ -346,6 +374,7 @@
     "category": "murphys-transformers-laws",
     "name": "Giant Robot",
     "bytes": 1926521,
+    "svgBytes": 399857,
     "laws": [
       "If your leader carries a big cannon on his right arm, respectfully request a transfer.",
       "The typical job interview will begin with \"So, what cultural stereotype do you represent?\"",
@@ -363,6 +392,7 @@
     "category": "murphys-golf-laws",
     "name": "Golf",
     "bytes": 1368217,
+    "svgBytes": 1098372,
     "law": "Rain on a golf course is God's way of telling you that you're playing too slowly."
   },
   {
@@ -371,6 +401,7 @@
     "category": "murphys-graphic-design-laws",
     "name": "Graphic Design",
     "bytes": 1799334,
+    "svgBytes": 2552284,
     "law": "Speed. Quality. Affordability. Pick two."
   },
   {
@@ -379,6 +410,7 @@
     "category": "murphys-graphic-design-laws",
     "name": "Graphic Design",
     "bytes": 1703564,
+    "svgBytes": 236433,
     "laws": [
       "Speed. Quality. Affordability. Pick two.",
       "The salesperson will promise anything.",
@@ -396,6 +428,7 @@
     "category": "murphys-helicopters-warfare-laws",
     "name": "Helicopter",
     "bytes": 1463660,
+    "svgBytes": 1616499,
     "law": "There are 'old' pilots and 'bold' pilots, but there are no 'old, bold' pilots."
   },
   {
@@ -404,6 +437,7 @@
     "category": "murphys-helicopters-warfare-laws",
     "name": "Helicopter",
     "bytes": 1771296,
+    "svgBytes": 311452,
     "laws": [
       "There are 'old' pilots and 'bold' pilots, but there are no 'old, bold' pilots.",
       "The further you fly into the mountains, the louder the strange engine noises become.",
@@ -421,6 +455,7 @@
     "category": "murphys-horse-laws",
     "name": "Horse",
     "bytes": 1550662,
+    "svgBytes": 1717936,
     "law": "If you're wondering if you latched the pasture gate, you didn't."
   },
   {
@@ -429,6 +464,7 @@
     "category": "murphys-horse-laws",
     "name": "Horse",
     "bytes": 1660223,
+    "svgBytes": 201981,
     "laws": [
       "If you're wondering if you latched the pasture gate, you didn't.",
       "No one notices how you ride until you fall off.",
@@ -446,6 +482,7 @@
     "category": "murphys-lotto-laws",
     "name": "Lotto",
     "bytes": 1518635,
+    "svgBytes": 1667727,
     "law": "You matched four numbers, but you lost your ticket."
   },
   {
@@ -454,6 +491,7 @@
     "category": "murphys-lotto-laws",
     "name": "Lotto",
     "bytes": 1623880,
+    "svgBytes": 237053,
     "laws": [
       "You matched four numbers, but you lost your ticket.",
       "The only time you win, it's a pitifully small amount.",
@@ -471,6 +509,7 @@
     "category": "murphys-love-laws",
     "name": "Love",
     "bytes": 1423687,
+    "svgBytes": 1499326,
     "law": "If the person isn't taken, there's a reason."
   },
   {
@@ -479,6 +518,7 @@
     "category": "murphys-love-laws",
     "name": "Love",
     "bytes": 1539012,
+    "svgBytes": 201277,
     "laws": [
       "If the person isn't taken, there's a reason.",
       "Money can't buy love, but it gives you a great bargaining position.",
@@ -496,6 +536,7 @@
     "category": "murphys-martial-arts-laws",
     "name": "Martial Arts",
     "bytes": 1718132,
+    "svgBytes": 1805718,
     "law": "After a flawless demonstration, you will trip on your way back to your seat."
   },
   {
@@ -504,6 +545,7 @@
     "category": "murphys-martial-arts-laws",
     "name": "Martial Arts",
     "bytes": 1771226,
+    "svgBytes": 352341,
     "laws": [
       "After a flawless demonstration, you will trip on your way back to your seat.",
       "The sensei will only use you during demonstrations for joint-locking techniques.",
@@ -521,6 +563,7 @@
     "category": "murphys-jagged-alliance-2-laws",
     "name": "Mercenary Game",
     "bytes": 1541283,
+    "svgBytes": 1595163,
     "law": "Regeneration boosters, explosives, and enough ammo. Pick two."
   },
   {
@@ -529,6 +572,7 @@
     "category": "murphys-jagged-alliance-2-laws",
     "name": "Mercenary Game",
     "bytes": 1763581,
+    "svgBytes": 268094,
     "laws": [
       "Regeneration boosters, explosives, and enough ammo. Pick two.",
       "Never count on even mortally wounded enemies missing you.",
@@ -546,6 +590,7 @@
     "category": "murphys-military-police-laws",
     "name": "Military Police",
     "bytes": 1386615,
+    "svgBytes": 1527837,
     "law": "The alley you sprint down is the wrong alley."
   },
   {
@@ -554,6 +599,7 @@
     "category": "murphys-military-police-laws",
     "name": "Military Police",
     "bytes": 1624872,
+    "svgBytes": 214297,
     "laws": [
       "The alley you sprint down is the wrong alley.",
       "Don't look conspicuous — it antagonizes officers.",
@@ -571,6 +617,7 @@
     "category": "murphys-miscellaneous-laws",
     "name": "Miscellaneous",
     "bytes": 1695484,
+    "svgBytes": 2401075,
     "law": "Sooner or later, you will spill your beer."
   },
   {
@@ -579,6 +626,7 @@
     "category": "murphys-miscellaneous-laws",
     "name": "Miscellaneous",
     "bytes": 1784860,
+    "svgBytes": 266107,
     "laws": [
       "Sooner or later, you will spill your beer.",
       "Everybody wants to use the bathroom at the same time.",
@@ -596,6 +644,7 @@
     "category": "murphys-music-laws",
     "name": "Music",
     "bytes": 1090034,
+    "svgBytes": 721124,
     "law": "The Least Credible Sentence in Conducting: One more time."
   },
   {
@@ -604,6 +653,7 @@
     "category": "murphys-music-laws",
     "name": "Music",
     "bytes": 1884392,
+    "svgBytes": 307449,
     "laws": [
       "The Least Credible Sentence in Conducting: One more time.",
       "When accidentally dropped, a pad rolls to the least accessible part of the bandroom.",
@@ -621,6 +671,7 @@
     "category": "murphys-nurses-laws",
     "name": "Nurse",
     "bytes": 1199365,
+    "svgBytes": 998693,
     "law": "The last thing you want a doctor to say is 'whoops'."
   },
   {
@@ -629,6 +680,7 @@
     "category": "murphys-nurses-laws",
     "name": "Nurse",
     "bytes": 1837464,
+    "svgBytes": 261188,
     "laws": [
       "The last thing you want a doctor to say is 'whoops'.",
       "It's your first night shift in three years. And it's a full moon.",
@@ -646,6 +698,7 @@
     "category": "murphys-office-laws",
     "name": "Office",
     "bytes": 1420142,
+    "svgBytes": 1385383,
     "law": "The coffee machine will be empty when you need coffee most."
   },
   {
@@ -654,6 +707,7 @@
     "category": "murphys-office-laws",
     "name": "Office",
     "bytes": 1739993,
+    "svgBytes": 243009,
     "laws": [
       "The coffee machine will be empty when you need coffee most.",
       "The client will call only when you have left for a coffee break.",
@@ -671,6 +725,7 @@
     "category": "murphys-role-playing-by-internet-message-board-laws",
     "name": "Online Role-playing",
     "bytes": 1105159,
+    "svgBytes": 669258,
     "law": "Nobody knows whose fault it is that the story isn't moving."
   },
   {
@@ -679,6 +734,7 @@
     "category": "murphys-law-of-the-open-road",
     "name": "Open Road",
     "bytes": 1278552,
+    "svgBytes": 1244831,
     "law": "The red light is always longer than the green one."
   },
   {
@@ -687,6 +743,7 @@
     "category": "murphys-law-of-the-open-road",
     "name": "Open Road",
     "bytes": 1793638,
+    "svgBytes": 286968,
     "laws": [
       "The red light is always longer than the green one.",
       "Whichever side of the pump you park your car on, the tank lid will be on the other side.",
@@ -704,6 +761,7 @@
     "category": "murphys-photography-laws",
     "name": "Photography",
     "bytes": 1482332,
+    "svgBytes": 1738878,
     "law": "The most critical roll of film is fogged."
   },
   {
@@ -712,6 +770,7 @@
     "category": "murphys-photography-laws",
     "name": "Photography",
     "bytes": 1523492,
+    "svgBytes": 215714,
     "laws": [
       "The most critical roll of film is fogged.",
       "No photo assignment remains unchanged after the first day of shooting.",
@@ -729,6 +788,7 @@
     "category": "murphys-political-laws",
     "name": "Political",
     "bytes": 1413949,
+    "svgBytes": 1250399,
     "law": "No matter who gets elected, the Government always gets in."
   },
   {
@@ -737,6 +797,7 @@
     "category": "murphys-real-estate-laws",
     "name": "Real Estate",
     "bytes": 1651114,
+    "svgBytes": 2003380,
     "law": "The hardware store closes five minutes before you get there."
   },
   {
@@ -745,6 +806,7 @@
     "category": "murphys-real-estate-laws",
     "name": "Real Estate",
     "bytes": 1793425,
+    "svgBytes": 231857,
     "laws": [
       "The hardware store closes five minutes before you get there.",
       "Every lost pet will find its way to your rental.",
@@ -762,6 +824,7 @@
     "category": "murphys-sewing-laws",
     "name": "Sewing",
     "bytes": 1782510,
+    "svgBytes": 2274903,
     "law": "The seam you meant to rip out is invariably the other one."
   },
   {
@@ -770,6 +833,7 @@
     "category": "murphys-sewing-laws",
     "name": "Sewing",
     "bytes": 1735517,
+    "svgBytes": 220961,
     "laws": [
       "The seam you meant to rip out is invariably the other one.",
       "When you are in a hurry, the needle eye is always too small.",
@@ -787,6 +851,7 @@
     "category": "murphys-teaching-laws",
     "name": "Teaching",
     "bytes": 1861047,
+    "svgBytes": 2833506,
     "law": "Clocks will run faster during free time."
   },
   {
@@ -795,6 +860,7 @@
     "category": "murphys-teaching-laws",
     "name": "Teaching",
     "bytes": 1706180,
+    "svgBytes": 255477,
     "laws": [
       "Clocks will run faster during free time.",
       "A subject interesting to the teacher will bore students.",
@@ -812,6 +878,7 @@
     "category": "murphys-technology-laws",
     "name": "Technology",
     "bytes": 1464109,
+    "svgBytes": 1582176,
     "law": "If an experiment works, something has gone wrong."
   },
   {
@@ -820,6 +887,7 @@
     "category": "murphys-technology-laws",
     "name": "Technology",
     "bytes": 1844076,
+    "svgBytes": 258423,
     "laws": [
       "If an experiment works, something has gone wrong.",
       "Technology is dominated by those who manage what they do not understand.",
@@ -837,6 +905,7 @@
     "category": "murphys-toddlers-laws",
     "name": "Toddler",
     "bytes": 1586914,
+    "svgBytes": 2196569,
     "law": "If I can take it from you, it is mine."
   },
   {
@@ -845,6 +914,7 @@
     "category": "murphys-toddlers-laws",
     "name": "Toddler",
     "bytes": 1557797,
+    "svgBytes": 183217,
     "laws": [
       "If I can take it from you, it is mine.",
       "When you want them to walk, they will want to be carried.",
@@ -862,6 +932,7 @@
     "category": "murphys-travel-laws",
     "name": "Travel",
     "bytes": 1797317,
+    "svgBytes": 2152282,
     "law": "The first escalator you find is always going the wrong way."
   },
   {
@@ -870,6 +941,7 @@
     "category": "murphys-war-laws",
     "name": "War",
     "bytes": 1474729,
+    "svgBytes": 1522971,
     "law": "If your attack is going well, it's an ambush."
   },
   {
@@ -878,6 +950,7 @@
     "category": "murphys-war-laws",
     "name": "War",
     "bytes": 1596626,
+    "svgBytes": 208159,
     "laws": [
       "If your attack is going well, it's an ambush.",
       "If you are ahead of your position, your artillery will fall short.",

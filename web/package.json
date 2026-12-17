@@ -1,6 +1,6 @@
 {
   "name": "murphys-laws-web",
-  "version": "3.7.46",
+  "version": "3.7.47",
   "description": "Murphy's Laws Web Application",
   "type": "module",
   "scripts": {
@@ -47,6 +47,7 @@
     "@vitest/coverage-v8": "^4.1.12",
     "eslint": "^10.0.0",
     "eslint-plugin-no-emoji": "^2.0.2",
+    "fontkit": "^3.1.1",
     "globals": "^15.14.0",
     "html-validate": "^10.8.0",
     "jiti": "^2.6.1",

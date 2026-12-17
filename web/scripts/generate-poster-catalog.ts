@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { OUTLINED_DIRECTORY_NAME, writeOutlinedSvgs } from './outline-poster-svgs.ts';
 
 export interface CatalogPoster {
   /** The print file name without extension, e.g. `bus-laws-print`: `/posters/print/<slug>.png`. */
@@ -14,8 +15,10 @@ export interface CatalogPoster {
   law?: string;
   /** The eight laws on a collection poster. */
   laws?: string[];
-  /** The size of the print file in bytes. */
+  /** The size of the print PNG in bytes. */
   bytes: number;
+  /** The size of the outlined SVG in bytes: `/posters/print/<slug>.svg`. */
+  svgBytes: number;
 }
 
 export const PREVIEW_WIDTH = 600;
@@ -72,7 +75,7 @@ export function buildCatalog(sourceDirectory: string = SOURCE_DIRECTORY): Catalo
     const base = slug.replace(/-(collection-)?print$/, '');
     const svg = fs.readFileSync(path.join(sourceDirectory, 'svg', file), 'utf-8');
     const title = /<title>(.*?)<\/title>/.exec(svg)?.[1] ?? '';
-    const poster: CatalogPoster = { slug, kind: isCollection ? 'collection' : 'single', category: CATEGORY_SLUGS[base] ?? `murphys-${base}`, name: nameFromTitle(title, base === 'laws' ? 'Original' : nameFromSlug(base)), bytes: fs.statSync(path.join(sourceDirectory, 'png', `${slug}.png`)).size };
+    const poster: CatalogPoster = { slug, kind: isCollection ? 'collection' : 'single', category: CATEGORY_SLUGS[base] ?? `murphys-${base}`, name: nameFromTitle(title, base === 'laws' ? 'Original' : nameFromSlug(base)), bytes: fs.statSync(path.join(sourceDirectory, 'png', `${slug}.png`)).size, svgBytes: fs.statSync(path.join(sourceDirectory, OUTLINED_DIRECTORY_NAME, file)).size };
     if (isCollection) {
       const laws = collections[base];
       if (!laws) throw new Error(`no laws listed for ${slug}`);
@@ -103,8 +106,10 @@ export async function writePreviews(posters: readonly CatalogPoster[], sourceDir
   for (const file of fs.readdirSync(outputDirectory)) if (!wanted.has(file)) fs.rmSync(path.join(outputDirectory, file));
 }
 
-/* v8 ignore next 7 */
+/* v8 ignore next 9 */
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  // The outlined SVGs first: the catalog lists their sizes
+  await writeOutlinedSvgs();
   const posters = buildCatalog();
   // The previews first: a failure while making them must not leave a catalog that lists posters without one
   await writePreviews(posters);
