@@ -150,8 +150,25 @@ describe('corollary markup', () => {
     expect(section.querySelectorAll('.corollary-card')).toHaveLength(2);
   });
 
-  it('renders nothing when there are no corollaries', () => {
+  it('renders nothing when there are no corollaries and no way to add one', () => {
     expect(renderCorollarySection([], { interactive: true })).toBe('');
+    expect(renderCorollarySection([], { interactive: false, parentId: 5 })).toBe('');
+  });
+
+  it('ends the list in a slot for the add form when it is given the parent', () => {
+    const section = render(renderCorollarySection([{ id: 1, title: 'T', text: 'Some text that is long enough.', upvotes: 0, downvotes: 0 }], { interactive: true, parentId: 5 }));
+    const slot = section.querySelector('.corollary-list-footer[data-add-corollary]') as HTMLElement;
+    expect(slot.dataset.parentId).toBe('5');
+    expect(section.querySelector('#corollaries-heading')).toBeTruthy();
+  });
+
+  it('draws a heading-less section holding only the slot for a law with no corollaries', () => {
+    const section = render(renderCorollarySection([], { interactive: true, parentId: 5 })).querySelector('section') as HTMLElement;
+    expect(section.className).toContain('corollary-list--empty');
+    expect(section.getAttribute('aria-labelledby')).toBe('corollaries-heading');
+    expect(section.querySelector('h2.sr-only')?.textContent).toBe('Corollaries');
+    expect(section.querySelector('[data-add-corollary]')).toBeTruthy();
+    expect(section.querySelector('.corollary-card')).toBeNull();
   });
 
   it('renders the parent banner with its name and an excerpt of its text', () => {

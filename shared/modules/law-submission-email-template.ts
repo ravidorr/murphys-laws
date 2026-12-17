@@ -13,6 +13,8 @@ export interface LawSubmissionEmailData {
   email?: string | null;
   /** Corollaries submitted with the law; the moderator reviews them together with it. */
   corollaries?: { title?: string | null; text: string }[];
+  /** Set when the submission is one corollary for a law that is already published; `id` is then the corollary's. */
+  corollaryOf?: { id: number | string; text: string };
 }
 
 function escapeHtml(value: Escapable): string {
@@ -46,7 +48,11 @@ function corollaryLines(corollaries: LawSubmissionEmailData['corollaries']): str
 
 export function createLawSubmissionEmailSubject(
   lawId: number | string,
+  parentId?: number | string,
 ): string {
+  if (parentId !== undefined) {
+    return `New Murphy's Law Corollary Submitted! (ID: ${escapeHtml(lawId)}, for law ${escapeHtml(parentId)})`;
+  }
   return `New Murphy's Law Submitted! (ID: ${escapeHtml(lawId)})`;
 }
 
@@ -54,12 +60,13 @@ export function createLawSubmissionEmailText(
   lawData: LawSubmissionEmailData,
   reviewUrl = 'http://murphys-laws.com/admin',
 ): string {
-  const { id, title, text, author, email, corollaries } = lawData;
+  const { id, title, text, author, email, corollaries, corollaryOf } = lawData;
   const corollaryBlock = corollaries && corollaries.length > 0 ? `${corollaryLines(corollaries)}\n` : '';
+  const intro = corollaryOf
+    ? `A new corollary has been submitted for review.\n\nCorollary of law ID ${corollaryOf.id}: ${corollaryOf.text}\n\nCorollary ID`
+    : `A new Murphy's Law has been submitted for review.\n\nLaw ID`;
 
-  return `A new Murphy's Law has been submitted for review.
-
-Law ID: ${id}
+  return `${intro}: ${id}
 Title: ${title || '(no title)'}
 Text: ${text}
 ${corollaryBlock}Author: ${author || 'Anonymous'}
@@ -73,7 +80,7 @@ export function createLawSubmissionEmailHtml(
   lawData: LawSubmissionEmailData,
   reviewUrl = 'http://murphys-laws.com/admin',
 ): string {
-  const { id, title, text, author, email, corollaries } = lawData;
+  const { id, title, text, author, email, corollaries, corollaryOf } = lawData;
   const corollaryRows = (corollaries ?? [])
     .map(
       (corollary, index) =>
@@ -87,12 +94,19 @@ export function createLawSubmissionEmailHtml(
   const safeEmail = escapeHtml(email);
   const safeReviewUrl = escapeHtml(reviewUrl);
 
+  const heading = corollaryOf ? "New Murphy's Law Corollary Submitted!" : "New Murphy's Law Submitted!";
+  const intro = corollaryOf ? 'A new corollary has been submitted for review.' : 'A new law has been submitted for review.';
+  const parentRow = corollaryOf
+    ? `<tr><th scope="row">Corollary of law ${escapeHtml(corollaryOf.id)}:</th><td>${escapeHtml(corollaryOf.text)}</td></tr>`
+    : '';
+
   return `
-    <h2>New Murphy's Law Submitted!</h2>
-    <p>A new law has been submitted for review.</p>
+    <h2>${heading}</h2>
+    <p>${intro}</p>
     <table>
       <tbody>
-        <tr><th scope="row">Law ID:</th><td>${safeId}</td></tr>
+        ${parentRow}
+        <tr><th scope="row">${corollaryOf ? 'Corollary' : 'Law'} ID:</th><td>${safeId}</td></tr>
         <tr><th scope="row">Title:</th><td>${safeTitle || '<em>(no title)</em>'}</td></tr>
         <tr><th scope="row">Text:</th><td>${safeText}</td></tr>
         ${corollaryRows}

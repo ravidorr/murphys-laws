@@ -159,7 +159,7 @@ export class EmailService {
       const mailOptions = {
         from: this.config.from,
         to: this.config.to,
-        subject: createLawSubmissionEmailSubject(lawData.id),
+        subject: createLawSubmissionEmailSubject(lawData.id, lawData.corollaryOf?.id),
         text: createLawSubmissionEmailText(lawData),
         html: createLawSubmissionEmailHtml(lawData),
       };

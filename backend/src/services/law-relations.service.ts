@@ -15,7 +15,9 @@ type Db = InstanceType<typeof Database>;
  *
  * The model has one level and one parent: a corollary cannot have corollaries, cannot be linked to two parents, and
  * a parent cannot itself be a corollary. A parent has at most MAX_COROLLARIES_PER_PARENT corollaries, counting
- * every child whatever its status, so a rejected or in-review corollary keeps its slot.
+ * every child whatever its status, so a rejected or in-review corollary keeps its slot. The one exception is a
+ * corollary a visitor submits to a published law (`countRejected: false`): rejected ones do not count there, so
+ * junk that a moderator turned away cannot fill the slots of someone else's law.
  *
  * Every function takes the database handle (or the same handle inside a caller's transaction) and has no HTTP
  * concerns, so callers compose them. `createCorollaryChildren` runs in its own `db.transaction`, which better-sqlite3
@@ -25,6 +27,12 @@ type Db = InstanceType<typeof Database>;
 export const COROLLARY_RELATION = 'COROLLARY_OF';
 /** Marks rows created through the website, the same value `LawService.submitLaw` writes. */
 export const WEB_SUBMISSION_PATH = 'web-submission';
+/**
+ * Marks a corollary a visitor added to a law that was already published. Unlike the corollaries sent with a new law,
+ * it is not reviewed together with its parent, so approving the parent again never publishes it: a moderator approves
+ * it on its own card.
+ */
+export const WEB_COROLLARY_PATH = 'web-corollary';
 
 /** Statuses a new child can start with. `rejected` is not offered: nothing creates a corollary just to reject it. */
 export type CorollaryStatus = 'published' | 'in_review';
@@ -41,6 +49,16 @@ export interface CreateCorollaryChildrenOptions {
   categoryIds: readonly number[];
   /** Public name of the submitter. Written as name only, never with contact details. Null or blank writes no attribution. */
   submitterName: string | null;
+  /**
+   * The submitter's own address, for a corollary sent on its own to a published law (the one case where the
+   * corollary is the whole submission). Written on the attribution as an email contact. Omit it for corollaries
+   * that travel with their law: the law carries the address there.
+   */
+  submitterEmail?: string | null;
+  /** Whether rejected corollaries use up a slot (default true). A public submission passes false. */
+  countRejected?: boolean;
+  /** `first_seen_file_path` of every new child (default `WEB_SUBMISSION_PATH`). */
+  filePath?: string;
 }
 
 /** A law as the relation reads return it. */
@@ -60,6 +78,7 @@ export type LawRelationErrorCode =
   | 'CHILD_ALREADY_HAS_PARENT'
   | 'SELF_RELATION'
   | 'TOO_MANY_COROLLARIES'
+  | 'DUPLICATE_COROLLARY'
   | 'INVALID_COROLLARY';
 
 /** The HTTP status a caller should answer with for each rule, so every endpoint maps the same way. */
@@ -73,6 +92,7 @@ export const LAW_RELATION_ERROR_STATUS: Readonly<Record<LawRelationErrorCode, 40
   CHILD_ALREADY_HAS_PARENT: 400,
   SELF_RELATION: 400,
   TOO_MANY_COROLLARIES: 400,
+  DUPLICATE_COROLLARY: 400,
   INVALID_COROLLARY: 400
 };
 
@@ -104,13 +124,16 @@ export function hasCorollaries(db: Db, lawId: number): boolean {
   return exists(db, 'SELECT 1 FROM law_relations WHERE to_law_id = ? AND relation_type = ? LIMIT 1', lawId, COROLLARY_RELATION);
 }
 
-function countCorollaries(db: Db, parentId: number, exceptChildId: number | null): number {
+/** How many corollaries a parent has. With `countRejected` false, a rejected one does not use up a slot. */
+export function countCorollaries(db: Db, parentId: number, exceptChildId: number | null, countRejected = true): number {
   return (db
     .prepare(
-      `SELECT COUNT(DISTINCT from_law_id) AS n FROM law_relations
-       WHERE to_law_id = ? AND relation_type = ? AND from_law_id IS NOT ?`
+      `SELECT COUNT(DISTINCT r.from_law_id) AS n FROM law_relations r
+       JOIN laws c ON c.id = r.from_law_id
+       WHERE r.to_law_id = ? AND r.relation_type = ? AND r.from_law_id IS NOT ?
+         AND (? = 1 OR c.status != 'rejected')`
     )
-    .get(parentId, COROLLARY_RELATION, exceptChildId) as { n: number }).n;
+    .get(parentId, COROLLARY_RELATION, exceptChildId, countRejected ? 1 : 0) as { n: number }).n;
 }
 
 function statusOf(db: Db, lawId: number): string | undefined {
@@ -132,9 +155,10 @@ function assertCanBeParent(db: Db, parentId: number): void {
  *
  * Refuses: linking a law to itself, an unknown law on either side, a parent that is a corollary, a child that has
  * corollaries, a child that already belongs to a different parent, a parent that already has the maximum number of
- * corollaries, and a published child under a parent that is not published.
+ * corollaries, and a published child under a parent that is not published. `countRejected: false` leaves rejected
+ * corollaries out of the count for the limit.
  */
-export function linkCorollary(db: Db, childId: number, parentId: number, note: string | null): boolean {
+export function linkCorollary(db: Db, childId: number, parentId: number, note: string | null, options: { countRejected?: boolean } = {}): boolean {
   if (childId === parentId) {
     throw new LawRelationError('SELF_RELATION', 'A law cannot be a corollary of itself');
   }
@@ -152,7 +176,7 @@ export function linkCorollary(db: Db, childId: number, parentId: number, note: s
   if (childStatus === 'published' && statusOf(db, parentId) !== 'published') {
     throw new LawRelationError('PARENT_NOT_PUBLISHED', 'A corollary cannot be published while its law is not');
   }
-  if (countCorollaries(db, parentId, childId) >= MAX_COROLLARIES_PER_PARENT) {
+  if (countCorollaries(db, parentId, childId, options.countRejected ?? true) >= MAX_COROLLARIES_PER_PARENT) {
     throw new LawRelationError('TOO_MANY_COROLLARIES', `A law can have at most ${MAX_COROLLARIES_PER_PARENT} corollaries`);
   }
   const result = db
@@ -200,7 +224,8 @@ function cleanChild(child: CorollaryChildInput, position: number): CorollaryChil
 /**
  * Creates one law row per child and links each to the parent. Every child gets the supplied categories, is stored
  * with first_seen_file_path 'web-submission', and gets an attribution carrying the submitter's NAME ONLY
- * (contact_type 'text', contact_value NULL): an email is never copied, so no child can trigger a thank-you message.
+ * (contact_type 'text', contact_value NULL): an email is stored only when `submitterEmail` is given (a visitor's corollary for a published law); the thank-you is still sent
+ * for a parent only, because the admin controller skips every corollary.
  * Blank titles are stored as NULL. An empty list creates nothing and returns an empty list.
  *
  * All input is validated before the first insert, and the inserts are atomic: if any child fails, none remain.
@@ -225,7 +250,7 @@ export function createCorollaryChildren(
         throw new LawRelationError('CATEGORY_NOT_FOUND', `Category ${categoryId} not found`);
       }
     }
-    if (countCorollaries(db, parentId, null) + cleaned.length > MAX_COROLLARIES_PER_PARENT) {
+    if (countCorollaries(db, parentId, null, options.countRejected ?? true) + cleaned.length > MAX_COROLLARIES_PER_PARENT) {
       throw new LawRelationError('TOO_MANY_COROLLARIES', `A law can have at most ${MAX_COROLLARIES_PER_PARENT} corollaries`);
     }
 
@@ -233,15 +258,20 @@ export function createCorollaryChildren(
       'INSERT INTO laws (title, text, status, first_seen_file_path) VALUES (?, ?, ?, ?) RETURNING id'
     );
     const insertCategory = db.prepare('INSERT INTO law_categories (law_id, category_id) VALUES (?, ?)');
+    const submitterEmail = options.submitterEmail?.trim() || null;
     const insertAttribution = db.prepare(
-      "INSERT INTO attributions (law_id, name, contact_type, contact_value) VALUES (?, ?, 'text', NULL)"
+      'INSERT INTO attributions (law_id, name, contact_type, contact_value) VALUES (?, ?, ?, ?)'
     );
 
     return cleaned.map((child) => {
-      const { id } = insertLaw.get(child.title, child.text, options.status, WEB_SUBMISSION_PATH) as { id: number };
+      const { id } = insertLaw.get(child.title, child.text, options.status, options.filePath ?? WEB_SUBMISSION_PATH) as { id: number };
       for (const categoryId of categoryIds) insertCategory.run(id, categoryId);
-      if (submitterName) insertAttribution.run(id, submitterName);
-      linkCorollary(db, id, parentId, child.title);
+      if (submitterEmail) {
+        insertAttribution.run(id, submitterName ?? 'Anonymous', 'email', submitterEmail);
+      } else if (submitterName) {
+        insertAttribution.run(id, submitterName, 'text', null);
+      }
+      linkCorollary(db, id, parentId, child.title, { countRejected: options.countRejected ?? true });
       return { id, title: child.title, text: child.text };
     });
   })();

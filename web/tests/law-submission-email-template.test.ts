@@ -297,4 +297,36 @@ describe('Law submission email template', () => {
       expect(html).toContain('Müller');
     });
   });
+  describe('a corollary for a published law', () => {
+    const corollary = { id: 55, text: 'The engine restarts slowly.', author: 'Ann', email: 'ann@example.com', corollaryOf: { id: 7, text: 'A red <light> turns green.' } };
+
+    it('names the law in the subject when there is one', () => {
+      expect(lawSubmissionTemplate.createLawSubmissionEmailSubject(55, 7)).toBe("New Murphy's Law Corollary Submitted! (ID: 55, for law 7)");
+      expect(lawSubmissionTemplate.createLawSubmissionEmailSubject(55, '<b>')).toBe("New Murphy's Law Corollary Submitted! (ID: 55, for law &lt;b&gt;)");
+    });
+
+    it('says it is a corollary and quotes the law in the text version', () => {
+      const text = lawSubmissionTemplate.createLawSubmissionEmailText(corollary);
+      expect(text).toContain('A new corollary has been submitted for review.');
+      expect(text).toContain('Corollary of law ID 7: A red <light> turns green.');
+      expect(text).toContain('Corollary ID: 55');
+      expect(text).toContain('Text: The engine restarts slowly.');
+      expect(text).toContain('Email: ann@example.com');
+    });
+
+    it('says it is a corollary and escapes the law text in the HTML version', () => {
+      const html = lawSubmissionTemplate.createLawSubmissionEmailHtml(corollary);
+      expect(html).toContain("<h2>New Murphy's Law Corollary Submitted!</h2>");
+      expect(html).toContain('A new corollary has been submitted for review.');
+      expect(html).toContain('Corollary of law 7:</th><td>A red &lt;light&gt; turns green.');
+      expect(html).toContain('<th scope="row">Corollary ID:</th><td>55</td>');
+    });
+
+    it('keeps the wording of a new law when there is no parent', () => {
+      const html = lawSubmissionTemplate.createLawSubmissionEmailHtml({ id: 1, text: 'A law long enough to count.' });
+      expect(html).toContain("<h2>New Murphy's Law Submitted!</h2>");
+      expect(html).toContain('<th scope="row">Law ID:</th>');
+      expect(html).not.toContain('Corollary of');
+    });
+  });
 });

@@ -1,3 +1,4 @@
+import { MAX_COROLLARIES_PER_PARENT } from '../../../shared/modules/corollary-parser.ts';
 import { getAdminAccess } from '../middleware/admin-auth.ts';
 import { checkRateLimit } from '../middleware/rate-limit.ts';
 import { ADMIN_LAW_STATUSES, type AdminLawStatus, type AdminLawUpdate, type AdminSplitInput } from '../services/admin-laws.service.ts';
@@ -79,7 +80,7 @@ export class AdminController {
       if (result.previousStatus !== 'in_review' || law.status !== 'published') {
         return null;
       }
-      // Corollaries are credited by name only and never carry an address; the one thank-you belongs to the parent.
+      // A corollary is never thanked, even when a visitor left an address with it; the one thank-you belongs to the parent.
       if (result.isCorollary) {
         return { status: 'skipped', reason: 'corollary' };
       }
@@ -264,6 +265,10 @@ export class AdminController {
     if (result.outcome === 'parent_not_published') {
       console.warn(`Admin update of law ${lawId} from ${actor} rejected: parent ${result.parentId} is not published`);
       return this.fail(res, 400, `This corollary cannot be published while its law (#${result.parentId}) is not. Approve the law instead.`, req);
+    }
+    if (result.outcome === 'parent_full') {
+      console.warn(`Admin update of law ${lawId} from ${actor} rejected: parent ${result.parentId} already has ${MAX_COROLLARIES_PER_PARENT} corollaries`);
+      return this.fail(res, 400, `This corollary cannot be restored: its law (#${result.parentId}) already has ${MAX_COROLLARIES_PER_PARENT} corollaries.`, req);
     }
     if (result.outcome === 'conflict') {
       console.warn(`Admin update of law ${lawId} from ${actor} rejected: law changed since it was loaded`);

@@ -46,7 +46,7 @@ export function parseTitle(value: unknown, label: string, notString: string): st
 }
 
 /** Compares texts the way a person would: ignoring case and runs of whitespace. */
-const sameText = (text: string) => text.toLowerCase().replace(/\s+/g, ' ');
+export const sameText = (text: string) => text.toLowerCase().replace(/\s+/g, ' ');
 
 /**
  * Validates a list of corollaries against the parent's text. `min` is how few are allowed: a split needs one, while a

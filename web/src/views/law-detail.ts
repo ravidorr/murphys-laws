@@ -25,6 +25,7 @@ import { trackProductEvent } from '@utils/metrics.ts';
 import { trackPendoEvent, getPagePath } from '@utils/pendo.ts';
 import { getPreviousPagePath } from '../router.ts';
 import { HOME_MODULE_ORDER_EXPERIMENT, trackExperimentOutcome } from '@utils/experiments.ts';
+import { AddCorollary } from '@components/add-corollary.ts';
 import { renderCorollarySection, renderParentBanner, corollaryDisplayTitle } from '@utils/corollaries.ts';
 import { getLawDetailInternalLinks, renderInternalLinkList } from '@utils/internal-links.ts';
 import { hasLawOriginSection, renderEditorialNoteFooter, renderLawEnrichmentSections } from '@utils/law-enrichment.ts';
@@ -571,8 +572,16 @@ export function LawDetail({ lawId, onNavigate, onSearch, onStructuredData, prere
     if (parentBannerContainer && corollariesContainer) {
     /* v8 ignore stop */
       parentBannerContainer.innerHTML = law.corollary_of ? renderParentBanner(law.corollary_of) : '';
-      corollariesContainer.innerHTML = renderCorollarySection(law.corollaries ?? [], { interactive: true });
+      // A corollary cannot have corollaries, so only a law that is not one gets the "Add a corollary" form
+      const corollaries = law.corollaries ?? [];
+      corollariesContainer.innerHTML = renderCorollarySection(corollaries, {
+        interactive: true,
+        parentId: law.corollary_of ? undefined : law.id
+      });
       hydrateIcons(corollariesContainer as HTMLElement);
+      corollariesContainer.querySelector('[data-add-corollary]')?.replaceWith(
+        AddCorollary({ parentId: law.id, existingTexts: [law.text, ...corollaries.map((corollary) => corollary.text)] })
+      );
     }
 
     /* v8 ignore start -- lawCardContainer is always provided by the component template */
@@ -914,15 +923,6 @@ export function LawDetail({ lawId, onNavigate, onSearch, onStructuredData, prere
         trackProductEvent('law.corollary_click', { surface: 'law_detail' });
       }
       onNavigate('law', corollaryLink.getAttribute('data-law-id')!);
-      return;
-    }
-
-    // The "submit a law" link in the corollaries section opens the submit form in the app unless the user asked for a new tab
-    if (t.closest('a[data-submit-link]')) {
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-      e.preventDefault();
-      trackProductEvent('law.corollary_add_click', { surface: 'law_detail' });
-      onNavigate('submit');
       return;
     }
 

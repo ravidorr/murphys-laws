@@ -58,7 +58,7 @@ export const OPENAPI_SPEC = {
       post: {
         operationId: 'submitLaw',
         summary: 'Submit a new law',
-        description: 'Submit a new law for community review, optionally with up to 5 corollaries that follow from it. The corollaries are created in review next to the law, credited by name only, and are reviewed and published together with it. Rate limited to 3 submissions per minute per IP (one submission, however many corollaries). The body is limited to 32 KB.',
+        description: 'Submit a new law for community review, optionally with up to 5 corollaries that follow from it. The corollaries are created in review next to the law, credited by name only, and are reviewed and published together with it. Rate limited to 3 submissions per minute per IP (one submission, however many corollaries). The body is limited to 32 KB. With `parent_id`, the body is one corollary for a law that is already published instead: it starts in review, takes the law\'s categories, keeps the name and email given on the corollary itself, and is published only when a moderator approves it. The law may have at most 5 corollaries in review or published (rejected ones do not count), and the text may not repeat the law or one of them.',
         'x-ratelimit-limit': 3,
         'x-ratelimit-window': '1m',
         requestBody: {
@@ -73,7 +73,12 @@ export const OPENAPI_SPEC = {
                   title: { type: 'string' },
                   author: { type: 'string' },
                   email: { type: 'string', format: 'email' },
-                  category_id: { type: 'integer' },
+                  category_id: { type: 'integer', description: 'Not allowed together with parent_id.' },
+                  parent_id: {
+                    type: 'integer',
+                    minimum: 1,
+                    description: 'Id of a published law. When set, `text` is the text of a corollary of that law and `title` is its optional name (up to 200 characters). Not allowed together with `category_id` or `corollaries`. An unknown law and an unpublished law both answer 404.',
+                  },
                   corollaries: {
                     type: 'array',
                     maxItems: 5,
@@ -102,6 +107,7 @@ export const OPENAPI_SPEC = {
                   required: ['id', 'title', 'text', 'status', 'corollaries', 'message'],
                   properties: {
                     id: { type: 'integer' },
+                    parent_id: { type: 'integer', description: 'Only when the body had parent_id: the law the corollary was submitted for.' },
                     title: { type: 'string', nullable: true },
                     text: { type: 'string' },
                     status: { type: 'string', enum: ['in_review'] },
@@ -125,6 +131,7 @@ export const OPENAPI_SPEC = {
             },
           },
           '400': { description: 'Validation error', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+          '404': { description: 'parent_id names no published law', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
           '413': { description: 'Request body larger than 32 KB', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
           '429': { description: 'Rate limit exceeded', content: { 'application/json': { schema: { $ref: '#/components/schemas/RateLimitErrorResponse' } } } },
         },

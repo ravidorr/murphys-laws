@@ -63,6 +63,15 @@ describe('law-relations service (real migrated schema)', () => {
   afterEach(() => { db.close(); });
 
   describe('createCorollaryChildren', () => {
+    it('writes an email attribution when the submitter gave an address, named Anonymous when they gave no name', () => {
+      const parent = insertLaw('Parent law with a long enough text.');
+      const [named] = createCorollaryChildren(db, parent, [{ title: null, text: 'A corollary with a named submitter.' }], { ...OPTIONS, submitterName: 'Ann', submitterEmail: ' ann@example.com ' });
+      const [unnamed] = createCorollaryChildren(db, parent, [{ title: null, text: 'A corollary with an unnamed submitter.' }], { ...OPTIONS, submitterEmail: 'bob@example.com' });
+      const attribution = (id: number) => db.prepare('SELECT name, contact_type, contact_value FROM attributions WHERE law_id = ?').all(id);
+      expect(attribution(named.id)).toEqual([{ name: 'Ann', contact_type: 'email', contact_value: 'ann@example.com' }]);
+      expect(attribution(unnamed.id)).toEqual([{ name: 'Anonymous', contact_type: 'email', contact_value: 'bob@example.com' }]);
+    });
+
     it('creates child laws linked child -> parent as COROLLARY_OF with the child title as the note', () => {
       const parent = insertLaw('Any fix applied on a Friday will break something by Monday.');
       const created = createCorollaryChildren(

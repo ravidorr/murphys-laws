@@ -1,7 +1,9 @@
 import { checkRateLimit } from '../middleware/rate-limit.ts';
 import { getVoterIdentifier, readBody, sendJson, badRequest, rateLimitExceeded, notFound, PayloadTooLargeError } from '../utils/http-helpers.ts';
 import { lawRefValue, parseLawRef } from '../utils/law-slug.ts';
-import { BodyError, parseCorollaryList } from '../utils/corollary-input.ts';
+import { BodyError, parseCorollaryList, parseText, parseTitle } from '../utils/corollary-input.ts';
+import { LAW_RELATION_ERROR_STATUS, LawRelationError } from '../services/law-relations.service.ts';
+import { MAX_COROLLARIES_PER_PARENT } from '../../../shared/modules/corollary-parser.ts';
 
 // Room for the law, up to five corollaries with titles, and the contact fields, as UTF-8 text. A client that escapes
 // every non-ASCII character as \\uXXXX can send the same content in about three times the bytes and gets a 413.
@@ -191,6 +193,10 @@ export class LawController {
       return badRequest(res, 'Body must be a JSON object', req);
     }
 
+    if (body.parent_id !== undefined && body.parent_id !== null) {
+      return this.submitCorollary(req, res, body, rateLimit);
+    }
+
     // Validate required fields
     if (!body.text || typeof body.text !== 'string' || !body.text.trim()) {
       return badRequest(res, 'Law text is required', req);
@@ -254,6 +260,68 @@ export class LawController {
     } catch (error: any) {
       console.error('Submission error:', error);
       return badRequest(res, error.message, req);
+    }
+  }
+
+  /**
+   * The same endpoint with `parent_id`: one corollary for a law that is already published. It carries only the
+   * corollary (`text`, optional `title`, `author` and `email`); a category or a list of corollaries is refused,
+   * because the corollary takes the law's categories and cannot have corollaries of its own.
+   */
+  private submitCorollary(req: any, res: any, body: any, rateLimit: any) {
+    const parentId = typeof body.parent_id === 'number' && Number.isSafeInteger(body.parent_id) && body.parent_id > 0 ? body.parent_id : null;
+    if (parentId === null) {
+      return badRequest(res, 'Invalid parent law ID', req);
+    }
+    if (body.category_id || (body.corollaries !== undefined && body.corollaries !== null)) {
+      return badRequest(res, 'A corollary cannot have a category or corollaries of its own', req);
+    }
+
+    let text: string;
+    let title: string | null;
+    try {
+      text = parseText(body.text, 'Corollary', 'Corollary text is required');
+      title = parseTitle(body.title ?? null, 'Corollary name', 'Corollary name must be a string');
+    } catch (error) {
+      if (error instanceof BodyError) {
+        return badRequest(res, error.message, req);
+      }
+      throw error;
+    }
+    const author = typeof body.author === 'string' && body.author.trim() ? body.author.trim() : null;
+    const email = typeof body.email === 'string' && body.email.trim() ? body.email.trim() : null;
+
+    try {
+      const submitted = this.lawService.submitCorollary({ parentId, title, text, author, email });
+
+      // Send email notification (async, don't wait for it)
+      this.emailService.sendNewLawEmail({
+        id: submitted.id,
+        title,
+        text,
+        author,
+        email,
+        corollaryOf: { id: parentId, text: submitted.parentText }
+      }).catch((err: any) => console.error('Email notification failed:', err));
+
+      return sendJson(res, 201, {
+        id: submitted.id,
+        parent_id: parentId,
+        title,
+        text,
+        status: 'in_review',
+        corollaries: [],
+        message: 'Corollary submitted successfully and is pending review'
+      }, req, rateLimit);
+    } catch (error: any) {
+      if (error instanceof LawRelationError) {
+        const status = LAW_RELATION_ERROR_STATUS[error.code];
+        // The cap message the moderator sees says "A law"; a visitor is told about this law
+        const message = error.code === 'TOO_MANY_COROLLARIES' ? `This law has reached its limit of ${MAX_COROLLARIES_PER_PARENT} corollaries.` : error.message;
+        return sendJson(res, status, { error: message }, req);
+      }
+      console.error('Corollary submission error:', error);
+      return sendJson(res, 500, { error: 'Could not save your corollary. Please try again.' }, req);
     }
   }
 }
