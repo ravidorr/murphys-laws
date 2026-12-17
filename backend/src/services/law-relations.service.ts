@@ -25,12 +25,16 @@ type Db = InstanceType<typeof Database>;
  * caller's. `linkCorollary` is a single check-then-insert and relies on better-sqlite3 being synchronous.
  */
 export const COROLLARY_RELATION = 'COROLLARY_OF';
-/** Marks rows created through the website, the same value `LawService.submitLaw` writes. */
+/**
+ * Marks laws, and corollaries sent with a new law, created through the website: the value `LawService.submitLaw`
+ * writes. A corollary added to a published law uses WEB_COROLLARY_PATH instead.
+ */
 export const WEB_SUBMISSION_PATH = 'web-submission';
 /**
  * Marks a corollary a visitor added to a law that was already published. Unlike the corollaries sent with a new law,
- * it is not reviewed together with its parent, so approving the parent again never publishes it: a moderator approves
- * it on its own card.
+ * it is not reviewed together with its parent, so approving the parent never publishes it before a moderator has
+ * approved it on its own card. The marker stays on the row afterwards; once it has been published (it has a slug) the
+ * corollary follows its parent like any other.
  */
 export const WEB_COROLLARY_PATH = 'web-corollary';
 
@@ -47,7 +51,7 @@ export interface CreateCorollaryChildrenOptions {
   status: CorollaryStatus;
   /** Categories to copy onto each child. The caller passes the parent's; every id must exist. */
   categoryIds: readonly number[];
-  /** Public name of the submitter. Written as name only, never with contact details. Null or blank writes no attribution. */
+  /** Public name of the submitter, written as a text attribution (name only) unless `submitterEmail` is also given. Null or blank writes no attribution, except that `submitterEmail` writes one named "Anonymous". */
   submitterName: string | null;
   /**
    * The submitter's own address, for a corollary sent on its own to a published law (the one case where the
@@ -222,10 +226,11 @@ function cleanChild(child: CorollaryChildInput, position: number): CorollaryChil
 }
 
 /**
- * Creates one law row per child and links each to the parent. Every child gets the supplied categories, is stored
- * with first_seen_file_path 'web-submission', and gets an attribution carrying the submitter's NAME ONLY
- * (contact_type 'text', contact_value NULL): an email is stored only when `submitterEmail` is given (a visitor's corollary for a published law); the thank-you is still sent
- * for a parent only, because the admin controller skips every corollary.
+ * Creates one law row per child and links each to the parent. Every child gets the supplied categories and is stored
+ * with first_seen_file_path `options.filePath` (default 'web-submission'). Its attribution carries the submitter's name
+ * as a text contact (contact_value NULL), or as an email contact when `submitterEmail` is given, which only a visitor's
+ * corollary for a published law does. No corollary is ever thanked: the admin controller skips every corollary when
+ * it approves one.
  * Blank titles are stored as NULL. An empty list creates nothing and returns an empty list.
  *
  * All input is validated before the first insert, and the inserts are atomic: if any child fails, none remain.

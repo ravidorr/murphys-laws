@@ -36,6 +36,10 @@ export function lawOfDayCacheControl(featuredDate: string, nowMs: number = Date.
   return `public, max-age=${maxAge}`;
 }
 
+/** Longest credit name and email a corollary submission may carry. */
+const COROLLARY_AUTHOR_MAX = 100;
+const COROLLARY_EMAIL_MAX = 254;
+
 export class LawController {
   lawService: any;
   emailService: any;
@@ -288,8 +292,21 @@ export class LawController {
       }
       throw error;
     }
+    // A name or address that is present but not text, or not an address, is refused rather than dropped without a word
+    for (const [field, label] of [['author', 'Your name'], ['email', 'Email']] as const) {
+      const value = body[field];
+      if (value !== undefined && value !== null && typeof value !== 'string') {
+        return badRequest(res, `${label} must be text`, req);
+      }
+    }
     const author = typeof body.author === 'string' && body.author.trim() ? body.author.trim() : null;
     const email = typeof body.email === 'string' && body.email.trim() ? body.email.trim() : null;
+    if (author !== null && author.length > COROLLARY_AUTHOR_MAX) {
+      return badRequest(res, `Your name must be at most ${COROLLARY_AUTHOR_MAX} characters`, req);
+    }
+    if (email !== null && (email.length > COROLLARY_EMAIL_MAX || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
+      return badRequest(res, 'Enter a valid email address', req);
+    }
 
     try {
       const submitted = this.lawService.submitCorollary({ parentId, title, text, author, email });
@@ -317,11 +334,11 @@ export class LawController {
       if (error instanceof LawRelationError) {
         const status = LAW_RELATION_ERROR_STATUS[error.code];
         // The cap message the moderator sees says "A law"; a visitor is told about this law
-        const message = error.code === 'TOO_MANY_COROLLARIES' ? `This law has reached its limit of ${MAX_COROLLARIES_PER_PARENT} corollaries.` : error.message;
+        const message = error.code === 'TOO_MANY_COROLLARIES' ? `This law has ${MAX_COROLLARIES_PER_PARENT} corollaries, the most a law can have.` : error.message;
         return sendJson(res, status, { error: message }, req);
       }
-      console.error('Corollary submission error:', error);
-      return sendJson(res, 500, { error: 'Could not save your corollary. Please try again.' }, req);
+      console.error('Corollary submission error:', { parentId, error });
+      return sendJson(res, 500, { error: "We couldn't save your corollary. Try again." }, req);
     }
   }
 }

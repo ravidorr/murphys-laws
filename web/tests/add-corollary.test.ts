@@ -181,13 +181,13 @@ describe('AddCorollary', () => {
   });
 
   it('shows the server message and keeps what was typed when the server refuses', async () => {
-    mockPost({ ok: false, status: 400, body: { error: 'That corollary is already listed for this law.' } });
+    mockPost({ ok: false, status: 400, body: { error: 'This corollary repeats the law or one already listed for it.' } });
     const { $, type, check, submit } = mount();
     type('#add-corollary-text', LONG_TEXT);
     check('#add-corollary-terms');
     submit();
     await vi.waitFor(() => expect($('[data-add-corollary-message]').hidden).toBe(false));
-    expect($('[data-add-corollary-message]').textContent).toBe('That corollary is already listed for this law.');
+    expect($('[data-add-corollary-message]').textContent).toBe('This corollary repeats the law or one already listed for it.');
     expect($<HTMLTextAreaElement>('#add-corollary-text').value).toBe(LONG_TEXT);
     expect($<HTMLButtonElement>('[data-add-corollary-submit]').disabled).toBe(false);
     expect($('[data-add-corollary-submit]').getAttribute('aria-busy')).toBe('false');
@@ -225,7 +225,7 @@ describe('AddCorollary', () => {
     $<HTMLInputElement>('#add-corollary-website').value = 'https://spam.example';
     submit();
     expect(globalThis.fetch).not.toHaveBeenCalled();
-    expect($('[data-add-corollary-message]').textContent).toBe('Submission rejected.');
+    expect($('[data-add-corollary-message]').textContent).toBe("We couldn't submit your corollary. Try again later.");
   });
 
   it('does not send when the form is submitted before it is complete', () => {
@@ -247,5 +247,51 @@ describe('AddCorollary', () => {
     type('#add-corollary-author', 'x');
     const starts = vi.mocked(metricsModule.trackProductEvent).mock.calls.filter(([name]) => name === 'submit.start');
     expect(starts).toHaveLength(1);
+  });
+
+  it('keeps Submit off and ignores a second submit while the first is still being answered', async () => {
+    let finish: (value: unknown) => void = () => undefined;
+    vi.spyOn(requestModule, 'apiPost').mockImplementation(() => new Promise((resolve) => { finish = resolve; }));
+    const { $, type, check, submit } = mount();
+    type('#add-corollary-text', LONG_TEXT);
+    check('#add-corollary-terms');
+    submit();
+    // Editing a field or the terms meanwhile must not turn the button back on
+    type('#add-corollary-text', `${LONG_TEXT} Again.`);
+    check('#add-corollary-terms');
+    expect($<HTMLButtonElement>('[data-add-corollary-submit]').disabled).toBe(true);
+    submit();
+    expect(requestModule.apiPost).toHaveBeenCalledTimes(1);
+    finish({});
+    await vi.waitFor(() => expect($('[data-add-corollary-done]').hidden).toBe(false));
+  });
+
+  it('sends nothing blank: spaces-only name, email and title are left out', async () => {
+    mockPost({ ok: true });
+    const { type, check, submit } = mount();
+    type('#add-corollary-text', LONG_TEXT);
+    type('#add-corollary-title-input', '   ');
+    type('#add-corollary-author', '  ');
+    type('#add-corollary-email', ' ');
+    check('#add-corollary-terms');
+    submit();
+    await vi.waitFor(() => expect(globalThis.fetch).toHaveBeenCalled());
+    expect(postedBody()).toEqual({ parent_id: 5, text: LONG_TEXT });
+  });
+
+  it('does not report a failed submission when something after a saved corollary throws', async () => {
+    mockPost({ ok: true });
+    vi.mocked(metricsModule.trackProductEvent).mockImplementation((name) => {
+      if (name === 'submit.complete') throw new Error('analytics down');
+    });
+    const { $, type, check, submit } = mount();
+    type('#add-corollary-text', LONG_TEXT);
+    check('#add-corollary-terms');
+    submit();
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    await vi.waitFor(() => expect($('[data-add-corollary-done]').hidden).toBe(false));
+    expect(pendoModule.trackPendoEvent).not.toHaveBeenCalledWith('law_corollary_submission_failed', expect.anything());
+    expect($('[data-add-corollary-message]').hidden).toBe(true);
+    expect(log).toHaveBeenCalled();
   });
 });

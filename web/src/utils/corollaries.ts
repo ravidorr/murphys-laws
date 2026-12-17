@@ -4,6 +4,7 @@
 
 // The DOM-free escape: the static site generator runs this module in Node, where sanitize.ts cannot be used because
 // it needs `document`.
+import { MAX_COROLLARIES_PER_PARENT } from '@shared/modules/corollary-parser.ts';
 import { escapeHtml } from '@shared/modules/html-escape.ts';
 import { lawPath } from '@shared/modules/law-path.ts';
 import { cutAtWord, isGenericLawTitle, lawDisplayTitle } from './seo.ts';
@@ -106,7 +107,11 @@ export function renderCorollarySection(
 ): string {
   const addable = interactive && parentId !== undefined;
   if (corollaries.length === 0 && !addable) return '';
-  const slot = addable ? `<div class="corollary-list-footer" data-add-corollary data-parent-id="${escapeHtml(String(parentId))}"></div>` : '';
+  // A law that already lists the most it can have gets a note instead of a form the server would refuse
+  const full = addable && corollaries.length >= MAX_COROLLARIES_PER_PARENT;
+  const slot = full
+    ? `<p class="corollary-list-footer small">This law has ${MAX_COROLLARIES_PER_PARENT} corollaries, the most a law can have.</p>`
+    : addable ? `<div class="corollary-list-footer" data-add-corollary data-parent-id="${escapeHtml(String(parentId))}"></div>` : '';
   if (corollaries.length === 0) {
     return `<section class="corollary-list corollary-list--empty mb-12" aria-labelledby="corollaries-heading" data-corollaries>
       <h2 id="corollaries-heading" class="sr-only">Corollaries</h2>

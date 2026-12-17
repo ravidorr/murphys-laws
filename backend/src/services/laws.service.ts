@@ -936,7 +936,7 @@ export class LawService {
         )
         .all(parentId, COROLLARY_RELATION) as { text: string }[];
       if (key === sameText(parent.text) || liveSiblings.some((sibling) => sameText(sibling.text) === key)) {
-        throw new LawRelationError('DUPLICATE_COROLLARY', 'That corollary is already listed for this law.');
+        throw new LawRelationError('DUPLICATE_COROLLARY', 'This corollary repeats the law or one already listed for it.');
       }
 
       const categoryIds = (this.db.prepare('SELECT category_id FROM law_categories WHERE law_id = ?').all(parentId) as { category_id: number }[])

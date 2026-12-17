@@ -162,6 +162,13 @@ describe('corollary markup', () => {
     expect(section.querySelector('#corollaries-heading')).toBeTruthy();
   });
 
+  it('says the law is full, with no slot for the form, once it lists five corollaries', () => {
+    const five = Array.from({ length: 5 }, (_, i) => ({ id: i + 1, title: `T${i}`, text: `Corollary number ${i} is long enough.`, upvotes: 0, downvotes: 0 }));
+    const section = render(renderCorollarySection(five, { interactive: true, parentId: 5 }));
+    expect(section.querySelector('[data-add-corollary]')).toBeNull();
+    expect(section.querySelector('.corollary-list-footer')?.textContent).toBe('This law has 5 corollaries, the most a law can have.');
+  });
+
   it('draws a heading-less section holding only the slot for a law with no corollaries', () => {
     const section = render(renderCorollarySection([], { interactive: true, parentId: 5 })).querySelector('section') as HTMLElement;
     expect(section.className).toContain('corollary-list--empty');

@@ -75,4 +75,61 @@ describe('moderation of visitor corollaries (real migrated schema)', () => {
     const plain = insertLaw('A plain law that was rejected and is now restored.', 'rejected');
     expect(admin.updateLaw(plain, { status: 'in_review' }).outcome).toBe('updated');
   });
+
+  it('keeps a waiting visitor corollary as a card of its own, even when its law is in review again', () => {
+    const pending = submit('The engine restarts slowly when someone behind you is honking.');
+    admin.updateLaw(parentId, { status: 'in_review' });
+    const queue = admin.listLaws({ status: 'in_review', q: '', limit: 25, offset: 0 });
+    expect(queue.data.map((law: { id: number }) => law.id).sort()).toEqual([parentId, pending].sort());
+    // The law's card does not list it, so "Approve all" never names a corollary it would leave in review
+    const parentCard = queue.data.find((law: { id: number }) => law.id === parentId) as { children?: unknown[] };
+    expect(parentCard.children).toBeUndefined();
+    expect(queue.counts.in_review).toBe(2);
+  });
+
+  it('nests a visitor corollary under its law once it is approved', () => {
+    const live = submit('The engine restarts slowly when someone behind you is honking.');
+    admin.updateLaw(live, { status: 'published' });
+    const card = admin.listLaws({ status: 'published', q: '', limit: 25, offset: 0 }).data.find((law: { id: number }) => law.id === parentId) as { children?: { id: number }[] };
+    expect(card.children?.map((child) => child.id)).toEqual([live]);
+  });
+
+  it('puts an approved visitor corollary back with its law after the law is taken down and approved again', () => {
+    const corollary = submit('The engine restarts slowly when someone behind you is honking.');
+    admin.updateLaw(corollary, { status: 'published' });
+    admin.updateLaw(parentId, { status: 'in_review' });
+    expect(statusOf(corollary)).toBe('in_review');
+    admin.updateLaw(parentId, { status: 'published' });
+    expect(statusOf(corollary)).toBe('published');
+    const card = admin.listLaws({ status: 'published', q: '', limit: 25, offset: 0 }).data.find((law: { id: number }) => law.id === parentId) as { children?: { id: number }[] };
+    expect(card.children?.map((child) => child.id)).toEqual([corollary]);
+  });
+
+  it('takes an approved visitor corollary down with its law and rejects a waiting one with it', () => {
+    const approved = submit('The engine restarts slowly when someone behind you is honking.');
+    admin.updateLaw(approved, { status: 'published' });
+    const waiting = submit('The green lasts just long enough for you to miss it.');
+    admin.updateLaw(parentId, { status: 'rejected' });
+    expect(statusOf(approved)).toBe('rejected');
+    expect(statusOf(waiting)).toBe('rejected');
+  });
+
+  it('refuses to restore a rejected corollary to review when its law is full, and answers the page that is out of date with a conflict', () => {
+    const rejected = submit('A corollary that a moderator turned away at first.');
+    admin.updateLaw(rejected, { status: 'rejected' });
+    for (let i = 1; i <= 5; i++) admin.updateLaw(submit(`Live corollary number ${i} of this law is here.`), { status: 'published' });
+    expect(admin.updateLaw(rejected, { status: 'in_review' })).toEqual({ outcome: 'parent_full', parentId });
+    const updatedAt = (db.prepare('SELECT updated_at FROM laws WHERE id = ?').get(rejected) as { updated_at: string }).updated_at;
+    expect(admin.updateLaw(rejected, { status: 'published', expectedUpdatedAt: updatedAt })).toEqual({ outcome: 'parent_full', parentId });
+  });
+
+  it('shows a waiting visitor corollary under the all and rejected filters as the right kind of card', () => {
+    const waiting = submit('The engine restarts slowly when someone behind you is honking.');
+    const all = admin.listLaws({ status: 'all', q: '', limit: 25, offset: 0 });
+    expect(all.data.map((law: { id: number }) => law.id)).toContain(waiting);
+    const rejectedTab = admin.listLaws({ status: 'rejected', q: '', limit: 25, offset: 0 });
+    expect(rejectedTab.data).toHaveLength(0);
+    admin.updateLaw(waiting, { status: 'rejected' });
+    expect(admin.listLaws({ status: 'rejected', q: '', limit: 25, offset: 0 }).data.map((law: { id: number }) => law.id)).toEqual([waiting]);
+  });
 });

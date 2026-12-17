@@ -301,7 +301,7 @@ describe('AdminController split and corollary rules', () => {
       service.updateLaw.mockReturnValue({ outcome: 'parent_full', parentId: 9 });
       await update({ status: 'published' });
       expect(status()).toBe(400);
-      expect(payload().error).toBe('This corollary cannot be restored: its law (#9) already has 5 corollaries.');
+      expect(payload().error).toBe("We can't restore this corollary because its law (#9) already has 5 corollaries.");
       expect(vi.mocked(console.warn).mock.calls.at(-1)?.[0]).toContain('parent 9');
     });
 

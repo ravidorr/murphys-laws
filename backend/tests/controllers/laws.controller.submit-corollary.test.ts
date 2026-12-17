@@ -65,7 +65,7 @@ describe('LawController.submit with parent_id (a corollary for a published law)'
 
   it('treats blank optional fields as absent', async () => {
     lawService.submitCorollary.mockReturnValue({ id: 56, parentText: 'Parent.' });
-    await send({ title: '  ', author: '  ', email: 5 });
+    await send({ title: '  ', author: '  ', email: '  ' });
     expect(lawService.submitCorollary).toHaveBeenCalledWith({ parentId: 7, title: null, text: TEXT, author: null, email: null });
   });
 
@@ -111,6 +111,11 @@ describe('LawController.submit with parent_id (a corollary for a published law)'
     ['text is too long', { text: 'x'.repeat(1001) }, 'Corollary must be between 10 and 1000 characters'],
     ['the name is not a string', { title: 5 }, 'Corollary name must be a string'],
     ['the name is too long', { title: 'n'.repeat(201) }, 'Corollary name must be at most 200 characters'],
+    ['the credit name is not text', { author: 5 }, 'Your name must be text'],
+    ['the email is not text', { email: ['a@b.co'] }, 'Email must be text'],
+    ['the credit name is too long', { author: 'n'.repeat(101) }, 'Your name must be at most 100 characters'],
+    ['the email is not an address', { email: 'not-an-email' }, 'Enter a valid email address'],
+    ['the email is too long', { email: `${'a'.repeat(250)}@b.co` }, 'Enter a valid email address'],
   ])('answers 400 when %s', async (_label, over, message) => {
     await send(over);
     expect(status()).toBe(400);
@@ -120,8 +125,8 @@ describe('LawController.submit with parent_id (a corollary for a published law)'
 
   it.each([
     ['PARENT_NOT_FOUND', "We couldn't find this law.", 404, "We couldn't find this law."],
-    ['DUPLICATE_COROLLARY', 'That corollary is already listed for this law.', 400, 'That corollary is already listed for this law.'],
-    ['TOO_MANY_COROLLARIES', 'A law can have at most 5 corollaries', 400, 'This law has reached its limit of 5 corollaries.'],
+    ['DUPLICATE_COROLLARY', 'This corollary repeats the law or one already listed for it.', 400, 'This corollary repeats the law or one already listed for it.'],
+    ['TOO_MANY_COROLLARIES', 'A law can have at most 5 corollaries', 400, 'This law has 5 corollaries, the most a law can have.'],
     ['PARENT_IS_COROLLARY', 'A corollary cannot have corollaries of its own', 400, 'A corollary cannot have corollaries of its own'],
   ] as const)('maps %s to HTTP %i and a message a visitor can act on', async (code, message, expected, shown) => {
     lawService.submitCorollary.mockImplementation(() => {
@@ -140,7 +145,7 @@ describe('LawController.submit with parent_id (a corollary for a published law)'
     });
     await send({});
     expect(status()).toBe(500);
-    expect(payload()).toEqual({ error: 'Could not save your corollary. Please try again.' });
+    expect(payload()).toEqual({ error: "We couldn't save your corollary. Try again." });
     log.mockRestore();
   });
 

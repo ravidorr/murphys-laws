@@ -85,6 +85,17 @@ describe('EmailService', () => {
     expect(typeof opts.html).toBe('string');
   });
 
+  it('names the law a corollary belongs to in the subject and the body', async () => {
+    const service = new EmailService({ host: 'h', user: 'u', pass: 'p', from: 'from@example.com', to: 'to@example.com' });
+    await service.sendNewLawEmail({ id: 77, title: null, text: 'A corollary text', author: null, email: null, corollaryOf: { id: 5, text: 'The parent law' } });
+    const [opts] = mockSendMail.mock.calls[0];
+    expect(opts.subject).toContain('Corollary');
+    expect(opts.subject).toContain('77');
+    expect(opts.subject).toContain('for law 5');
+    expect(opts.text).toContain('The parent law');
+    expect(opts.html).toContain('The parent law');
+  });
+
   it('should not throw when sendNewLawEmail sendMail rejects', async () => {
     mockSendMail.mockRejectedValueOnce(new Error('SMTP error'));
     const service = new EmailService({

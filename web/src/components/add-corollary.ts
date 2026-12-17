@@ -51,6 +51,8 @@ export function AddCorollary({ parentId, existingTexts }: AddCorollaryOptions): 
   const submitText = $('[data-add-corollary-submit] .btn-text');
 
   let startedTracked = false;
+  // A sent request is still waiting for its answer: the Submit button stays off and a second submit is ignored
+  let sending = false;
 
   function showMessage(text: string) {
     message.textContent = text;
@@ -78,7 +80,7 @@ export function AddCorollary({ parentId, existingTexts }: AddCorollaryOptions): 
     const ready = !textMissing && !termsMissing;
     requirements.classList.toggle('all-requirements-met', ready);
     requirementsLabel.textContent = ready ? 'Ready to submit.' : 'Still needed:';
-    submitButton.disabled = !ready;
+    submitButton.disabled = !ready || sending;
 
     const text = textArea.value.trim();
     const listed = trimmed >= COROLLARY_TEXT_MIN_LENGTH && known.some((candidate) => isUsefulDuplicateMatch(scoreDuplicateSimilarity(text, candidate)));
@@ -87,10 +89,10 @@ export function AddCorollary({ parentId, existingTexts }: AddCorollaryOptions): 
   }
 
   function setLoading(isLoading: boolean) {
+    sending = isLoading;
     submitButton.setAttribute('aria-busy', String(isLoading));
     submitText.textContent = isLoading ? 'Submitting...' : SUBMIT_LABEL;
-    if (isLoading) submitButton.disabled = true;
-    else refresh();
+    refresh();
   }
 
   function reset() {
@@ -145,13 +147,14 @@ export function AddCorollary({ parentId, existingTexts }: AddCorollaryOptions): 
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (sending) return;
     const text = textArea.value.trim();
     // Only non-personal details are reported: never the text, name or address themselves
     const failureContext = { text_length: text.length, is_anonymous: anonymous.checked };
 
     if (honeypot.value.trim()) {
       trackPendoEvent('law_corollary_submission_failed', { ...failureContext, failure_reason: 'spam_trap' });
-      showMessage('Submission rejected.');
+      showMessage("We couldn't submit your corollary. Try again later.");
       return;
     }
     if (text.length < COROLLARY_TEXT_MIN_LENGTH || !terms.checked) {
@@ -172,6 +175,22 @@ export function AddCorollary({ parentId, existingTexts }: AddCorollaryOptions): 
         author: anonymous.checked ? undefined : author || undefined,
         email: anonymous.checked ? undefined : email || undefined
       });
+    } catch (error) {
+      setLoading(false);
+      trackPendoEvent('law_corollary_submission_failed', { ...failureContext, failure_reason: getRequestErrorType(error) });
+      showMessage(error instanceof Error ? error.message : "We couldn't submit your corollary. Try again.");
+      return;
+    }
+
+    // The corollary is saved: show that first, and keep an analytics failure from reaching the visitor or the listener
+    setLoading(false);
+    // A second corollary that repeats this one gets the "may already be listed" hint
+    known.push(text);
+    startedTracked = false;
+    form.hidden = true;
+    done.hidden = false;
+    done.focus();
+    try {
       trackProductEvent('submit.complete', { surface: 'corollary_form', result: 'success' });
       trackPendoEvent('law_corollary_submitted', {
         parent_law_id: String(parentId),
@@ -181,17 +200,8 @@ export function AddCorollary({ parentId, existingTexts }: AddCorollaryOptions): 
         has_author: Boolean(author) && !anonymous.checked,
         has_email: Boolean(email) && !anonymous.checked
       });
-      // A second corollary that repeats this one gets the "may already be listed" hint
-      known.push(text);
-      startedTracked = false;
-      form.hidden = true;
-      done.hidden = false;
-      done.focus();
     } catch (error) {
-      trackPendoEvent('law_corollary_submission_failed', { ...failureContext, failure_reason: getRequestErrorType(error) });
-      showMessage(error instanceof Error ? error.message : "We couldn't submit your corollary. Try again.");
-    } finally {
-      setLoading(false);
+      console.error('Corollary analytics failed:', error);
     }
   });
 
