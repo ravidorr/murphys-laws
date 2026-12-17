@@ -21,7 +21,8 @@ class LawRepositoryImpl @Inject constructor(
                 title = response.law.title,
                 upvotes = response.law.upvotes,
                 downvotes = response.law.downvotes,
-                createdAt = response.law.createdAt
+                createdAt = response.law.createdAt,
+                slug = response.law.slug
             ),
             date = response.date
         )
@@ -41,7 +42,8 @@ class LawRepositoryImpl @Inject constructor(
                     title = lawDto.title,
                     upvotes = lawDto.upvotes,
                     downvotes = lawDto.downvotes,
-                    createdAt = lawDto.createdAt
+                    createdAt = lawDto.createdAt,
+                    slug = lawDto.slug
                 )
             }
             Result.success(laws)

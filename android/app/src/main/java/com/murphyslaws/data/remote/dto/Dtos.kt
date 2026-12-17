@@ -10,7 +10,8 @@ data class LawDto(
     val title: String?,
     val upvotes: Int,
     val downvotes: Int,
-    @param:Json(name = "created_at") val createdAt: String? = null
+    @param:Json(name = "created_at") val createdAt: String? = null,
+    val slug: String? = null
 )
 
 @JsonClass(generateAdapter = true)

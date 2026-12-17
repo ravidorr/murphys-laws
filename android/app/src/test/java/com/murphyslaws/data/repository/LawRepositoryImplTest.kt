@@ -32,7 +32,8 @@ class LawRepositoryImplTest {
             title = "Test Title",
             upvotes = 10,
             downvotes = 2,
-            createdAt = "2024-01-01"
+            createdAt = "2024-01-01",
+            slug = "test-title"
         )
         val response = LawOfDayResponse(
             law = lawDto,
@@ -50,7 +51,8 @@ class LawRepositoryImplTest {
             title = "Test Title",
             upvotes = 10,
             downvotes = 2,
-            createdAt = "2024-01-01"
+            createdAt = "2024-01-01",
+            slug = "test-title"
         )
         val expected = LawOfDay(law = expectedLaw, date = "2024-01-15")
         assertEquals(expected, result)
@@ -82,5 +84,17 @@ class LawRepositoryImplTest {
         assertEquals(null, result.law.title)
         assertEquals(null, result.law.createdAt)
         assertEquals("2024-01-16", result.date)
+    }
+
+    @Test
+    fun `getLaws maps the slug and tolerates a missing one`() = runTest {
+        val withSlug = LawDto(1, "a", "A", 1, 0, null, "a-law")
+        val withoutSlug = LawDto(2, "b", "B", 1, 0)
+        coEvery { apiService.searchLaws("", 10, 0) } returns
+            com.murphyslaws.data.remote.dto.LawsResponse(listOf(withSlug, withoutSlug), 2, 10, 0)
+
+        val laws = repository.getLaws(10, 0).getOrThrow()
+
+        assertEquals(listOf("a-law", null), laws.map { it.slug })
     }
 }
