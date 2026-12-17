@@ -282,10 +282,13 @@ describe('the posters page', () => {
     const page = render();
     expect(page.querySelector('#poster-print-heading')?.textContent).toBe('How to print');
     expect(page.querySelectorAll('.poster-help-list li').length).toBeGreaterThanOrEqual(4);
-    expect(page.querySelector('.poster-help-note')?.textContent).toContain('Free for any use under CC0 1.0');
-    expect(page.querySelector('.poster-help-note')?.textContent).not.toMatch(/personal use|do not sell/i);
-    expect(page.querySelector('.poster-help-note')?.textContent).toContain('Noto Emoji by Google, under the Apache License 2.0');
-    expect(page.querySelector('.lead')?.textContent).toBe(`${POSTERS.length} posters, free to download and print. Choose a single-law poster, or a collection. Each is a 2:3 PNG or SVG on a white background, made for a 24 x 36 in poster.`);
+    expect(page.querySelector('#poster-credit-heading')?.textContent).toBe('Use and credit');
+    const credit = page.querySelector('[aria-labelledby="poster-credit-heading"]')?.textContent as string;
+    expect(credit).toContain('free for any use, including selling prints, under CC0 1.0');
+    expect(credit).not.toMatch(/personal use|do not sell/i);
+    expect(credit).toContain('Noto Emoji by Google, licensed under Apache 2.0');
+    expect(page.querySelector('.poster-help-note')).toBeNull();
+    expect(page.querySelector('.lead')?.textContent).toBe('Free to download and print posters. Each is a 2:3 PNG or SVG on a white background, made for a 24 x 36 inches poster.');
   });
 
   it('has two sections with a jump link each, singles first, with counts', () => {
@@ -296,7 +299,7 @@ describe('the posters page', () => {
     expect(links.map((link) => link.textContent)).toEqual([`Single-law posters (${singles.length})`, `Collections (${collections.length})`, 'How to print']);
     for (const link of links) expect(page.querySelector(link.getAttribute('href') as string), link.href).not.toBeNull();
     const headings = [...page.querySelectorAll('h2')].map((heading) => heading.textContent);
-    expect(headings).toEqual(['Single-law posters', 'Collection posters', 'How to print']);
+    expect(headings).toEqual(['Single-law posters', 'Collection posters', 'How to print', 'Use and credit']);
   });
 
   it('shows each poster with a preview, a text alternative, a download and a category link', () => {
@@ -317,7 +320,10 @@ describe('the posters page', () => {
       expect(svgDownload.getAttribute('type')).toBe('image/svg+xml');
       expect(svgDownload.querySelector('.visually-hidden')?.textContent).toContain(formatSize(poster.svgBytes));
       expect(item.querySelector(`a[href="/category/${poster.category}"]`), poster.slug).not.toBeNull();
-      expect(item.querySelector('.poster-law') !== null).toBe(poster.kind === 'single');
+      expect(item.querySelector('.poster-law')).toBeNull();
+      expect(item.querySelector('.poster-kind')).toBeNull();
+      expect(item.querySelector('.poster-download-label')?.textContent).toBe(`Download the ${item.querySelector('.poster-title')?.textContent} poster`);
+      expect([...item.querySelectorAll('a[download]')].map((link) => (link.firstChild as Text).data)).toEqual(['PNG', 'SVG']);
     }
   });
 
@@ -341,16 +347,17 @@ describe('the posters page', () => {
 
   it('says which poster a button and a category link belong to, in the text people see', () => {
     const page = render();
-    const texts = [...page.querySelectorAll('a[download] .btn-text')].map((button) => (button.firstChild as Text).data);
-    expect(new Set(texts).size).toBe(POSTERS.length * 2);
-    for (const name of ['Bus laws', 'Bus laws collection']) for (const format of ['PNG', 'SVG']) expect(texts).toContain(`Download ${name} poster (${format})`);
+    const names = [...page.querySelectorAll('.poster-download-label')].map((text) => text.textContent);
+    expect(new Set(names).size).toBe(POSTERS.length);
+    for (const name of ['Bus laws', 'Bus laws collection']) expect(names).toContain(`Download the ${name} poster`);
+    for (const link of page.querySelectorAll('a[download]')) expect(link.querySelector('.visually-hidden')?.textContent).toMatch(/^, .+ poster, about /);
     expect(page.querySelector('[data-poster="bus-laws-print"] .poster-category-link')?.textContent).toBe('See the bus laws');
     expect(page.querySelector('[data-poster="bus-laws-collection-print"] .poster-category-link')?.textContent).toBe('More bus laws');
     expect(page.querySelector('[data-poster="laws-print"] .poster-category-link')?.textContent).toBe('See the original laws');
   });
 
   it('escapes the text and has no inline style', () => {
-    const page = render([{ slug: 'x', kind: 'single', category: 'murphys-x', name: 'A&B', law: '<script>"x"</script>', bytes: 1000, svgBytes: 500 }]);
+    const page = render([{ slug: 'x', kind: 'single', category: 'murphys-x', name: '<script>"x"</script>', law: 'A&B', bytes: 1000, svgBytes: 500 }]);
     expect(page.querySelector('script')).toBeNull();
     expect(page.innerHTML).toContain('&lt;script&gt;');
     expect(page.innerHTML).not.toContain('style=');

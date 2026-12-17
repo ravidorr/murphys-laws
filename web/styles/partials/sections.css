@@ -1918,18 +1918,27 @@
   margin: var(--space-10) 0 0;
 }
 
-.poster-section-note {
-  margin: calc(-1 * var(--space-3)) 0 var(--space-5);
-  color: var(--muted-fg);
+.poster-help-list,
+.poster-help-text {
+  max-width: 68ch;
+  margin: 0;
+  line-height: var(--leading-normal);
+}
+
+.poster-help-text + .poster-help-text {
+  margin-top: var(--space-3);
 }
 
 .poster-help-list {
-  margin: 0 0 var(--space-4);
   padding-left: var(--space-5);
 }
 
-.poster-help-note {
-  margin: 0;
+.poster-help-list li {
+  margin: 0 0 var(--space-3);
+}
+
+.poster-help-list li:last-child {
+  margin-bottom: 0;
 }
 
 .poster-jump {
@@ -2000,29 +2009,26 @@
   line-height: var(--leading-snug);
 }
 
-.poster-kind {
-  margin: 0 0 var(--space-3);
-  color: var(--muted-fg);
-  font-size: var(--text-sm);
-}
-
-.poster-law {
-  margin: 0 0 var(--space-3);
-}
-
 .poster-downloads {
   /* margin-top: auto pushes the buttons to the bottom of the tile, so they line up across a row */
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
   margin: auto 0 var(--space-3);
+  padding-top: var(--space-3);
+  line-height: var(--leading-normal);
 }
 
+/* The text takes its own line, so the two buttons always sit together on the line below */
+.poster-download-label {
+  display: block;
+  margin: 0 0 var(--space-2);
+}
+
+/* Margins, not flex gap: the Kindle browser ignores flex gap (DESIGN.md, Kindle browser baseline) */
 .poster-link {
-  display: flex;
   justify-content: center;
+  min-width: var(--component-control-min-size);
   min-height: var(--component-control-min-size);
-  white-space: normal;
+  margin: 0 var(--space-2) 0 0;
+  vertical-align: middle;
 }
 
 .poster-category-link {
@@ -2040,11 +2046,6 @@
   :root:not([data-theme="light"]) .poster-image {
     border-color: var(--dark-surface-border);
   }
-
-  :root:not([data-theme="light"]) .poster-kind,
-  :root:not([data-theme="light"]) .poster-section-note {
-    color: var(--dark-muted-fg);
-  }
 }
 
 :root[data-theme="dark"] .poster-item {
@@ -2054,11 +2055,6 @@
 
 :root[data-theme="dark"] .poster-image {
   border-color: var(--dark-surface-border);
-}
-
-:root[data-theme="dark"] .poster-kind,
-:root[data-theme="dark"] .poster-section-note {
-  color: var(--dark-muted-fg);
 }
 
 @media (width >= 480px) {
