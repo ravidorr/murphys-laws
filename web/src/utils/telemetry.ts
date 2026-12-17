@@ -23,8 +23,8 @@ export function startSentry(): void {
     integrations: [
       Sentry.browserTracingIntegration(),
     ],
-    // Performance monitoring - sample 10% of transactions, the same rate as the backend's initSentry,
-    // to keep Sentry quota and noise down.
+    // Performance monitoring - sample 10% of transactions, the same steady-state rate as the backend's
+    // initSentry. Raise it only temporarily, with a dated TODO.md item to lower it again.
     tracesSampleRate: 0.1,
     // Don't send errors in development
     enabled: import.meta.env.PROD,
