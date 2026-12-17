@@ -16,7 +16,7 @@ This document outlines additional tasks and potential improvements for the Murph
   drop the comment above the first one, and flip the test in `web/tests/nginx-performance.test.ts` and the paragraph in
   `shared/docs/DEPLOYMENT.md` back. The comment in `web/index.html` on the held-back app bundle assumes HTTP/2; check the Law of the
   Day paint time (LCP) again with HTTP/2 off.
-- [ ] **Renew `/.well-known/security.txt` before 2027-11-06:** the `Expires` date in `nginx.conf` must be moved forward. A test in `nginx-scanner-defense.test.ts` fails 30 days before it passes.
+- [ ] **Renew `/.well-known/security.txt` before 2027-12-10:** the `Expires` date in `nginx.conf` must be moved forward. A test in `nginx-scanner-defense.test.ts` fails 30 days before it passes.
 - [ ] **Renew the WebMCP origin-trial token before 2027-03-23:** the token in `web/index.html` expires on 2027-03-30, and the tools
   disappear for visitors then. `web/tests/origin-trial-token.test.ts` warns from 2027-02-13 and fails from 2027-03-23. Register again at
   <https://developer.chrome.com/origintrials/> for `https://murphys-laws.com` with subdomain matching on and third-party matching off.

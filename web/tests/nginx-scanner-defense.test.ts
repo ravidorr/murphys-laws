@@ -1664,12 +1664,14 @@ describe('nginx legacy URL redirects', () => {
   });
 
   // CI is the renewal reminder: this fails 30 days before the Expires date in nginx.conf passes.
-  it('serves a security.txt whose Expires date is more than 30 days away', () => {
+  it('serves a security.txt whose Expires date is between 30 days and a year away', () => {
     const start = conf.indexOf('location = /.well-known/security.txt {');
     const expires = /Expires: (\d{4}-\d{2}-\d{2}T00:00:00\.000Z)/.exec(conf.slice(start))?.[1];
     expect(expires).toBeDefined();
     const daysLeft = (Date.parse(expires as string) - Date.now()) / 86_400_000;
     expect(daysLeft).toBeGreaterThan(30);
+    // RFC 9116: Expires should be less than a year ahead.
+    expect(daysLeft).toBeLessThan(365);
   });
 
   it('serves the TDM reservation file with AI crawling not reserved', () => {
