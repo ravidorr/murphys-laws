@@ -3,8 +3,8 @@
  * Retention rule for the built web assets on the server.
  *
  * The deploy uploads web/dist/ into a persistent staging directory with no delete (scp-action) and mirrors that
- * directory into the web root with `rsync --delete`. Nothing ever removes a file from either copy, so every
- * release leaves its hashed bundles behind (about 650 MB and 1,185 files in assets/ after nine months). Old
+ * directory into the web root with `rsync --delete`. The deploy clears everything in the staging copy except assets/ before each upload, but nothing removes a file
+ * under assets/ from either copy, so every release leaves its hashed bundles behind (about 650 MB and 1,185 files in assets/ after nine months). Old
  * bundles do matter for a while: a visitor or crawler holding a cached page asks for the chunks of the release
  * that page came from. This script removes only files older than --max-age-days that nothing in the current
  * build reaches and that the access logs show nobody requesting.
