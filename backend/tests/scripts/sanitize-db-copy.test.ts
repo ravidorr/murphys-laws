@@ -324,7 +324,7 @@ describe('sanitize-db-copy.sh', () => {
       }
     });
 
-    it('accepts the -shm file that SQLite 3.54 leaves behind when a copy leaves WAL mode', () => {
+    it('accepts a stray -shm next to a copy that was in WAL mode (SQLite 3.54 leaves one)', () => {
       exportCopy();
       const db = new Database(copy);
       db.pragma('journal_mode = WAL');
@@ -333,6 +333,7 @@ describe('sanitize-db-copy.sh', () => {
       const result = sanitizerRun([SCRIPT, 'sanitize', copy]);
       expect(result.status, result.stderr).toBe(0);
       expect(existsSync(`${copy}-shm`)).toBe(false);
+
       // A -shm file next to a copy that was not in WAL mode is still refused (see the test above)
     });
 

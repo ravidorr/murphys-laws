@@ -124,7 +124,7 @@ sanitize() {
   # SQLite 3.54 leaves the (empty, page-less) -shm index behind when a copy leaves WAL mode; older versions delete it.
   # Only that case is tolerated: the copy was in WAL mode, and no -wal or -journal file, which could hold pages the
   # main file lacks, is left. Any other sidecar still stops the script.
-  if [ "$mode_before" = "wal" ] && [ ! -e "$file-wal" ] && [ ! -e "$file-journal" ]; then rm -f "$file-shm"; fi
+  if [ "$mode_before" = "wal" ] && [ ! -e "$file-wal" ] && [ ! -e "$file-journal" ]; then rm -f -- "$file-shm" || fail "could not remove the -shm file left after leaving WAL mode"; fi
   assert_no_sidecars "$file"
 
   # 2. Remember the definition of everything outside the allowlist, so it can be recreated empty: tables first,
