@@ -79,11 +79,12 @@ fun LawDetailScreen(
                         modifier = Modifier.padding(bottom = DS.Spacing.s3)
                     )
 
-                    // Voting and Share Buttons
-                    Row(
+                    // Voting and Share Buttons: the share buttons wrap below the votes when six do not fit beside them on a phone
+                    FlowRow(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalArrangement = Arrangement.spacedBy(DS.Spacing.s2),
+                        itemVerticalAlignment = Alignment.CenterVertically
                     ) {
                         // Voting Buttons
                         Row(
@@ -137,9 +138,10 @@ fun LawDetailScreen(
                             }
                         }
 
-                        // Share Buttons
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(DS.Spacing.s2)
+                        // Share Buttons: wrap onto a second line on narrow phones
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(DS.Spacing.s2),
+                            verticalArrangement = Arrangement.spacedBy(DS.Spacing.s2)
                         ) {
                             val context = LocalContext.current
                             // Third-party brand colors are shared DS tokens.
@@ -148,6 +150,7 @@ fun LawDetailScreen(
                                 Triple(SocialIcons.Facebook, DS.Color.brandSocialFacebook, com.murphyslaws.util.SocialPlatform.FACEBOOK),
                                 Triple(SocialIcons.LinkedIn, DS.Color.brandSocialLinkedin, com.murphyslaws.util.SocialPlatform.LINKEDIN),
                                 Triple(SocialIcons.Reddit, DS.Color.brandSocialReddit, com.murphyslaws.util.SocialPlatform.REDDIT),
+                                Triple(SocialIcons.WhatsApp, DS.Color.brandSocialWhatsapp, com.murphyslaws.util.SocialPlatform.WHATSAPP),
                                 Triple(SocialIcons.Email, DS.Color.brandSocialEmail, com.murphyslaws.util.SocialPlatform.EMAIL)
                             )
 
