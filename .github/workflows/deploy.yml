@@ -143,6 +143,25 @@ jobs:
             exit 1
           fi
 
+      # scp-action overwrites files but never deletes, so a prerendered page that is no longer built (a law or category
+      # that is unpublished, a translation the build withdraws, a removed route) would stay in staging, and the
+      # `rsync --delete` from staging below would copy it back into the web root. Clear everything in staging's
+      # web/dist except assets/ first, so staging mirrors the build; the upload then brings every page back. Hashed
+      # bundles stay: the retention step below keeps old ones on purpose. A failed upload leaves staging without the
+      # pages, which is harmless: the web root changes only in the deploy step, which a failed upload prevents.
+      - name: Clear stale prerendered pages from staging
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host: ${{ secrets['SERVER_HOST'] }}
+          username: ${{ secrets['SERVER_USER'] }}
+          key: ${{ secrets['SSH_PRIVATE_KEY'] }}
+          script: |
+            set -e
+            STAGING_DIR="$HOME/deploy/murphys-laws"
+            if [ -d "$STAGING_DIR/web/dist" ]; then
+              find "$STAGING_DIR/web/dist" -mindepth 1 -maxdepth 1 ! -name assets -exec rm -rf {} +
+            fi
+
       - name: Upload build artifacts
         uses: appleboy/scp-action@v0.1.7
         with:

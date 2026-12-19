@@ -142,6 +142,34 @@ export function getPreviousPagePath(): string | null {
   return previousPagePath;
 }
 
+/** Same-origin referrer as a path without query or hash, or null when there is none or it is another site. */
+function sameOriginReferrerPath(): string | null {
+  if (!document.referrer) return null;
+  try {
+    const ref = new URL(document.referrer);
+    return ref.origin === location.origin ? ref.pathname : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * A crawler has requested /category/null; nothing in our markup builds that link, so record where the
+ * visit came from. The page still renders as before. Only paths are sent, never query strings.
+ */
+function reportPlaceholderCategory(param: string | null): void {
+  // Only the exact lowercase strings seen in the crawler's requests; the raw path segment is compared
+  if (param !== 'null' && param !== 'undefined') return;
+  try {
+    const data = { param, referrerPath: sameOriginReferrerPath(), previousPagePath };
+    Sentry.addBreadcrumb({ category: 'router', message: 'Category route with a placeholder slug', level: 'warning', data });
+    Sentry.captureMessage('Category route opened with a placeholder slug', { level: 'info', extra: data });
+  } catch (error) {
+    // Telemetry must never stop the page from rendering
+    console.error('Could not report the placeholder category slug:', error);
+  }
+}
+
 function migrateLegacyHashRoute(): void {
   if (!location.hash.startsWith('#/')) return;
   let legacyPath = location.hash.slice(1);
@@ -219,6 +247,7 @@ export function startRouter(rootEl: HTMLElement, notFoundRender: RouteRenderFn |
     recordPagePath(location.pathname);
 
     const { name, param } = currentRoute();
+    if (name === 'category') reportPlaceholderCategory(param);
     const fn = routes[name] || notFoundRender || routes['home'];
 
     if (!fn) {
