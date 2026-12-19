@@ -103,7 +103,6 @@ The following items were identified during comprehensive UX, UI, Accessibility, 
 - [ ] **Law Tags:** Add a tagging system beyond categories for better discoverability.
 
 ## Mobile Apps (iOS / Android)
-- [ ] **WhatsApp Share (Android):** Add WhatsApp share button to Android app. Requires updating `SocialShareHelper.kt`, `SocialIcons.kt`, and `LawDetailScreen.kt`.
 - [ ] **WhatsApp Share (iOS):** iOS uses native `ShareLink` which already shows WhatsApp if installed. Consider adding a dedicated WhatsApp button for consistency with other platforms.
 
 ## Technical / Performance

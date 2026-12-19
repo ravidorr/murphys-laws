@@ -138,6 +138,7 @@ class HomeScreenTest {
             "Share on Facebook",
             "Share on LinkedIn",
             "Share on Reddit",
+            "Share on WhatsApp",
             "Share via Email"
         )
 

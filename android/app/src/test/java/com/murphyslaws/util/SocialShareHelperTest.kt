@@ -1,5 +1,6 @@
 package com.murphyslaws.util
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -128,6 +129,7 @@ class SocialShareHelperTest {
         assert(SocialPlatform.FACEBOOK.contentDescription == "Share on Facebook")
         assert(SocialPlatform.LINKEDIN.contentDescription == "Share on LinkedIn")
         assert(SocialPlatform.REDDIT.contentDescription == "Share on Reddit")
+        assert(SocialPlatform.WHATSAPP.contentDescription == "Share on WhatsApp")
         assert(SocialPlatform.EMAIL.contentDescription == "Share via Email")
     }
 
@@ -221,5 +223,35 @@ class SocialShareHelperTest {
         assertTrue(result.contains("body="))
         // Body should contain the title (URL encoded)
         assertTrue(result.contains("Unique") || result.contains("%"))
+    }
+
+    @Test
+    fun `buildShareUrl builds a wa me link carrying the title and the slug address`() {
+        val result = SocialShareHelper.buildShareUrl(
+            platform = SocialPlatform.WHATSAPP,
+            url = "https://murphys-laws.com/law/murphys-law",
+            title = "Murphy's Law & more"
+        )
+
+        assertEquals(
+            "https://wa.me/?text=Murphy%27s%20Law%20%26%20more%20https%3A%2F%2Fmurphys-laws.com%2Flaw%2Fmurphys-law",
+            result
+        )
+        assertFalse(result.contains("+"))
+    }
+
+    @Test
+    fun `buildShareUrl percent-encodes non-ASCII text as UTF-8 for WhatsApp`() {
+        val result = SocialShareHelper.buildShareUrl(SocialPlatform.WHATSAPP, "https://x.test/law/a", "חוק מרפי")
+
+        assertEquals(
+            "https://wa.me/?text=%D7%97%D7%95%D7%A7%20%D7%9E%D7%A8%D7%A4%D7%99%20https%3A%2F%2Fx.test%2Flaw%2Fa",
+            result
+        )
+    }
+
+    @Test
+    fun `whatsAppText joins the title and the address`() {
+        assertEquals("A title https://x.test/law/a", SocialShareHelper.whatsAppText("https://x.test/law/a", "A title"))
     }
 }

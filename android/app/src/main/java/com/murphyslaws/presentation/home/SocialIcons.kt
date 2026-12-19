@@ -181,6 +181,65 @@ object SocialIcons {
             return _reddit!!
         }
 
+    val WhatsApp: ImageVector
+        get() {
+            if (_whatsApp != null) return _whatsApp!!
+            _whatsApp = ImageVector.Builder(
+                name = "WhatsApp",
+                defaultWidth = 640.dp,
+                defaultHeight = 640.dp,
+                viewportWidth = 640f,
+                viewportHeight = 640f
+            ).apply {
+                path(fill = SolidColor(Color.White)) {
+                    moveTo(320f, 64f)
+                    curveTo(178.6f, 64f, 64f, 178.6f, 64f, 320f)
+                    curveTo(64f, 365.2f, 75.8f, 407.7f, 96.5f, 444.6f)
+                    lineTo(64f, 576f)
+                    lineTo(198.6f, 544.7f)
+                    curveTo(234.4f, 564.2f, 275.9f, 576f, 320f, 576f)
+                    curveTo(461.4f, 576f, 576f, 461.4f, 576f, 320f)
+                    curveTo(576f, 178.6f, 461.4f, 64f, 320f, 64f)
+                    close()
+                    moveTo(320f, 532.5f)
+                    curveTo(280.8f, 532.5f, 244f, 521.4f, 212.7f, 502.1f)
+                    lineTo(205.3f, 497.6f)
+                    lineTo(127.6f, 515.7f)
+                    lineTo(146.2f, 439.6f)
+                    lineTo(141.3f, 431.7f)
+                    curveTo(120.5f, 399f, 108.5f, 360.9f, 108.5f, 320f)
+                    curveTo(108.5f, 203.2f, 203.2f, 108.5f, 320f, 108.5f)
+                    curveTo(436.8f, 108.5f, 531.5f, 203.2f, 531.5f, 320f)
+                    curveTo(531.5f, 436.8f, 436.8f, 532.5f, 320f, 532.5f)
+                    close()
+                    moveTo(245f, 200f)
+                    curveTo(240f, 200f, 232f, 202f, 225f, 209.5f)
+                    curveTo(218f, 217f, 198.5f, 235.5f, 198.5f, 273f)
+                    curveTo(198.5f, 310.5f, 225.5f, 346.8f, 229.3f, 351.8f)
+                    curveTo(233f, 356.8f, 281.5f, 435.5f, 358.3f, 465.8f)
+                    curveTo(422.1f, 491f, 435f, 486f, 448.8f, 484.8f)
+                    curveTo(462.6f, 483.5f, 493.4f, 466.8f, 499.6f, 449.3f)
+                    curveTo(505.9f, 431.8f, 505.9f, 416.8f, 504f, 413.7f)
+                    curveTo(502.2f, 410.6f, 497.2f, 408.7f, 489.7f, 405f)
+                    curveTo(482.2f, 401.2f, 445.3f, 383f, 438.4f, 380.5f)
+                    curveTo(431.5f, 378f, 426.5f, 376.8f, 421.5f, 384.3f)
+                    curveTo(416.5f, 391.8f, 402.2f, 408.5f, 397.8f, 413.5f)
+                    curveTo(393.4f, 418.5f, 389.1f, 419.1f, 381.6f, 415.3f)
+                    curveTo(374.1f, 411.6f, 349.9f, 403.7f, 321.2f, 378.1f)
+                    curveTo(298.9f, 358.2f, 283.8f, 333.6f, 279.4f, 326.1f)
+                    curveTo(275f, 318.6f, 278.9f, 314.5f, 282.7f, 310.8f)
+                    curveTo(286f, 307.5f, 290.2f, 302.1f, 294f, 297.7f)
+                    curveTo(297.7f, 293.3f, 299f, 290.2f, 301.5f, 285.2f)
+                    curveTo(304f, 280.2f, 302.7f, 275.8f, 300.8f, 272.1f)
+                    curveTo(299f, 268.3f, 284.3f, 231.2f, 277.4f, 216.2f)
+                    curveTo(272.1f, 204.7f, 266.5f, 200.5f, 261.3f, 200.3f)
+                    curveTo(257f, 200.1f, 250f, 200f, 245f, 200f)
+                    close()
+                }
+            }.build()
+            return _whatsApp!!
+        }
+
     val Email: ImageVector
         get() {
             if (_email != null) return _email!!
@@ -221,5 +280,6 @@ object SocialIcons {
     private var _facebook: ImageVector? = null
     private var _linkedIn: ImageVector? = null
     private var _reddit: ImageVector? = null
+    private var _whatsApp: ImageVector? = null
     private var _email: ImageVector? = null
 }

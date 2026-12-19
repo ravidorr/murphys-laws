@@ -1,5 +1,7 @@
 package com.murphyslaws.presentation.lawdetail
 
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -19,7 +21,7 @@ import com.murphyslaws.ui.components.DSCard
 import com.murphyslaws.ui.components.DSIconButton
 import com.murphyslaws.ui.theme.DS
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun LawDetailScreen(
     law: Law,
@@ -80,10 +82,11 @@ fun LawDetailScreen(
                     )
 
                     // Voting and Share Buttons
-                    Row(
+                    FlowRow(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalArrangement = Arrangement.spacedBy(DS.Spacing.s2),
+                        itemVerticalAlignment = Alignment.CenterVertically
                     ) {
                         // Voting Buttons
                         Row(
@@ -148,6 +151,7 @@ fun LawDetailScreen(
                                 Triple(SocialIcons.Facebook, DS.Color.brandSocialFacebook, com.murphyslaws.util.SocialPlatform.FACEBOOK),
                                 Triple(SocialIcons.LinkedIn, DS.Color.brandSocialLinkedin, com.murphyslaws.util.SocialPlatform.LINKEDIN),
                                 Triple(SocialIcons.Reddit, DS.Color.brandSocialReddit, com.murphyslaws.util.SocialPlatform.REDDIT),
+                                Triple(SocialIcons.WhatsApp, DS.Color.brandSocialWhatsapp, com.murphyslaws.util.SocialPlatform.WHATSAPP),
                                 Triple(SocialIcons.Email, DS.Color.brandSocialEmail, com.murphyslaws.util.SocialPlatform.EMAIL)
                             )
 

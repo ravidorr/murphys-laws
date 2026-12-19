@@ -1,5 +1,7 @@
 package com.murphyslaws.presentation.home
 
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,7 +40,7 @@ import com.murphyslaws.ui.components.DSIconButton
 import com.murphyslaws.ui.components.DSRow
 import com.murphyslaws.ui.theme.DS
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel(),
@@ -154,10 +156,11 @@ fun HomeScreen(
                         )
 
                         // Voting and Share Buttons (combined in one row)
-                        Row(
+                        FlowRow(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                            verticalArrangement = Arrangement.spacedBy(DS.Spacing.s2),
+                            itemVerticalAlignment = Alignment.CenterVertically
                         ) {
                             // Voting Buttons
                             Row(
@@ -222,6 +225,7 @@ fun HomeScreen(
                                     Triple(SocialIcons.Facebook, DS.Color.brandSocialFacebook, com.murphyslaws.util.SocialPlatform.FACEBOOK),
                                     Triple(SocialIcons.LinkedIn, DS.Color.brandSocialLinkedin, com.murphyslaws.util.SocialPlatform.LINKEDIN),
                                     Triple(SocialIcons.Reddit, DS.Color.brandSocialReddit, com.murphyslaws.util.SocialPlatform.REDDIT),
+                                    Triple(SocialIcons.WhatsApp, DS.Color.brandSocialWhatsapp, com.murphyslaws.util.SocialPlatform.WHATSAPP),
                                     Triple(SocialIcons.Email, DS.Color.brandSocialEmail, com.murphyslaws.util.SocialPlatform.EMAIL)
                                 )
 
