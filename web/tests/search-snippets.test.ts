@@ -74,6 +74,17 @@ describe('search snippets of the home page and the two articles', () => {
     expect(headTitle.length).toBeLessThan(70);
   });
 
+  it('keep the head title of both long-headline articles within 60 characters, keyword first', () => {
+    for (const [slug, expected] of [
+      ['why-murphys-law-feels-true', "Why Murphy's Law Feels True - Murphy's Law Archive"],
+      ['murphys-law-project-management', "Murphy's Law in Project Management - Murphy's Law Archive"]
+    ] as const) {
+      const headTitle = contentPageHeadTitle(CONTENT_PAGES.find((entry) => entry.slug === slug)!);
+      expect(headTitle).toBe(expected);
+      expect(headTitle.length).toBeLessThanOrEqual(60);
+    }
+  });
+
   it('are what the prerendered home page template carries, including Open Graph and Twitter', () => {
     const html = read('index.html');
     expect(html).toContain(`<title>${escapeAttr(HOME_PAGE_SNIPPET.title)}</title>`);

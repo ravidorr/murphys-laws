@@ -33,6 +33,12 @@ describe('WhyMurphysLawFeelsTrue view', () => {
     expect(el.innerHTML).toContain('Universe');
   });
 
+  it('sets a document title of 60 characters or fewer, keyword first', () => {
+    WhyMurphysLawFeelsTrue({ onNavigate: vi.fn() });
+    expect(document.title).toBe("Why Murphy's Law Feels True | Murphy's Law Archive");
+    expect(document.title.length).toBeLessThanOrEqual(60);
+  });
+
   it('adds office-law archive links and opens featured laws by their data-param id', async () => {
     const onNavigate = vi.fn();
     const el = WhyMurphysLawFeelsTrue({ onNavigate });
