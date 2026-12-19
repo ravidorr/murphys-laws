@@ -50,7 +50,12 @@ export function registerWebMcpTool(tool: WebMcpTool): () => void {
   // The trial API may return a promise that rejects (policy, origin isolation, duplicate name) or throw
   // synchronously. The tool is an extra on top of the form, which keeps working either way.
   const reportFailure = (error: unknown) => {
+    // A registration the site removed itself (leaving a page, or a newer registration of the same name) has an
+    // aborted signal and is rejected with an AbortError: that is expected, so it gets no warning. Any other error
+    // still warns, even after the abort.
+    const removedBySite = controller.signal.aborted && (error as { name?: unknown } | null)?.name === 'AbortError';
     unregister();
+    if (removedBySite) return;
     console.warn(`WebMCP tool "${tool.name}" was not registered`, error);
   };
   try {

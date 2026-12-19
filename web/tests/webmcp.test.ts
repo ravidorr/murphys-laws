@@ -113,6 +113,58 @@ describe('registerWebMcpTool', () => {
     expect(live.get('a')!.signal.aborted).toBe(true);
   });
 
+  it('stays quiet when the site removes a registration the browser has not settled yet', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    registerTool.mockImplementation((tool: WebMcpTool, options: { signal: AbortSignal }) => {
+      live.set(tool.name, { tool, signal: options.signal });
+      return new Promise((_resolve, reject) => {
+        options.signal.addEventListener('abort', () => reject(new DOMException('signal is aborted', 'AbortError')));
+      });
+    });
+    const unregister = registerWebMcpTool(makeTool('a'));
+    unregister();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['an error with another name', new DOMException('blocked by policy', 'SecurityError')],
+    ['a value without a name', 'blocked by policy'],
+    ['null', null],
+  ])('still warns when a registration the site removed is refused with %s', async (_label, refusal) => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    let rejectLater!: (reason: unknown) => void;
+    registerTool.mockImplementation(() => new Promise((_resolve, reject) => { rejectLater = reject; }));
+    registerWebMcpTool(makeTool('a'))();
+    rejectLater(refusal);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(warn).toHaveBeenCalledWith('WebMCP tool "a" was not registered', refusal);
+  });
+
+  it('still warns for an AbortError that the site did not cause', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const abort = new DOMException('aborted by the browser', 'AbortError');
+    registerTool.mockImplementation(() => Promise.reject(abort));
+    registerWebMcpTool(makeTool('a'));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(warn).toHaveBeenCalledWith('WebMCP tool "a" was not registered', abort);
+  });
+
+  it('stays quiet when a newer registration of the same name replaces a pending one', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    registerTool.mockImplementation((tool: WebMcpTool, options: { signal: AbortSignal }) => {
+      live.set(tool.name, { tool, signal: options.signal });
+      return new Promise((_resolve, reject) => {
+        options.signal.addEventListener('abort', () => reject(new DOMException('signal is aborted', 'AbortError')));
+      });
+    });
+    registerWebMcpTool(makeTool('a'));
+    registerWebMcpTool(makeTool('a'));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(warn).not.toHaveBeenCalled();
+    expect(live.get('a')!.signal.aborted).toBe(false);
+  });
+
   it('warns when registerTool throws, and returns a usable handle', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const error = new Error('SecurityError');
