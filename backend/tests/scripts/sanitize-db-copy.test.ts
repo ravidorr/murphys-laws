@@ -324,6 +324,18 @@ describe('sanitize-db-copy.sh', () => {
       }
     });
 
+    it('accepts the -shm file that SQLite 3.54 leaves behind when a copy leaves WAL mode', () => {
+      exportCopy();
+      const db = new Database(copy);
+      db.pragma('journal_mode = WAL');
+      db.close();
+      writeFileSync(`${copy}-shm`, '');
+      const result = sanitizerRun([SCRIPT, 'sanitize', copy]);
+      expect(result.status, result.stderr).toBe(0);
+      expect(existsSync(`${copy}-shm`)).toBe(false);
+      // A -shm file next to a copy that was not in WAL mode is still refused (see the test above)
+    });
+
     it('rejects a database that was never sanitized', () => {
       const backup = join(directory, 'unsanitized.db');
       expect(spawnSync('sqlite3', [live, `.backup '${backup}'`]).status).toBe(0);
