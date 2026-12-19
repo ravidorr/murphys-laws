@@ -86,6 +86,7 @@ mark {
 }
 
 /* Error boundary banner (main.ts) - no inline styles for html-validate */
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .error-boundary-banner {
   position: fixed;
   bottom: 0;

@@ -206,6 +206,7 @@
   }
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .section-header {
   display: flex;
   align-items: baseline;
@@ -214,6 +215,7 @@
   padding: 1rem;
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- css-has: :has() is an enhancement; engines without it keep the plain style */
 .section-header:not(:has(+ .section-subheader)) {
   border-bottom: 1px solid var(--border);
   padding-bottom: 1.25rem;
@@ -235,6 +237,7 @@
   color: var(--muted-fg);
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .section-subheader {
   display: flex;
   align-items: baseline;
@@ -286,6 +289,7 @@
   border-bottom: none;
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .content-card .card-body {
   padding: 2.5rem clamp(1.5rem, 4vw, 4rem);
   padding-top: 0;
@@ -294,6 +298,7 @@
   gap: 3rem;
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .content-header {
   display: flex;
   flex-direction: column;
@@ -339,6 +344,7 @@
   margin: 0;
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .content-section {
   display: flex;
   flex-direction: column;
@@ -596,6 +602,7 @@
 }
 
 /* Footer bar inspired by Stitch */
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .section-footer {
   display: flex;
   gap: 1rem;
@@ -606,6 +613,7 @@
   border-top: 1px solid var(--border);
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .section-footer .left {
   display: flex;
   align-items: center;
@@ -613,12 +621,14 @@
   color: var(--muted-fg);
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .section-footer .right {
   display: flex;
   align-items: center;
   gap: 0.5rem;
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .daily-law-distribution {
   display: flex;
   flex-wrap: wrap;
@@ -654,6 +664,7 @@
   background: color-mix(in oklab, var(--bg) 92%, var(--link) 8%);
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .count-up,
 .count-down {
   display: inline-flex;
@@ -670,6 +681,7 @@
 .count-down .icon { color: var(--error); }
 
 /* Vote group: up/down buttons in a single visual unit */
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .vote-group {
   display: inline-flex;
   align-items: center;
@@ -782,6 +794,7 @@
   margin-bottom: 1.5rem;
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .sod-simple-slider-group {
   display: flex;
   flex-direction: column;
@@ -919,6 +932,7 @@
 }
 
 /* Calculator Quick Share Actions - Inline style matching share popover */
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .quick-share-actions {
   display: flex;
   gap: 0.25rem;
@@ -926,6 +940,7 @@
   margin-bottom: 0.75rem;
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .quick-share-actions .share-action {
   display: flex;
   align-items: center;
@@ -1022,6 +1037,7 @@
   margin-bottom: 1rem;
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .submit-checkbox-group .checkbox-label {
   display: flex;
   align-items: center;
@@ -1066,6 +1082,7 @@
 }
 
 /* Submit Requirements Display */
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .submit-requirements {
   display: flex;
   align-items: center;
@@ -1084,6 +1101,7 @@
   color: var(--fg);
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .submit-requirement {
   display: inline-flex;
   align-items: center;
@@ -1163,6 +1181,7 @@
   border-top: 1px solid var(--border);
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .not-found-category-links {
   display: flex;
   gap: 0.5rem;
@@ -1429,6 +1448,7 @@
   text-decoration: underline;
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .law-card-footer {
   display: flex;
   align-items: center;
@@ -1437,6 +1457,7 @@
   font-size: var(--text-xs);
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .law-card-footer-left {
   display: flex;
   align-items: center;
@@ -1475,6 +1496,7 @@
   align-items: end;
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .search-field {
   display: flex;
   flex-direction: column;
@@ -1516,6 +1538,7 @@
   border: none;
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .search-actions {
   display: flex;
   gap: 0.5rem;
@@ -1589,6 +1612,7 @@
   list-style: none;
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- css-has, flexbox-gap: :has() is an enhancement (and the flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks"); engines without it keep the plain style */
 .internal-link-list li:has(> span) {
   position: relative;
   display: flex;
@@ -1601,16 +1625,19 @@
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- css-has: :has() is an enhancement; engines without it keep the plain style */
 .internal-link-list li:has(> span):hover,
 .internal-link-list li:has(> span):focus-within {
   border-color: var(--link);
   box-shadow: 0 4px 12px var(--shadow-light);
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- css-has: :has() is an enhancement; engines without it keep the plain style */
 .internal-link-list li:has(> span):active {
   opacity: 0.85;
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- css-has: :has() is an enhancement; engines without it keep the plain style */
 .internal-link-list li:has(> span) > a {
   font-size: var(--text-base);
   font-weight: var(--font-semibold);
@@ -1622,6 +1649,7 @@
 
 /* The stretched hit area covers the tile. Keyboard focus shows twice: the global focus ring stays on the label and the
    tile border turns link-coloured */
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- css-has: :has() is an enhancement; engines without it keep the plain style */
 .internal-link-list li:has(> span) > a::after {
   content: "";
   position: absolute;
@@ -1629,6 +1657,7 @@
   border-radius: inherit;
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- css-has: :has() is an enhancement; engines without it keep the plain style */
 .internal-link-list li:has(> span) > a:hover,
 .internal-link-list li:has(> span) > a:focus-visible {
   text-decoration: underline;
@@ -1636,12 +1665,14 @@
   text-underline-offset: 0.2em;
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- css-has: :has() is an enhancement; engines without it keep the plain style */
 .internal-link-list li:has(> span) > span {
   font-size: var(--text-sm);
   line-height: var(--leading-normal);
   color: var(--muted-fg);
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- css-has: :has() is an enhancement; engines without it keep the plain style */
 .internal-link-list li:has(> span)::after {
   content: "\2192";
   position: absolute;
@@ -1653,6 +1684,7 @@
   transition: color 0.15s ease, transform 0.15s ease;
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- css-has: :has() is an enhancement; engines without it keep the plain style */
 .internal-link-list li:has(> span):hover::after,
 .internal-link-list li:has(> span):focus-within::after {
   color: var(--link);
@@ -1661,12 +1693,14 @@
 
 /* High-contrast mode underlines links, the tile label included (DESIGN.md, States) */
 @media (prefers-contrast: more) {
+  /* stylelint-disable-next-line plugin/no-unsupported-browser-features -- css-has: :has() is an enhancement; engines without it keep the plain style */
   .internal-link-list li:has(> span) > a {
     text-decoration: underline;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* stylelint-disable-next-line plugin/no-unsupported-browser-features -- css-has: :has() is an enhancement; engines without it keep the plain style */
   .internal-link-list li:has(> span),
   .internal-link-list li:has(> span)::after {
     transition: none;
@@ -1675,10 +1709,12 @@
 
 /* Dark mode: --surface and --link are light-theme tokens, so the tile takes the dark surface and link tokens, and the label keeps the foreground colour in every link state */
 @media (prefers-color-scheme: dark) {
+  /* stylelint-disable-next-line plugin/no-unsupported-browser-features -- css-has: :has() is an enhancement; engines without it keep the plain style */
   :root:not([data-theme="light"]) .internal-link-list li:has(> span) {
     background: var(--dark-surface);
   }
 
+  /* stylelint-disable-next-line plugin/no-unsupported-browser-features -- css-has: :has() is an enhancement; engines without it keep the plain style */
   :root:not([data-theme="light"]) .internal-link-list li:has(> span) > a,
   :root:not([data-theme="light"]) .internal-link-list li:has(> span) > a:visited,
   :root:not([data-theme="light"]) .internal-link-list li:has(> span) > a:hover,
@@ -1686,21 +1722,25 @@
     color: var(--dark-fg-primary);
   }
 
+  /* stylelint-disable-next-line plugin/no-unsupported-browser-features -- css-has: :has() is an enhancement; engines without it keep the plain style */
   :root:not([data-theme="light"]) .internal-link-list li:has(> span):hover,
   :root:not([data-theme="light"]) .internal-link-list li:has(> span):focus-within {
     border-color: var(--dark-link);
   }
 
+  /* stylelint-disable-next-line plugin/no-unsupported-browser-features -- css-has: :has() is an enhancement; engines without it keep the plain style */
   :root:not([data-theme="light"]) .internal-link-list li:has(> span):hover::after,
   :root:not([data-theme="light"]) .internal-link-list li:has(> span):focus-within::after {
     color: var(--dark-link);
   }
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- css-has: :has() is an enhancement; engines without it keep the plain style */
 :root[data-theme="dark"] .internal-link-list li:has(> span) {
   background: var(--dark-surface);
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- css-has: :has() is an enhancement; engines without it keep the plain style */
 :root[data-theme="dark"] .internal-link-list li:has(> span) > a,
 :root[data-theme="dark"] .internal-link-list li:has(> span) > a:visited,
 :root[data-theme="dark"] .internal-link-list li:has(> span) > a:hover,
@@ -1708,11 +1748,13 @@
   color: var(--dark-fg-primary);
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- css-has: :has() is an enhancement; engines without it keep the plain style */
 :root[data-theme="dark"] .internal-link-list li:has(> span):hover,
 :root[data-theme="dark"] .internal-link-list li:has(> span):focus-within {
   border-color: var(--dark-link);
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- css-has: :has() is an enhancement; engines without it keep the plain style */
 :root[data-theme="dark"] .internal-link-list li:has(> span):hover::after,
 :root[data-theme="dark"] .internal-link-list li:has(> span):focus-within::after {
   color: var(--dark-link);

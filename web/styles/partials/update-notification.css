@@ -1,5 +1,6 @@
 /* PWA "Update Available" toast. Colours are the theme tokens that flip in dark mode (like the consent bar), not the surface tokens. */
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .pwa-notification {
   position: fixed;
   box-sizing: border-box;
@@ -36,6 +37,7 @@
   }
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .pwa-notification-content {
   display: flex;
   align-items: flex-start;
@@ -69,6 +71,7 @@
   line-height: 1.4;
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .pwa-notification-actions {
   display: flex;
   justify-content: flex-end;

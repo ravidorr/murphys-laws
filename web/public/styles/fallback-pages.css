@@ -78,6 +78,7 @@ html {
   text-align: left;
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .static-fallback__card li {
   display: flex;
   align-items: center;

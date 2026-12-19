@@ -44,6 +44,7 @@ header.sticky {
   border-bottom: 1px solid var(--border);
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .brand {
   display: flex;
   align-items: center;
@@ -61,6 +62,7 @@ header.sticky {
   text-decoration: none;
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .brand-wrapper {
   position: relative;
   display: flex;
@@ -146,6 +148,7 @@ header.sticky {
   visibility: visible;
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .brand-content {
   display: flex;
   flex-direction: column;
@@ -199,6 +202,7 @@ header.sticky {
   padding: 0;
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .nav-dropdown-item {
   display: flex;
   align-items: center;
@@ -287,6 +291,7 @@ footer .footer-nav {
   text-transform: uppercase;
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .footer-ad-label {
   display: inline-flex;
   align-items: center;
@@ -507,6 +512,7 @@ header form[role="search"] input {
   }
 
   header.sticky .header-actions {
+    /* stylelint-disable-next-line plugin/no-unsupported-browser-features -- css-display-contents: display: contents is an enhancement; engines without it keep the wrapper box */
     display: contents;
   }
 

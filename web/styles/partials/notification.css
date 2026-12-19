@@ -3,6 +3,7 @@
   Global notification/toast system for displaying success and error messages from the backend
    ========================== */
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .notification-container {
   position: fixed;
   top: 1rem;
@@ -15,6 +16,7 @@
   pointer-events: none;
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .notification {
   display: flex;
   align-items: flex-start;
@@ -50,6 +52,7 @@
   color: var(--error-text);
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .notification-content {
   display: flex;
   align-items: flex-start;

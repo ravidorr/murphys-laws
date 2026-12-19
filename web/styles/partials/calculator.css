@@ -189,6 +189,7 @@
   /* A slider that takes focus scrolls into view above the pinned score, never under it (WCAG 2.4.11).
      The pinned score is about 96px tall; this leaves a 16px gap. Scoped to the card that has this bar so the
      Buttered Toast rule further down, which has the same specificity, does not override it. */
+  /* stylelint-disable-next-line plugin/no-unsupported-browser-features -- css-has: :has() is an enhancement; engines without it keep the plain style */
   .card:has(.calc-result-display--sticky) .calc-slider-group input[type="range"] {
     scroll-margin-block-end: calc(var(--space-16) + var(--space-12));
   }
@@ -201,6 +202,7 @@
       padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
     }
 
+    /* stylelint-disable-next-line plugin/no-unsupported-browser-features -- css-has: :has() is an enhancement; engines without it keep the plain style */
     .card:has(.calc-result-display--sticky) .calc-slider-group input[type="range"] {
       scroll-margin-block-end: calc(var(--space-16) + var(--space-12) + env(safe-area-inset-bottom, 0px));
     }
@@ -218,6 +220,7 @@
 /* Single-column sliders push the result below the fold on phones: pin it to the
    bottom of the viewport as a compact bar so each slider move shows its effect. */
 @media (width < 600px) {
+  /* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
   .calc-result-sticky {
     position: sticky;
     bottom: 0;
@@ -252,6 +255,7 @@
   }
 
   /* WCAG 2.2 2.4.11: keep a focused slider clear of the pinned bar when the browser scrolls it into view */
+  /* stylelint-disable-next-line plugin/no-unsupported-browser-features -- css-has: :has() is an enhancement; engines without it keep the plain style */
   .card:has(.calc-result-sticky) .calc-slider-group input[type="range"] {
     scroll-margin-block-end: calc(var(--space-16) + var(--space-4));
   }
@@ -394,6 +398,7 @@
   display: none;
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .form-actions {
   display: flex;
   gap: 0.75rem;

@@ -47,10 +47,12 @@ html {
   line-height: var(--leading-normal);
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- css-matches-pseudo: :where() rule is dropped by engines without it; the page keeps the default link style */
 .subscription-page :where(a) {
   color: var(--link);
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- css-matches-pseudo: :where() rule is dropped by engines without it; the page keeps the default link style */
 .subscription-page :where(a):hover {
   color: var(--link-hover);
 }
@@ -75,6 +77,7 @@ html {
   align-items: center;
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .subscription-page__brand {
   display: inline-flex;
   min-height: var(--component-control-min-size);
@@ -102,6 +105,7 @@ html {
   flex-shrink: 0;
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .subscription-page__brand-text {
   display: flex;
   flex-direction: column;

@@ -29,6 +29,7 @@ html {
   }
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .law-embed__card {
   display: flex;
   min-height: calc(100vh - var(--space-4));

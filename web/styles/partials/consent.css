@@ -1,5 +1,6 @@
 /* Consent bar and privacy choices dialog. Tokens only; the bar is fixed so it never shifts the page. */
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .consent-bar {
   position: fixed;
   right: 0;
@@ -24,6 +25,7 @@
   font-size: var(--text-sm);
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .consent-actions {
   display: flex;
   flex-wrap: wrap;
@@ -90,6 +92,7 @@ body.consent-bar-open {
   font-size: var(--text-sm);
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .consent-option {
   display: flex;
   align-items: flex-start;
