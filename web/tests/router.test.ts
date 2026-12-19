@@ -1,4 +1,4 @@
-import { vi, beforeEach, it, expect, describe } from 'vitest';
+import { vi, beforeEach, afterEach, it, expect, describe } from 'vitest';
 
 /** HTMLElement with optional cleanup used by the router */
 interface ElementWithCleanup extends HTMLElement {
@@ -8,7 +8,8 @@ interface ElementWithCleanup extends HTMLElement {
 // Mock Sentry
 vi.mock('@sentry/browser', () => ({
   captureException: vi.fn(),
-  captureMessage: vi.fn()
+  captureMessage: vi.fn(),
+  addBreadcrumb: vi.fn()
 }));
 
 import * as Sentry from '@sentry/browser';
@@ -1111,6 +1112,78 @@ describe('Router', () => {
       expect(Sentry.captureException).toHaveBeenCalledTimes(1);
       consoleError.mockRestore();
       rootEl.remove();
+    });
+  });
+
+  describe('placeholder category slug', () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    function renderAt(path: string) {
+      history.replaceState(null, '', path);
+      defineRoute('category', () => document.createElement('div'));
+      startRouter(document.createElement('div'));
+    }
+
+    it.each(['null', 'undefined'])('records a breadcrumb and a message for /category/%s and still renders', slug => {
+      vi.mocked(Sentry.addBreadcrumb).mockClear();
+      vi.mocked(Sentry.captureMessage).mockClear();
+      const render = vi.fn(() => document.createElement('div'));
+      history.replaceState(null, '', `/category/${slug}`);
+      defineRoute('category', render);
+      startRouter(document.createElement('div'));
+      expect(render).toHaveBeenCalledWith(expect.objectContaining({ param: slug }));
+      expect(Sentry.addBreadcrumb).toHaveBeenCalledWith(expect.objectContaining({ category: 'router', level: 'warning', data: expect.objectContaining({ param: slug }) }));
+      expect(Sentry.captureMessage).toHaveBeenCalledWith('Category route opened with a placeholder slug', expect.objectContaining({ level: 'info' }));
+    });
+
+    it('keeps only the path of a same-origin referrer', () => {
+      vi.mocked(Sentry.addBreadcrumb).mockClear();
+      vi.spyOn(document, 'referrer', 'get').mockReturnValue(`${location.origin}/category/nurses?q=secret#x`);
+      renderAt('/category/null');
+      expect(Sentry.addBreadcrumb).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ referrerPath: '/category/nurses' }) }));
+      vi.restoreAllMocks();
+    });
+
+    it('drops a cross-site or missing referrer', () => {
+      vi.mocked(Sentry.addBreadcrumb).mockClear();
+      const spy = vi.spyOn(document, 'referrer', 'get').mockReturnValue('https://other.example/page');
+      renderAt('/category/null');
+      spy.mockReturnValue('');
+      renderAt('/category/null');
+      const calls = vi.mocked(Sentry.addBreadcrumb).mock.calls;
+      expect(calls).toHaveLength(2);
+      expect(calls.every(c => (c[0].data as { referrerPath: unknown }).referrerPath === null)).toBe(true);
+      vi.restoreAllMocks();
+    });
+
+    it('drops a referrer that is not a valid address', () => {
+      vi.mocked(Sentry.addBreadcrumb).mockClear();
+      vi.spyOn(document, 'referrer', 'get').mockReturnValue('not a url');
+      renderAt('/category/null');
+      expect(Sentry.addBreadcrumb).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ referrerPath: null }) }));
+    });
+
+    it('stays quiet for a real category slug', () => {
+      vi.mocked(Sentry.addBreadcrumb).mockClear();
+      vi.mocked(Sentry.captureMessage).mockClear();
+      renderAt('/category/nurses');
+      expect(Sentry.addBreadcrumb).not.toHaveBeenCalled();
+      expect(Sentry.captureMessage).not.toHaveBeenCalled();
+    });
+
+    it('still renders the page when Sentry throws', () => {
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      vi.mocked(Sentry.captureMessage).mockImplementationOnce(() => {
+        throw new Error('sentry down');
+      });
+      const render = vi.fn(() => document.createElement('div'));
+      history.replaceState(null, '', '/category/null');
+      defineRoute('category', render);
+      startRouter(document.createElement('div'));
+      expect(render).toHaveBeenCalled();
+      expect(errorSpy).toHaveBeenCalledWith('Could not report the placeholder category slug:', expect.any(Error));
     });
   });
 });
