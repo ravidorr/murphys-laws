@@ -606,6 +606,7 @@ describe('log-analyzer.sh suspicious User-Agents', () => {
     kyprosabot: 'Mozilla/5.0 (compatible; KyprosaBot/1.0; +https://crawl.kyprosa.com)',
     seojuice: 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; SEOJuice-SearchBot/1.0; +https://seojuice.io/bot',
     boldwinadstxtbot: 'Mozilla/5.0 (compatible; BoldwinAdsTxtBot/2.0; +https://bold-win.com)',
+    trendictionbot: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; trendictionbot0.5.0; trendiction search; http://www.trendiction.de/bot; please let us know of any problems; web at trendiction.com) Gecko/20100101 Firefox/125.0',
   };
   // Hostile or unrecognised agents that must stay in the report, one request each.
   const UNKNOWN = [
@@ -671,6 +672,10 @@ describe('log-analyzer.sh suspicious User-Agents', () => {
     // 14 December 2026: RecordedFuture Global Inventory Crawler gives no owner page or info URL (its name suggests an
     // attack-surface inventory crawler, and a web search finds no crawler page), so unknown. research-scanner is already pinned above.
     'RecordedFuture Global Inventory Crawler',
+    // 19 December 2026: GenericWebCrawler gives no owner or info URL (220 requests from Google Cloud addresses, API and asset paths), so unknown.
+    // WeberBot's info URL is the placeholder example.org/scan and it gives no owner, so it is unknown and stays listed.
+    'GenericWebCrawler/1.0',
+    'WeberBot/0.1 (+https://example.org/scan)',
   ];
 
   // Agents with no `bot`, `crawler` or `spider` in them whose name says `scan`: only the `scan` rule lists them.
