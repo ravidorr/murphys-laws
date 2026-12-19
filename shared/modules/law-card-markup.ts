@@ -31,14 +31,14 @@ export interface LawTrailLaw {
 }
 
 /**
- * The breadcrumb items after "Browse": the category (when the law has one), the law a corollary belongs to, and the
- * page itself. The app (views/law-detail.ts) builds the same trail, so a corollary's trail is as wide before the app
- * takes over as after.
+ * The breadcrumb items after "Browse": the category (only when the law has both a category slug and a name, as in the
+ * app; without a name there is no category crumb), the law a corollary belongs to, and the page itself. The app
+ * (views/law-detail.ts) builds the same trail, so a corollary's trail is as wide before the app takes over as after.
  */
 export function lawBreadcrumbTrail(law: LawTrailLaw, category: { slug?: string | null; name?: string | null }, parent: LawTrailLaw | null): LawBreadcrumbItem[] {
   const named = (item: LawTrailLaw) => ({ ...item, text: item.text ?? '' });
   return [
-    ...(category.slug ? [{ label: category.name || "Murphy's Laws", href: `/category/${category.slug}` }] : []),
+    ...(category.slug && category.name ? [{ label: category.name, href: `/category/${category.slug}` }] : []),
     ...(parent ? [{ label: lawDisplayTitle(named(parent)), href: lawPath(parent) }] : []),
     { label: parent ? lawDisplayTitle(named(law)) : law.title || "Murphy's Law" },
   ];
