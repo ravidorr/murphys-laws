@@ -2,33 +2,35 @@
 locale: fr
 slug: murphys-law-vs-sods-law
 source_file: murphys-law-vs-sods-law.md
-source_hash: 2e1712d15c8b9c48628f71da7bfdf31eab49dcf6c393cb08b7cf8962a5a76a66
-source_version: 1.0.0
+source_hash: fd25dd79bbec585879cad02aaa7dbc786599a7ff871b548c3b5914a0fde56d34
+source_version: 1.2.0
 translated_by: translation service
 reviewed_by: babelcraft
-reviewed_on: 2026-12-03
+reviewed_on: 2026-12-19
 native_reviewed_by: Barthélemy
 native_reviewed_on: 2026-12-03
 title: "Loi de Sod et Loi de Murphy : quelle différence ?"
 description: "La Loi de Sod est la cousine britannique de la Loi de Murphy : contretemps et contrariétés au quotidien. Comparez-les et testez votre chance."
 ---
 
-# Loi de Murphy et Loi de Sod
+# Loi de Murphy vs loi de Sod
 
-La Loi de Murphy et la Loi de Sod sont proches parentes. Toutes deux décrivent cette impression que les pépins surviennent au pire moment, mais elles viennent de traditions différentes.
+La loi de Sod (Sod's Law) est le dicton britannique selon lequel si quelque chose peut mal tourner, cela tournera probablement mal, en général au pire moment possible. La loi de Murphy est le dicton apparenté qui affirme que tout ce qui peut mal tourner finira par mal tourner.
 
-## Loi de Murphy
+La loi de Murphy et la loi de Sod sont très proches. Toutes deux décrivent le sentiment que la panne survient exactement au mauvais moment, mais elles viennent de traditions différentes.
 
-On formule généralement la Loi de Murphy ainsi : tout ce qui peut mal tourner finira par mal tourner. Elle trouve son origine dans l'ingénierie et la conception de systèmes qui résistent aux erreurs.
+## La loi de Murphy
 
-## Loi de Sod
+La loi de Murphy s'énonce généralement ainsi : tout ce qui peut mal tourner finira par mal tourner. Son origine est liée à l'ingénierie et à la conception défensive.
 
-La Loi de Sod est la cousine britannique. Si quelque chose peut mal tourner pour une personne malchanceuse, il y a de fortes chances que cela arrive. Elle parle surtout de contretemps, de contrariétés et des petites injustices de la vie.
+## La loi de Sod
 
-## La différence en pratique
+La loi de Sod est la cousine britannique : si quelque chose peut mal tourner pour quelqu'un de malchanceux, cela arrivera probablement. Elle met davantage l'accent sur le mauvais timing, l'agacement et l'injustice du quotidien.
 
-Appliquez la Loi de Murphy quand vous concevez des systèmes. Invoquez la Loi de Sod pour expliquer pourquoi le train est en retard, l'imprimante est bloquée et l'échéance tombe aujourd'hui. Nos [exemples concrets de la Loi de Murphy](/examples) rassemblent précisément ces pépins du quotidien.
+## La différence pratique
 
-## À découvrir aussi
+Utilisez la loi de Murphy lorsque vous concevez des systèmes. Utilisez la loi de Sod pour expliquer pourquoi le train est en retard, l'imprimante est bloquée et la date limite est aujourd'hui. Nos [exemples réels de la loi de Murphy](/examples) rassemblent exactement ces cas du quotidien.
 
-Découvrez ensuite [la véritable origine de la Loi de Murphy](/origin-story) : comment 16 capteurs montés à l'envers lors d'un essai sur traîneau-fusée en 1949 ont donné son nom à l'adage. Pour tester plutôt votre propre chance, essayez le [Calculateur de la Loi de Sod](/calculator/sods-law).
+## Continuer l'exploration
+
+Lisez ensuite [la véritable origine de la loi de Murphy](/origin-story) : comment 16 capteurs montés à l'envers lors d'un test de traîneau-fusée en 1949 ont donné son nom au dicton. Pour tester votre propre chance, essayez le [calculateur de la loi de Sod](/calculator/sods-law).

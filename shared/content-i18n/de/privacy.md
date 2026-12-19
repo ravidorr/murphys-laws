@@ -2,11 +2,11 @@
 locale: de
 slug: privacy
 source_file: privacy.md
-source_hash: 3c1b890784422a54e1d169112a86763d6c4121a12446437ef31c8a1923bdbc94
-source_version: 1.3.0
+source_hash: 6e9f4eec0e96260a82fa168a44d593df374d8cab8ed6f9c66eae4f3336c29f2e
+source_version: 1.4.0
 translated_by: translation service
 reviewed_by: babelcraft
-reviewed_on: 2026-12-03
+reviewed_on: 2026-12-19
 native_reviewed_by: Petrus
 native_reviewed_on: 2026-12-03
 title: Datenschutzerklärung
@@ -15,90 +15,92 @@ description: Hier erfährst du, welche Daten Murphy's Law Archive erhebt, wie wi
 
 # Datenschutzerklärung
 
-Murphy's Law Archive richtet sich an neugierige Menschen, denen Datenschutz wichtig ist. Hier erfährst du, welche Informationen wir erheben, warum wir das tun und wie wir mit deinen Daten umgehen, wenn du stöberst, Gesetze einreichst oder Geschichten teilst.
+Murphy's Law Archive wurde für neugierige, datenschutzbewusste Leserinnen und Leser entwickelt. Diese Erklärung erläutert, welche Informationen wir erheben, warum wir sie erheben und wie wir Ihr Vertrauen schützen, während Sie stöbern, Gesetze einreichen und Ihre Geschichten teilen.
 
 ## Welche Daten wir erheben
 
-### Angaben, die du uns machst
+### Informationen, die Sie teilen
 
-Wenn du ein Gesetz einreichst, Feedback sendest oder Updates abonnierst, kannst du uns deinen Namen, deine E-Mail-Adresse und deinen Beitrag mitteilen. Die Angaben sind freiwillig. Anonyme Einsendungen sind willkommen.
+Wenn Sie ein Gesetz einreichen, Feedback senden oder Updates abonnieren, können Sie Ihren Namen, Ihre E-Mail-Adresse und Ihren Beitrag angeben. Das Teilen dieser Angaben ist freiwillig – das Archiv nimmt auch anonyme Einreichungen an.
 
-### Technische Daten und Nutzungsdaten
+### Aktivitätssignale
 
-Unsere Server empfangen automatisch technische Daten wie deine IP-Adresse, Angaben zu Gerät und Browser sowie die angeforderten Seiten. Sie speichern diese Daten in den üblichen Serverprotokollen. Die unter „Cookies und Analyse“ beschriebenen Analyse- und Werbedienste erhalten ähnliche Daten von deinem Browser. So halten wir die Website zuverlässig und sehen, welche Inhalte gut ankommen.
+Unsere Server empfangen automatisch technische Basisdaten wie IP-Adresse, Geräte- und Browserdetails sowie aufgerufene Seiten und speichern diese in üblichen Server-Logs. Die unter „Cookies & Analyse“ beschriebenen Analyse- und Werbedienste erhalten ähnliche Signale von Ihrem Browser. Zusammen helfen sie uns, die Website zuverlässig zu betreiben und zu verstehen, welche Inhalte gut ankommen.
 
-### Gesetz des Tages per E-Mail
+### Tägliche Gesetz-E-Mail
 
-Wenn du das Gesetz des Tages per E-Mail abonnierst, speichern wir deine E-Mail-Adresse, den Zeitpunkt deiner Bestätigung und das Datum der zuletzt gesendeten E-Mail. Bis du das Abo über die erste Nachricht bestätigst, verschicken wir keine weiteren E-Mails. Jede E-Mail enthält einen Abmeldelink. Die Abmeldung wirkt sofort. Wir verwenden die Adresse ausschließlich für diese E-Mails und geben sie nur an den Versanddienstleister weiter, der sie verschickt.
+Wenn Sie die tägliche „Gesetz des Tages“-E-Mail abonnieren, speichern wir Ihre E-Mail-Adresse, den Zeitpunkt Ihrer Bestätigung und das Datum der zuletzt gesendeten E-Mail. Wir versenden nichts, bevor Sie über die erste Nachricht bestätigt haben; jede E-Mail enthält einen Abmeldelink, und die Abmeldung stoppt den Versand sofort. Wir nutzen die Adresse ausschließlich für diese E-Mail und teilen sie nur mit dem E-Mail-Versanddienstleister. Wenn Sie bei der Anmeldung Analysen erlaubt haben, behält unser Server außerdem Ihre zufällige Pendo-Besucher-ID bis zur Bestätigung, nutzt sie einmalig zur Aufzeichnung der Bestätigung in Pendo (es wird keine E-Mail-Adresse gesendet) und löscht sie anschließend.
 
 ### Browser-Benachrichtigungen
 
-Wenn du Browser-Benachrichtigungen für das Gesetz des Tages aktivierst, übermittelt uns dein Browser ein Push-Abonnement. Es besteht aus einer Adresse beim Push-Dienst deines Browsers (Google, Mozilla, Apple oder Microsoft) und zwei Schlüsseln, mit denen jede Nachricht verschlüsselt wird. Diese Angaben speichern wir zusammen mit dem Datum der zuletzt gesendeten Benachrichtigung. Wir verwenden sie ausschließlich für den täglichen Versand. Sobald du die Benachrichtigungen auf der Website oder in den Browsereinstellungen ausschaltest, endet der Versand. Meldet der Push-Dienst ein Abonnement als nicht mehr verfügbar, löschen wir es.
+Wenn Sie Browser-Benachrichtigungen für das Gesetz des Tages aktivieren, übermittelt uns Ihr Browser ein Push-Abonnement: eine Adresse beim Push-Dienst Ihres Browsers (Google, Mozilla, Apple oder Microsoft) sowie zwei Schlüssel zur Verschlüsselung jeder Nachricht. Wir speichern diese Angaben und das Datum der letzten Benachrichtigung ausschließlich zum Versand der täglichen Benachrichtigung. Das Deaktivieren auf der Website oder in den Browser-Einstellungen beendet den Versand; Abonnements, die der Push-Dienst als nicht mehr existent meldet, werden gelöscht.
 
-## Wie wir Daten verwenden
+## Wie wir Daten nutzen
 
-- **Das Archiv betreiben:** Wir zeigen Seiten an, ermöglichen die Navigation und machen beliebte Gesetze leichter auffindbar.
-- **Beiträge aus der Community würdigen:** Wir zeigen eingesandte Gesetze und Geschichten mit korrekter Quellenangabe an.
-- **Die Website verbessern:** Wir werten Nutzungsmuster aus, um Navigation, Suche und Ladezeiten zu verbessern.
-- **Die Website schützen:** Wir erkennen Fehlgebrauch, Missbrauch und unbefugte Zugriffe.
-- **In Kontakt bleiben:** Wir antworten auf deine Nachrichten und senden dir angeforderte Updates.
+- **Betrieb des Archivs:** Seiten darstellen, Navigation steuern und Ihre Lieblingsgesetze anzeigen.
+- **Community-Beiträge würdigen:** Eingereichte Gesetze und Geschichten mit korrekter Quellenangabe präsentieren.
+- **Erlebnis verbessern:** Nutzungsmuster analysieren, um Navigation, Suche und Leistung zu optimieren.
+- **Sicherheit gewährleisten:** Missbrauch oder unbefugten Zugriff erkennen.
+- **In Kontakt bleiben:** Auf Ihre Nachrichten oder Update-Anfragen antworten.
 
-## Cookies und Analyse
+## Cookies & Analyse
 
-Auf murphys-laws.com nutzen wir vier externe Dienste. Außerdem speichert dein Browser einige Daten für die Website. Die Website selbst setzt keine Cookies. Diese Erklärung bezieht sich auf die Website. Die Dienste werden ausschließlich auf murphys-laws.com geladen.
+Auf der Website (murphys-laws.com) nutzen wir vier externe Dienste, und Ihr Browser speichert zudem einige kleine eigene Elemente für die Website. Die Website selbst setzt keine eigenen Cookies. Diese Seite beschreibt die Website; diese Dienste werden nur auf murphys-laws.com geladen.
 
-**Deine Entscheidung zählt:** Beim ersten Besuch fragt dich eine Leiste am unteren Seitenrand, ob du zwei Gruppen von Diensten zulassen möchtest: „Analyse und Diagnose“ (Google Analytics, Pendo und Sentry) und „Werbung“ (Google AdSense). „Alle akzeptieren“, „Alle ablehnen“ und „Auswahl verwalten“ sehen gleich aus und lassen sich gleich leicht bedienen. Bis du dich entscheidest, wird keiner dieser Dienste geladen. Entsprechend werden keine Cookies gesetzt und keine Daten dieser Dienste im Browser gespeichert. Das gilt für alle Besucher, unabhängig vom Standort. Lehnst du eine Gruppe ab, bleiben ihre Dienste deaktiviert und die Website funktioniert wie gewohnt. Wir speichern deine Auswahl im lokalen Speicher deines Browsers unter „murphys_consent“, ohne dafür ein Cookie zu setzen. Nach einem Jahr fragen wir erneut. Über <a href="/privacy" data-privacy-choices>Datenschutzeinstellungen</a>, auch in der Fußzeile jeder Seite, kannst du deine Auswahl jederzeit ändern oder widerrufen. Widerrufst du die Einwilligung für einen Dienst, der auf der aktuellen Seite bereits geladen wurde, laden wir die Seite neu, um den Dienst zu stoppen. Wir löschen die Cookies und Browserdaten dieser Gruppe, auf die die Website Zugriff hat. Cookies, die Google auf eigenen Domains setzt, lassen sich nur in deinen Browsereinstellungen oder in den [Google-Einstellungen für Werbung](https://adssettings.google.com) löschen. Deine Auswahl gilt ausschließlich für diese Website.
+**Ihre Wahl hat Vorrang:** Beim ersten Besuch der Website fragt eine Leiste am unteren Seitenrand, ob Sie zwei Dienstgruppen erlauben möchten: „Analyse und Diagnose“ (Google Analytics, Pendo und Sentry) sowie „Werbung“ (Google AdSense). „Alle akzeptieren“, „Alle ablehnen“ und „Einstellungen verwalten“ sehen gleich aus und sind gleich einfach zu bedienen. Bis zu Ihrer Auswahl wird keiner dieser Dienste geladen und es werden keine Cookies oder Speichereinträge erstellt. Dies gilt für alle Besucherinnen und Besucher weltweit. Wenn Sie eine Gruppe ablehnen, bleiben deren Dienste aus und die Website funktioniert wie gewohnt. Wir speichern Ihre Wahl im lokalen Speicher Ihres Browsers unter dem Namen „murphys_consent“ (nicht in einem Cookie) und fragen nach einem Jahr erneut. Sie können Ihre Wahl jederzeit unter <a href="/privacy" data-privacy-choices>Datenschutzeinstellungen</a> (auch in der Fußzeile jeder Seite) ändern oder widerrufen. Wenn Sie eine Einwilligung für einen bereits geladenen Dienst widerrufen, wird die Seite neu geladen, um den Dienst zu stoppen, und wir löschen die für diese Website erreichbaren Cookies und Speichereinträge dieser Gruppe. Cookies, die Google auf eigenen Domains setzt, lassen sich nur in Ihren Browser-Einstellungen oder in den [Google-Werbeeinstellungen](https://adssettings.google.com) löschen. Diese Auswahl gilt nur für die Website.
 
-**Was wir in deinem Browser speichern:** Im lokalen Speicher deines Browsers legt die Website unter anderem dein Farbschema, Favoriten, Stimmen, eine Kopie der Kategorienliste, deine Auswahl zur Installationsaufforderung, die dir angezeigte Variante eines Seitentests und bei Einwilligung in die Analyse eine zufällige Besucher-ID ab (siehe Pendo unten). Im Sitzungsspeicher stehen kürzlich eingegebene Suchbegriffe. Im Cache liegen Offline-Kopien von Seiten. Diese Daten bleiben auf deinem Gerät. Du kannst sie in den Browsereinstellungen löschen.
+**Was wir in Ihrem Browser speichern:** Die Website speichert unter anderem Ihr Design-Theme, Favoriten, Abstimmungen, einen Cache der Kategorieliste, Ihre Wahl zur Installationsaufforderung, die Variante eines ggf. angezeigten Seitenexperiments sowie (falls Sie Analysen erlauben) eine zufällige Besucher-ID (siehe Pendo unten) im lokalen Speicher Ihres Browsers; den letzten Suchtext im Sitzungsspeicher; und Offline-Kopien von Seiten im Cache. All dies verbleibt auf Ihrem Gerät und kann in den Browser-Einstellungen gelöscht werden.
 
-**Google Analytics (Google):** Wird nur geladen, wenn du Analyse und Diagnose zulässt. Mit Google Analytics 4 zählen wir Besuche und sehen, welche Seiten, Suchfunktionen, Rechner und Gesetze genutzt werden. Der Dienst setzt die Cookies „_ga“ und „_ga_XG7G6KRP0E“. Darin steht eine zufällige Kennung für deinen Browser. Google erhält deine IP-Adresse, Angaben zu Gerät und Browser, die aufgerufenen Seiten (eine Seitenadresse kann deine Suchbegriffe enthalten) und Ereignisse, etwa wenn du suchst, abstimmst, etwas teilst oder als Favorit markierst, einen Rechner nutzt, ein Gesetz einreichst oder etwas abonnierst. Mit dem [Browser-Add-on zur Deaktivierung von Google Analytics](https://tools.google.com/dlpage/gaoptout) kannst du die Erfassung deiner Daten unterbinden. Mehr dazu unter [So verwendet Google Daten](https://policies.google.com/technologies/partner-sites).
+**Google Analytics (Google):** Wird nur geladen, wenn Sie Analyse und Diagnose erlauben. Wir nutzen Google Analytics 4, um Besuche zu zählen und zu sehen, welche Seiten, Suchen, Rechner und Gesetze genutzt werden. Es setzt die Cookies „_ga“ und „_ga_XG7G6KRP0E“ mit einer zufälligen Kennung für Ihren Browser. Google erhält Ihre IP-Adresse, Geräte- und Browserdetails, aufgerufene Seiten (eine Seitenadresse kann Suchbegriffe enthalten) sowie Ereignisse wie Suchen, Abstimmen, Teilen, Favorisieren, Nutzen eines Rechners, Einreichen eines Gesetzes und Abonnieren. Sie können die Datenerfassung durch Google Analytics mit dem [Browser-Add-on zur Deaktivierung von Google Analytics](https://tools.google.com/dlpage/gaoptout) verhindern. Siehe [Wie Google Daten verwendet](https://policies.google.com/technologies/partner-sites).
 
-**Pendo / Novus by Pendo (Analyse):** Wird nur geladen, wenn du Analyse und Diagnose zulässt. Wir nutzen Pendo über Novus by Pendo, um zu verstehen, wie das Archiv genutzt wird, und um Hinweise direkt in der Anwendung anzuzeigen. Die Website erzeugt eine zufällige Besucher-ID und legt sie im lokalen Speicher deines Browsers ab. Pendo hält diese ID und eigene Sitzungsdaten im lokalen Speicher und im Sitzungsspeicher deines Browsers vor. Pendo erhält die ID, technische Angaben wie IP-Adresse, Gerät und Browser, die besuchten Seiten sowie Nutzungsereignisse, etwa bei Suchen, Abstimmungen, beim Teilen, bei Favoriten, bei der Nutzung eines Rechners oder bei Einsendungen. Die ID ist zufällig. Weder deinen Namen noch deine E-Mail-Adresse übermitteln wir an Pendo. Die von Pendo erfassten Seitenadressen enthalten deine Suchbegriffe nicht. Bei Suchereignissen werden die Länge der Suchbegriffe und die gewählte Kategorie, Sortierung sowie der Filter nach Einsender erfasst. Die Suchbegriffe selbst werden dabei nicht übertragen. Wir nutzen Pendo nicht, um dich anhand deines Namens oder deiner E-Mail-Adresse zu identifizieren.
+**Pendo / Novus by Pendo Analytics:** Wird nur geladen, wenn Sie Analyse und Diagnose erlauben. Wir nutzen Pendo (über Novus by Pendo), um zu verstehen, wie Besucher das Archiv nutzen, und um In-App-Hinweise bereitzustellen. Die Website erstellt eine zufällige Besucher-ID im lokalen Speicher Ihres Browsers; Pendo speichert diese ID und eigene Sitzungsdaten im lokalen und Sitzungsspeicher. Pendo erhält diese ID, technische Daten wie IP-Adresse, Geräte- und Browserdetails, besuchte Seiten sowie Nutzungsereignisse wie Suchen, Abstimmungen, Teilen, Favoriten, Rechnernutzung und Einreichungen. Die ID ist zufällig, und wir senden weder Ihren Namen noch Ihre E-Mail-Adresse an Pendo. Von Pendo aufgezeichnete Seitenadressen enthalten keine Suchbegriffe; Suchereignisse enthalten nur die Länge der Suchbegriffe (nicht die Begriffe selbst) sowie gewählte Kategorie, Sortierung und Einsenderfilter. Wir nutzen Pendo nicht, um Besucher anhand von Namen oder E-Mail zu identifizieren. Einzige Ausnahme vom Laden im Browser ist die Bestätigungsseite der täglichen E-Mail, auf der keine Analyse geladen wird: Falls Sie bei der Anmeldung Analysen erlaubt haben, sendet unser Server ein einzelnes Bestätigungsereignis für Ihre zufällige Besucher-ID an Pendo.
 
-**Sentry (Fehler- und Leistungsberichte):** Wird nur geladen, wenn du Analyse und Diagnose zulässt. Mit Sentry finden und beheben wir Fehler und ermitteln, warum Seiten langsam laden. Wenn ein Fehler auftritt oder eine Seite lädt, übermittelt die Website Sentry die Fehlermeldung, die Seitenadresse und die Adressen der von ihr gesendeten Anfragen (sie können deine Eingaben im Suchfeld enthalten), Angaben zu Browser und Gerät, Zeitmesswerte und die Anzahl bestimmter Aktionen wie Suchen oder Abstimmungen. Sentry zeichnet deinen Bildschirm nicht auf.
+**Sentry (Fehler- und Leistungsberichte):** Wird nur geladen, wenn Sie Analyse und Diagnose erlauben. Wir nutzen Sentry, um Fehler und langsame Seiten zu finden und zu beheben. Tritt ein Fehler auf oder laden Seiten, sendet die Website Fehlermeldung, Seiten- und Anfrageadressen (diese können Ihre Eingaben im Suchfeld enthalten), Browser- und Gerätedetails, Zeitmessungen sowie Zähler für Aktionen wie Suchen und Abstimmungen an Sentry. Sentry zeichnet Ihren Bildschirm nicht auf.
 
-**Google AdSense (Werbe-Cookies):** Wird nur geladen, wenn du Werbung zulässt. In der Fußzeile der meisten Seiten zeigen wir eine Anzeige von Google AdSense. Google und seine Partner können Cookies, lokalen Speicher und Web-Beacons verwenden, um Informationen über deine Besuche auf dieser und anderen Websites zu erfassen. So lassen sich relevante Anzeigen schalten und ihre Wirkung messen. Dazu gehören die Cookies „__gads“, „__gpi“ und „__eoi“. Google kann außerdem mit einer eigenen Meldung nach deiner Auswahl zur Cookie-Nutzung fragen und diese in Cookies wie FCCDCF und FCNEC speichern. Mehr dazu unter [So verwendet Google Daten](https://policies.google.com/technologies/partner-sites). Personalisierte Werbung kannst du in den [Google-Einstellungen für Werbung](https://adssettings.google.com) deaktivieren.
+**Google AdSense (Werbe-Cookies):** Wird nur geladen, wenn Sie Werbung erlauben. In der Fußzeile der meisten Seiten zeigen wir eine Anzeige über Google AdSense. Google und seine Partner können Cookies, lokalen Speicher und Web-Beacons verwenden, um Informationen über Ihre Besuche auf dieser und anderen Websites zu sammeln, um relevante Werbung anzuzeigen und zu messen. Dazu gehören die Cookies „__gads“, „__gpi“ und „__eoi“. Google kann zudem eine Abfrage zu Ihren Cookie-Einstellungen anzeigen und diese in Cookies wie FCCDCF und FCNEC speichern. Mehr erfahren Sie unter [Wie Google Daten verwendet](https://policies.google.com/technologies/partner-sites). Personalisierte Werbung können Sie in den [Google-Werbeeinstellungen](https://adssettings.google.com) deaktivieren.
 
-**Diese Dienste blockieren:** Zusätzlich zu deiner Auswahl oben blockieren der Tracking-Schutz deines Browsers und Inhaltsblocker die meisten dieser Skripte. Die Website funktioniert auch ohne sie. Das Do-Not-Track-Signal deines Browsers berücksichtigen wir derzeit nicht.
+**Diese Dienste blockieren:** Unabhängig von Ihrer Auswahl oben stoppen Tracking-Schutzfunktionen und Inhaltsblocker im Browser die meisten dieser Skripte; die Website funktioniert auch ohne sie. Auf das „Do Not Track“-Signal des Browsers reagieren wir derzeit nicht.
 
 ## Dienste von Drittanbietern
 
-Die folgenden Dienste verarbeiten Daten wie oben beschrieben. Für sie gelten eigene Datenschutzbestimmungen. Wo wir sie verlinken, kannst du sie direkt nachlesen.
+Die nachstehenden Dienste verarbeiten Informationen wie oben beschrieben. Sie unterliegen ihren eigenen Datenschutzbestimmungen, die Sie über die verlinkten Seiten einsehen können.
 
-**Google Analytics und Google AdSense (Google):** Wie oben beschrieben. Google kann diese Daten in den USA und anderen Ländern verarbeiten. Siehe [Googles Datenschutzerklärung](https://policies.google.com/privacy).
+**Google Analytics und Google AdSense (Google):** Wie oben beschrieben. Google kann diese Daten in den USA und anderen Ländern verarbeiten. Siehe [Datenschutzerklärung von Google](https://policies.google.com/privacy).
 
-**Pendo / Novus by Pendo:** Pendo verarbeitet die oben beschriebenen Analysedaten zur Produktanalyse und für Hinweise direkt in der Anwendung. Die Daten können in den USA und anderen Regionen verarbeitet werden, in denen Pendo und seine Dienstleister tätig sind. Siehe [Pendos Datenschutzerklärung](https://www.pendo.io/legal/privacy-policy/).
+**Pendo / Novus by Pendo:** Pendo verarbeitet die oben beschriebenen Analysedaten für Produktanalysen und In-App-Hinweise. Diese Daten können in den USA und anderen Regionen verarbeitet werden, in denen Pendo und seine Dienstleister tätig sind. Siehe [Datenschutzerklärung von Pendo](https://www.pendo.io/legal/privacy-policy/).
 
-**Sentry:** Sentry verarbeitet die oben beschriebenen Fehler- und Leistungsberichte. Siehe [Sentrys Datenschutzerklärung](https://sentry.io/privacy/).
+**Sentry:** Sentry verarbeitet die oben beschriebenen Fehler- und Leistungsberichte. Siehe [Datenschutzerklärung von Sentry](https://sentry.io/privacy/).
 
-**E-Mail- und Push-Versand:** Die tägliche E-Mail wird über einen Versanddienstleister verschickt. Browser-Benachrichtigungen laufen wie oben beschrieben über den Push-Dienst deines Browsers.
+**E-Mail- und Push-Zustellung:** Die tägliche E-Mail wird über einen E-Mail-Versanddienstleister und Browser-Benachrichtigungen über den Push-Dienst Ihres Browsers zugestellt, wie oben beschrieben.
 
-**Creative Commons:** In der Fußzeile erscheint ein Lizenzsymbol, das von mirrors.creativecommons.org geladen wird. Die Domain erhält dazu eine gewöhnliche Bildanfrage von deinem Browser.
+**Open Library:** Die Bücherseite zeigt Buchcover von covers.openlibrary.org, sodass diese Website eine normale Bildanfrage Ihres Browsers einschließlich Ihrer IP-Adresse erhält. Ihr Browser teilt dabei nicht mit, von welcher Seite Sie kommen. Die Links zu Amazon sind Affiliate-Links: Wenn Sie ihnen folgen, gelten die eigenen Cookies und Datenschutzbestimmungen von Amazon.
 
-## Speicherdauer
+**Creative Commons:** Die Fußzeile zeigt ein Lizenzsymbol von mirrors.creativecommons.org, sodass diese Website eine normale Bildanfrage Ihres Browsers erhält.
 
-Eingesandte Beiträge bleiben sichtbar und werden Teil der gemeinsamen Sammlung. Begleitende Metadaten bewahren wir nur so lange auf, wie es dafür einen Grund gibt, etwa um eine von dir angeforderte Funktion bereitzustellen oder gesetzlichen Pflichten nachzukommen. Für Daten bei Google Analytics, AdSense, Pendo und Sentry gelten die Bestimmungen des jeweiligen Anbieters und die Aufbewahrungseinstellungen unserer Konten. Wir veröffentlichen dafür keine feste Frist. Sobald wir Daten nicht mehr brauchen, löschen oder anonymisieren wir sie.
+## Datenspeicherung
 
-## Deine Möglichkeiten
+Eingereichte Inhalte bleiben sichtbar, damit das Archiv kollektive Weisheit widerspiegelt. Begleitende Metadaten werden nur so lange aufbewahrt, wie wir einen Grund dafür haben – typischerweise zur Bereitstellung der angeforderten Funktion oder zur Erfüllung gesetzlicher Pflichten. Daten bei Google Analytics, AdSense, Pendo und Sentry werden gemäß den Bedingungen des jeweiligen Anbieters und den Aufbewahrungseinstellungen unserer Konten gespeichert; wir veröffentlichen dafür keine feste Frist. Wenn Daten nicht mehr benötigt werden, löschen oder anonymisieren wir sie.
 
-- **Beiträge ändern:** Bitte uns darum, von dir bereitgestellte Inhalte zu ändern oder zu entfernen.
-- **Auskunft erhalten:** Frage nach, welche Daten wir über dich erhoben haben.
-- **Einwilligung ändern:** Öffne die <a href="/privacy" data-privacy-choices>Datenschutzeinstellungen</a>, um Analyse und Diagnose oder Werbung jederzeit zuzulassen oder deine Einwilligung zu widerrufen.
-- **Datenerfassung deaktivieren:** Nutze das Add-on zur Deaktivierung von Google Analytics, die Google-Einstellungen für Werbung oder die Einstellungen deines Browsers zum Blockieren von Cookies und Inhalten. Wenn du die Analyse durch Pendo deaktivieren lassen möchtest, <a href="#" data-nav="contact">schreib uns</a>.
-- **Kontakt aufnehmen:** Frag bei uns nach, wenn du vor der Weitergabe persönlicher Daten etwas klären möchtest.
+## Ihre Möglichkeiten
+
+- **Einreichungen verwalten:** Bearbeitungen oder Löschung der von Ihnen bereitgestellten Inhalte anfordern.
+- **Auskunft einholen:** Erfragen, welche Daten wir über Sie erhoben haben.
+- **Einwilligung ändern:** Öffnen Sie jederzeit die <a href="/privacy" data-privacy-choices>Datenschutzeinstellungen</a>, um Analyse und Diagnose oder Werbung zu erlauben bzw. zu widerrufen.
+- **Widersprechen (Opt-out):** Nutzen Sie das Deaktivierungs-Add-on von Google Analytics, die Google-Werbeeinstellungen, die Cookie- und Blocker-Steuerung Ihres Browsers oder beantragen Sie ein Opt-out von Pendo-Analysen, indem Sie <a href="#" data-nav="contact">uns kontaktieren</a>.
+- **Kontakt aufnehmen:** Melden Sie sich vor der Weitergabe personenbezogener Daten bei Rückfragen.
 
 ## Sicherheitsmaßnahmen
 
-Wir verschlüsseln Daten bei der Übertragung, kontrollieren Zugriffe strikt und prüfen unsere Systeme regelmäßig. Absolute Sicherheit kann keine Website versprechen. Wir reagieren schnell auf Vorfälle und halten Sicherungskopien von der öffentlich zugänglichen Infrastruktur getrennt.
+Wir setzen Verschlüsselung bei der Übertragung, strenge Zugriffskontrollen und regelmäßige Systemprüfungen ein. Obwohl keine Website absolute Sicherheit versprechen kann, reagieren wir schnell auf Vorfälle und halten Backups getrennt von der öffentlichen Infrastruktur.
 
-## Besuche aus aller Welt
+## Internationale Besucherinnen und Besucher
 
-Murphys Gesetz gilt überall, und unsere Besucher kommen von überall. Daten können in den USA oder in anderen Regionen verarbeitet werden, in denen unsere Anbieter tätig sind. Mit der Nutzung der Website stimmst du dieser Übermittlung zu. Wo es erforderlich ist, setzen wir vertragliche Standardschutzmaßnahmen ein.
+Murphys Gesetz gilt weltweit – genau wie unsere Leserschaft. Daten können in den USA und anderen Regionen verarbeitet werden, in denen unsere Anbieter tätig sind. Mit der Nutzung der Website stimmen Sie dieser Übermittlung zu; soweit erforderlich, stützen wir uns auf Standardvertragsklauseln.
 
-## Änderungen
+## Aktualisierungen
 
-Wir prüfen diese Erklärung, sobald neue Funktionen starten oder sich Vorschriften ändern. Bei einer Aktualisierung ändern wir das Datum oben auf der Seite und fassen wesentliche Änderungen für dich zusammen.
+Wir überprüfen diese Erklärung, sobald neue Funktionen starten oder sich Vorschriften ändern. Bei Aktualisierungen passen wir das Datum oben an und fassen wesentliche Änderungen zusammen.
 
 ## Kontakt
 
-Hast du Fragen oder ein Anliegen? <a href="#" data-nav="contact">Schreib uns eine Nachricht</a> oder sende eine E-Mail an [contact@murphys-laws.com](mailto:contact@murphys-laws.com). Wir antworten zeitnah.
+Fragen oder Anliegen? <a href="#" data-nav="contact">Schreiben Sie uns eine Nachricht</a> oder senden Sie eine E-Mail an [contact@murphys-laws.com](mailto:contact@murphys-laws.com) – wir antworten umgehend.
