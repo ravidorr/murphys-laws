@@ -140,11 +140,18 @@ ssh ravidor@167.99.53.90 "pm2 list"
 
 ## Compression and HTTP/2
 
-`nginx.conf` compresses text responses (`gzip_types`: CSS, JavaScript, JSON, XML, SVG and plain text). HTTP/2 is switched off
-since 2026-11-20 (`listen 443 ssl;`, no `http2` parameter) because of the critical nginx flaws CVE-2026-123007 and
-CVE-2026-123633 (fixed upstream in nginx 1.30.7 and 1.31.9), and Ubuntu 24.04 has no patched nginx 1.24 yet. Turn it back on
-(`listen 443 ssl http2;`, the syntax of nginx 1.24; `http2 on;` only exists from 1.25.1) only after the server runs a fixed build;
-the matching test in `web/tests/nginx-performance.test.ts` then flips back too. The deploy reloads nginx, and a reload lets the
+`nginx.conf` compresses text responses (`gzip_types`: CSS, JavaScript, JSON, XML, SVG and plain text). Both TLS listeners serve HTTP/2
+(`listen 443 ssl http2;`, the syntax of nginx 1.24; `http2 on;` only exists from 1.25.1), and so do the two of the backend sample
+configuration. It needs a build that fixes the critical nginx flaws CVE-2026-123007 and CVE-2026-123633: Ubuntu 24.04's
+`nginx 1.24.0-2ubuntu7.20` or later (USN-9159-1), or upstream nginx 1.30.7 / 1.31.9 or later. Ubuntu keeps the version string 1.24.0, so
+`nginx -v` cannot show the fix there: read the package revision with `dpkg -l nginx` or `apt policy nginx`, and compare the Version
+field with `dpkg --compare-versions <installed> ge 1.24.0-2ubuntu7.20` (it prints nothing; exit status 0 means the build is new enough).
+If a server ever runs an older build, drop the `http2` parameter from both listeners of `nginx.conf` and of the backend sample; the test in
+`web/tests/nginx-performance.test.ts` expects the parameter, so change it in the same commit. A `certbot --nginx` run can rewrite a `listen 443 ssl`
+line, so check HTTP/2 again after one.
+
+Check HTTP/2 after a deploy with `curl --http2 -o /dev/null -w '%{http_version}' https://murphys-laws.com/`, which prints `2`.
+The deploy reloads nginx, and a reload lets the
 old workers finish their open connections (no `worker_shutdown_timeout` is set), so right after a deploy `ps aux | grep nginx` can
 still show a "shutting down" worker holding an open connection for a short while; once it is gone only the new workers remain.
 
