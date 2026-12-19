@@ -324,6 +324,16 @@ describe('HtmlInjectionService', () => {
       expect(corollary).toContain('<span class="breadcrumb-current" aria-current="page">Nothing is as easy as it looks</span>');
     });
 
+    it('wraps the law in <main class="flex-1"> only, so the law\'s own wrapper is the one container', async () => {
+      mockLawService.getLaw.mockResolvedValue({ id: 1, slug: 'one', title: 'One', text: 'A law.', attributions: [] });
+      const html = (await lawHtml(service, 'one'))!;
+      const main = html.match(/<main[^>]*>/)?.[0] ?? '';
+      expect(main).toContain('id="main-content"');
+      expect(main.match(/class="([^"]*)"/)?.[1]).toBe('flex-1');
+      // The wrapper inside it is still the page container.
+      expect(html).toContain('<div class="container page law-detail pt-0">');
+    });
+
     it('writes exactly the shared breadcrumb and card the static build writes', async () => {
       const law = { id: 5, slug: 'child', title: 'Corollary', text: 'A corollary.', upvotes: 4, downvotes: 3, attributions: [{ name: 'Ann' }], category_slug: 'cars', category_name: 'Cars', corollary_of: { id: 1, slug: 'parent', title: 'Murphy', text: 'T' } };
       mockLawService.getLaw.mockResolvedValue(law);
@@ -517,6 +527,8 @@ describe('HtmlInjectionService', () => {
       expect(html).toContain('Computers Laws');
       expect(html).toContain('5 law');
       expect(html).toContain('<main');
+      // The category page keeps the container `<main>`, unlike the law page: its static page has no wrapper of its own.
+      expect(html?.match(/<main[^>]*>/)?.[0]).toContain('class="flex-1 container page"');
     });
 
     it('uses singular "law" when law_count is 1', async () => {

@@ -174,7 +174,7 @@ test.describe('QA regressions', () => {
       // The base tag keeps the shell's relative script path working from /law/7
       const html = (await shell.text()).replace('<head>', '<head><base href="/">').replace(
         /<main\b[^>]*>[\s\S]*?<\/main>/,
-        `<main id="main-content" class="flex-1 container page" aria-label="Main content">
+        `<main id="main-content" class="flex-1" aria-label="Main content">
           <div class="container page law-detail pt-0">
             <article class="card card--section law-detail-card">
               <header class="card-header"><h1 class="card-title">Prerendered E2E Law</h1></header>
