@@ -3,6 +3,7 @@ import {
   auditSite,
   decodeEntities,
   duplicates,
+  missingSlugCategoryUrls,
   parsePage,
   visibleText,
   type PageInfo
@@ -21,6 +22,7 @@ function page(overrides: Partial<PageInfo> = {}): PageInfo {
     jsonLdTypes: ['Article'],
     words: 300,
     lawLinks: [],
+    missingSlugCategoryUrls: [],
     ...overrides
   };
 }
@@ -76,7 +78,14 @@ describe('seo-audit helpers', () => {
 
   it('returns empty fields for a page with no head metadata', () => {
     const info = parsePage(`${ORIGIN}/y`, '<body>nothing</body>');
-    expect(info).toMatchObject({ title: '', description: '', canonical: '', robots: '', h1Count: 0, jsonLdTypes: [], lawLinks: [] });
+    expect(info).toMatchObject({ title: '', description: '', canonical: '', robots: '', h1Count: 0, jsonLdTypes: [], lawLinks: [], missingSlugCategoryUrls: [] });
+  });
+
+  it('finds category URLs built from a missing slug in links, canonicals and structured data', () => {
+    const html = `<a href="/category/null">a</a><link rel="canonical" href="${ORIGIN}/category/undefined"><script type="application/ld+json">{"url":"${ORIGIN}/category/null"}</script><a href="/category/nullable-laws">ok</a><a href="/category/murphys-null-laws">ok</a><a href="/category/undefined-behavior">ok</a>`;
+    expect(missingSlugCategoryUrls(html).sort()).toEqual(['/category/null', '/category/undefined']);
+    expect(parsePage(`${ORIGIN}/x`, html).missingSlugCategoryUrls).toHaveLength(2);
+    expect(missingSlugCategoryUrls('<a href="/category/murphys-war-laws">fine</a>')).toEqual([]);
   });
 
   it('finds duplicate values but ignores empty ones', () => {
@@ -124,6 +133,17 @@ describe('auditSite', () => {
     expect(text).toContain('noindex page in sitemap');
     expect(text).toContain('2 h1 elements');
     expect(text).toContain('missing title or description');
+  });
+
+  it('blocks on a built page or a sitemap entry that points at /category/null', () => {
+    const result = auditSite({
+      entries: ['<loc>a</loc>', `<loc>${ORIGIN}/category/null</loc>`],
+      pages: [page({ missingSlugCategoryUrls: ['/category/null'] })],
+      missingFiles: []
+    });
+    const text = result.blocking.join('\n');
+    expect(text).toContain('1 sitemap entries point at a category with no slug');
+    expect(text).toContain('1 pages build a category URL from a missing slug (/category/null on https://murphys-laws.com/about)');
   });
 
   it('warns about sitemap hygiene, lengths, schema, breadcrumbs and thin pages', () => {
