@@ -177,7 +177,7 @@ Unattended-Upgrade::MinimalSteps "true";
 ### Reading the daily status email under this policy
 
 - `Pending Updates: N` is mostly **non-security** packages (e.g. `-updates` pocket). Routine, not urgent.
-- `Reboot Required: YES` with `linux-image-*` in `reboot-required.pkgs` means a security-tracked kernel was auto-installed and is waiting for a manual reboot to take effect. Schedule one.
+- `Reboot Required: YES` with `linux-image-*` in `reboot-required.pkgs` means a security-tracked kernel was auto-installed and is waiting for a manual reboot to take effect. Schedule one. The email also opens with a RESTART NEEDED notice, above the at-a-glance summary, that lists those packages.
 - A security-update count (`apt list --upgradable | grep -Ei "security|esm"`) that stays `> 0` for multiple days means unattended-upgrades is failing. Check the log above.
 
 ## Health Monitoring
