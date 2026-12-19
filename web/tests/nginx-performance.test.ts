@@ -7,7 +7,7 @@ const root = resolve(__dirname, '..', '..');
 const conf = readFileSync(resolve(root, 'nginx.conf'), 'utf8');
 const apexStart = conf.indexOf('\nserver {');
 const apex = conf.slice(apexStart, conf.indexOf('\n}\n', apexStart) + 3);
-const serverBlocks = conf.split(/^server \{$/m).slice(1);
+const serverBlocks = conf.split(/^server\s*\{\s*$/m).slice(1);
 
 // The block of a nested location, found by its opening line, up to its closing brace on its own line (a regex
 // quantifier such as {8} holds a brace too).
@@ -392,28 +392,42 @@ describe('nginx caching of the files that are not hashed', () => {
 });
 
 describe('nginx HTTP/2', () => {
-  // Directive text only: whole-line and trailing comments may still mention http2.
+  // Directive text only: the "http2 added by hand" comment in nginx.conf must not count as a listen parameter.
   const withoutComments = (text: string) => text.split('\n').map((line) => line.replace(/#.*$/, '')).join('\n');
+  // Every TLS listen line, IPv6 ones included, so a listener added without http2 cannot slip past.
+  const tlsListens = (text: string) =>
+    withoutComments(text)
+      .split('\n')
+      .map((line) => line.trim())
+      .filter((line) => /^listen\s+(\[::\]:)?443\b/.test(line));
   const tlsBlocks = serverBlocks.filter((block) => /^\s*listen (\[::\]:)?443 /m.test(block));
 
-  it('keeps HTTP/2 off on both TLS server blocks until nginx ships a fix for CVE-2026-123007 and CVE-2026-123633', () => {
-    expect(tlsBlocks).toHaveLength(2);
-    for (const block of tlsBlocks) {
-      expect(block).toMatch(/^\s*listen 443 ssl;/m);
-    }
-    expect(withoutComments(conf)).not.toMatch(/http2/);
+  it('splits every server block of nginx.conf', () => {
+    expect(conf.match(/^\s*server\s*\{/gm) ?? []).toHaveLength(serverBlocks.length);
   });
 
-  it('keeps HTTP/2 off in the backend sample configuration too', () => {
-    const sample = readFileSync(resolve(root, 'backend/config/nginx-murphys-laws-enhanced.conf'), 'utf8');
-    const listens = withoutComments(sample)
-      .split('\n')
-      .filter((line) => /^\s*listen 443 /.test(line));
+  // nginx 1.24 syntax: the http2 parameter on listen (`http2 on;` only exists from nginx 1.25.1). The patch level
+  // that HTTP/2 needs is in shared/docs/DEPLOYMENT.md.
+  it('serves HTTP/2 on both TLS server blocks', () => {
+    expect(tlsBlocks).toHaveLength(2);
+    const listens = tlsBlocks.flatMap(tlsListens);
     expect(listens).toHaveLength(2);
     for (const line of listens) {
-      expect(line.trim()).toBe('listen 443 ssl;');
+      expect(line).toBe('listen 443 ssl http2;');
     }
-    expect(withoutComments(sample)).not.toMatch(/http2/);
+    // Nothing else may name http2: no `http2 on;` (an unknown directive on 1.24) and no http2_push_preload.
+    expect(withoutComments(conf).match(/\bhttp2\w*/g)).toEqual(['http2', 'http2']);
+  });
+
+  it('serves HTTP/2 in the backend sample configuration too', () => {
+    const sample = readFileSync(resolve(root, 'backend/config/nginx-murphys-laws-enhanced.conf'), 'utf8');
+    const listens = tlsListens(sample);
+    expect(listens).toHaveLength(2);
+    for (const line of listens) {
+      expect(line).toBe('listen 443 ssl http2;');
+    }
+    // Server push is obsolete (nginx 1.25.1 ignores http2_push_preload) but 1.24 still honours it: the sample must not turn it on.
+    expect(withoutComments(sample).match(/\bhttp2\w*/g)).toEqual(['http2', 'http2']);
   });
 
   it('leaves the plain HTTP server block alone', () => {
