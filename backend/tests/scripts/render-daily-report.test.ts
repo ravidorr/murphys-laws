@@ -26,6 +26,7 @@ import {
   reportRecipient,
   runCli,
   logCollectorError,
+  buildRestartSection,
   offsiteBackupItem,
   parseOffsiteBackupStatus,
   parseFail2banJailStatus,
@@ -432,6 +433,34 @@ describe('daily report Law of the Day', () => {
   it('reports no law when nothing is recorded for the day', () => {
     expect(lawOfDayFor(() => {})).toBe(`No law of the day set for ${featuredDate}`);
   });
+
+  const lawItem = (report: ReturnType<typeof collectDailyReport>) =>
+    report.sections.find((entry) => entry.title === "MURPHY'S LAW OF THE DAY")?.items[0];
+
+  it('sets a law in bold, and the "no law" fallback in normal weight', () => {
+    const found = reportFor((db) => {
+      feature(db, addLaw(db, 'If anything can go wrong, it will.', 'published'));
+    });
+    expect(lawItem(found)).toMatchObject({ kind: 'text', boldValue: true });
+    expect(lawItem(reportFor(() => {}))).toMatchObject({ kind: 'text', boldValue: false });
+  });
+
+  it('says so, and logs, when sqlite3 fails, instead of reporting that no law is set', () => {
+    const repoRoot = scratchDir('daily-report-law-failed-');
+    mkdirSync(path.join(repoRoot, 'backend'));
+    writeFileSync(path.join(repoRoot, 'backend/murphys.db'), '');
+    vi.mocked(execFileSync).mockImplementation((command, args) => {
+      if (command === 'sqlite3' && String(args?.[1]).includes('law_of_the_day_history')) {
+        throw new Error('database is locked');
+      }
+      return '';
+    });
+    const stderr = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
+    const report = collectDailyReport({ repoRoot, now: new Date(`${featuredDate}T12:00:00Z`) });
+    expect(lawItem(report)).toMatchObject({ kind: 'callout-check-failed', tone: 'warning' });
+    expect(lawItem(report)?.value).toContain('Could not read the law of the day');
+    expect(stderr).toHaveBeenCalledWith(expect.stringContaining('law of the day failed: database is locked'));
+  });
 });
 
 describe('loadConfigFromEnvFiles', () => {
@@ -625,6 +654,7 @@ describe('off-site backup status in the report', () => {
     expect(offsiteBackupItem(logFile(log), now)).toEqual({
       label: 'Off-site copy',
       value: `${ok} (logged 2026-11-01 04:00:14 UTC)`,
+      checkmark: true,
     });
   });
 
@@ -641,7 +671,7 @@ describe('off-site backup status in the report', () => {
   });
 
   it('warns when the last result is older than 30 hours, so one missed daily run shows at the next report', () => {
-    expect(offsiteBackupItem(logFile(log), new Date('2026-11-02T05:00:00Z')).tone).toBeUndefined();
+    expect(offsiteBackupItem(logFile(log), new Date('2026-11-02T05:00:00Z')).checkmark).toBe(true);
     const item = offsiteBackupItem(logFile(log), new Date('2026-11-02T11:00:00Z'));
     expect(item.tone).toBe('warning');
     expect(item.value).toContain('no newer result for over 30 hours');
@@ -657,11 +687,39 @@ describe('off-site backup status in the report', () => {
 
   it('does not warn when the off-site result follows the latest start', () => {
     const complete = `${log}\n[2026-11-02 04:00:01] Starting backup...\n[2026-11-02 04:00:20] Off-site copy: ${ok}\n`;
-    expect(offsiteBackupItem(logFile(complete), new Date('2026-11-02T05:00:00Z')).tone).toBeUndefined();
+    expect(offsiteBackupItem(logFile(complete), new Date('2026-11-02T05:00:00Z')).checkmark).toBe(true);
   });
 
-  it('does not treat a line without a time stamp as stale', () => {
-    expect(offsiteBackupItem(logFile('Off-site copy: ok\n'), now)).toEqual({ label: 'Off-site copy', value: 'ok' });
+  it('warns, without a tick, on an ok line whose time cannot be read, since it cannot be shown to be recent', () => {
+    const item = offsiteBackupItem(logFile('Off-site copy: ok\n'), now);
+    expect(item).toEqual({ label: 'Off-site copy', value: 'ok; could not tell when this ran', tone: 'warning' });
+    expect(item.checkmark).toBeUndefined();
+  });
+
+  it('warns, without a tick, on an ok line dated in the future', () => {
+    const item = offsiteBackupItem(logFile(log), new Date('2026-11-01T03:00:00Z'));
+    expect(item.tone).toBe('warning');
+    expect(item.value).toContain('in the future');
+    expect(item.checkmark).toBeUndefined();
+    // A few minutes of clock difference is tolerated.
+    expect(offsiteBackupItem(logFile(log), new Date('2026-11-01T04:00:10Z')).checkmark).toBe(true);
+  });
+
+  it('gives a failed, stale, interrupted or unconfigured copy a warning and no tick', () => {
+    const failed = offsiteBackupItem(logFile('[2026-11-01 04:00:14] ERROR: Off-site copy: FAILED (x)\n'), now);
+    const stale = offsiteBackupItem(logFile(log), new Date('2026-11-02T11:00:00Z'));
+    const died = offsiteBackupItem(logFile(`${log}\n[2026-11-02 04:00:01] Starting backup...\n`), new Date('2026-11-02T05:00:00Z'));
+    const unconfigured = offsiteBackupItem(logFile('[2026-11-01 04:00:10] Off-site copy: not configured (local integrity only)\n'), now);
+    for (const item of [failed, stale, died, unconfigured]) {
+      expect(item.tone).toBe('warning');
+      expect(item.checkmark).toBeUndefined();
+    }
+  });
+
+  it('does not take a status that merely starts with "ok" for a success', () => {
+    const item = offsiteBackupItem(logFile('[2026-11-01 04:00:14] Off-site copy: okay-ish but broken\n'), now);
+    expect(item.tone).toBe('warning');
+    expect(item.checkmark).toBeUndefined();
   });
 
   it('reads only the end of a large log', () => {
@@ -672,7 +730,10 @@ describe('off-site backup status in the report', () => {
   it('warns when the log has no result, and when it cannot be read', () => {
     const stderr = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
     expect(offsiteBackupItem(logFile('nothing here\n'), now)).toMatchObject({ tone: 'warning', value: 'no result in the backup log' });
-    expect(offsiteBackupItem('/nonexistent/backup.log', now)).toMatchObject({ tone: 'warning', value: 'no result in the backup log' });
+    expect(offsiteBackupItem('/nonexistent/backup.log', now)).toMatchObject({
+      tone: 'warning',
+      value: expect.stringContaining('could not read the backup log: ENOENT'),
+    });
     expect(stderr).toHaveBeenCalledWith(expect.stringContaining('off-site backup status failed'));
   });
 });
@@ -692,6 +753,154 @@ const jailStatus = (current: number, total: number, jail = 'nginx-scanner'): str
   ].join('\n');
 const missingJail = "Sorry but the jail 'nginx-scanner' does not exist";
 const permissionDenied = 'ERROR  Permission denied to socket: /var/run/fail2ban/fail2ban.sock, (you must be root)';
+
+describe('report presentation: restart notice, bold law, off-site tick', () => {
+  const base = { date: '2026-12-19', subjectSuffix: '', preview: 'p', summary: [], sections: [] };
+
+  it('builds a restart section that names the packages once', () => {
+    const built = buildRestartSection(['linux-base', 'linux-base', 'libc6']);
+    expect(built.title).toBe('RESTART NEEDED');
+    expect(built.items[0]).toMatchObject({ kind: 'callout', tone: 'warning' });
+    expect(built.items[1]).toEqual({ label: 'Requested by', value: 'linux-base, libc6' });
+    expect(buildRestartSection([]).items).toHaveLength(1);
+  });
+
+  it('puts the restart notice before the at-a-glance summary in both formats', () => {
+    const report = {
+      ...base,
+      summary: [{ label: 'API', value: 'online', tone: 'success' as const }],
+      restart: buildRestartSection([]),
+    };
+    const html = renderHtmlReport(report);
+    expect(html.indexOf('RESTART NEEDED')).toBeGreaterThan(-1);
+    expect(html.indexOf('RESTART NEEDED')).toBeLessThan(html.indexOf('At a glance'));
+    const text = renderPlainTextReport(report);
+    expect(text).toContain('RESTART NEEDED');
+    expect(text).toContain('a reboot is required');
+    expect(text.indexOf('RESTART NEEDED')).toBeLessThan(text.indexOf('At a glance'));
+  });
+
+  it('escapes the packages and the law text in the HTML report', () => {
+    const html = renderHtmlReport({
+      ...base,
+      restart: buildRestartSection(['pkg<b>']),
+      sections: [{ title: 'LAW', items: [{ value: '<script>alert("x")</script> & co', kind: 'text', boldValue: true }] }],
+    });
+    expect(html).not.toContain('<script>');
+    expect(html).not.toContain('pkg<b>');
+    expect(html).toContain('pkg&lt;b&gt;');
+    expect(html).toContain('&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt; &amp; co');
+  });
+
+  it('omits the restart notice when no restart is needed', () => {
+    expect(renderHtmlReport(base)).not.toContain('RESTART NEEDED');
+    expect(renderPlainTextReport(base)).not.toContain('RESTART NEEDED');
+  });
+
+  it('renders a bold text row for the law of the day', () => {
+    const html = renderHtmlReport({
+      ...base,
+      sections: [{ title: 'LAW', items: [{ value: 'Anything goes wrong', kind: 'text', boldValue: true }] }],
+    });
+    expect(html).toMatch(/font-weight:bold;font-size:16px[^>]*>Anything goes wrong/);
+  });
+
+  it('leaves other text rows at normal weight', () => {
+    const html = renderHtmlReport({
+      ...base,
+      sections: [{ title: 'NOTE', items: [{ value: 'Plain note', kind: 'text' }] }],
+    });
+    expect(html).toContain('Plain note');
+    expect(html).not.toContain('font-weight:bold;font-size:16px');
+  });
+
+  it('shows a tick in HTML and [OK] in plain text for a checkmark row, and nothing for other success rows', () => {
+    const report = {
+      ...base,
+      sections: [{ title: 'BACKUP STATUS', items: [{ label: 'Off-site copy', value: 'ok', checkmark: true }] }],
+    };
+    expect(renderHtmlReport(report)).toContain('&#10003; </span>ok');
+    expect(renderPlainTextReport(report)).toContain('Off-site copy: [OK] ok');
+    const cron = { ...base, sections: [{ title: 'CRON', items: [{ label: 'Daily email', value: 'ran OK', tone: 'success' as const }] }] };
+    expect(renderHtmlReport(cron)).not.toContain('&#10003; </span>');
+    expect(renderPlainTextReport(cron)).toContain('Daily email: ran OK');
+  });
+
+  it('lets a warning tone win over a checkmark', () => {
+    const report = {
+      ...base,
+      sections: [{ title: 'BACKUP STATUS', items: [{ label: 'Off-site copy', value: 'stale', tone: 'warning' as const, checkmark: true }] }],
+    };
+    expect(renderHtmlReport(report)).not.toContain('&#10003; </span>');
+    expect(renderPlainTextReport(report)).toContain('[!] stale');
+    expect(renderPlainTextReport(report)).not.toContain('[OK]');
+  });
+});
+
+describe('daily report restart notice', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  const collect = (marker: string) => {
+    vi.stubEnv('REBOOT_REQUIRED_FILE', marker);
+    return collectDailyReport({ repoRoot: scratchDir('daily-report-restart-'), now: new Date(Date.UTC(2026, 1, 4)) });
+  };
+
+  it('shows the restart section, with the packages, when the server marked a reboot as required', () => {
+    const marker = path.join(scratchDir('reboot-marker-'), 'reboot-required');
+    writeFileSync(marker, '*** System restart required ***\n');
+    writeFileSync(`${marker}.pkgs`, 'linux-image-6.8.0-151-generic\nlinux-base\n');
+    const report = collect(marker);
+    expect(report.restart?.title).toBe('RESTART NEEDED');
+    expect(report.restart?.items[1]?.value).toBe('linux-image-6.8.0-151-generic, linux-base');
+  });
+
+  it('reads a messy package list (blank lines, CRLF, padding)', () => {
+    const marker = path.join(scratchDir('reboot-marker-'), 'reboot-required');
+    writeFileSync(marker, '');
+    writeFileSync(`${marker}.pkgs`, '  linux-base \n\n\nlibc6\r\n');
+    expect(collect(marker).restart?.items[1]?.value).toBe('linux-base, libc6');
+  });
+
+  it('adds a summary line and a YES row for the pending restart, and no YES when none is pending', () => {
+    const marker = path.join(scratchDir('reboot-marker-'), 'reboot-required');
+    writeFileSync(marker, '');
+    const pending = collect(marker);
+    expect(pending.summary).toContainEqual({ label: 'System', value: 'Restart needed', tone: 'warning' });
+    expect(renderPlainTextReport(pending)).toMatch(/Reboot Required: YES/);
+    const clear = collect(path.join(scratchDir('reboot-marker-'), 'absent'));
+    expect(clear.summary.find((item) => item.value === 'Restart needed')).toBeUndefined();
+    expect(renderPlainTextReport(clear)).toMatch(/Reboot Required: No/);
+  });
+
+  it('logs a package list that cannot be read for a reason other than being absent', () => {
+    const marker = path.join(scratchDir('reboot-marker-'), 'reboot-required');
+    writeFileSync(marker, '');
+    mkdirSync(`${marker}.pkgs`);
+    const stderr = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
+    expect(collect(marker).restart?.items).toHaveLength(1);
+    expect(stderr).toHaveBeenCalledWith(expect.stringContaining('reboot packages failed'));
+  });
+
+  it('does not log when the package list is simply absent', () => {
+    const marker = path.join(scratchDir('reboot-marker-'), 'reboot-required');
+    writeFileSync(marker, '');
+    const stderr = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
+    collect(marker);
+    expect(stderr).not.toHaveBeenCalledWith(expect.stringContaining('reboot packages failed'));
+  });
+
+  it('still shows it when the package list is missing', () => {
+    const marker = path.join(scratchDir('reboot-marker-'), 'reboot-required');
+    writeFileSync(marker, '');
+    expect(collect(marker).restart?.items).toHaveLength(1);
+  });
+
+  it('has no restart section when no reboot is required', () => {
+    expect(collect(path.join(scratchDir('reboot-marker-'), 'absent')).restart).toBeUndefined();
+  });
+});
 
 describe('parseFail2banJailStatus', () => {
   it('reads the current and total ban counts', () => {

@@ -48,6 +48,8 @@ export interface ReportItem {
   /** ISO timestamp shown in muted parentheses (peak metrics). */
   timestamp?: string;
   boldValue?: boolean;
+  /** Marks a healthy row with a green tick (`[OK]` in plain text). A `warning` tone takes precedence over it. */
+  checkmark?: boolean;
   valueSecondary?: string;
   /** Rendered as a link in the HTML report only; the plain-text report shows `value`, so put the URL there too. */
   href?: string;
@@ -67,6 +69,8 @@ export interface DailyReport {
   testEmailSentAtUtc?: string;
   preview: string;
   summary: ReportItem[];
+  /** Shown above the at-a-glance summary, only when the server should be restarted. */
+  restart?: ReportSection;
   sections: ReportSection[];
 }
 
@@ -238,6 +242,8 @@ function renderHtmlLabelValueRow(item: ReportItem, strongTop: boolean): string {
   }
   if (item.tone === 'warning') {
     valueHtml = `<span style="color:#a16207;font-weight:bold;">! </span>${valueHtml}`;
+  } else if (item.checkmark) {
+    valueHtml = `<span style="color:#15803d;font-weight:bold;">&#10003; </span>${valueHtml}`;
   } else if (item.boldValue && !item.label?.includes('MAIN DROPLET')) {
     valueHtml = `<span style="font-weight:bold;">${valueHtml}</span>`;
   }
@@ -276,7 +282,7 @@ function renderHtmlBulletRow(item: ReportItem): string {
 function renderHtmlTextRow(item: ReportItem): string {
   return [
     '<tr>',
-    `<td colspan="2" style="${valueTdStyle('border-top:1px solid #e5e7eb;overflow-wrap:break-word;')}">${escapeHtml(item.value)}</td>`,
+    `<td colspan="2" style="${valueTdStyle(`border-top:1px solid #e5e7eb;overflow-wrap:break-word;${item.boldValue ? 'font-weight:bold;font-size:16px;line-height:24px;' : ''}`)}">${escapeHtml(item.value)}</td>`,
     '</tr>',
   ].join('');
 }
@@ -438,7 +444,7 @@ function appendPlainSection(lines: string[], sectionBlock: ReportSection): void 
     }
     if (kind === 'closing' || (kind === 'row' && item.label)) {
       const ts = item.timestamp ? ` (${item.timestamp})` : '';
-      const flagged = item.tone === 'warning' ? '[!] ' : '';
+      const flagged = item.tone === 'warning' ? '[!] ' : item.checkmark ? '[OK] ' : '';
       lines.push(`${item.label}: ${flagged}${item.value}${ts}`);
       continue;
     }
@@ -453,6 +459,9 @@ function appendPlainSection(lines: string[], sectionBlock: ReportSection): void 
 
 export function renderPlainTextReport(report: DailyReport): string {
   const lines: string[] = ['Daily Status Report', report.date, ''];
+  if (report.restart) {
+    appendPlainSection(lines, report.restart);
+  }
   if (report.summary.length > 0) {
     lines.push('At a glance');
     lines.push('');
@@ -513,6 +522,7 @@ function renderHtmlChartNote(report: DailyReport, droppedCharts: ReadonlySet<Cha
 function renderHtmlDocument(report: DailyReport, droppedCharts: ReadonlySet<ChartSpec>): string {
   const inner: string[] = [
     renderHtmlHeader(report.date),
+    report.restart ? renderHtmlSection(report.restart) : '',
     report.summary.length > 0 ? renderHtmlAtAGlance(report.summary) : '',
     ...report.sections.map((sectionBlock) => renderHtmlSection(sectionBlock, droppedCharts)),
     renderHtmlChartNote(report, droppedCharts),
@@ -1213,6 +1223,8 @@ const BACKUP_LOG_PATH = '/var/log/backup-murphys.log';
 const BACKUP_LOG_TAIL_BYTES = 256 * 1024;
 /** One missed daily run: the 04:00 backup is about 25 hours old at the next 05:00 report, so 30 leaves slack. */
 const OFFSITE_STALE_HOURS = 30;
+/** How far ahead of the report's clock a log line may be dated before the row stops trusting it. */
+const OFFSITE_FUTURE_TOLERANCE_MS = 5 * 60 * 1000;
 
 export interface OffsiteBackupStatus {
   /** The text after `Off-site copy:` on the last such line, for example `ok (encrypted, ...)`. */
@@ -1272,6 +1284,8 @@ export function offsiteBackupItem(logPath: string, now: Date = new Date()): Repo
     found = parseOffsiteBackupStatus(readTail(logPath, BACKUP_LOG_TAIL_BYTES));
   } catch (error) {
     logCollectorError('off-site backup status', error);
+    const reason = error instanceof Error ? error.message : String(error);
+    return { label: 'Off-site copy', value: `could not read the backup log: ${reason}`, tone: 'warning' };
   }
   if (found === null) {
     return { label: 'Off-site copy', value: 'no result in the backup log', tone: 'warning' };
@@ -1284,12 +1298,22 @@ export function offsiteBackupItem(logPath: string, now: Date = new Date()): Repo
       tone: 'warning',
     };
   }
+  if (!/^ok(\s|\(|$)/.test(found.status)) {
+    return { label: 'Off-site copy', value, tone: 'warning' };
+  }
+  // A tick means "copied and recent", so a line whose time cannot be read, or lies in the future, gets no tick.
   const loggedMs = found.loggedAt ? Date.parse(`${found.loggedAt.replace(' ', 'T')}Z`) : Number.NaN;
-  const stale = Number.isFinite(loggedMs) && now.getTime() - loggedMs > OFFSITE_STALE_HOURS * 3600 * 1000;
-  if (stale) {
+  if (!Number.isFinite(loggedMs)) {
+    return { label: 'Off-site copy', value: `${value}; could not tell when this ran`, tone: 'warning' };
+  }
+  const ageMs = now.getTime() - loggedMs;
+  if (ageMs > OFFSITE_STALE_HOURS * 3600 * 1000) {
     return { label: 'Off-site copy', value: `${value}; no newer result for over ${OFFSITE_STALE_HOURS} hours`, tone: 'warning' };
   }
-  return found.status.startsWith('ok') ? { label: 'Off-site copy', value } : { label: 'Off-site copy', value, tone: 'warning' };
+  if (ageMs < -OFFSITE_FUTURE_TOLERANCE_MS) {
+    return { label: 'Off-site copy', value: `${value}; the logged time is in the future (clock skew?)`, tone: 'warning' };
+  }
+  return { label: 'Off-site copy', value, checkmark: true };
 }
 
 /** The nightly cron jobs started through run-cron-job.sh (backend/config/cron.d). `name` is the name of their state file. */
@@ -1899,6 +1923,40 @@ export function recordHistoryAndAttachCharts(sections: ReportSection[], today: H
   }
 }
 
+/** Ubuntu's reboot marker; `REBOOT_REQUIRED_FILE` is a test-only override that points at a scratch file. */
+function rebootRequiredPath(): string {
+  return process.env.REBOOT_REQUIRED_FILE || '/var/run/reboot-required';
+}
+
+/** The packages that asked for a reboot (Ubuntu writes them to /var/run/reboot-required.pkgs), or an empty list. */
+function rebootPackages(): string[] {
+  try {
+    return readFileSync(`${rebootRequiredPath()}.pkgs`, 'utf8').split('\n').map((line) => line.trim()).filter(Boolean);
+  } catch (error) {
+    // The .pkgs file is optional, so a missing one is normal; anything else (permissions, a directory) is not.
+    if ((error as NodeJS.ErrnoException | null)?.code !== 'ENOENT') {
+      logCollectorError('reboot packages', error);
+    }
+    return [];
+  }
+}
+
+/** The section shown above the at-a-glance summary when the server needs a restart. */
+export function buildRestartSection(packages: string[]): ReportSection {
+  const unique = [...new Set(packages)];
+  const items: ReportItem[] = [
+    {
+      value: 'Restart the server: a reboot is required to finish installing updated packages.',
+      kind: 'callout',
+      tone: 'warning',
+    },
+  ];
+  if (unique.length > 0) {
+    items.push({ label: 'Requested by', value: unique.join(', ') });
+  }
+  return { title: 'RESTART NEEDED', items };
+}
+
 function collectLiveReport(now: Date, repoRoot: string): DailyReport {
   const date = now.toISOString().slice(0, 10);
   const dayOfWeek = now.getUTCDay();
@@ -1993,16 +2051,26 @@ function collectLiveReport(now: Date, repoRoot: string): DailyReport {
     // Same rule as LawsService.findFeaturedLawId, so the report names the law visitors saw: the newest history
     // row for the day whose law is still published (a day can have two rows after a pick was unpublished and
     // replaced). `date` is the UTC day from `now.toISOString()`, so it is safe to interpolate.
-    const lawOfDay = tryCommand('sqlite3', [
-      dbPath,
-      `SELECT COALESCE(l.title || ': ', '') || l.text FROM law_of_the_day_history lod JOIN laws l ON l.id = lod.law_id WHERE lod.featured_date = '${date}' AND l.status = 'published' ORDER BY lod.rowid DESC LIMIT 1;`,
-    ]);
-    // First section of the report, right below the at-a-glance summary.
-    sections.unshift(
-      section('MURPHY\'S LAW OF THE DAY', [
-        { value: lawOfDay || `No law of the day set for ${date}`, kind: 'text' },
-      ]),
-    );
+    let lawOfDay = '';
+    let lawLookupFailed = false;
+    try {
+      lawOfDay = execFileSync(
+        'sqlite3',
+        [
+          dbPath,
+          `SELECT COALESCE(l.title || ': ', '') || l.text FROM law_of_the_day_history lod JOIN laws l ON l.id = lod.law_id WHERE lod.featured_date = '${date}' AND l.status = 'published' ORDER BY lod.rowid DESC LIMIT 1;`,
+        ],
+        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
+      ).trim();
+    } catch (error) {
+      lawLookupFailed = true;
+      logCollectorError('law of the day', error);
+    }
+    // First section of the report, right below the at-a-glance summary. A failed lookup must not read as "no law set".
+    const lawItem: ReportItem = lawLookupFailed
+      ? { value: 'Could not read the law of the day (sqlite3 failed); see the daily report log.', kind: 'callout-check-failed', tone: 'warning' }
+      : { value: lawOfDay || `No law of the day set for ${date}`, kind: 'text', boldValue: Boolean(lawOfDay) };
+    sections.unshift(section('MURPHY\'S LAW OF THE DAY', [lawItem]));
   } else {
     logCollectorError('pending approvals count', new Error(`database not found at ${dbPath}`));
     sections.push(buildPendingApprovalsSection(null, env));
@@ -2171,12 +2239,13 @@ function collectLiveReport(now: Date, repoRoot: string): DailyReport {
     sections.push(section('BACKUP STATUS', backupItems));
   }
 
+  const rebootRequired = existsSync(rebootRequiredPath());
   sections.push(
     section('SYSTEM UPDATES', [
       { label: 'Kernel', value: tryCommand('uname', ['-r']) || 'Unknown' },
       {
         label: 'Reboot Required',
-        value: existsSync('/var/run/reboot-required') ? 'YES' : 'No',
+        value: rebootRequired ? 'YES' : 'No',
       },
       {
         label: 'Pending Updates',
@@ -2242,6 +2311,9 @@ function collectLiveReport(now: Date, repoRoot: string): DailyReport {
     }
   }
 
+  if (rebootRequired) {
+    summary.push({ label: 'System', value: 'Restart needed', tone: 'warning' });
+  }
   if (summary.length === 0) {
     summary.push({ label: 'System', value: 'Daily report generated', tone: 'success' });
   }
@@ -2263,6 +2335,7 @@ function collectLiveReport(now: Date, repoRoot: string): DailyReport {
     preview:
       'System Status | Database Metrics | Website Activity | Performance | Security | SSL Status | Backups',
     summary,
+    ...(rebootRequired ? { restart: buildRestartSection(rebootPackages()) } : {}),
     sections,
   };
 }
