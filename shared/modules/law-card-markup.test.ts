@@ -58,14 +58,17 @@ describe('lawBreadcrumbTrail', () => {
       { label: 'Cars', href: '/category/cars' },
       { label: 'Grey' },
     ]);
-    expect(lawBreadcrumbTrail({ id: 1, title: null, text: 'T' }, { slug: 'cars', name: null }, null)).toEqual([
-      { label: "Murphy's Laws", href: '/category/cars' },
+    expect(lawBreadcrumbTrail({ id: 1, title: null, text: 'T' }, { slug: 'cars', name: 'Cars' }, null)).toEqual([
+      { label: 'Cars', href: '/category/cars' },
       { label: "Murphy's Law" },
     ]);
   });
 
-  it('leaves the category out without a slug', () => {
+  it('leaves the category out without a slug or without a name, as the app does', () => {
     expect(lawBreadcrumbTrail({ id: 1, title: 'Grey' }, { slug: '' }, null)).toEqual([{ label: 'Grey' }]);
+    expect(lawBreadcrumbTrail({ id: 1, title: 'Grey' }, { slug: 'cars', name: null }, null)).toEqual([{ label: 'Grey' }]);
+    expect(lawBreadcrumbTrail({ id: 1, title: 'Grey' }, { slug: 'cars', name: '' }, null)).toEqual([{ label: 'Grey' }]);
+    expect(lawBreadcrumbTrail({ id: 1, title: 'Grey' }, { slug: 'cars' }, null)).toEqual([{ label: 'Grey' }]);
   });
 
   it('adds the parent and names a corollary by its display title', () => {

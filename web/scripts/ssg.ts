@@ -775,6 +775,7 @@ function buildStaticLawDetailContent(law: Law, relatedLaws: Law[] = [], corollar
   const sourceStatus = attributionName
     ? `Attributed to ${escapeHtml(attributionName)}`
     : 'Source not yet verified by the archive.';
+  // Only the internal-links list falls back to "Murphy's Laws"; the breadcrumb has no category crumb without a name.
   const categoryName = law.category_name || 'Murphy\'s Laws';
   const categorySlug = law.category_slug;
   // The app's own fallback, so the paragraph the app renders is the one that was prerendered (a different one would be a later, larger LCP)

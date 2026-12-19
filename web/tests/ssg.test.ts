@@ -854,6 +854,21 @@ describe('SSG SEO output', () => {
     expect(html).toContain('"@type": "BreadcrumbList"');
   });
 
+  it('numbers the BreadcrumbList by the crumbs the page shows, with the category only when it has a name', () => {
+    const breadcrumbItems = (html: string): { position: number; name: string; item: string }[] => {
+      const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((match) => JSON.parse(match[1] ?? ''));
+      return blocks.find((block) => block['@type'] === 'BreadcrumbList').itemListElement;
+    };
+    const named = breadcrumbItems(generateLawPage({ id: 5, title: 'Grey', text: 'T', category_slug: 'cars', category_name: 'Cars' }, lawTemplate));
+    expect(named.map((entry) => [entry.position, entry.name])).toEqual([[1, 'Home'], [2, 'Browse'], [3, 'Cars'], [4, 'Grey']]);
+    expect(named[2]?.item).toBe('https://murphys-laws.com/category/cars');
+    for (const category_name of [undefined, '']) {
+      const unnamed = breadcrumbItems(generateLawPage({ id: 5, title: 'Grey', text: 'T', category_slug: 'cars', category_name }, lawTemplate));
+      expect(unnamed.map((entry) => [entry.position, entry.name])).toEqual([[1, 'Home'], [2, 'Browse'], [3, 'Grey']]);
+      expect(unnamed.some((entry) => entry.item.includes('/category/'))).toBe(false);
+    }
+  });
+
   it('advertises the oEmbed endpoint on every law page', () => {
     const html = generateLawPage({ id: 31, title: 'Hofstadter', text: 'It takes longer.' }, lawTemplate);
     expect(html).toContain('<link rel="alternate" type="application/json+oembed" href="https://murphys-laws.com/api/v1/oembed?url=https%3A%2F%2Fmurphys-laws.com%2Flaw%2F31"');

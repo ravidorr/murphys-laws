@@ -299,8 +299,13 @@ describe('HtmlInjectionService', () => {
       expect(without).not.toContain('/category/');
       expect(without.match(/class="breadcrumb-item"/g)).toHaveLength(3);
 
-      mockLawService.getLaw.mockResolvedValue({ id: 9, title: 'Fresh Law', text: 'T', attributions: [], category_slug: 'cars', category_name: null });
-      expect(await lawHtml(service, '9')).toContain('href="/category/cars">Murphy&#39;s Laws</a>');
+      for (const category_name of [null, '']) {
+        mockLawService.getLaw.mockResolvedValue({ id: 9, title: 'Fresh Law', text: 'T', attributions: [], category_slug: 'cars', category_name });
+        const unnamed = (await lawHtml(service, '9'))!;
+        expect(unnamed).not.toContain('/category/');
+        expect(unnamed.match(/class="breadcrumb-item"/g)).toHaveLength(3);
+        expect(unnamed).toContain('<span class="breadcrumb-current" aria-current="page">Fresh Law</span>');
+      }
     });
 
     it('names an untitled law as the app does, not by its whole text, and gives a corollary its parent in the breadcrumb', async () => {

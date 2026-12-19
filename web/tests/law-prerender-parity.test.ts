@@ -130,6 +130,8 @@ describe('prerendered law card matches the hydrated card', () => {
   it.each([
     ['a titled law', {}, null],
     ['an untitled law', { title: undefined }, null],
+    ['a law with a category slug but no category name', { category_name: undefined }, null],
+    ['a law with a category slug and an empty category name', { category_name: '' }, null],
     ['a corollary', { title: 'Corollary', text: 'Nothing is as easy as it looks.' }, { id: 1, slug: 'murphys-law', title: "Murphy's Law", text: 'Anything that can go wrong will.' }],
   ])('writes the shared card and breadcrumb for %s, as the backend does for a law added after the build', (_name, overrides, parent) => {
     // The build and the backend's injected page both render from the shared module; this pins the build's call to it
