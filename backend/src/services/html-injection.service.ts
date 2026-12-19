@@ -155,8 +155,11 @@ export class HtmlInjectionService {
     </div>
 `;
 
-    // A replacer function, so a `$&` or `$'` in a law's text is written as it is, not expanded
-    const lawMain = `<main id="main-content" class="flex-1 container page" aria-label="Main content">${staticContent}</main>`;
+    // A replacer function, so a `$&` or `$'` in a law's text is written as it is, not expanded.
+    // `flex-1` only, as the static build and the app write it: the law's own wrapper above is the container, and a
+    // second `container page` here shrink-wraps the page to its content in the flex column, so the card ran wider than
+    // a phone's screen and was clipped.
+    const lawMain = `<main id="main-content" class="flex-1" aria-label="Main content">${staticContent}</main>`;
     html = html.replace(/<main[^>]*>[\s\S]*?<\/main>/, () => lawMain);
 
     // Escape every < so law text can never close or open a tag inside the <script> block (stored XSS guard)
