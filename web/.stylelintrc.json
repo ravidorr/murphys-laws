@@ -1,13 +1,45 @@
 {
-  "extends": ["stylelint-config-standard"],
+  "extends": [
+    "stylelint-config-standard"
+  ],
   "rules": {
     "color-hex-length": "short",
     "selector-class-pattern": null,
     "no-descending-specificity": null,
-    "font-family-no-missing-generic-family-keyword": null
+    "font-family-no-missing-generic-family-keyword": null,
+    "plugin/no-unsupported-browser-features": [
+      true,
+      {
+        "browsers": [
+          "chrome 80"
+        ],
+        "severity": "error",
+        "ignorePartialSupport": false,
+        "ignore": [
+          "prefers-color-scheme",
+          "prefers-reduced-motion",
+          "css-focus-visible",
+          "css-appearance",
+          "css-masks",
+          "css-clip-path",
+          "css-sticky",
+          "css-hyphens",
+          "css-container-query-units",
+          "multicolumn",
+          "css-overflow",
+          "text-decoration",
+          "css-not-sel-list",
+          "css-media-range-syntax",
+          "css-logical-props"
+        ]
+      }
+    ]
   },
   "ignoreFiles": [
     "node_modules/**/*",
     "dist/**/*"
+  ],
+  "plugins": [
+    "stylelint-no-unsupported-browser-features"
   ]
 }

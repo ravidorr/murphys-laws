@@ -7,6 +7,7 @@
   /* =========================
      Hide all ad-related elements (AdSense, injected side-rail, iframes)
      ========================= */
+  /* stylelint-disable-next-line plugin/no-unsupported-browser-features -- css-has: :has() is an enhancement; engines without it keep the plain style */
   .footer-ad-shell,
   .footer-ad-reserved,
   .footer-ad-shell ins,

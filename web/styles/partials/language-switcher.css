@@ -4,6 +4,7 @@
   margin: 0 0 var(--space-4);
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .language-switcher-list {
   display: inline-flex;
   flex-wrap: wrap;

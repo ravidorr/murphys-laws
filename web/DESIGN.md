@@ -610,6 +610,30 @@ establish; nothing here is a measured engine version.
   `safari >= 10`, `android >= 5`) only decide how much the legacy bundle is transpiled. They are not
   the Kindle baseline and say nothing about the Kindle engine.
 
+### Old-engine regression check
+
+`npm run lint` (`lint:css`) runs `plugin/no-unsupported-browser-features` (`stylelint-no-unsupported-browser-features`,
+config in `web/.stylelintrc.json`) as an error, against the target `chrome 80`. That target is a conservative lint
+target, not a measured Kindle engine: it is the newest version signal above (`Silk/80` on the Scribe), it makes flex
+`gap` (Chrome 84) fail, and it says nothing about the older `Kindle/3.0` browser. The check is not device
+verification; the device item in `TODO.md` stays open. The browser list lives in the rule options on purpose: a
+default `browserslist` would also steer other tools.
+
+- Fix a flagged rule with a fallback (for flex rows, margins), or disable the one rule with
+  `/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- <feature>: <reason> */` above it. Never
+  disable the whole file.
+- Existing flex `gap` rules (90, one of them inside a `:has()` rule) and `:has()` / `:dir()` / `:where()` / `display: contents` rules (29) carry such a comment. The flex gap ones are
+  unfixed debt (`TODO.md`, "Flex gap fallbacks"); new flex `gap` fails lint.
+- Features ignored for the whole check, because they only enhance: `prefers-color-scheme`, `prefers-reduced-motion`,
+  `css-focus-visible`, `css-appearance`, `css-masks`, `css-clip-path`, `css-sticky`, `css-hyphens`,
+  `css-container-query-units`, `multicolumn`, `css-overflow`, `text-decoration`, and `css-logical-props` (partial
+  support only). `ignorePartialSupport` is off, so `:is()`, `:where()` and `display: contents` are checked.
+- Ignored for another reason: `css-media-range-syntax` (`stylelint-config-standard` requires range notation, so
+  `(width <= 600px)` cannot become `max-width`; the build keeps it, so an engine without range queries drops the
+  query; unverified on a device) and `css-not-sel-list` (the plugin flags `:not([attr="x"])` wrongly, and the
+  standard config forbids chained `:not()`; selector lists in `:not()` in `theme.css` and `print.css` are
+  Chrome 88+ and also unchecked).
+
 ### Unsupported or unreliable features
 
 - Flex `gap` is ignored (issue #203). Spacing that depends only on `gap` disappears and adjacent

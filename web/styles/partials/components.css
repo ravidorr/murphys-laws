@@ -3,6 +3,7 @@
   Reusable component styles including buttons, inputs, cards, law detail card, pagination, and law-meta
    ========================== */
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .btn, button {
   background: var(--btn-primary-bg);
   color: var(--btn-primary-fg);
@@ -444,6 +445,7 @@ button[data-tooltip]:disabled {
 }
 
 /* RSS link in footer */
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .rss-footer-link {
   display: inline-flex;
   align-items: center;
@@ -616,6 +618,7 @@ button:disabled {
   padding: 0;
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .card-title {
   display: flex;
   align-items: center;
@@ -645,6 +648,7 @@ button:disabled {
   background: color-mix(in oklab, var(--bg) 94%, white 6%);
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .law-meta {
   display: flex;
   gap: 1rem;
@@ -658,6 +662,7 @@ button:disabled {
   text-align: center;
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .pagination {
   display: flex;
   flex-wrap: wrap;
@@ -688,6 +693,7 @@ button:disabled {
 }
 
 /* Shared form layout */
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .form {
   display: flex;
   flex-direction: column;
@@ -700,6 +706,7 @@ button:disabled {
   width: calc( 100% - 2.5rem );
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .form-group,
 .submit-checkbox-group,
 .share-form-container .form-group {
@@ -770,6 +777,7 @@ textarea.form-control,
   resize: vertical;
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .form-helper,
 .submit-helper-text {
   display: flex;
@@ -829,6 +837,7 @@ textarea.form-control,
 }
 
 /* Browse controls (result count + sort) */
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .browse-controls {
   display: flex;
   align-items: center;
@@ -844,6 +853,7 @@ textarea.form-control,
   color: var(--muted-fg);
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .browse-sort {
   display: flex;
   align-items: center;
@@ -912,6 +922,7 @@ textarea.form-control,
    ========================== */
 
 /* Share wrapper - positioned relative for popover */
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .share-wrapper {
   position: relative;
   margin-left: auto;
@@ -921,6 +932,7 @@ textarea.form-control,
 }
 
 /* Share trigger button */
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .share-trigger {
   display: inline-flex;
   align-items: center;
@@ -1002,6 +1014,7 @@ textarea.form-control,
 }
 
 /* Popover menu items */
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .share-popover-item {
   display: flex;
   align-items: center;
@@ -1176,6 +1189,7 @@ textarea.form-control,
    Inline Share Buttons (Calculators)
    ========================== */
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .share-buttons-inline {
   display: flex;
   flex-wrap: wrap;
@@ -1183,6 +1197,7 @@ textarea.form-control,
   position: relative;
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .share-btn-inline {
   display: inline-flex;
   align-items: center;
@@ -1436,6 +1451,7 @@ textarea.form-control,
 }
 
 /* Shortcut list styles */
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .shortcut-list {
   display: flex;
   flex-direction: column;
@@ -1443,6 +1459,7 @@ textarea.form-control,
   margin: 0;
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .shortcut-item {
   display: flex;
   align-items: center;
@@ -1450,6 +1467,7 @@ textarea.form-control,
   gap: 1rem;
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .shortcut-key {
   display: flex;
   align-items: center;
@@ -1669,6 +1687,7 @@ kbd {
     transform: translateX(var(--space-1));
   }
 
+  /* stylelint-disable-next-line plugin/no-unsupported-browser-features -- css-dir-pseudo: :dir(rtl) only adds RTL polish; LTR layout is unaffected */
   :dir(rtl) .category-card--rich:hover .category-card-arrow,
   :dir(rtl) .category-card--rich:focus-visible .category-card-arrow {
     transform: translateX(calc(-1 * var(--space-1)));
@@ -1718,6 +1737,7 @@ kbd {
 
 /* Language hub (/<code>): the translated articles as a grid of category-card tiles, one link each. The list is a plain
    grid, so it drops the list markers; the arrow of a tile points the way the text reads. */
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .locale-hub {
   display: flex;
   flex-direction: column;
@@ -1746,11 +1766,13 @@ kbd {
   justify-content: flex-end;
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- css-dir-pseudo: :dir(rtl) only adds RTL polish; LTR layout is unaffected */
 :dir(rtl) .category-card-arrow::after {
   content: "\2190";
 }
 
 /* The pages about the site (about, developers, contact, legal): a plain list of links, each a comfortable tap target. */
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .locale-hub-links {
   display: flex;
   flex-wrap: wrap;
@@ -1800,6 +1822,7 @@ kbd {
   margin-bottom: 1rem;
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .breadcrumb-list {
   display: flex;
   flex-wrap: wrap;
@@ -1811,12 +1834,14 @@ kbd {
   font-size: var(--text-sm);
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .breadcrumb-item {
   display: flex;
   align-items: center;
   gap: 0.25rem;
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .breadcrumb-link {
   display: inline-flex;
   align-items: center;

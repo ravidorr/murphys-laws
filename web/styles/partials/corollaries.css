@@ -4,6 +4,7 @@
    Colors come from the semantic tokens, which switch with the theme; link colors for dark mode are in theme.css.
    ========================== */
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .corollary-list-header {
   display: flex;
   flex-wrap: wrap;
@@ -22,6 +23,7 @@
   color: var(--muted-fg);
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .corollary-list-items {
   display: flex;
   flex-direction: column;
@@ -34,6 +36,7 @@
 }
 
 /* "Add a corollary": a prompt under the list that opens a form in place */
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .add-corollary-prompt {
   display: flex;
   flex-wrap: wrap;
@@ -58,12 +61,14 @@
   background: color-mix(in oklab, var(--bg) 96%, var(--fg) 4%);
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .add-corollary-form {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .add-corollary-intro {
   display: flex;
   flex-direction: column;
@@ -78,6 +83,7 @@
   line-height: var(--leading-snug);
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .add-corollary-actions {
   display: flex;
   flex-wrap: wrap;
@@ -85,6 +91,7 @@
   gap: var(--space-2);
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .add-corollary-done {
   display: flex;
   flex-direction: column;
@@ -106,6 +113,7 @@
   }
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .corollary-card {
   display: flex;
   align-items: flex-start;
@@ -117,6 +125,7 @@
   background: color-mix(in oklab, var(--bg) 96%, white 4%);
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .corollary-card-body {
   display: flex;
   flex: 1 1 auto;
@@ -169,6 +178,7 @@
 
 /* "Corollary of" banner between the law card and the In context section on a corollary's own page. It takes the
    spacing of the corollary list, which sits in the same place on a parent law's page. */
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .parent-banner {
   display: flex;
   flex-direction: column;
@@ -218,6 +228,7 @@
    in the law text into boxes. Semantic tokens only, so dark mode follows the theme.
    ========================== */
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .submit-corollaries {
   display: flex;
   flex-direction: column;
@@ -239,6 +250,7 @@
   line-height: var(--leading-snug);
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .submit-corollary-hint {
   display: flex;
   flex-wrap: wrap;
@@ -260,12 +272,14 @@
   font-weight: var(--font-semibold);
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .submit-corollary-rows {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .submit-corollary {
   display: flex;
   flex-direction: column;
@@ -276,6 +290,7 @@
   background: var(--bg);
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .submit-corollary-head {
   display: flex;
   align-items: center;
@@ -294,6 +309,7 @@
   justify-content: center;
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .submit-corollary-footer {
   display: flex;
   flex-wrap: wrap;

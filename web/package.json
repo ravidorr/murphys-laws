@@ -1,6 +1,6 @@
 {
   "name": "murphys-laws-web",
-  "version": "3.7.63",
+  "version": "3.7.64",
   "description": "Murphy's Laws Web Application",
   "type": "module",
   "scripts": {
@@ -56,6 +56,7 @@
     "sharp": "^0.35.5",
     "stylelint": "^17.16.0",
     "stylelint-config-standard": "^40.0.0",
+    "stylelint-no-unsupported-browser-features": "^8.1.2",
     "terser": "^5.51.4",
     "tsx": "^4.20.3",
     "typescript": "^5.9.3",

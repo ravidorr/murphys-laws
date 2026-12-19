@@ -22,6 +22,7 @@
   opacity: 1;
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .install-prompt-content {
   display: flex;
   align-items: flex-start;
@@ -74,6 +75,7 @@
   margin-bottom: 1.25rem;
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .install-step {
   display: flex;
   align-items: center;
@@ -99,6 +101,7 @@
   flex-shrink: 0;
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .install-step-text {
   font-size: var(--text-sm);
   color: var(--fg);
@@ -116,12 +119,14 @@
    - Primary (Install / Got it) is its own full-width row.
    - Secondary (Not now) + Tertiary (Never show again) share a row.
    - On the iOS variant there is no secondary; tertiary is centered below the primary. */
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .install-prompt-actions {
   display: flex;
   flex-direction: column;
   gap: 0.625rem;
 }
 
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .install-prompt-actions-row {
   display: flex;
   align-items: center;
