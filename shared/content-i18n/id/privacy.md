@@ -2,103 +2,105 @@
 locale: id
 slug: privacy
 source_file: privacy.md
-source_hash: 3c1b890784422a54e1d169112a86763d6c4121a12446437ef31c8a1923bdbc94
-source_version: 1.3.0
+source_hash: 6e9f4eec0e96260a82fa168a44d593df374d8cab8ed6f9c66eae4f3336c29f2e
+source_version: 1.4.0
 translated_by: translation service
 reviewed_by: babelcraft
-reviewed_on: 2026-12-03
+reviewed_on: 2026-12-19
 native_reviewed_by: Yohanes
-native_reviewed_on: 2026-12-03
+native_reviewed_on: 2026-12-19
 title: Kebijakan Privasi
 description: Kebijakan Privasi Murphy's Law Archive menjelaskan informasi yang kami kumpulkan, cara kami menggunakannya, dan cara kami menjaganya.
 ---
 
 # Kebijakan Privasi
 
-Murphy's Law Archive dibuat untuk pembaca yang ingin tahu dan peduli privasi. Kebijakan ini menjelaskan informasi apa yang kami kumpulkan, alasan kami mengumpulkannya, dan cara kami menjaga kepercayaan Anda saat Anda menjelajahi arsip, mengirim hukum, atau berbagi kisah.
+Murphy's Law Archive dibangun untuk pembaca yang penuh rasa ingin tahu dan sadar privasi. Kebijakan ini menjelaskan informasi apa yang kami kumpulkan, mengapa kami mengumpulkannya, dan bagaimana kami melindungi kepercayaan Anda saat Anda menjelajah, mengirimkan hukum, dan berbagi cerita.
 
-## Informasi yang kami kumpulkan
+## Apa yang Kami Kumpulkan
 
-### Informasi yang Anda berikan
+### Informasi yang Anda Bagikan
 
-Saat mengirim hukum, memberi masukan, atau berlangganan kabar terbaru, Anda bisa membagikan nama, alamat surel, dan isi kiriman Anda. Memberikan informasi ini bersifat opsional. Arsip menerima kiriman anonim.
+Saat Anda mengirimkan hukum, mengirim masukan, atau berlangganan pembaruan, Anda dapat membagikan nama, alamat email, dan konten yang Anda kontribusikan. Berbagi bersifat opsional - arsip ini menerima pengiriman anonim.
 
-### Data aktivitas
+### Sinyal Aktivitas
 
-Server kami secara otomatis menerima informasi teknis dasar seperti alamat IP, detail perangkat dan peramban, serta halaman yang Anda minta. Informasi ini disimpan dalam log rutin server. Layanan analitik dan periklanan yang dijelaskan di bagian “Kuki dan analitik” menerima data serupa dari peramban Anda. Data tersebut membantu kami menjaga keandalan situs dan memahami konten yang diminati.
+Server kami secara otomatis menerima informasi teknis dasar seperti alamat IP, detail perangkat dan peramban, serta halaman yang Anda minta, lalu menyimpannya dalam log server rutin. Layanan analitik dan periklanan yang dijelaskan di bawah "Cookie & Analitik" menerima sinyal serupa dari peramban Anda. Secara bersama-sama, hal ini membantu kami menjaga keandalan situs dan memahami konten apa yang disukai.
 
-### Surel Hukum Hari Ini
+### Email Hukum Harian
 
-Jika Anda berlangganan surel Hukum Hari Ini, kami menyimpan alamat surel Anda, waktu konfirmasi langganan, dan tanggal pengiriman surel terakhir. Setelah pesan pertama, kami baru mengirim surel berikutnya setelah Anda mengonfirmasi langganan. Setiap surel memuat tautan berhenti berlangganan. Jika Anda berhenti berlangganan, pengiriman langsung dihentikan. Alamat tersebut hanya kami gunakan untuk surel ini dan hanya kami bagikan kepada penyedia layanan yang mengirimkannya.
+Jika Anda berlangganan email Hukum Hari Ini, kami menyimpan alamat email Anda, waktu Anda mengonfirmasinya, dan tanggal email terakhir yang kami kirim. Kami tidak mengirim apa pun sampai Anda mengonfirmasi melalui pesan pertama; setiap email memiliki tautan berhenti berlangganan, dan berhenti berlangganan akan segera menghentikan email tersebut. Kami menggunakan alamat email hanya untuk keperluan ini dan hanya membagikannya dengan penyedia pengiriman email yang mengirimkannya. Jika Anda mengizinkan analitik saat berlangganan, server kami juga menyimpan ID pengunjung Pendo acak Anda hingga Anda mengonfirmasi, menggunakannya satu kali untuk mencatat konfirmasi di Pendo (alamat email tidak dikirim), lalu menghapusnya.
 
-### Notifikasi peramban
+### Notifikasi Peramban
 
-Jika Anda mengaktifkan notifikasi peramban untuk Hukum Hari Ini, peramban memberikan data langganan notifikasi push kepada kami. Data ini mencakup alamat pada layanan push peramban Anda (Google, Mozilla, Apple, atau Microsoft) dan dua kunci untuk mengenkripsi setiap pesan. Kami menyimpan data tersebut beserta tanggal notifikasi terakhir yang kami kirim. Kami menggunakannya hanya untuk mengirim notifikasi harian. Pengiriman berhenti jika Anda menonaktifkan notifikasi di situs atau di pengaturan peramban. Jika layanan push melaporkan bahwa langganan sudah tidak berlaku, kami menghapusnya.
+Jika Anda mengaktifkan notifikasi peramban untuk Hukum Hari Ini, peramban Anda memberi kami langganan push: alamat pada layanan push peramban Anda (Google, Mozilla, Apple, atau Microsoft) dan dua kunci yang digunakan untuk mengenkripsi setiap pesan. Kami menyimpan data tersebut dan tanggal notifikasi terakhir yang kami kirim. Kami menggunakannya hanya untuk mengirim notifikasi harian. Mematikan notifikasi di situs atau di pengaturan peramban Anda akan menghentikannya, dan langganan yang dilaporkan sudah tidak ada oleh layanan push akan dihapus.
 
-## Cara kami menggunakan data
+## Cara Kami Menggunakan Data
 
-- **Mengoperasikan arsip:** Kami menampilkan halaman, mengarahkan navigasi, dan memunculkan hukum yang Anda sukai.
-- **Menghargai kontribusi komunitas:** Kami menampilkan hukum dan kisah kiriman dengan kredit yang sesuai.
-- **Meningkatkan pengalaman pengguna:** Kami menganalisis pola untuk menyempurnakan navigasi, pencarian, dan kinerja situs.
-- **Menjaga keamanan:** Kami mendeteksi penggunaan yang tidak semestinya, penyalahgunaan, dan akses tanpa izin.
-- **Tetap terhubung:** Kami menanggapi pesan Anda atau mengirim kabar terbaru yang Anda minta.
+- **Mengoperasikan arsip:** menampilkan halaman, mengarahkan navigasi, dan menyajikan hukum-hukum yang Anda sukai.
+- **Merayakan kontribusi komunitas:** menampilkan hukum dan cerita yang dikirimkan dengan atribusi yang tepat.
+- **Meningkatkan pengalaman:** menganalisis pola untuk menyempurnakan navigasi, pencarian, dan performa.
+- **Menjaga keamanan:** mendeteksi penyalahgunaan, pelanggaran, atau akses tidak sah.
+- **Tetap terhubung:** merespons saat Anda menghubungi kami atau meminta pembaruan.
 
-## Kuki dan analitik
+## Cookie & Analitik
 
-Di situs web murphys-laws.com, kami menggunakan empat layanan eksternal. Peramban Anda juga menyimpan sejumlah kecil data untuk situs ini. Situs ini tidak memasang kuki sendiri. Kebijakan pada halaman ini membahas situs web. Layanan tersebut hanya dimuat di murphys-laws.com.
+Di situs web (murphys-laws.com) kami menggunakan empat layanan eksternal, dan peramban Anda juga menyimpan beberapa item kecil untuk situs ini. Situs ini tidak menetapkan cookie miliknya sendiri. Halaman ini menjelaskan situs web; layanan-layanan ini hanya dimuat di murphys-laws.com.
 
-**Pilihan Anda yang utama:** Saat pertama kali Anda berkunjung, bilah di bagian bawah halaman menanyakan apakah Anda ingin mengizinkan dua kelompok layanan: “Analitik dan diagnostik” (Google Analytics, Pendo, dan Sentry) dan “Periklanan” (Google AdSense). Tombol “Terima semua”, “Tolak semua”, dan “Kelola pilihan” tampil sama dan sama mudahnya digunakan. Sebelum Anda memilih, tidak ada layanan ini yang dimuat, tidak ada kuki yang dipasang, dan tidak ada data layanan yang ditulis ke penyimpanan peramban. Ini berlaku bagi semua pengunjung, di mana pun Anda berada. Jika Anda menolak satu kelompok, layanannya tetap nonaktif dan situs tetap berfungsi seperti biasa. Kami menyimpan pilihan Anda di penyimpanan lokal peramban dengan nama “murphys_consent”, tanpa memakai kuki, dan akan bertanya lagi setelah satu tahun. Anda bisa mengubah atau menarik pilihan kapan saja melalui <a href="/privacy" data-privacy-choices>Pilihan privasi</a>, yang juga tersedia di bagian bawah setiap halaman. Jika Anda mencabut izin layanan yang sudah dimuat di halaman yang sedang dibuka, halaman dimuat ulang agar layanan berhenti. Kami menghapus kuki dan data di penyimpanan peramban milik kelompok tersebut yang dapat dijangkau situs ini. Kuki yang dipasang Google di domainnya sendiri hanya bisa dihapus melalui pengaturan peramban atau [Setelan Iklan Google](https://adssettings.google.com). Pilihan ini hanya berlaku untuk situs web.
+**Pilihan Anda yang utama:** Saat Anda pertama kali mengunjungi situs web, sebuah bilah di bagian bawah halaman menanyakan apakah Anda mengizinkan dua grup layanan: "Analitik dan diagnostik" (Google Analytics, Pendo, dan Sentry) dan "Iklan" (Google AdSense). Tombol "Terima semua", "Tolak semua", dan "Kelola pilihan" tampil sama dan sama mudahnya untuk digunakan. Sampai Anda memilih, tidak satu pun layanan ini dimuat, dan tidak ada cookie atau penyimpanannya yang dibuat. Ini berlaku bagi setiap pengunjung di mana pun Anda berada. Jika Anda menolak suatu grup, layanannya tetap mati dan situs tetap berfungsi seperti biasa. Kami menyimpan pilihan Anda di penyimpanan lokal peramban dengan nama "murphys_consent" (bukan dalam cookie), dan kami akan bertanya lagi setelah satu tahun. Anda dapat mengubah atau menariknya kapan saja melalui <a href="/privacy" data-privacy-choices>Pilihan privasi</a>, yang juga tersedia di footer setiap halaman. Ketika Anda menarik pilihan untuk layanan yang sudah dimuat di halaman yang sedang Anda lihat, halaman akan dimuat ulang agar layanan berhenti, dan kami menghapus cookie serta penyimpanan peramban yang dapat diakses situs ini untuk grup tersebut. Cookie yang ditetapkan Google di domainnya sendiri hanya dapat dihapus di pengaturan peramban Anda atau [Setelan Iklan Google](https://adssettings.google.com). Pilihan ini hanya berlaku untuk situs web.
 
-**Yang kami simpan di peramban:** Di penyimpanan lokal peramban, situs menyimpan hal-hal seperti tema, favorit, suara, salinan daftar kategori, pilihan Anda pada ajakan memasang aplikasi, varian halaman percobaan yang ditampilkan kepada Anda, serta ID pengunjung acak jika Anda mengizinkan analitik (lihat bagian Pendo di bawah). Istilah pencarian terbaru tersimpan di penyimpanan sesi, sedangkan salinan halaman untuk dibuka secara luring tersimpan di tembolok. Data ini tetap berada di perangkat Anda. Anda bisa menghapusnya di pengaturan peramban.
+**Apa yang kami simpan di peramban Anda:** Situs menyimpan hal-hal seperti tema, favorit, suara (vote), cache daftar kategori, pilihan prompt instalasi, varian eksperimen halaman yang ditampilkan kepada Anda, dan, jika Anda mengizinkan analitik, ID pengunjung acak (lihat Pendo di bawah) di penyimpanan lokal peramban; teks pencarian terbaru di penyimpanan sesi; serta salinan halaman luring di cache-nya. Semua ini tetap berada di perangkat Anda. Anda dapat menghapusnya di pengaturan peramban Anda.
 
-**Google Analytics (Google):** Hanya dimuat jika Anda mengizinkan analitik dan diagnostik. Kami menggunakan Google Analytics 4 untuk menghitung kunjungan serta mengetahui halaman, pencarian, kalkulator, dan hukum yang digunakan. Layanan ini memasang kuki “_ga” dan “_ga_XG7G6KRP0E”, yang menyimpan pengenal acak untuk peramban Anda. Google menerima alamat IP, detail perangkat dan peramban, alamat halaman yang Anda buka (alamat tersebut bisa memuat istilah yang Anda cari), serta data tindakan seperti mencari, memberi suara, berbagi, menandai favorit, menggunakan kalkulator, mengirim hukum, dan berlangganan. Anda bisa menghentikan pengumpulan data tentang Anda dengan [ekstensi peramban untuk menonaktifkan Google Analytics](https://tools.google.com/dlpage/gaoptout). Baca [cara Google menggunakan data](https://policies.google.com/technologies/partner-sites).
+**Google Analytics (Google):** Dimuat hanya jika Anda mengizinkan analitik dan diagnostik. Kami menggunakan Google Analytics 4 untuk menghitung kunjungan dan melihat halaman, pencarian, kalkulator, serta hukum mana yang digunakan orang. Layanan ini menetapkan cookie "_ga" dan "_ga_XG7G6KRP0E", yang menyimpan pengenal acak untuk peramban Anda. Google menerima alamat IP Anda, detail perangkat dan peramban, halaman yang Anda lihat (alamat halaman dapat mencakup kata yang Anda cari), serta peristiwa seperti mencari, memberi suara, berbagi, memfavoritkan, menggunakan kalkulator, mengirim hukum, dan berlangganan. Anda dapat menghentikan Google Analytics mengumpulkan data tentang Anda dengan [pengaya peramban penyisihan Google Analytics](https://tools.google.com/dlpage/gaoptout). Lihat [Cara Google menggunakan data](https://policies.google.com/technologies/partner-sites).
 
-**Analitik Pendo / Novus by Pendo:** Hanya dimuat jika Anda mengizinkan analitik dan diagnostik. Kami menggunakan Pendo, yang dipasang melalui Novus by Pendo, untuk memahami cara pengunjung menggunakan arsip dan memberikan panduan di dalam aplikasi. Situs membuat ID pengunjung acak dan menyimpannya di penyimpanan lokal peramban Anda. Pendo menyimpan ID tersebut dan data sesinya sendiri di penyimpanan lokal dan penyimpanan sesi peramban Anda. Pendo menerima ID tersebut, informasi teknis seperti alamat IP serta detail perangkat dan peramban, halaman yang dikunjungi, dan data tindakan seperti mencari, memberi suara, berbagi, menandai favorit, menggunakan kalkulator, dan mengirim kontribusi. ID itu acak, dan kami tidak mengirim nama atau alamat surel Anda kepada Pendo. Alamat halaman yang dicatat Pendo tidak memuat istilah yang Anda cari. Untuk setiap pencarian, Pendo menerima panjang istilah pencarian, tanpa isi istilah itu sendiri, beserta kategori, urutan, dan filter pengirim yang Anda pilih. Kami tidak menggunakan Pendo untuk mengidentifikasi pengunjung berdasarkan nama atau alamat surel.
+**Analitik Pendo / Novus by Pendo:** Dimuat hanya jika Anda mengizinkan analitik dan diagnostik. Kami menggunakan Pendo, yang dipasang melalui Novus by Pendo, untuk memahami cara pengunjung menggunakan arsip dan menyediakan panduan dalam aplikasi. Situs membuat ID pengunjung acak yang disimpan di penyimpanan lokal peramban Anda, dan Pendo menyimpan ID tersebut serta data sesinya sendiri di penyimpanan lokal dan sesi peramban Anda. Pendo menerima ID tersebut, informasi teknis seperti alamat IP, detail perangkat dan peramban, halaman yang dikunjungi, dan peristiwa penggunaan produk seperti pencarian, suara, berbagi, favorit, penggunaan kalkulator, dan pengiriman. ID tersebut acak, dan kami tidak mengirimkan nama atau email Anda ke Pendo. Alamat halaman yang dicatat Pendo tidak menyertakan kata yang Anda cari, dan peristiwa pencariannya hanya membawa panjang kata pencarian (bukan kata-katanya), ditambah kategori, urutan penyortiran, dan filter pengirim yang Anda pilih. Kami tidak menggunakan Pendo untuk mengidentifikasi pengunjung berdasarkan nama atau email. Satu-satunya pengecualian untuk memuat Pendo di peramban Anda adalah halaman konfirmasi email harian, yang tidak memuat analitik: jika Anda mengizinkan analitik saat berlangganan, server kami mengirimkan satu peristiwa konfirmasi ke Pendo untuk ID pengunjung acak Anda.
 
-**Sentry (pelaporan galat dan kinerja):** Hanya dimuat jika Anda mengizinkan analitik dan diagnostik. Kami menggunakan Sentry untuk menemukan dan memperbaiki galat dan masalah halaman lambat. Jika terjadi masalah atau saat halaman dimuat, situs mengirim pesan galat, alamat halaman dan permintaan yang dibuatnya (alamat ini bisa memuat teks yang Anda ketik di kotak pencarian), detail peramban dan perangkat, pengukuran waktu, serta jumlah tindakan seperti pencarian dan pemberian suara kepada Sentry. Sentry tidak merekam layar Anda.
+**Sentry (pelaporan kesalahan dan performa):** Dimuat hanya jika Anda mengizinkan analitik dan diagnostik. Kami menggunakan Sentry untuk menemukan dan memperbaiki kesalahan serta halaman yang lambat. Ketika terjadi masalah atau saat halaman dimuat, situs mengirimkan pesan kesalahan, alamat halaman dan permintaan yang dibuatnya (ini mungkin mencakup apa yang Anda ketik di kotak pencarian), detail peramban dan perangkat, pengukuran waktu, serta jumlah tindakan seperti pencarian dan suara kepada Sentry. Sentry tidak merekam layar Anda.
 
-**Google AdSense (kuki iklan):** Hanya dimuat jika Anda mengizinkan periklanan. Kami menampilkan satu iklan dari Google AdSense di bagian bawah sebagian besar halaman. Google dan mitranya dapat menggunakan kuki, penyimpanan lokal, dan suar web untuk mengumpulkan informasi tentang kunjungan Anda ke situs ini dan situs lain, guna menayangkan iklan yang relevan dan mengukur kinerjanya. Ini mencakup kuki “__gads”, “__gpi”, dan “__eoi”. Google juga dapat menampilkan pesan yang menanyakan pilihan Anda tentang penggunaan kukinya, lalu menyimpan pilihan itu dalam kuki seperti FCCDCF dan FCNEC. Baca selengkapnya tentang [cara Google menggunakan data](https://policies.google.com/technologies/partner-sites). Anda bisa menonaktifkan iklan yang dipersonalisasi di [Setelan Iklan Google](https://adssettings.google.com).
+**Google AdSense (cookie periklanan):** Dimuat hanya jika Anda mengizinkan iklan. Kami menampilkan satu iklan di footer sebagian besar halaman, yang disajikan oleh Google AdSense. Google dan mitranya dapat menggunakan cookie, penyimpanan lokal, dan web beacon untuk mengumpulkan informasi tentang kunjungan Anda ke situs ini dan situs web lain guna menyediakan iklan yang relevan dan mengukurnya. Ini mencakup cookie "__gads", "__gpi", dan "__eoi". Google juga dapat menampilkan pesan yang menanyakan pilihan Anda terkait penggunaan cookie dan menyimpannya dalam cookie seperti FCCDCF dan FCNEC. Anda dapat mempelajari lebih lanjut di [Cara Google menggunakan data](https://policies.google.com/technologies/partner-sites). Anda dapat menyisih dari iklan yang dipersonalisasi di [Setelan Iklan Google](https://adssettings.google.com).
 
-**Memblokir layanan ini:** Selain pilihan di atas, perlindungan terhadap pelacakan di peramban dan pemblokir konten bisa menghentikan sebagian besar skrip ini. Situs tetap berfungsi tanpa skrip tersebut. Saat ini kami tidak menindaklanjuti sinyal “Jangan Lacak” dari peramban.
+**Memblokir layanan ini:** Di luar pilihan Anda di atas, perlindungan pelacakan peramban dan pemblokir konten menghentikan sebagian besar skrip ini, dan situs tetap berfungsi tanpanya. Saat ini kami tidak menanggapi sinyal Do Not Track dari peramban.
 
-## Layanan pihak ketiga
+## Layanan Pihak Ketiga
 
-Layanan berikut memproses informasi sebagaimana dijelaskan di atas. Masing-masing memiliki ketentuan privasi sendiri, yang bisa Anda baca melalui tautan yang kami sertakan.
+Layanan di bawah ini memproses informasi sebagaimana dijelaskan di atas. Layanan tersebut beroperasi di bawah ketentuan privasi masing-masing, yang dapat Anda baca melalui tautan yang kami sediakan.
 
-**Google Analytics dan Google AdSense (Google):** Kedua layanan dijelaskan di atas. Google dapat memproses data ini di Amerika Serikat dan negara lain. Baca [Kebijakan Privasi Google](https://policies.google.com/privacy).
+**Google Analytics dan Google AdSense (Google):** Dijelaskan di atas. Google dapat memproses data ini di Amerika Serikat dan negara lain. Lihat [Kebijakan Privasi Google](https://policies.google.com/privacy).
 
-**Pendo / Novus by Pendo:** Pendo memproses data analitik yang dijelaskan di atas untuk menyediakan analitik produk dan panduan dalam aplikasi. Data ini dapat diproses di Amerika Serikat dan wilayah lain tempat Pendo dan penyedia layanannya beroperasi. Baca [Kebijakan Privasi Pendo](https://www.pendo.io/legal/privacy-policy/).
+**Pendo / Novus by Pendo:** Pendo memproses data analitik yang dijelaskan di atas untuk menyediakan analitik produk dan panduan dalam aplikasi. Data ini dapat diproses di Amerika Serikat dan wilayah lain tempat Pendo dan penyedia layanannya beroperasi. Lihat [Kebijakan Privasi Pendo](https://www.pendo.io/legal/privacy-policy/).
 
-**Sentry:** Sentry memproses laporan galat dan kinerja yang dijelaskan di atas. Baca [Kebijakan Privasi Sentry](https://sentry.io/privacy/).
+**Sentry:** Sentry memproses laporan kesalahan dan performa yang dijelaskan di atas. Lihat [Kebijakan Privasi Sentry](https://sentry.io/privacy/).
 
-**Pengiriman surel dan notifikasi push:** Surel harian dikirim melalui penyedia layanan pengiriman surel, sedangkan notifikasi peramban dikirim melalui layanan push peramban Anda, sebagaimana dijelaskan di atas.
+**Pengiriman email dan push:** Email harian dikirim melalui penyedia pengiriman email, dan notifikasi peramban dikirimkan melalui layanan push peramban Anda, sebagaimana dijelaskan di atas.
 
-**Creative Commons:** Ikon lisensi di bagian bawah halaman dimuat dari mirrors.creativecommons.org, sehingga situs tersebut menerima permintaan gambar biasa dari peramban Anda.
+**Open Library:** Halaman buku menampilkan sampul buku yang dimuat dari covers.openlibrary.org, sehingga situs tersebut menerima permintaan gambar normal dari peramban Anda, termasuk alamat IP Anda. Peramban Anda tidak memberi tahu situs tersebut dari halaman mana Anda berasal. Tautan ke Amazon di halaman tersebut adalah tautan afiliasi: jika Anda mengikutinya, cookie dan ketentuan privasi Amazon sendiri yang berlaku.
 
-## Masa penyimpanan data
+**Creative Commons:** Footer menampilkan ikon lisensi yang dimuat dari mirrors.creativecommons.org, sehingga situs tersebut menerima permintaan gambar normal dari peramban Anda.
 
-Isi kiriman tetap terlihat agar arsip mencerminkan pengalaman bersama. Metadata pendukung kami simpan selama masih diperlukan, biasanya untuk menyediakan fitur yang Anda minta atau memenuhi kewajiban hukum. Penyimpanan data oleh Google Analytics, AdSense, Pendo, dan Sentry mengikuti ketentuan masing-masing penyedia dan pengaturan retensi akun kami pada layanan mereka. Kami tidak memublikasikan jangka waktu tetap untuk data tersebut. Jika data sudah tidak diperlukan, kami menghapusnya atau membuatnya anonim.
+## Penyimpanan Data
+
+Konten kiriman tetap terlihat agar arsip mencerminkan kebijaksanaan kolektif. Metadata pendukung disimpan hanya selama kami memiliki alasan - biasanya untuk menyediakan fitur yang Anda minta atau mematuhi kewajiban hukum. Data yang disimpan oleh Google Analytics, AdSense, Pendo, dan Sentry dipertahankan sesuai ketentuan masing-masing penyedia dan pengaturan retensi akun kami bersama mereka; kami tidak memublikasikan jangka waktu tetap untuk itu. Ketika data tidak lagi diperlukan, kami menghapus atau menganonimkannya.
 
 ## Pilihan Anda
 
-- **Kelola kiriman:** Minta agar konten yang Anda berikan disunting atau dihapus.
+- **Kelola kiriman:** Minta penyuntingan atau penghapusan konten yang Anda berikan.
 - **Akses informasi:** Tanyakan data apa yang telah kami kumpulkan tentang Anda.
-- **Ubah persetujuan:** Buka <a href="/privacy" data-privacy-choices>Pilihan privasi</a> kapan saja untuk mengizinkan atau mencabut izin analitik dan diagnostik, atau periklanan.
-- **Nonaktifkan pengumpulan data:** Gunakan ekstensi untuk menonaktifkan Google Analytics, Setelan Iklan Google, atau pengaturan peramban untuk memblokir kuki dan konten. Untuk menonaktifkan analitik Pendo, <a href="#" data-nav="contact">hubungi kami</a>.
-- **Hubungi kami:** Tanyakan hal yang belum jelas sebelum membagikan informasi pribadi.
+- **Ubah persetujuan Anda:** Buka <a href="/privacy" data-privacy-choices>Pilihan privasi</a> untuk mengizinkan atau menarik analitik dan diagnostik, atau iklan, kapan saja.
+- **Menyisih:** Gunakan pengaya penyisihan Google Analytics, Setelan Iklan Google, kontrol cookie dan pemblokiran konten peramban Anda, atau minta penyisihan dari analitik Pendo dengan <a href="#" data-nav="contact">menghubungi kami</a>.
+- **Hubungi kami:** Hubungi kami untuk klarifikasi sebelum membagikan detail pribadi.
 
-## Langkah pengamanan
+## Praktik Keamanan
 
-Kami mengenkripsi data saat dikirim, menerapkan kontrol akses yang ketat, dan meninjau sistem kami secara berkala. Tidak ada situs web yang bisa menjamin keamanan mutlak. Kami menanggapi masalah dengan cepat dan menyimpan cadangan secara terpisah dari infrastruktur publik.
+Kami menerapkan enkripsi saat transit, kontrol akses ketat, dan peninjauan rutin terhadap sistem kami. Meskipun tidak ada situs web yang dapat menjanjikan keamanan mutlak, kami merespons masalah dengan cepat dan menjaga cadangan tetap terisolasi dari infrastruktur publik.
 
-## Pengunjung dari seluruh dunia
+## Pengunjung Global
 
-Hukum Murphy berlaku di mana-mana, dan pengunjung kami pun datang dari mana-mana. Data dapat diproses di Amerika Serikat dan wilayah lain tempat penyedia layanan kami beroperasi. Dengan menggunakan situs ini, Anda menyetujui pemindahan data tersebut. Kami menggunakan perlindungan kontraktual standar jika diwajibkan.
+Hukum Murphy bersifat universal, begitu pula pengunjung kami. Data dapat diproses di Amerika Serikat dan wilayah lain tempat penyedia kami beroperasi. Menggunakan situs berarti Anda menyetujui transfer tersebut, dan kami mengandalkan perlindungan kontrak standar bila diperlukan.
 
 ## Pembaruan
 
-Kami meninjau kebijakan ini setiap kali meluncurkan fitur baru atau ketika peraturan berubah. Saat memperbaruinya, kami mengubah tanggal di bagian atas dan merangkum perubahan penting agar Anda tetap mengetahuinya.
+Kami meninjau kebijakan ini setiap kali fitur baru diluncurkan atau peraturan berubah. Ketika pembaruan terjadi, kami menyesuaikan tanggal di bagian atas dan merangkum perubahan material agar Anda tetap mendapatkan informasi.
 
 ## Kontak
 
-Punya pertanyaan atau permintaan? <a href="#" data-nav="contact">Kirim pesan kepada kami</a> atau kirim surel ke [contact@murphys-laws.com](mailto:contact@murphys-laws.com). Kami akan segera menanggapi.
+Ada pertanyaan atau permintaan? <a href="#" data-nav="contact">Kirim catatan kepada kami</a> atau tulis ke [contact@murphys-laws.com](mailto:contact@murphys-laws.com) dan kami akan segera merespons.
