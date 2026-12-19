@@ -22,6 +22,8 @@ export interface PageInfo {
   words: number;
   /** Law paths (/law/greys-law) this page links to, other than itself. */
   lawLinks: string[];
+  /** Places the markup builds a category URL from a missing slug (`/category/null` or `/category/undefined`), in any attribute, script or JSON-LD. */
+  missingSlugCategoryUrls: string[];
 }
 
 const SITE_ORIGIN = 'https://murphys-laws.com';
@@ -74,6 +76,11 @@ function lawLinks(url: string, html: string): string[] {
   return [...paths];
 }
 
+/** Distinct `/category/null` and `/category/undefined` URLs anywhere in the markup, which a link builder produces from a missing slug. */
+export function missingSlugCategoryUrls(html: string): string[] {
+  return [...new Set([...html.matchAll(/\/category\/(?:null|undefined)(?![\w-])/g)].map((found) => found[0]))];
+}
+
 export function parsePage(url: string, html: string): PageInfo {
   const jsonLdTypes: string[] = [];
   for (const block of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
@@ -93,7 +100,8 @@ export function parsePage(url: string, html: string): PageInfo {
     h1Count: (html.match(/<h1[\s>]/g) || []).length,
     jsonLdTypes,
     words: visibleText(html).split(/\s+/).filter(Boolean).length,
-    lawLinks: lawLinks(url, html)
+    lawLinks: lawLinks(url, html),
+    missingSlugCategoryUrls: missingSlugCategoryUrls(html)
   };
 }
 
@@ -143,6 +151,10 @@ export function auditSite(input: { entries: string[]; pages: PageInfo[]; missing
   const linkedTo = new Set(pages.flatMap((page) => page.lawLinks));
   const orphans = laws.filter((law) => !linkedTo.has(law.url.replace(SITE_ORIGIN, '')));
   if (orphans.length) blocking.push(`${orphans.length} law pages have no internal link pointing to them (e.g. ${orphans[0]?.url})`);
+  const nullSlugEntries = entries.filter((entry) => missingSlugCategoryUrls(entry).length > 0);
+  if (nullSlugEntries.length) blocking.push(`${nullSlugEntries.length} sitemap entries point at a category with no slug (/category/null)`);
+  const nullSlugPages = pages.filter((page) => page.missingSlugCategoryUrls.length > 0);
+  if (nullSlugPages.length) blocking.push(`${nullSlugPages.length} pages build a category URL from a missing slug (${nullSlugPages[0]?.missingSlugCategoryUrls[0]} on ${nullSlugPages[0]?.url})`);
   for (const page of pages) {
     if (page.canonical !== page.url) blocking.push(`canonical mismatch: ${page.url} -> ${page.canonical}`);
     if (page.robots.includes('noindex')) blocking.push(`noindex page in sitemap: ${page.url}`);
