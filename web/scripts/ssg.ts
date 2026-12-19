@@ -197,6 +197,7 @@ const CONTENT_PAGES: ContentPageMeta[] = [
     slug: 'why-murphys-law-feels-true',
     file: 'why-murphys-law-feels-true.md',
     title: 'Why the Universe Hates Your Toast (And Other Lies We Tell Ourselves)',
+    headTitle: 'Why Murphy\'s Law Feels True',
     description: 'Why Murphy\'s Law feels true: negativity bias, the availability heuristic, and confirmation bias. Design for the inevitable instead of taking the universe\'s pranks personally.'
   },
   {

@@ -11,13 +11,14 @@ import { addArticleArchiveBlock } from '@components/article-featured-laws.ts';
 import type { CleanableElement, OnNavigate } from '../types/app.d.ts';
 
 const PAGE_TITLE = "Why the Universe Hates Your Toast (And Other Lies We Tell Ourselves)";
+const HEAD_TITLE = "Why Murphy's Law Feels True";
 const META_DESCRIPTION = "Why Murphy's Law feels true: negativity bias, the availability heuristic, and confirmation bias. Design for the inevitable instead of taking the universe's pranks personally.";
 
 export function WhyMurphysLawFeelsTrue({ onNavigate }: { onNavigate?: OnNavigate } = {}): HTMLDivElement {
   const el = document.createElement('div');
   el.className = 'container page content-page';
 
-  document.title = `${PAGE_TITLE} | ${SITE_NAME}`;
+  document.title = `${HEAD_TITLE} | ${SITE_NAME}`;
   updateMetaDescription(META_DESCRIPTION);
 
   el.innerHTML = getPageContent('why-murphys-law-feels-true');
