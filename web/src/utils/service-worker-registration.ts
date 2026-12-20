@@ -12,6 +12,9 @@ export type UpdateServiceWorker = (reloadPage?: boolean) => Promise<void>;
 
 export const SERVICE_WORKER_PRODUCTION_HOST = 'murphys-laws.com';
 
+/** How long Refresh waits for the waiting version to take over before it reloads anyway. */
+export const ACTIVATION_RELOAD_FALLBACK_MS = 3000;
+
 export interface ServiceWorkerRuntime {
   hostname: string;
   reload: () => void;
@@ -49,17 +52,30 @@ export function registerServiceWorker(
   let reloadAfterActivation = false;
   let hasReloaded = false;
 
+  const reloadOnce = () => {
+    if (hasReloaded) return;
+    hasReloaded = true;
+    runtime?.reload();
+  };
+
   const updateServiceWorker: UpdateServiceWorker = async (
     reloadPage = false,
   ) => {
     reloadAfterActivation = reloadPage;
-    await registration?.update();
+    try {
+      await registration?.update();
+    } catch {
+      // A failed update check still switches to the version already waiting, or reloads
+    }
     const waitingWorker = registration?.waiting;
     if (waitingWorker) {
       waitingWorker.postMessage({ type: 'SKIP_WAITING' });
-    } else if (reloadPage && !hasReloaded) {
-      hasReloaded = true;
-      runtime?.reload();
+      if (reloadPage) {
+        // Reload anyway if the waiting version never takes over
+        setTimeout(reloadOnce, ACTIVATION_RELOAD_FALLBACK_MS);
+      }
+    } else if (reloadPage) {
+      reloadOnce();
     }
   };
 
