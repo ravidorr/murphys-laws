@@ -607,6 +607,7 @@
   display: flex;
   gap: 1rem;
   align-items: center;
+  flex-wrap: wrap;
   justify-content: space-between;
   padding: .75rem 1rem;
   background: color-mix(in oklab, var(--bg) 94%, white 6%);
@@ -616,6 +617,7 @@
 /* stylelint-disable-next-line plugin/no-unsupported-browser-features -- flexbox-gap: flex gap has no margin fallback yet, see TODO.md "Flex gap fallbacks" */
 .section-footer .left {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 1.5rem;
   color: var(--muted-fg);
@@ -717,6 +719,15 @@
 .vote-btn:focus-visible {
   outline: 2px solid var(--btn-primary-bg);
   outline-offset: 2px;
+}
+
+/* The visible Upvote and Downvote labels use the text color: a button's own color is the light primary-button foreground */
+.vote-btn .btn-text {
+  color: var(--fg);
+}
+
+.vote-btn.voted .btn-text {
+  color: inherit;
 }
 
 /* Voted state - emphasize icon */
