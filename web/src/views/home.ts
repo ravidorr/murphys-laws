@@ -302,7 +302,6 @@ export function Home({ onNavigate, onSearch }: { onNavigate: OnNavigate; onSearc
         } else {
           if (navTarget === 'browse') trackProductEvent('archive.search', { surface: 'home', result: 'browse' });
           if (navTarget === 'submit') trackProductEvent('submit.start', { surface: 'home' });
-          if (navTarget === 'law') reportLawOpen(navBtn);
           onNavigate(navTarget);
         }
         return;
