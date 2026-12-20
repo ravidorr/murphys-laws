@@ -1829,6 +1829,10 @@
   margin: var(--space-1);
 }
 
+.suggest-source-done > p {
+  margin-bottom: 0;
+}
+
 .suggest-source-done .suggest-source-actions {
   justify-content: flex-start;
 }
