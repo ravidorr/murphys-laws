@@ -238,6 +238,18 @@ describe('Update Notification Component', () => {
 
       expect(updateSW).toHaveBeenCalledWith(true);
     });
+
+    it('calls onLater when Later is clicked, and not the update', () => {
+      const updateSW = vi.fn();
+      const onLater = vi.fn();
+      showUpdateAvailable(updateSW, onLater);
+
+      document.querySelector<HTMLElement>('[data-action="dismiss"]')!.click();
+
+      expect(onLater).toHaveBeenCalledTimes(1);
+      expect(updateSW).not.toHaveBeenCalled();
+      expect(toast()).toBeNull();
+    });
   });
 
   describe('stylesheet', () => {

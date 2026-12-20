@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { clearUpdateFirstSeen, handleNeedRefresh, handleRegistered, scheduleUpdateToast, UPDATE_FIRST_SEEN_KEY, UPDATE_TOAST_AFTER_MS, updateToastDelay } from '../src/utils/update-policy.ts';
+import { clearUpdateFirstSeen, handleNeedRefresh, handleRegistered, rememberUpdateLater, scheduleUpdateToast, UPDATE_FIRST_SEEN_KEY, UPDATE_LATER_HOLD_MS, UPDATE_LATER_KEY, UPDATE_TOAST_AFTER_MS, updateToastDelay } from '../src/utils/update-policy.ts';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -22,6 +22,12 @@ describe('updateToastDelay', () => {
     expect(updateToastDelay({ now: 6 * DAY, pageAgeMs: 5 * DAY, firstSeen: 0 })).toBe(DAY);
     expect(updateToastDelay({ now: 6 * DAY, pageAgeMs: 3 * DAY, firstSeen: 0 })).toBe(DAY);
     expect(updateToastDelay({ now: 4 * DAY, pageAgeMs: 6 * DAY, firstSeen: 3 * DAY })).toBe(DAY);
+  });
+
+  it('holds the toast back for a while after Later, even when it is otherwise due', () => {
+    expect(updateToastDelay({ now: 10 * DAY, pageAgeMs: 8 * DAY, firstSeen: 0, laterAt: 8 * DAY })).toBe(UPDATE_LATER_HOLD_MS - 2 * DAY);
+    expect(updateToastDelay({ now: 10 * DAY, pageAgeMs: 8 * DAY, firstSeen: 0, laterAt: 10 * DAY - UPDATE_LATER_HOLD_MS })).toBe(0);
+    expect(updateToastDelay({ now: 10 * DAY, pageAgeMs: 8 * DAY, firstSeen: 0, laterAt: null })).toBe(0);
   });
 });
 
@@ -83,12 +89,45 @@ describe('scheduleUpdateToast', () => {
   });
 });
 
+describe('scheduleUpdateToast after Later', () => {
+  it('waits out the hold when Later was picked recently', () => {
+    const { store, setTimeout, env: e } = env(String(DAY));
+    store.set(UPDATE_LATER_KEY, String(9 * DAY));
+    const show = vi.fn();
+    expect(scheduleUpdateToast(show, e)).toBe(UPDATE_LATER_HOLD_MS - DAY);
+    expect(show).not.toHaveBeenCalled();
+    expect(setTimeout).toHaveBeenCalledWith(show, UPDATE_LATER_HOLD_MS - DAY);
+  });
+
+  it('shows at once when the hold is over, and ignores a Later time in the future', () => {
+    for (const later of [String(10 * DAY - UPDATE_LATER_HOLD_MS), String(20 * DAY)]) {
+      const { store, env: e } = env(String(DAY));
+      store.set(UPDATE_LATER_KEY, later);
+      const show = vi.fn();
+      expect(scheduleUpdateToast(show, e)).toBe(0);
+      expect(show).toHaveBeenCalledTimes(1);
+    }
+  });
+});
+
 describe('clearUpdateFirstSeen', () => {
-  it('forgets the date, and accepts no storage', () => {
+  it('forgets the date and the Later time, and accepts no storage', () => {
     const { store, env: e } = env(String(DAY));
+    store.set(UPDATE_LATER_KEY, String(DAY));
     clearUpdateFirstSeen(e.storage);
     expect(store.has(UPDATE_FIRST_SEEN_KEY)).toBe(false);
+    expect(store.has(UPDATE_LATER_KEY)).toBe(false);
     expect(() => clearUpdateFirstSeen(null)).not.toThrow();
+  });
+});
+
+describe('rememberUpdateLater', () => {
+  it('stores the time, and works without storage or when storage throws', () => {
+    const { store, env: e } = env(null);
+    rememberUpdateLater(e.storage, 5 * DAY);
+    expect(store.get(UPDATE_LATER_KEY)).toBe(String(5 * DAY));
+    expect(() => rememberUpdateLater(null, 5 * DAY)).not.toThrow();
+    expect(() => rememberUpdateLater({ setItem: () => { throw new Error('blocked'); } }, 5 * DAY)).not.toThrow();
   });
 });
 
@@ -114,6 +153,18 @@ describe('handleNeedRefresh', () => {
     expect(refresh!(true)).toBe('done');
     expect(updateSW).toHaveBeenCalledWith(true);
     expect(store.has(UPDATE_FIRST_SEEN_KEY)).toBe(false);
+  });
+
+  it('remembers when Later is picked, so the toast is held back on the next visit', () => {
+    const { store, setTimeout, env: e } = env(String(DAY));
+    let later: (() => void) | undefined;
+    handleNeedRefresh(e, (_update, onLater) => { later = onLater; }, vi.fn());
+    later!();
+    expect(store.get(UPDATE_LATER_KEY)).toBe(String(10 * DAY));
+    const showToast = vi.fn();
+    handleNeedRefresh(e, showToast, vi.fn());
+    expect(showToast).not.toHaveBeenCalled();
+    expect(setTimeout).toHaveBeenCalledWith(expect.any(Function), UPDATE_LATER_HOLD_MS);
   });
 });
 
