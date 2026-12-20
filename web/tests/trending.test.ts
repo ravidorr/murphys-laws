@@ -71,6 +71,27 @@ describe('Trending component', () => {
     });
   });
 
+  it('shows a "Read the full law" link to each law page', async () => {
+    const laws = [
+      { id: '1', title: 'Law 1', text: 'Text 1', upvotes: 10, downvotes: 2 },
+      { id: '2', title: 'Law 2', text: 'Text 2', upvotes: 5, downvotes: 1 },
+      { id: '3', title: 'Law 3', text: 'Text 3', upvotes: 3, downvotes: 0 }
+    ];
+    fetchTrendingSpy.mockResolvedValue({ data: laws });
+
+    const el = Trending();
+
+    await vi.waitFor(() => {
+      const cueLinks = el.querySelectorAll<HTMLAnchorElement>('.law-card-more-link');
+      expect(cueLinks.length).toBe(3);
+      cueLinks.forEach((link) => {
+        expect(link.textContent).toBe('Read the full law');
+        expect(link.getAttribute('data-nav')).toBe('law');
+        expect(link.getAttribute('href')).toMatch(/^\/law\//);
+      });
+    });
+  });
+
   it('renders law without title', async () => {
     const laws = [
       { id: '1', text: 'Text without title', upvotes: 10, downvotes: 2 }
