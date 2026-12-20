@@ -8,6 +8,8 @@ This document outlines additional tasks and potential improvements for the Murph
 
 - [ ] **Retranslate the privacy page paragraph on the consent bar:** the English text now names the "Analytics only" button; `shared/content-i18n/*/privacy.md` (de, es, fr, id, ja, pt, ru, zh) are allowlisted as stale in `stale-allowlist.json` until retranslated, then remove the entries.
 
+- [ ] **Retranslate the `nav.favorites` nav label:** the English label is now "My Saved Laws"; `shared/content-i18n/<locale>/chrome.json` (de, es, fr, id, ja, pt, ru, zh) are allowlisted as stale in `stale-allowlist.json` until retranslated, then remove the entries.
+
 ## Security
 
 - [ ] **Renew `/.well-known/security.txt` before 2027-12-10:** the `Expires` date in `nginx.conf` must be moved forward. A test in `nginx-scanner-defense.test.ts` fails 30 days before it passes.
