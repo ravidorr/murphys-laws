@@ -1213,6 +1213,7 @@ describe('nginx legacy /murphy/ pages', () => {
     ['about.html', '/about'],
     ['contact.html', '/contact'],
     ['murphy-book-store.html', '/books'],
+    ['poster.html', '/posters'],
     ['murphy-laws', '/category/murphys-laws'],
     ['murphy-laws.html', '/category/murphys-laws'],
     ['murphy-love.html', '/category/murphys-love-laws'],
@@ -1311,6 +1312,8 @@ describe('nginx legacy /murphy/ pages', () => {
     expect(exactBlocks.length).toBe(pageRedirects.length);
     // Routes the app defines itself (the static app routes in ssg.ts and the route in main.ts), not Markdown pages
     const appRoutes = new Set(['/books']);
+    // Prerendered app routes with their own test below (/posters has no Markdown page and no books-style handler)
+    const otherAppRoutes = new Set(['/posters']);
     const ssgSource = readFileSync(resolve(root, 'web', 'scripts', 'ssg.ts'), 'utf-8');
     const mainSource = readFileSync(resolve(root, 'web', 'src', 'main.ts'), 'utf-8');
     for (const route of appRoutes) {
@@ -1330,7 +1333,7 @@ describe('nginx legacy /murphy/ pages', () => {
       expect(target, `${match[1]} must not forward the query string`).not.toContain('$');
       const category = /^\/category\/([\w-]+)$/.exec(target)?.[1];
       if (category !== undefined) expect(slugs.has(category), `${match[1]} -> ${target}`).toBe(true);
-      else expect(contentPages.has(target) || appRoutes.has(target), `${match[1]} -> ${target}`).toBe(true);
+      else expect(contentPages.has(target) || appRoutes.has(target) || otherAppRoutes.has(target), `${match[1]} -> ${target}`).toBe(true);
     }
   });
 
@@ -1346,6 +1349,12 @@ describe('nginx legacy /murphy/ pages', () => {
     expect(isScannerPath('/books')).toBe(false);
     // The same location as an ordinary page, so no rule of its own (block, 410 or redirect) answers it
     expect(selectLocation('/books')).toBe(selectLocation('/about'));
+  });
+
+  it('redirects the old Art.com poster store URL to /posters ahead of the /murphy/ 410', () => {
+    expect(isScannerPath('/murphy/poster.html')).toBe(false);
+    expect(selectLocation('/murphy/poster.html')).toBe('= /murphy/poster.html');
+    expect(selectLocation('/murphy/poster.html?utm_source=x')).toBe('= /murphy/poster.html');
   });
 
   it('prerenders /posters, puts it in the sitemap, routes it in the app and does not treat it or its files as scanners', () => {
