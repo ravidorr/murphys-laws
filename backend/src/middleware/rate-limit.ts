@@ -1,5 +1,5 @@
 const RATE_LIMIT_WINDOW_MS = 60 * 1000; // 1 minute
-type RateLimitType = 'vote' | 'submit' | 'email' | 'subscribe' | 'subscribe-token' | 'admin-fail';
+type RateLimitType = 'vote' | 'submit' | 'email' | 'subscribe' | 'subscribe-token' | 'admin-fail' | 'consent';
 
 interface RateLimitConfig {
   max: number;
@@ -25,6 +25,7 @@ const RATE_LIMITS: Record<RateLimitType, RateLimitConfig> = {
   subscribe: { max: 5, window: RATE_LIMIT_WINDOW_MS }, // 5 subscribe attempts per minute
   'subscribe-token': { max: 20, window: RATE_LIMIT_WINDOW_MS }, // 20 signup-form tokens per minute
   'admin-fail': { max: 10, window: RATE_LIMIT_WINDOW_MS }, // 10 failed admin logins per minute
+  consent: { max: 10, window: RATE_LIMIT_WINDOW_MS }, // 10 consent choices counted per minute
 };
 
 const rateLimitStore = new Map<string, RateLimitRecord>();
