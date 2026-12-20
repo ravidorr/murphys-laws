@@ -39,6 +39,7 @@ export type PendoTrackEventName =
   | 'email_signup_failed'
   | 'experiment_exposed'
   | 'content_exported'
+  | 'content_export_failed'
   | 'pwa_install_prompt_responded'
   | 'pwa_installed'
   | 'theme_changed'
