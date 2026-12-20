@@ -26,6 +26,8 @@ export type PendoTrackEventName =
   | 'law_favorite_toggled'
   | 'related_law_opened'
   | 'favorites_cleared'
+  | 'favorites_viewed'
+  | 'favorite_law_opened'
   | 'calculator_viewed'
   | 'calculator_used'
   | 'calculator_result_shared'
