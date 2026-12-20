@@ -24,7 +24,6 @@ import { getDefaultLawContext } from '../utils/law-context-copy.ts';
 import { trackProductEvent } from '@utils/metrics.ts';
 import { trackPendoEvent, getPagePath } from '@utils/pendo.ts';
 import { getPreviousPagePath } from '../router.ts';
-import { HOME_MODULE_ORDER_EXPERIMENT, trackExperimentOutcome } from '@utils/experiments.ts';
 import { AddCorollary } from '@components/add-corollary.ts';
 import { renderCorollarySection, renderParentBanner, corollaryDisplayTitle } from '@utils/corollaries.ts';
 import { getLawDetailInternalLinks, renderInternalLinkList } from '@utils/internal-links.ts';
@@ -563,7 +562,6 @@ export function LawDetail({ lawId, onNavigate, onSearch, onStructuredData, prere
     const keptQuote = prerenderedQuote?.textContent === law.text ? prerenderedQuote : null;
 
     showLaw();
-    trackExperimentOutcome(HOME_MODULE_ORDER_EXPERIMENT, 'law_detail_open');
 
     lawCardContainer?.replaceChildren();
 

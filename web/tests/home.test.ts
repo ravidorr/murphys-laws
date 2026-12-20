@@ -429,8 +429,8 @@ describe('Home view', () => {
     expect(onNavigate).not.toHaveBeenCalled();
   });
 
-  it('keeps Trending Now ahead of Browse by Theme for a visitor with a stored themes-first variant', () => {
-    localStorage.setItem('murphys-experiment:homepage-module-order-v1', 'themes-first');
+  it.each(['themes-first', 'trending-first'])('keeps Trending Now ahead of Browse by Theme for a visitor with a stored %s variant', (variant) => {
+    localStorage.setItem('murphys-experiment:homepage-module-order-v1', variant);
     const el = document.createElement('div');
     renderHome(el, null, [], vi.fn());
     const modules = [...el.querySelectorAll('[data-home-zone]')].map((node) => node.getAttribute('data-home-zone'));
