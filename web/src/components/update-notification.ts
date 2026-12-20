@@ -107,11 +107,13 @@ export function showUpdateNotification({ onUpdate, onDismiss }: { onUpdate?: () 
 /**
  * Show update available notification
  * @param {Function} updateSW - Function to call to update the service worker
+ * @param {Function} [onLater] - Callback when the visitor picks Later, so the choice can be remembered
  */
-export function showUpdateAvailable(updateSW: (reloadPage?: boolean) => void) {
+export function showUpdateAvailable(updateSW: (reloadPage?: boolean) => void, onLater?: () => void) {
   showUpdateNotification({
     onUpdate: () => {
       updateSW(true);
-    }
+    },
+    onDismiss: onLater,
   });
 }
