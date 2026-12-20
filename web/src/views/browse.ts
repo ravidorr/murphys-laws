@@ -111,6 +111,7 @@ export function Browse({ searchQuery = '', onNavigate }: { searchQuery?: string;
     const pageIndex = Array.from(resultsList.querySelectorAll('.law-card-mini')).indexOf(lawCard);
     trackPendoEvent('search_result_opened', {
       ...getSearchProperties(currentFilters, currentSort),
+      search_surface: 'browse',
       law_id: lawCard.dataset.lawId,
       result_position: (currentPage - 1) * LAWS_PER_PAGE + pageIndex + 1,
       page: currentPage,
