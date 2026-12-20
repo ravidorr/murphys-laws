@@ -142,4 +142,80 @@ describe('Home view - Coverage', () => {
       { ...trendingOpen, section: 'law-of-day', law_id: '9' }
     ]);
   });
+
+  describe('law card links', () => {
+    function addLawCard(el: HTMLElement, { lawId, param }: { lawId?: string; param?: string }): HTMLAnchorElement {
+      const card = document.createElement('article');
+      card.className = 'law-card-mini';
+      if (lawId !== undefined) card.setAttribute('data-law-id', lawId);
+      const link = document.createElement('a');
+      link.href = '/law/some-law';
+      link.setAttribute('data-nav', 'law');
+      if (param !== undefined) link.setAttribute('data-param', param);
+      card.appendChild(link);
+      el.appendChild(card);
+      return link;
+    }
+
+    function clickLink(link: HTMLAnchorElement, init: MouseEventInit = {}): MouseEvent {
+      const event = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0, ...init });
+      link.dispatchEvent(event);
+      return event;
+    }
+
+    it('opens the law from the link address in the app instead of loading the page', () => {
+      const onNavigate = vi.fn();
+      const el = Home({ onNavigate });
+      container.appendChild(el);
+      const link = addLawCard(el, { lawId: '42', param: 'some-law' });
+
+      const event = clickLink(link);
+
+      expect(onNavigate).toHaveBeenCalledTimes(1);
+      expect(onNavigate).toHaveBeenCalledWith('law', 'some-law');
+      expect(event.defaultPrevented).toBe(true);
+    });
+
+    it('falls back to the card law id when the link has no address', () => {
+      const onNavigate = vi.fn();
+      const el = Home({ onNavigate });
+      container.appendChild(el);
+      const link = addLawCard(el, { lawId: '42' });
+
+      const event = clickLink(link);
+
+      expect(onNavigate).toHaveBeenCalledWith('law', '42');
+      expect(event.defaultPrevented).toBe(true);
+    });
+
+    it('leaves the page load to the link when there is no law to open', () => {
+      const onNavigate = vi.fn();
+      const el = Home({ onNavigate });
+      container.appendChild(el);
+      const link = addLawCard(el, {});
+
+      const event = clickLink(link);
+
+      expect(onNavigate).not.toHaveBeenCalled();
+      expect(event.defaultPrevented).toBe(false);
+    });
+
+    it.each([
+      ['meta', { metaKey: true }],
+      ['ctrl', { ctrlKey: true }],
+      ['shift', { shiftKey: true }],
+      ['alt', { altKey: true }],
+      ['middle button', { button: 1 }]
+    ])('lets the browser handle a %s click', (_name, init: MouseEventInit) => {
+      const onNavigate = vi.fn();
+      const el = Home({ onNavigate });
+      container.appendChild(el);
+      const link = addLawCard(el, { lawId: '42', param: 'some-law' });
+
+      const event = clickLink(link, init);
+
+      expect(onNavigate).not.toHaveBeenCalled();
+      expect(event.defaultPrevented).toBe(false);
+    });
+  });
 });
