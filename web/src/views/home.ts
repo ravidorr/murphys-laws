@@ -278,6 +278,19 @@ export function Home({ onNavigate, onSearch }: { onNavigate: OnNavigate; onSearc
       return;
     }
 
+    // A law card's link (Trending Now) opens that law in the app unless the visitor asked for a new tab
+    const lawLink = t.closest('a[data-nav="law"]');
+    if (lawLink) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      const lawParam = lawLink.getAttribute('data-param') || lawLink.closest<HTMLElement>('[data-law-id]')?.dataset.lawId;
+      // Without a law to open, the link's own page load takes over
+      if (!lawParam) return;
+      e.preventDefault();
+      reportLawOpen(lawLink);
+      onNavigate('law', lawParam);
+      return;
+    }
+
     const navBtn = t.closest('[data-nav]');
     if (navBtn) {
       const navTarget = navBtn.getAttribute('data-nav');
