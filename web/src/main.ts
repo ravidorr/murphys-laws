@@ -36,6 +36,7 @@ const updateSW = registerServiceWorker({
     handleNeedRefresh(
       {
         storage: safeStorage(),
+        version: import.meta.env.VITE_APP_VERSION,
         now: () => Date.now(),
         pageAgeMs: () => performance.now(),
         setTimeout: (callback, ms) => window.setTimeout(callback, ms),

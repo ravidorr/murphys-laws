@@ -89,13 +89,15 @@ function buildNotification({ onUpdate, onDismiss }: { onUpdate?: () => void; onD
  * @param {Object} options
  * @param {Function} [options.onUpdate] - Callback when user clicks update
  * @param {Function} [options.onDismiss] - Callback when user dismisses
+ * @param {Function} [options.onShown] - Callback when the notification is on screen (not while it waits its turn)
  * @returns {HTMLElement | null} The notification element, or null when it is waiting its turn
  */
-export function showUpdateNotification({ onUpdate, onDismiss }: { onUpdate?: () => void; onDismiss?: () => void } = {}): HTMLElement | null {
+export function showUpdateNotification({ onUpdate, onDismiss, onShown }: { onUpdate?: () => void; onDismiss?: () => void; onShown?: () => void } = {}): HTMLElement | null {
   let shown: HTMLElement | null = null;
   requestNotice('update', {
     grant: () => {
       shown = buildNotification({ onUpdate, onDismiss });
+      if (onShown) onShown();
     },
     preempt: () => {
       document.querySelectorAll('.pwa-notification').forEach((node) => node.remove());
@@ -108,12 +110,14 @@ export function showUpdateNotification({ onUpdate, onDismiss }: { onUpdate?: () 
  * Show update available notification
  * @param {Function} updateSW - Function to call to update the service worker
  * @param {Function} [onLater] - Callback when the visitor picks Later, so the choice can be remembered
+ * @param {Function} [onShown] - Callback when the toast is on screen, so it can be recorded as shown
  */
-export function showUpdateAvailable(updateSW: (reloadPage?: boolean) => void, onLater?: () => void) {
+export function showUpdateAvailable(updateSW: (reloadPage?: boolean) => void, onLater?: () => void, onShown?: () => void) {
   showUpdateNotification({
     onUpdate: () => {
       updateSW(true);
     },
     onDismiss: onLater,
+    onShown,
   });
 }
