@@ -59,11 +59,17 @@ export function scheduleUpdateToast(show: () => void, env: UpdatePolicyEnvironme
       // Not remembered: the week then counts from this page view only
     }
   }
-  const laterAt = readTime(env.storage, UPDATE_LATER_KEY, now);
-  const delay = updateToastDelay({ now, pageAgeMs: env.pageAgeMs(), firstSeen, laterAt });
-  if (delay === 0) show();
-  else env.setTimeout(show, delay);
-  return delay;
+  const seenAt = firstSeen;
+  // A timer that fires re-reads Later, which another tab may have stored since it was set
+  const attempt = (): number => {
+    const at = env.now();
+    const laterAt = readTime(env.storage, UPDATE_LATER_KEY, at);
+    const delay = updateToastDelay({ now: at, pageAgeMs: env.pageAgeMs(), firstSeen: seenAt, laterAt });
+    if (delay === 0) show();
+    else env.setTimeout(attempt, delay);
+    return delay;
+  };
+  return attempt();
 }
 
 /**
