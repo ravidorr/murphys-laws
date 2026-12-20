@@ -32,7 +32,7 @@
   gap: .5rem;
 }
 
-/* Accept and Reject share one style and size on purpose: neither choice is made easier than the other. */
+/* Accept, Analytics only and Reject share one style and size on purpose: no choice is made easier than another. */
 .consent-button {
   min-height: var(--component-control-min-size);
   min-width: var(--component-control-min-size);

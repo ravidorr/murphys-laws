@@ -6,6 +6,8 @@ This document outlines additional tasks and potential improvements for the Murph
 
 - [ ] **Decide how AdSense is served in the EEA, UK and Switzerland:** since 2024 Google requires a Google-certified consent management platform with the IAB TCF to serve personalized ads there (support.google.com/adsense/answer/13554116); without one, traffic may get only non-personalized or limited ads. The site's own consent bar is not certified, so those visitors see reduced ads whatever they accept. Google's own certified CMP (Funding Choices, "Privacy & messaging" in AdSense) would fix it but loads a Google script before the visitor chooses, which the consent-before-tracking rule forbids; either accept the revenue effect or change the rule for that script.
 
+- [ ] **Retranslate the privacy page paragraph on the consent bar:** the English text now names the "Analytics only" button; `shared/content-i18n/*/privacy.md` (de, es, fr, id, ja, pt, ru, zh) are allowlisted as stale in `stale-allowlist.json` until retranslated, then remove the entries.
+
 ## Security
 
 - [ ] **Renew `/.well-known/security.txt` before 2027-12-10:** the `Expires` date in `nginx.conf` must be moved forward. A test in `nginx-scanner-defense.test.ts` fails 30 days before it passes.
