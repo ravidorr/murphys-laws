@@ -233,17 +233,25 @@ describe('law-card-renderer', () => {
       expect(html).not.toContain('law-card-more');
     });
 
-    it('renders a full law cue linking to the law page when showLawPageCue is set', () => {
+    it('renders a cue naming the law page sections when showLawPageCue is set', () => {
       const law = { id: 7, text: 'Text', upvotes: 0, downvotes: 0 };
       const html = renderLawCard(law, { showLawPageCue: true });
-      expect(html).toContain('<p class="law-card-more"><a href="/law/7" class="law-card-more-link" data-nav="law" data-param="7">Read the full law</a></p>');
+      expect(html).toContain('<p class="law-card-more"><a href="/law/7" class="law-card-more-link" data-nav="law" data-param="7">See this law\'s context and source status</a></p>');
+    });
+
+    it('names the editorial note in the cue for a law the list flags with has_editorial', () => {
+      const law = { id: 9, text: 'Text', upvotes: 0, downvotes: 0, has_editorial: true };
+      const html = renderLawCard(law, { showLawPageCue: true });
+      expect(html).toContain('Read the editorial note and its source');
+      expect(html).not.toContain('context and source status');
     });
 
     it('names the parent law in the cue for a corollary', () => {
-      const law = { id: 8, text: 'Text', upvotes: 0, downvotes: 0, corollary_of_id: 3 };
+      const law = { id: 8, text: 'Text', upvotes: 0, downvotes: 0, corollary_of_id: 3, has_editorial: true };
       const html = renderLawCard(law, { showLawPageCue: true });
       expect(html).toContain('See the law this corollary belongs to');
-      expect(html).not.toContain('Read the full law');
+      expect(html).not.toContain('Read the editorial note and its source');
+      expect(html).not.toContain('context and source status');
     });
   });
 

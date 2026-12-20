@@ -105,8 +105,14 @@ export function renderLawCard(law: Law, options: LawCardOptions = {}) {
     : '';
 
   // The card already shows the whole law, so name what opening it adds: a corollary's page leads to the law it
-  // belongs to. Related laws are not promised because a law page can have none yet.
-  const lawPageCueText = law.corollary_of_id ? 'See the law this corollary belongs to' : 'Read the full law';
+  // belongs to, a law the list flags with has_editorial has an editorial note with its source, and every other law
+  // page has the "In context" and "Source status" sections. Related laws are not promised because a law page can
+  // have none yet, and origin is not promised because not every editorial note has an "Origin and history" section.
+  const lawPageCueText = law.corollary_of_id
+    ? 'See the law this corollary belongs to'
+    : law.has_editorial
+      ? 'Read the editorial note and its source'
+      : 'See this law\'s context and source status';
   const lawPageCue = showLawPageCue
     ? `<p class="law-card-more"><a href="${lawHref}" class="law-card-more-link" data-nav="law" data-param="${lawParam}">${lawPageCueText}</a></p>`
     : '';

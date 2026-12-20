@@ -2198,7 +2198,7 @@ describe('Browse view', () => {
       expect(onNavigate).toHaveBeenCalledTimes(3);
     });
 
-    it('shows the full law cue on each result and reports it apart from the title link', async () => {
+    it('shows the law page cue on each result and reports it apart from the title link', async () => {
       window.history.replaceState({ searchTracked: true }, '', '/browse?q=law&page=2');
       const onNavigate = vi.fn();
       const el = Browse({ onNavigate });
@@ -2206,7 +2206,7 @@ describe('Browse view', () => {
       const [firstCard] = Array.from(el.querySelectorAll<HTMLElement>('#browse-laws-list .law-card-mini'));
       const cue = firstCard!.querySelector<HTMLAnchorElement>('.law-card-more-link')!;
 
-      expect(cue.textContent).toBe('Read the full law');
+      expect(cue.textContent).toBe('See this law\'s context and source status');
       expect(cue.getAttribute('href')).toBe('/law/1');
       cue.click();
 

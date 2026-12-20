@@ -29,6 +29,8 @@ export interface Law {
   corollary_of?: CorollaryParent | null;
   /** List rows: id of the published law this one is a corollary of, or null. */
   corollary_of_id?: number | null;
+  /** List rows: true when the law has an editorial note; absent otherwise. */
+  has_editorial?: boolean;
 }
 
 /** A corollary as listed on its parent's law page. */

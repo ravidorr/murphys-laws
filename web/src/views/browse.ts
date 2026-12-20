@@ -161,7 +161,7 @@ export function Browse({ searchQuery = '', onNavigate }: { searchQuery?: string;
     }
 
     // Use shared law card renderer with search highlighting (eliminates ~30 lines of duplicate HTML).
-    // Each card shows the whole law, so the "Read the full law" cue tells searchers there is more to open.
+    // Each card shows the whole law, so the law page cue names what searchers get by opening it.
     return renderLawCards(laws, { searchQuery: query, showLawPageCue: true });
   }
 
@@ -376,7 +376,7 @@ export function Browse({ searchQuery = '', onNavigate }: { searchQuery?: string;
     // Handle navigation buttons and links (shared utility); a result's title link opens the law here
     const openedLink = t.closest('[data-nav="law"]');
     const titleLinkCard = openedLink?.closest<HTMLElement>('.law-card-mini');
-    // The "Read the full law" cue is reported apart from the title link, so its effect can be judged on its own
+    // The law page cue is reported apart from the title link, so its effect can be judged on its own
     if (titleLinkCard) trackResultOpened(titleLinkCard, openedLink!.classList.contains('law-card-more-link') ? 'law_page_cue' : 'title_link');
     // Submitting from an empty search carries the search words to the form; navigate() keeps this URL
     if (t.closest('.empty-state [data-nav="submit"]') && currentFilters.q) {
