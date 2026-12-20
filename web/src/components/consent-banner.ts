@@ -2,7 +2,8 @@
  * Consent banner and "Privacy choices" dialog.
  *
  * The banner is a bar fixed to the bottom of the viewport (it overlays the bottom edge but does not reflow the page, lock scrolling or trap focus)
- * with Accept all, Reject all and Manage choices as three buttons of the same style. Manage choices, and any link marked
+ * with Accept all, Analytics only, Reject all and Manage choices as four buttons of the same style. Analytics only
+ * allows analytics and diagnostics and leaves advertising off. Manage choices, and any link marked
  * `data-privacy-choices` (the footer and the privacy page), open a dialog with one checkbox per category,
  * where the visitor can also change or withdraw an earlier choice. Nothing tracks the visitor before they
  * choose: see utils/consent.ts and the loaders that check it.
@@ -182,6 +183,7 @@ function buildBar(): HTMLElement {
   const actions = el('div', 'consent-actions');
   actions.append(
     button('Accept all', 'btn consent-button', () => save({ analytics: true, advertising: true })),
+    button('Analytics only', 'btn consent-button', () => save({ analytics: true, advertising: false })),
     button('Reject all', 'btn consent-button', () => save({ analytics: false, advertising: false })),
     button('Manage choices', 'btn consent-button', () => openConsentDialog()),
   );

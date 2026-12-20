@@ -70,12 +70,15 @@ describe('consent banner', () => {
       expect(bar()).toBeNull();
     });
 
-    it('gives Accept all and Reject all the same style, so neither stands out', () => {
+    it('gives Accept all, Analytics only and Reject all the same style, so none stands out', () => {
       initConsentBanner();
       const accept = buttonNamed(bar()!, 'Accept all');
+      const analyticsOnly = buttonNamed(bar()!, 'Analytics only');
       const reject = buttonNamed(bar()!, 'Reject all');
       expect(accept.className).toBe(reject.className);
+      expect(analyticsOnly.className).toBe(reject.className);
       expect(accept.type).toBe('button');
+      expect(analyticsOnly.type).toBe('button');
       expect(buttonNamed(bar()!, 'Manage choices')).toBeTruthy();
     });
 
@@ -88,6 +91,14 @@ describe('consent banner', () => {
       initConsentBanner();
       buttonNamed(bar()!, 'Accept all').click();
       expect(getConsent()).toEqual({ analytics: true, advertising: true });
+      expect(bar()).toBeNull();
+      expect(pageActions.reload).not.toHaveBeenCalled();
+    });
+
+    it('Analytics only allows analytics, leaves advertising off and removes the bar', () => {
+      initConsentBanner();
+      buttonNamed(bar()!, 'Analytics only').click();
+      expect(getConsent()).toEqual({ analytics: true, advertising: false });
       expect(bar()).toBeNull();
       expect(pageActions.reload).not.toHaveBeenCalled();
     });
