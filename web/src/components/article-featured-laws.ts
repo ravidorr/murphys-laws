@@ -94,7 +94,8 @@ export function addArticleArchiveBlock(el: HTMLElement, page: ContentPage, onNav
     }
 
     const proseLink = t.closest('article.content-card a[href]');
-    if (proseLink) {
+    // A link to a place on the same page is not a way out of the article
+    if (proseLink && !proseLink.getAttribute('href')!.startsWith('#')) {
       trackArticleCtaClick(page, proseLink.getAttribute('href')!, 'article_text');
       return;
     }

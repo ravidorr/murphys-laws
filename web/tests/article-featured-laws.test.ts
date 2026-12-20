@@ -20,7 +20,7 @@ const ARTICLE_HTML = `
   <h1 class="page-title mb-4">The True Origin</h1>
   <article class="card card--content content-card">
     <header class="card-header content-header"><p class="lead">Lead</p></header>
-    <div class="card-body"><p><a href="/category/murphys-technology-laws">technology laws</a> <a href="https://en.wikipedia.org/wiki/Murphy%27s_law">Wikipedia</a></p></div>
+    <div class="card-body"><p><a href="/category/murphys-technology-laws">technology laws</a> <a href="https://en.wikipedia.org/wiki/Murphy%27s_law">Wikipedia</a> <a href="#notes">note</a></p></div>
   </article>`;
 
 function renderArticle(page: Parameters<typeof addArticleArchiveBlock>[1], onNavigate?: (page: string, param?: string) => void): HTMLDivElement {
@@ -256,6 +256,7 @@ describe('addArticleArchiveBlock', () => {
       target: 'https://en.wikipedia.org/wiki/Murphy%27s_law',
       position: 'article_text'
     });
+    // The in-page link to #notes is not reported
     expect(localThis.track).toHaveBeenCalledTimes(2);
     expect(trackProductEvent).toHaveBeenCalledTimes(1);
     expect(trackProductEvent).toHaveBeenCalledWith('category.click', { surface: 'article', category: 'murphys-technology-laws' });
