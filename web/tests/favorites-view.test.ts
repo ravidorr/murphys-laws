@@ -53,6 +53,8 @@ describe('Favorites View Component', () => {
     expect(favoritesTemplateHtml).toContain('My Favorites');
     expect(favoritesTemplateHtml).toContain('stored in your browser');
     expect(favoritesTemplateHtml).toContain('/browse');
+    expect(favoritesTemplateHtml).toContain('Select the bookmark');
+    expect(favoritesTemplateHtml).toContain('data-icon="bookmarkFilled"');
     expect(favoritesTemplateHtml).not.toMatch(/Loading favorites/i);
   });
 
@@ -115,6 +117,26 @@ describe('Favorites View Component', () => {
       const quote = el.querySelector('.not-found-quote');
       expect(quote).toBeTruthy();
       expect(quote!.textContent).toContain('The law you need most will be the one you forgot to save');
+    });
+
+    it('shows the bookmark icon and how to save a law', () => {
+      const el = Favorites({ onNavigate: localThis.mockNavigate });
+      const icon = el.querySelector('.card-header svg[data-icon-name="bookmarkFilled"]');
+      expect(icon).toBeTruthy();
+      expect(icon!.getAttribute('aria-hidden')).toBe('true');
+      expect(icon!.closest('p')!.textContent!.replace(/\s+/g, ' ')).toBe('Select the bookmark on any law to save it here.');
+    });
+
+    it('shows the bookmark icon after the last favorite is cleared', () => {
+      vi.mocked(getFavorites).mockReturnValue([localThis.mockLaw1]);
+      vi.spyOn(window, 'confirm').mockReturnValue(true);
+      const el = Favorites({ onNavigate: localThis.mockNavigate });
+      vi.mocked(getFavorites).mockReturnValue([]);
+
+      (el.querySelector('#clear-favorites-btn') as HTMLElement).click();
+
+      expect(el.querySelector('.card-header svg[data-icon-name="bookmarkFilled"]')).toBeTruthy();
+      vi.mocked(window.confirm).mockRestore();
     });
 
     it('renders search form with input and button', () => {

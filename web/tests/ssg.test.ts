@@ -450,6 +450,8 @@ describe('SSG Static Route Content', () => {
 
     expect(html).toContain('My Favorites');
     expect(html).toContain('stored in your browser');
+    expect(html).toContain('Select the bookmark');
+    expect(html).toContain('data-icon="bookmarkFilled"');
     expect(html).toContain('/browse');
     expect(html).not.toMatch(/Loading favorites/i);
   });
