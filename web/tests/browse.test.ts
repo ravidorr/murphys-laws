@@ -2179,6 +2179,7 @@ describe('Browse view', () => {
         query_length: 3,
         query_token_count: 1,
         sort: 'relevance',
+        search_surface: 'browse',
         law_id: '2',
         result_position: 27,
         page: 2,
@@ -2209,7 +2210,7 @@ describe('Browse view', () => {
       cue.click();
 
       expect(track).toHaveBeenCalledWith('search_result_opened', expect.objectContaining({
-        law_id: '1', result_position: 26, open_method: 'law_page_cue'
+        search_surface: 'browse', law_id: '1', result_position: 26, open_method: 'law_page_cue'
       }));
       expect(track).not.toHaveBeenCalledWith('search_result_opened', expect.objectContaining({ open_method: 'title_link' }));
       expect(onNavigate).toHaveBeenCalledWith('law', '1');
