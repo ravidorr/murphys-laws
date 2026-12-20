@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  ACTIVATION_RELOAD_FALLBACK_MS,
   isProductionServiceWorkerHost,
   registerServiceWorker,
   SERVICE_WORKER_PRODUCTION_HOST,
@@ -171,6 +172,85 @@ describe('service worker registration', () => {
     expect(fakes.update).toHaveBeenCalledTimes(2);
     expect(fakes.postMessage).not.toHaveBeenCalled();
     expect(fakes.reload).toHaveBeenCalledOnce();
+  });
+
+  it('still switches to the waiting version when the update check fails', async () => {
+    const fakes = createFakes();
+    fakes.update.mockRejectedValue(new Error('update check failed'));
+    const updateServiceWorker = registerServiceWorker({}, fakes.runtime);
+
+    await vi.waitFor(() => expect(fakes.register).toHaveBeenCalledOnce());
+    await expect(updateServiceWorker(true)).resolves.toBeUndefined();
+
+    expect(fakes.postMessage).toHaveBeenCalledWith({ type: 'SKIP_WAITING' });
+    fakes.containerListeners.get('controllerchange')?.();
+    expect(fakes.reload).toHaveBeenCalledOnce();
+  });
+
+  it('reports a failed update check to onRegisterError, wrapping a non-Error value', async () => {
+    const fakes = createFakes();
+    const onRegisterError = vi.fn();
+    fakes.update.mockRejectedValueOnce(new Error('update check failed'));
+    fakes.update.mockRejectedValueOnce('offline');
+    const updateServiceWorker = registerServiceWorker({ onRegisterError }, fakes.runtime);
+
+    await vi.waitFor(() => expect(fakes.register).toHaveBeenCalledOnce());
+    await updateServiceWorker(false);
+    await updateServiceWorker(false);
+
+    expect(onRegisterError).toHaveBeenNthCalledWith(1, new Error('update check failed'));
+    expect(onRegisterError).toHaveBeenNthCalledWith(2, new Error('offline'));
+  });
+
+  it('reloads when the update check fails and no version is waiting', async () => {
+    const fakes = createFakes();
+    fakes.update.mockRejectedValue(new Error('update check failed'));
+    const updateServiceWorker = registerServiceWorker({}, fakes.runtime);
+
+    await vi.waitFor(() => expect(fakes.register).toHaveBeenCalledOnce());
+    Object.defineProperty(fakes.registration, 'waiting', { value: null });
+
+    await expect(updateServiceWorker(true)).resolves.toBeUndefined();
+    expect(fakes.reload).toHaveBeenCalledOnce();
+  });
+
+  it('reloads anyway when the waiting version never takes over', async () => {
+    const fakes = createFakes();
+    const updateServiceWorker = registerServiceWorker({}, fakes.runtime);
+    await vi.waitFor(() => expect(fakes.register).toHaveBeenCalledOnce());
+
+    vi.useFakeTimers();
+    try {
+      await updateServiceWorker(true);
+      expect(fakes.postMessage).toHaveBeenCalledWith({ type: 'SKIP_WAITING' });
+
+      vi.advanceTimersByTime(ACTIVATION_RELOAD_FALLBACK_MS - 1);
+      expect(fakes.reload).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(1);
+      expect(fakes.reload).toHaveBeenCalledOnce();
+
+      fakes.containerListeners.get('controllerchange')?.();
+      expect(fakes.reload).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('does not schedule a fallback reload when no reload was asked for', async () => {
+    const fakes = createFakes();
+    const updateServiceWorker = registerServiceWorker({}, fakes.runtime);
+    await vi.waitFor(() => expect(fakes.register).toHaveBeenCalledOnce());
+
+    vi.useFakeTimers();
+    try {
+      await updateServiceWorker();
+      expect(fakes.postMessage).toHaveBeenCalledWith({ type: 'SKIP_WAITING' });
+
+      vi.advanceTimersByTime(ACTIVATION_RELOAD_FALLBACK_MS);
+      expect(fakes.reload).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('handles an update with no installing or waiting worker', async () => {
