@@ -519,8 +519,116 @@ describe('Favorites View Component', () => {
 
         (el.querySelector('#clear-favorites-btn') as HTMLElement).click();
 
-        expect(track).not.toHaveBeenCalled();
+        expect(track).not.toHaveBeenCalledWith('favorites_cleared', expect.anything());
       });
+    });
+  });
+
+  describe('Pendo tracking of views and reopened laws', () => {
+    type PendoTrack = (eventName: string, properties?: Record<string, unknown>) => void;
+    let track: ReturnType<typeof vi.fn<PendoTrack>>;
+
+    beforeEach(() => {
+      track = vi.fn<PendoTrack>();
+      window.pendo = { track };
+      // Earlier tests replace the card renderer, so render one card per law again
+      vi.mocked(renderLawCards).mockImplementation((laws) => laws.map((law) =>
+        `<article class="law-card-mini" data-law-id="${law.id}"><p>${law.text}</p></article>`
+      ).join(''));
+    });
+
+    afterEach(() => {
+      delete window.pendo;
+    });
+
+    it('reports an empty collection when the page opens with no saved laws', () => {
+      Favorites({ onNavigate: localThis.mockNavigate });
+
+      expect(track).toHaveBeenCalledWith('favorites_viewed', { favorites_count: 0, is_empty: true });
+    });
+
+    it('reports the saved-law count when the page opens with saved laws', () => {
+      vi.mocked(getFavorites).mockReturnValue([localThis.mockLaw1, localThis.mockLaw2]);
+
+      Favorites({ onNavigate: localThis.mockNavigate });
+
+      expect(track).toHaveBeenCalledWith('favorites_viewed', { favorites_count: 2, is_empty: false });
+    });
+
+    it('reports the view once, not again when a clear re-renders the page', () => {
+      vi.mocked(getFavorites).mockReturnValue([localThis.mockLaw1]);
+      vi.spyOn(window, 'confirm').mockReturnValue(true);
+      const el = Favorites({ onNavigate: localThis.mockNavigate });
+      vi.mocked(getFavorites).mockReturnValue([]);
+
+      (el.querySelector('#clear-favorites-btn') as HTMLElement).click();
+
+      const viewCalls = track.mock.calls.filter(([eventName]) => eventName === 'favorites_viewed');
+      expect(viewCalls).toHaveLength(1);
+      vi.spyOn(window, 'confirm').mockRestore();
+    });
+
+    it('does not report a view when the feature is disabled', () => {
+      vi.mocked(isFavoritesEnabled).mockReturnValue(false);
+
+      Favorites({ onNavigate: localThis.mockNavigate });
+
+      expect(track).not.toHaveBeenCalled();
+    });
+
+    it('reports a saved law opened by a click on its card, with its place in the list', () => {
+      vi.mocked(getFavorites).mockReturnValue([localThis.mockLaw1, localThis.mockLaw2]);
+      const el = Favorites({ onNavigate: localThis.mockNavigate });
+
+      (el.querySelector('.law-card-mini[data-law-id="456"]') as HTMLElement).click();
+
+      expect(track).toHaveBeenCalledWith('favorite_law_opened', {
+        law_id: '456',
+        position: 2,
+        favorites_count: 2,
+        open_method: 'card_click',
+      });
+      expect(localThis.mockNavigate).toHaveBeenCalledWith('law', '456');
+    });
+
+    it('reports a saved law opened from the keyboard', () => {
+      vi.mocked(getFavorites).mockReturnValue([localThis.mockLaw1]);
+      const el = Favorites({ onNavigate: localThis.mockNavigate });
+
+      (el.querySelector('.law-card-mini') as HTMLElement).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+
+      expect(track).toHaveBeenCalledWith('favorite_law_opened', {
+        law_id: '123',
+        position: 1,
+        favorites_count: 1,
+        open_method: 'keyboard',
+      });
+    });
+
+    it('reports a saved law opened from its title link', () => {
+      vi.mocked(getFavorites).mockReturnValue([localThis.mockLaw1]);
+      vi.mocked(renderLawCards).mockReturnValueOnce(
+        `<article class="law-card-mini" data-law-id="123"><a href="/law/test-law" data-nav="law" data-param="test-law">Test law text</a></article>`
+      );
+      const el = Favorites({ onNavigate: localThis.mockNavigate });
+
+      (el.querySelector('a[data-nav="law"]') as HTMLElement).click();
+
+      expect(track).toHaveBeenCalledWith('favorite_law_opened', {
+        law_id: '123',
+        position: 1,
+        favorites_count: 1,
+        open_method: 'title_link',
+      });
+      expect(localThis.mockNavigate).toHaveBeenCalledWith('law', 'test-law');
+    });
+
+    it('does not report a law opened from the empty state links', () => {
+      const el = Favorites({ onNavigate: localThis.mockNavigate });
+
+      (el.querySelector('[data-nav="browse"]') as HTMLElement).click();
+
+      expect(track).not.toHaveBeenCalledWith('favorite_law_opened', expect.anything());
     });
   });
 

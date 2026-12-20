@@ -14,6 +14,8 @@ import type { CleanableElement, OnNavigate, FavoriteLaw, Law } from '../types/ap
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+type FavoriteOpenMethod = 'card_click' | 'title_link' | 'keyboard';
+
 /**
  * Favorites page view
  * @param {Object} options - View options
@@ -52,6 +54,9 @@ export function Favorites({ onNavigate }: { onNavigate: OnNavigate }): HTMLDivEl
     setupEventListeners();
     return el;
   }
+
+  // The view is reported once per visit; re-renders after a removal or a clear are not new visits
+  let viewTracked = false;
 
   /**
    * Render the empty state when no favorites (matches 404 page layout)
@@ -148,6 +153,15 @@ export function Favorites({ onNavigate }: { onNavigate: OnNavigate }): HTMLDivEl
 
     const favorites = getFavorites();
 
+    // A page view can't tell an empty collection from a filled one, so report what this visit shows
+    if (!viewTracked) {
+      viewTracked = true;
+      trackPendoEvent('favorites_viewed', {
+        favorites_count: favorites.length,
+        is_empty: favorites.length === 0,
+      });
+    }
+
     // Remove loading state
     root.classList.remove('loading-placeholder');
     root.removeAttribute('role');
@@ -222,6 +236,21 @@ export function Favorites({ onNavigate }: { onNavigate: OnNavigate }): HTMLDivEl
   }
 
   /**
+   * Report a law reopened from the saved list, with its 1-based place in that list
+   * @param {Element} lawCard - The law card that was opened
+   * @param {string} openMethod - How the law was opened
+   */
+  function trackFavoriteOpened(lawCard: Element, openMethod: FavoriteOpenMethod) {
+    const cards = Array.from(el.querySelectorAll('.law-card-mini'));
+    trackPendoEvent('favorite_law_opened', {
+      law_id: lawCard.getAttribute('data-law-id'),
+      position: cards.indexOf(lawCard) + 1,
+      favorites_count: cards.length,
+      open_method: openMethod,
+    });
+  }
+
+  /**
    * Handle clear all favorites
    */
   function handleClearAll() {
@@ -292,6 +321,7 @@ export function Favorites({ onNavigate }: { onNavigate: OnNavigate }): HTMLDivEl
       if (lawCard && !target.closest('button') && !target.closest('a')) {
         const lawId = lawCard.getAttribute('data-law-id');
         if (lawId) {
+          trackFavoriteOpened(lawCard, 'card_click');
           onNavigate('law', lawId);
         }
         return;
@@ -304,6 +334,9 @@ export function Favorites({ onNavigate }: { onNavigate: OnNavigate }): HTMLDivEl
         const route = navLink.getAttribute('data-nav');
         const param = navLink.getAttribute('data-param');
         if (route) {
+          // A saved law's title link opens the law too
+          const linkCard = route === 'law' ? navLink.closest('.law-card-mini') : null;
+          if (linkCard) trackFavoriteOpened(linkCard, 'title_link');
           onNavigate(route, param || undefined);
         }
       }
@@ -320,6 +353,7 @@ export function Favorites({ onNavigate }: { onNavigate: OnNavigate }): HTMLDivEl
           e.preventDefault();
           const lawId = lawCard.getAttribute('data-law-id');
           if (lawId) {
+            trackFavoriteOpened(lawCard, 'keyboard');
             onNavigate('law', lawId);
           }
         }
