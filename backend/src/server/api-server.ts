@@ -34,6 +34,8 @@ import { SubscriptionService } from '../services/subscriptions.service.ts';
 import { SubscriptionController } from '../controllers/subscriptions.controller.ts';
 import { PushSubscriptionService } from '../services/push-subscriptions.service.ts';
 import { PushController } from '../controllers/push.controller.ts';
+import { ConsentCountService } from '../services/consent-counts.service.ts';
+import { ConsentCountController } from '../controllers/consent-counts.controller.ts';
 
 import { Router } from '../routes/router.ts';
 import { OPENAPI_SPEC } from '../openapi.ts';
@@ -122,6 +124,7 @@ export function createApiServer(options?: CreateApiServerOptions) {
   const embedController = new EmbedController(new EmbedService(lawService));
   const subscriptionController = new SubscriptionController(new SubscriptionService(db), emailService);
   const pushController = new PushController(new PushSubscriptionService(db), process.env.VAPID_PUBLIC_KEY);
+  const consentCountController = new ConsentCountController(new ConsentCountService(db));
 
   const adminState = getAdminApiState();
   if (adminState === 'enabled') {
@@ -159,6 +162,8 @@ export function createApiServer(options?: CreateApiServerOptions) {
   router.get(/^\/api\/v1\/push\/public-key\/?$/, (req, res) => pushController.getPublicKey(req, res));
   router.post(/^\/api\/v1\/push\/subscriptions\/?$/, (req, res) => pushController.subscribe(req, res));
   router.delete(/^\/api\/v1\/push\/subscriptions\/?$/, (req, res) => pushController.unsubscribe(req, res));
+  // Anonymous daily count of consent bar answers (a regex route, outside the documented contract like the ones above)
+  router.post(/^\/api\/v1\/consent-choices\/?$/, (req, res) => consentCountController.record(req, res));
   router.get(/^\/subscription\/confirm\/?$/, (req, res, parsed) => subscriptionController.confirmForm(req, res, parsed));
   router.post(/^\/subscription\/confirm\/?$/, (req, res, parsed) => subscriptionController.confirm(req, res, parsed));
   router.get(/^\/subscription\/unsubscribe\/?$/, (req, res, parsed) => subscriptionController.unsubscribeForm(req, res, parsed));

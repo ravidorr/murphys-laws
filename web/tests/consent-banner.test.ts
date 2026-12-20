@@ -30,8 +30,10 @@ describe('consent banner', () => {
       this.removeAttribute('open');
     };
     vi.spyOn(pageActions, 'reload').mockImplementation(() => undefined);
+    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response(null, { status: 200 }))));
   });
   afterEach(() => {
+    vi.unstubAllGlobals();
     vi.restoreAllMocks();
     resetConsentBannerForTesting();
     forgetConsent();
@@ -353,6 +355,67 @@ describe('consent banner', () => {
       pageActions.reload();
       expect(reload).toHaveBeenCalledOnce();
       Object.defineProperty(window, 'location', { configurable: true, value: original });
+    });
+  });
+
+  describe('counting choices', () => {
+    const fetchMock = () => fetch as unknown as ReturnType<typeof vi.fn>;
+    const calls = () => fetchMock().mock.calls as [string, RequestInit][];
+    const sentBody = (call = 0) => JSON.parse(calls()[call]![1].body as string) as Record<string, unknown>;
+
+    it('sends an anonymous accepted count when analytics is allowed from the bar', () => {
+      initConsentBanner();
+      buttonNamed(bar()!, 'Accept all').click();
+      expect(fetchMock()).toHaveBeenCalledOnce();
+      const [url, init] = calls()[0]!;
+      expect(url).toBe('/api/v1/consent-choices');
+      expect(init).toMatchObject({ method: 'POST', credentials: 'omit', keepalive: true });
+      // Only the answer is sent: no visitor ID or anything else that could identify the visitor.
+      expect(sentBody()).toEqual({ choice: 'accepted' });
+    });
+
+    it('sends a rejected count for Reject all and for a saved choice without analytics', () => {
+      initConsentBanner();
+      buttonNamed(bar()!, 'Reject all').click();
+      openConsentDialog();
+      dialog()!.querySelector<HTMLInputElement>('#consent-advertising')!.checked = true;
+      buttonNamed(dialog()!, 'Save choices').click();
+      expect(fetchMock()).toHaveBeenCalledTimes(2);
+      expect(sentBody(0)).toEqual({ choice: 'rejected' });
+      expect(sentBody(1)).toEqual({ choice: 'rejected' });
+    });
+
+    it('sends nothing until a choice is saved', () => {
+      initConsentBanner();
+      buttonNamed(bar()!, 'Manage choices').click();
+      dialog()!.dispatchEvent(new Event('cancel'));
+      expect(fetchMock()).not.toHaveBeenCalled();
+    });
+
+    it('sends nothing where tracking services never load', () => {
+      vi.stubEnv('MODE', 'development');
+      vi.stubEnv('PROD', false);
+      openConsentDialog();
+      buttonNamed(dialog()!, 'Accept all').click();
+      expect(getConsent()).toEqual({ analytics: true, advertising: true });
+      expect(fetchMock()).not.toHaveBeenCalled();
+      vi.unstubAllEnvs();
+    });
+
+    it('keeps the choice when the count fails or fetch throws', async () => {
+      fetchMock().mockImplementationOnce(() => Promise.reject(new TypeError('Failed to fetch')));
+      initConsentBanner();
+      buttonNamed(bar()!, 'Accept all').click();
+      await Promise.resolve();
+      expect(getConsent()).toEqual({ analytics: true, advertising: true });
+
+      fetchMock().mockImplementationOnce(() => {
+        throw new TypeError('fetch is not available');
+      });
+      openConsentDialog();
+      buttonNamed(dialog()!, 'Reject all').click();
+      expect(getConsent()).toEqual({ analytics: false, advertising: false });
+      expect(dialog()).toBeNull();
     });
   });
 
