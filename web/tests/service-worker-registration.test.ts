@@ -187,6 +187,21 @@ describe('service worker registration', () => {
     expect(fakes.reload).toHaveBeenCalledOnce();
   });
 
+  it('reports a failed update check to onRegisterError, wrapping a non-Error value', async () => {
+    const fakes = createFakes();
+    const onRegisterError = vi.fn();
+    fakes.update.mockRejectedValueOnce(new Error('update check failed'));
+    fakes.update.mockRejectedValueOnce('offline');
+    const updateServiceWorker = registerServiceWorker({ onRegisterError }, fakes.runtime);
+
+    await vi.waitFor(() => expect(fakes.register).toHaveBeenCalledOnce());
+    await updateServiceWorker(false);
+    await updateServiceWorker(false);
+
+    expect(onRegisterError).toHaveBeenNthCalledWith(1, new Error('update check failed'));
+    expect(onRegisterError).toHaveBeenNthCalledWith(2, new Error('offline'));
+  });
+
   it('reloads when the update check fails and no version is waiting', async () => {
     const fakes = createFakes();
     fakes.update.mockRejectedValue(new Error('update check failed'));

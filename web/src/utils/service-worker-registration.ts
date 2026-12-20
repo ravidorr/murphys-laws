@@ -64,8 +64,11 @@ export function registerServiceWorker(
     reloadAfterActivation = reloadPage;
     try {
       await registration?.update();
-    } catch {
-      // A failed update check still switches to the version already waiting, or reloads
+    } catch (error) {
+      // A failed update check still switches to the version already waiting, or reloads; it is reported like a registration error
+      options.onRegisterError?.(
+        error instanceof Error ? error : new Error(String(error)),
+      );
     }
     const waitingWorker = registration?.waiting;
     if (waitingWorker) {
