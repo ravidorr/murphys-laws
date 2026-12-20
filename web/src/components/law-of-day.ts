@@ -137,7 +137,7 @@ export function LawOfTheDay({ law, onNavigate }: { law: Law | null; onNavigate: 
   // Handle voting, navigation, sharing, and copy actions
   el.addEventListener('click', async (e) => {
     const t = e.target;
-    if (!(t instanceof HTMLElement)) return;
+    if (!(t instanceof Element)) return;
 
     // Handle copy text action
     const copyTextBtn = t.closest('[data-action="copy-text"]');

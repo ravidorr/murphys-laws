@@ -183,6 +183,19 @@ describe('LawOfTheDay component', () => {
     });
   });
 
+  it('casts the vote when the thumb icon (an SVG) inside the vote button is clicked', async () => {
+    const law = { id: '1', text: 'Test law', upvotes: 10, downvotes: 2 };
+    const el = mountLaw(law);
+
+    const icon = el.querySelector('[data-vote="up"] svg');
+    expect(icon).toBeInstanceOf(SVGElement);
+    icon!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+    await vi.waitFor(() => {
+      expect(toggleVoteSpy).toHaveBeenCalledWith('1', 'up', 'law_of_day');
+    });
+  });
+
   it('handles downvote button click with the Law of the Day voting surface', async () => {
     const law = { id: '1', text: 'Test law', upvotes: 10, downvotes: 2 };
     const el = mountLaw(law);
