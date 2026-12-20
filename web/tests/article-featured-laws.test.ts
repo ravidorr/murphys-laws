@@ -123,7 +123,10 @@ describe('addArticleArchiveBlock', () => {
     expect(row.matches('nav.article-next-steps')).toBe(true);
     expect(row.getAttribute('aria-label')).toBe('Explore and contribute');
     expect(row.querySelector('a.btn.primary')?.getAttribute('href')).toBe('/category/murphys-laws');
-    const featured = localThis.el.querySelector('article.content-card')!.nextElementSibling!;
+    const endLink = localThis.el.querySelector('article.content-card')!.nextElementSibling!;
+    expect(endLink.matches('nav.article-end-link')).toBe(true);
+    expect(endLink.querySelector('a.btn.primary')?.getAttribute('href')).toBe('/category/murphys-laws');
+    const featured = endLink.nextElementSibling!;
     expect(featured.classList.contains('article-featured-laws')).toBe(true);
     const submit = featured.nextElementSibling!;
     expect(submit.classList.contains('article-submit-action')).toBe(true);
@@ -142,7 +145,7 @@ describe('addArticleArchiveBlock', () => {
   });
 
   it('adds no end-of-article next step to pages that do not set one', () => {
-    localThis.el = renderArticle('origin-story');
+    localThis.el = renderArticle('examples');
 
     expect(localThis.el.querySelector('.article-end-link')).toBeNull();
   });

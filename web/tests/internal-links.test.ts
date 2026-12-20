@@ -106,6 +106,7 @@ describe('internal links', () => {
       '/browse'
     ]);
     expect(originStory.links[0]!.label).toBe("Read the original Murphy's Laws");
+    expect(originStory.endLink).toEqual({ href: '/category/murphys-laws', label: "Read Murphy's original laws" });
 
     expect(getArticleArchiveLinks('examples')!.links.map((link) => link.href)).toEqual([
       '/category/murphys-technology-laws',
@@ -177,7 +178,7 @@ describe('internal links', () => {
 
   it('renders one primary end-of-article next step only for pages that set one', () => {
     expect(renderArticleEndLink(null)).toBe('');
-    expect(renderArticleEndLink(getArticleArchiveLinks('origin-story'))).toBe('');
+    expect(renderArticleEndLink(getArticleArchiveLinks('examples'))).toBe('');
 
     const container = document.createElement('div');
     container.innerHTML = renderArticleEndLink(getArticleArchiveLinks('murphys-law-vs-sods-law'));

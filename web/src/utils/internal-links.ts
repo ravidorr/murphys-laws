@@ -151,6 +151,7 @@ const ARTICLE_ARCHIVE_LINKS: Partial<Record<ContentPage, ArticleArchiveLinks>> =
       TECHNOLOGY_LAWS_LINK,
       BROWSE_LINK,
     ],
+    endLink: { href: '/category/murphys-laws', label: "Read Murphy's original laws" },
   },
   examples: {
     featuredCategory: ORIGINAL_LAWS,

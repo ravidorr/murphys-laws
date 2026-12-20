@@ -656,7 +656,8 @@ describe('SSG Static Route Content', () => {
 
     expect(endLink).toContain('article-end-link');
     expect(endLink).toContain('<a href="/origin-story" class="btn primary article-cta article-cta--origin-story" data-nav="origin-story">');
-    expect(buildStaticArticleArchive('origin-story', []).endLink).toBe('');
+    expect(buildStaticArticleArchive('origin-story', []).endLink).toContain('<a href="/category/murphys-laws" class="btn primary article-cta article-cta--category" data-nav="category/murphys-laws">Read Murphy\'s original laws</a>');
+    expect(buildStaticArticleArchive('examples', []).endLink).toBe('');
   });
 
   it('opens external Markdown links in a new tab and keeps site links in place', () => {
