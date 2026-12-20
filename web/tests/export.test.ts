@@ -1206,16 +1206,27 @@ describe('Export Utilities', () => {
       expect(URL.createObjectURL).toHaveBeenCalled();
     });
 
-    it('revokes object URL after download', () => {
-      const content = {
-        type: ContentType.LAWS,
-        title: 'Test',
-        data: localThis.mockLaws!
-      };
+    it('keeps the object URL alive until the delay passes, then revokes it', () => {
+      vi.useFakeTimers();
+      try {
+        const content = {
+          type: ContentType.LAWS,
+          title: 'Test',
+          data: localThis.mockLaws!
+        };
 
-      exportToCSV(content);
+        exportToCSV(content);
 
-      expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:test');
+        expect(URL.revokeObjectURL).not.toHaveBeenCalled();
+
+        vi.advanceTimersByTime(39_999);
+        expect(URL.revokeObjectURL).not.toHaveBeenCalled();
+
+        vi.advanceTimersByTime(1);
+        expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:test');
+      } finally {
+        vi.useRealTimers();
+      }
     });
   });
 
