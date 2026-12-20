@@ -91,4 +91,55 @@ describe('Home view - Coverage', () => {
     link.click();
     expect(onNavigate).not.toHaveBeenCalled();
   });
+
+  it('tags law opens from home sections with the section', () => {
+    const track = vi.fn<(eventName: string, properties?: Record<string, unknown>) => void>();
+    window.pendo = { track };
+    const onNavigate = vi.fn();
+    const el = Home({ onNavigate });
+    container.appendChild(el);
+
+    const card = document.createElement('article');
+    card.setAttribute('data-law-id', '7');
+    const cardText = document.createElement('p');
+    const cardLink = document.createElement('a');
+    cardLink.href = '#';
+    cardLink.setAttribute('data-nav', 'law');
+    cardLink.addEventListener('click', (e) => e.preventDefault());
+    const voteButton = document.createElement('button');
+    card.append(cardText, cardLink, voteButton);
+    el.querySelector('[data-home-zone="trending"]')!.appendChild(card);
+
+    const lodLink = document.createElement('a');
+    lodLink.href = '#';
+    lodLink.setAttribute('data-law-id', '9');
+    lodLink.addEventListener('click', (e) => e.preventDefault());
+    el.querySelector('[data-home-zone="law-of-day"]')!.appendChild(lodLink);
+
+    const strayLink = document.createElement('a');
+    strayLink.href = '#';
+    strayLink.setAttribute('data-nav', 'law');
+    strayLink.addEventListener('click', (e) => e.preventDefault());
+    el.appendChild(strayLink);
+
+    cardText.click();
+    cardLink.click();
+    cardText.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    lodLink.click();
+    voteButton.click();
+    strayLink.click();
+    delete window.pendo;
+
+    const opens = track.mock.calls.filter(([name]) => name === 'home_law_opened').map(([, properties]) => properties);
+    const trendingOpen = {
+      section: 'trending',
+      law_id: '7'
+    };
+    expect(opens).toEqual([
+      trendingOpen,
+      trendingOpen,
+      trendingOpen,
+      { ...trendingOpen, section: 'law-of-day', law_id: '9' }
+    ]);
+  });
 });

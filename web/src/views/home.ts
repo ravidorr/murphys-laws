@@ -16,6 +16,7 @@ import { triggerAdSense } from '../utils/ads.ts';
 import { setExportContent, clearExportContent, ContentType } from '../utils/export-context.ts';
 import { hydrateIcons } from '@utils/icons.ts';
 import { trackProductEvent } from '@utils/metrics.ts';
+import { trackPendoEvent } from '@utils/pendo.ts';
 import type { CleanableElement, OnNavigate, SearchFilters, SearchSurface, Law } from '../types/app.d.ts';
 
 type OnSearch = (filters: SearchFilters, surface?: SearchSurface) => void;
@@ -254,6 +255,20 @@ export function Home({ onNavigate, onSearch }: { onNavigate: OnNavigate; onSearc
     fetchAndRender();
   }
 
+  // Tags a law opened from home with the section it came from (law-of-day or trending)
+  function reportLawOpen(source: Element): void {
+    const lawId = source.closest('[data-law-id]')?.getAttribute('data-law-id');
+    const section = source.closest('[data-home-zone]')?.getAttribute('data-home-zone');
+    if (lawId && section) trackPendoEvent('home_law_opened', { section, law_id: lawId });
+  }
+
+  // The Law of the Day link navigates in its own handler, which runs before this view's bubble-phase one:
+  // reporting in the capture phase keeps the event on the home page, as for the other sections
+  el.addEventListener('click', (e) => {
+    const link = e.target instanceof Element ? e.target.closest('a[data-law-id]') : null;
+    if (link) reportLawOpen(link);
+  }, true);
+
   el.addEventListener('click', (e) => {
     const t = e.target;
     if (!(t instanceof HTMLElement)) return;
@@ -274,6 +289,7 @@ export function Home({ onNavigate, onSearch }: { onNavigate: OnNavigate; onSearc
         } else {
           if (navTarget === 'browse') trackProductEvent('archive.search', { surface: 'home', result: 'browse' });
           if (navTarget === 'submit') trackProductEvent('submit.start', { surface: 'home' });
+          if (navTarget === 'law') reportLawOpen(navBtn);
           onNavigate(navTarget);
         }
         return;
@@ -285,7 +301,10 @@ export function Home({ onNavigate, onSearch }: { onNavigate: OnNavigate; onSearc
       // Don't navigate if clicking on interactive elements (buttons for voting, favorites, share)
       if (t.closest('button, a')) return;
       const id = lawHost.getAttribute('data-law-id');
-      if (id) onNavigate('law', id);
+      if (id) {
+        reportLawOpen(lawHost);
+        onNavigate('law', id);
+      }
     }
   });
 
@@ -302,6 +321,7 @@ export function Home({ onNavigate, onSearch }: { onNavigate: OnNavigate; onSearc
       const id = lawHost.getAttribute('data-law-id');
       if (id) {
         e.preventDefault();
+        reportLawOpen(lawHost);
         onNavigate('law', id);
       }
       return;
