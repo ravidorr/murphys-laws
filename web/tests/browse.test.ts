@@ -2180,6 +2180,7 @@ describe('Browse view', () => {
         query_token_count: 1,
         sort: 'relevance',
         search_surface: 'browse',
+        browse_section: 'results',
         law_id: '2',
         result_position: 27,
         page: 2,
@@ -2216,25 +2217,65 @@ describe('Browse view', () => {
       expect(onNavigate).toHaveBeenCalledWith('law', '1');
     });
 
-    it('does not report laws opened from the sidebar widgets', async () => {
+    it('reports laws opened from the discovery cards with their card and rank in it', async () => {
       vi.mocked(api.fetchTopVoted).mockResolvedValue({
-        data: [{ id: 99, title: 'Widget Law', text: 'Shown in Top Voted', upvotes: 50, downvotes: 0 }],
+        data: [
+          { id: 97, title: 'First Top Law', text: 'Shown first in Top Voted', upvotes: 60, downvotes: 0 },
+          { id: 98, title: 'Second Top Law', text: 'Shown second in Top Voted', upvotes: 55, downvotes: 0 }
+        ],
+        total: 2,
+        limit: 3,
+        offset: 0
+      });
+      vi.mocked(api.fetchTrending).mockResolvedValue({
+        data: [{ id: 88, title: 'Trending Law', text: 'Shown in Trending', upvotes: 20, downvotes: 0 }],
+        total: 1,
+        limit: 3,
+        offset: 0
+      });
+      vi.mocked(api.fetchRecentlyAdded).mockResolvedValue({
+        data: [{ id: 77, title: 'Recent Law', text: 'Shown in Recently Added', upvotes: 1, downvotes: 0 }],
         total: 1,
         limit: 3,
         offset: 0
       });
       const onNavigate = vi.fn();
       const el = Browse({ onNavigate });
-      let widgetCard: HTMLElement | null = null;
+      const widgetCard = (lawId: string) => el.querySelector<HTMLElement>(`[data-widgets] .law-card-mini[data-law-id="${lawId}"]`);
       await vi.waitFor(() => {
-        widgetCard = el.querySelector('[data-widgets] .law-card-mini[data-law-id="99"]');
-        expect(widgetCard).toBeTruthy();
+        expect(widgetCard('98')).toBeTruthy();
+        expect(widgetCard('88')).toBeTruthy();
+        expect(widgetCard('77')).toBeTruthy();
       }, { timeout: 1000 });
 
-      widgetCard!.click();
+      widgetCard('98')!.click();
+      (widgetCard('88')!.querySelector('a[data-nav="law"]') as HTMLElement).click();
+      widgetCard('77')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
 
-      expect(onNavigate).toHaveBeenCalledWith('law', '99');
-      expect(track).not.toHaveBeenCalledWith('search_result_opened', expect.anything());
+      expect(track).toHaveBeenCalledWith('search_result_opened', {
+        search_surface: 'browse',
+        browse_section: 'top_voted',
+        law_id: '98',
+        result_position: 2,
+        open_method: 'card_click',
+      });
+      expect(track).toHaveBeenCalledWith('search_result_opened', {
+        search_surface: 'browse',
+        browse_section: 'trending',
+        law_id: '88',
+        result_position: 1,
+        open_method: 'title_link',
+      });
+      expect(track).toHaveBeenCalledWith('search_result_opened', {
+        search_surface: 'browse',
+        browse_section: 'recently_added',
+        law_id: '77',
+        result_position: 1,
+        open_method: 'keyboard',
+      });
+      expect(onNavigate).toHaveBeenCalledWith('law', '98');
+      expect(onNavigate).toHaveBeenCalledWith('law', '88');
+      expect(onNavigate).toHaveBeenCalledWith('law', '77');
     });
   });
 

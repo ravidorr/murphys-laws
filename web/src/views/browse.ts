@@ -104,14 +104,27 @@ export function Browse({ searchQuery = '', onNavigate }: { searchQuery?: string;
     history.replaceState({ ...getBrowseHistoryState(), searchTracked: true }, '');
   }
 
-  // Report a law opened from the results list (not the sidebar widgets) with its 1-based rank across pages
+  // Report a law opened from Browse: from a discovery card (Top Voted, Trending, Recently Added) with its 1-based
+  // rank in that card, or from the results list with its 1-based rank across pages. The empty search suggestions are not reported.
   function trackResultOpened(lawCard: HTMLElement, openMethod: 'card_click' | 'title_link' | 'law_page_cue' | 'keyboard') {
+    const discoveryCard = lawCard.closest<HTMLElement>('[data-browse-section]');
+    if (discoveryCard) {
+      trackPendoEvent('search_result_opened', {
+        search_surface: 'browse',
+        browse_section: discoveryCard.dataset.browseSection,
+        law_id: lawCard.dataset.lawId,
+        result_position: Array.from(discoveryCard.querySelectorAll('.law-card-mini')).indexOf(lawCard) + 1,
+        open_method: openMethod,
+      });
+      return;
+    }
     const resultsList = lawCard.closest('#browse-laws-list');
     if (!resultsList) return;
     const pageIndex = Array.from(resultsList.querySelectorAll('.law-card-mini')).indexOf(lawCard);
     trackPendoEvent('search_result_opened', {
       ...getSearchProperties(currentFilters, currentSort),
       search_surface: 'browse',
+      browse_section: 'results',
       law_id: lawCard.dataset.lawId,
       result_position: (currentPage - 1) * LAWS_PER_PAGE + pageIndex + 1,
       page: currentPage,
@@ -443,9 +456,16 @@ export function Browse({ searchQuery = '', onNavigate }: { searchQuery?: string;
 
   const widgetsContainer = el.querySelector<HTMLElement>('[data-widgets]')!;
   const seenWidgetLawIds = new Set<number>();
-  widgetsContainer.appendChild(TopVoted({ seenIds: seenWidgetLawIds }));
-  widgetsContainer.appendChild(Trending({ seenIds: seenWidgetLawIds }));
-  widgetsContainer.appendChild(RecentlyAdded({ seenIds: seenWidgetLawIds }));
+  // Each discovery card names its section, so a law opened from it is reported with the card it came from
+  const discoveryCards = [
+    [TopVoted({ seenIds: seenWidgetLawIds }), 'top_voted'],
+    [Trending({ seenIds: seenWidgetLawIds }), 'trending'],
+    [RecentlyAdded({ seenIds: seenWidgetLawIds }), 'recently_added'],
+  ] as const;
+  discoveryCards.forEach(([card, section]) => {
+    card.dataset.browseSection = section;
+    widgetsContainer.appendChild(card);
+  });
 
   updateWidgetsVisibility();
 
