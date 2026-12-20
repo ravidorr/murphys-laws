@@ -72,6 +72,7 @@ export function Favorites({ onNavigate }: { onNavigate: OnNavigate }): HTMLDivEl
             "The law you need most will be the one you forgot to save."
           </blockquote>
           <p class="text-muted-fg">Your favorites collection is empty. Save laws to access them quickly.</p>
+          <p class="text-muted-fg">Select the bookmark <span class="icon" data-icon="bookmarkFilled" aria-hidden="true"></span> on any law to save it here.</p>
           <p class="text-muted-fg small">Favorites are stored in your browser only; no account is required.</p>
         </header>
         <div class="card-body text-center">
@@ -169,6 +170,7 @@ export function Favorites({ onNavigate }: { onNavigate: OnNavigate }): HTMLDivEl
 
     if (favorites.length === 0) {
       root.innerHTML = renderEmptyState();
+      hydrateIcons(root);
       clearExportContent();
     } else {
       root.innerHTML = renderPopulatedState(favorites);

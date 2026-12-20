@@ -1606,6 +1606,7 @@ function buildStaticFavoritesContent(): string {
             "The law you need most will be the one you forgot to save."
           </blockquote>
           <p class="text-muted-fg">Favorites are stored in your browser on this device. No account is required.</p>
+          <p class="text-muted-fg">Select the bookmark <span class="icon" data-icon="bookmarkFilled" aria-hidden="true"></span> on any law to save it here.</p>
           <p class="text-muted-fg small">Enable JavaScript to see saved laws from this browser, or start building your collection from the archive.</p>
         </header>
         <div class="card-body text-center">
