@@ -355,6 +355,7 @@ describe('api-server', () => {
       const pushKeyResponse = await emitRequest('GET', '/api/v1/push/public-key');
       const pushSubscribeResponse = await emitRequest('POST', '/api/v1/push/subscriptions', { endpoint: 'https://evil.example.com/x' });
       const pushUnsubscribeResponse = await emitRequest('DELETE', '/api/v1/push/subscriptions', { endpoint: 'nope' });
+      const consentCountResponse = await emitRequest('POST', '/api/v1/consent-choices', { choice: 'maybe' });
       // Admin routes are disabled (404) when ADMIN_API_TOKEN is unset
       await emitRequest('GET', '/api/v1/admin/laws');
       await emitRequest('POST', '/api/v1/admin/laws/1', { status: 'published' });
@@ -377,6 +378,7 @@ describe('api-server', () => {
       expect(pushKeyResponse.writeHead).toHaveBeenCalledWith(503, expect.any(Object));
       expect(pushSubscribeResponse.writeHead).toHaveBeenCalledWith(503, expect.any(Object));
       expect(pushUnsubscribeResponse.writeHead).toHaveBeenCalledWith(400, expect.any(Object));
+      expect(consentCountResponse.writeHead).toHaveBeenCalledWith(400, expect.any(Object));
       expect(mockLawService.listLaws).toHaveBeenCalled();
       expect(mockLawService.getLaw).toHaveBeenCalled();
       expect(mockFeedService.generateRss).toHaveBeenCalled();

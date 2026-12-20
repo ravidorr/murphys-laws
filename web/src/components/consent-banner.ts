@@ -10,6 +10,7 @@
  * It exists only where tracking services can load at all (the production site), so local, preview and test
  * builds are not covered by a bar nothing needs.
  */
+import { API_BASE_URL } from '../utils/constants.ts';
 import { getConsent, pageActions, setConsent, wouldReload, type ConsentChoice } from '../utils/consent.ts';
 import { claimModal, releaseModal, releaseNotice, requestNotice, resetNotices } from '../utils/notices.ts';
 import { shouldLoadThirdParty } from '../utils/third-party.ts';
@@ -18,6 +19,7 @@ export { pageActions };
 
 const BAR_ID = 'consent-bar';
 const DIALOG_ID = 'consent-dialog';
+const CONSENT_COUNT_API = '/api/v1/consent-choices';
 
 function removeBar(): void {
   document.getElementById(BAR_ID)?.remove();
@@ -25,8 +27,30 @@ function removeBar(): void {
   releaseNotice('consent');
 }
 
+/**
+ * Adds the choice to an anonymous daily count on the site's own server: only whether analytics was allowed is
+ * sent, with no visitor ID, cookies or storage, so visits that analytics cannot record can still be sized.
+ * keepalive lets the request finish when a withdrawal reloads the page. A failure is ignored.
+ */
+function countChoice(choice: ConsentChoice): void {
+  // Local, preview and test builds never show the bar to real visitors, so their choices are not counted.
+  if (!shouldLoadThirdParty()) return;
+  try {
+    fetch(`${API_BASE_URL}${CONSENT_COUNT_API}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ choice: choice.analytics ? 'accepted' : 'rejected' }),
+      credentials: 'omit',
+      keepalive: true,
+    }).catch(() => undefined);
+  } catch {
+    // fetch is missing or refused the request: the choice still applies, it is only not counted.
+  }
+}
+
 function save(choice: ConsentChoice): void {
   const { reloadNeeded } = setConsent(choice);
+  countChoice(choice);
   removeBar();
   if (reloadNeeded) {
     pageActions.reload();
