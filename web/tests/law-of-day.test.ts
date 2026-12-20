@@ -126,7 +126,7 @@ describe('LawOfTheDay component', () => {
   });
 
   it('marks each vote button with the Law of the Day surface so tags can tell it from the law page buttons', () => {
-    const el = mountLaw({ id: '1', text: 'Test law', upvotes: 0, downvotes: 0 });
+    const el = mountLaw({ id: '1', text: 'Test law', upvotes: 0, downvotes: 0 } as LawOfTheDayLaw);
 
     expect(el.querySelector('[data-vote="up"]')?.getAttribute('data-surface')).toBe('law_of_day');
     expect(el.querySelector('[data-vote="down"]')?.getAttribute('data-surface')).toBe('law_of_day');
