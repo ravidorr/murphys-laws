@@ -1011,7 +1011,7 @@ describe('Header component', () => {
       expect(favoritesLink).toBeFalsy();
     });
 
-    it('favorites link has text "Browse My Favorites Laws"', () => {
+    it('favorites link has text "My Saved Laws"', () => {
       const el = Header({
         onSearch: () => {},
         onNavigate: () => {},
@@ -1019,7 +1019,7 @@ describe('Header component', () => {
 
       const favoritesLink = el.querySelector('[data-nav="favorites"]');
       expect(favoritesLink).toBeTruthy();
-      expect(favoritesLink!.textContent!.trim()).toBe('Browse My Favorites Laws');
+      expect(favoritesLink!.textContent!.trim()).toBe('My Saved Laws');
     });
 
     it('favorites link appears after "Browse Laws by Category"', () => {
@@ -1032,7 +1032,7 @@ describe('Header component', () => {
       const navTexts = Array.from(navItems).map((li) => (li.textContent ?? '').trim());
 
       const categoriesIndex = navTexts.findIndex((text) => text === 'Browse Laws by Category');
-      const favoritesIndex = navTexts.findIndex((text) => text === 'Browse My Favorites Laws');
+      const favoritesIndex = navTexts.findIndex((text) => text === 'My Saved Laws');
 
       expect(categoriesIndex).toBeGreaterThan(-1);
       expect(favoritesIndex).toBeGreaterThan(-1);
