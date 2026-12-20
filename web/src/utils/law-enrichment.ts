@@ -76,7 +76,7 @@ export function renderLawOriginSection(editorial: LawOrigin | undefined | null):
           ${unchecked ? `<p class="small" data-law-origin-unchecked>${unchecked}.</p>` : ''}
           ${summary ? `<p>${escapeHtml(summary)}</p>` : ''}
           ${earliest ? `<p><strong>Earliest source we found:</strong> ${escapeHtml(earliest)}</p>` : ''}
-          <p class="small">${caveat ? `${escapeHtml(caveat)} ` : ''}<a href="/contact">Send us a source</a>.</p>
+          <p class="small">${caveat ? `${escapeHtml(caveat)} ` : ''}<a href="/contact" data-law-source-link>Send us a source</a>.</p>
         </div>
       </section>`;
 }

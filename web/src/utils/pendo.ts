@@ -42,7 +42,8 @@ export type PendoTrackEventName =
   | 'pwa_install_prompt_responded'
   | 'pwa_installed'
   | 'theme_changed'
-  | 'article_cta_clicked';
+  | 'article_cta_clicked'
+  | 'law_contact_link_clicked';
 
 export type PendoPropertyValue = string | number | boolean | null | undefined;
 export type PendoTrackProperties = Record<string, PendoPropertyValue>;

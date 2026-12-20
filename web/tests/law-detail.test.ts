@@ -1706,6 +1706,47 @@ describe('LawDetail view', () => {
       expect(track.mock.calls.map(call => call[0])).toEqual(['law_not_found']);
     });
 
+    // A click on a Contact link must not navigate jsdom; the view's listener still sees it
+    function clickContactLink(link: HTMLElement) {
+      link.addEventListener('click', (e) => e.preventDefault());
+      link.click();
+    }
+
+    it('reports a click on the "Send us a source" link with the law it was on', async () => {
+      const law = {
+        id: 7, slug: 'test-law', title: 'A Law', text: 'Text', score: 1,
+        editorial: { explanation: 'e', practical_example: 'p', source_label: 's', source_url: 'https://example.com/s', reviewed_at: '2026-12-01', origin_status: 'unknown' }
+      };
+      globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => law });
+      const el = LawDetail({ lawId: 'test-law', onNavigate: () => { } });
+      await vi.waitFor(() => expect(el.querySelector('[data-law-source-link]')).not.toBeNull(), { timeout: 500 });
+
+      clickContactLink(el.querySelector<HTMLElement>('[data-law-source-link]')!);
+
+      expect(track).toHaveBeenCalledWith('law_contact_link_clicked', {
+        law_slug: 'test-law',
+        law_id: '7',
+        link_type: 'send_source',
+        placement: 'origin',
+        page_path: '/law/7',
+      });
+    });
+
+    it('reports a click on the "Report an issue" link, with no slug for a law that has none', async () => {
+      globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ id: 7, title: 'A Law', text: 'Text', score: 1 }) });
+      const el = LawDetail({ lawId: '7', onNavigate: () => { } });
+      await vi.waitFor(() => expect(el.querySelector('[data-law-card-root]')).toBeTruthy(), { timeout: 500 });
+
+      clickContactLink(el.querySelector<HTMLElement>('[data-law-report-link]')!);
+
+      expect(track).toHaveBeenCalledWith('law_contact_link_clicked', {
+        law_id: '7',
+        link_type: 'report_issue',
+        placement: 'source-status',
+        page_path: '/law/7',
+      });
+    });
+
     it('reports failed retries', async () => {
       globalThis.fetch = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'));
       const el = LawDetail({ lawId: '7', onNavigate: () => { } });
@@ -2293,6 +2334,22 @@ describe('LawDetail prerendered law', () => {
     expect(shown(el, '[data-law-content]')).toBe(false);
     expect(el.querySelector('[data-prerendered-law] .law-text')?.textContent).toBe('Prerendered text');
     expect(el.querySelector('[data-prerendered-law] [data-action="retry-law"]')).toBeNull();
+  });
+
+  it('reports a click on either prerendered "Report an issue" link, with the slug from the address', () => {
+    globalThis.fetch = vi.fn().mockReturnValue(new Promise(() => { }));
+    const el = LawDetail({ lawId: 'prerendered-law', onNavigate: () => { }, prerendered: prerenderedMain() });
+    const links = Array.from(el.querySelectorAll<HTMLElement>('[data-prerendered-law] [data-law-report-link]'));
+    expect(links.map((link) => link.getAttribute('data-law-report-link'))).toEqual(['source-status', 'improve-entry']);
+
+    links.forEach((link) => {
+      link.addEventListener('click', (e) => e.preventDefault());
+      link.click();
+    });
+
+    expect(track.mock.calls.filter((call) => call[0] === 'law_contact_link_clicked').map((call) => call[1])).toEqual(
+      ['source-status', 'improve-entry'].map((placement) => expect.objectContaining({ law_slug: 'prerendered-law', link_type: 'report_issue', placement }))
+    );
   });
 
   it('enables the card buttons the build wrote disabled once this view owns them', async () => {

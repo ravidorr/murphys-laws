@@ -204,6 +204,8 @@ export function LawDetail({ lawId, onNavigate, onSearch, onStructuredData, prere
   let loadedExtras: NotFoundExtras | null = null;
   // The numeric id of the loaded law: lawId is the route parameter, which is usually a slug
   let loadedLawId: string | undefined;
+  // The loaded law's slug, for the Contact link event; unset until the API answers or for a law with no slug yet
+  let loadedLawSlug: string | undefined;
   let notFoundRequest = 0;
 
   function showLoadError(isRetry: boolean) {
@@ -327,6 +329,20 @@ export function LawDetail({ lawId, onNavigate, onSearch, onStructuredData, prere
       law_id: button.getAttribute('data-law-id') ?? lawId,
       share_method: shareMethod,
       surface: button.closest('.law-card-mini') ? 'law_card' : 'law_detail',
+      page_path: getPagePath(),
+    });
+  }
+
+  // The "Send us a source" and "Report an issue" links lead to the Contact page, which names no law, so the event
+  // names the law the reader came from. Before the API answers (a prerendered page), the route parameter stands in
+  // for the slug unless it is a numeric id.
+  function trackLawContactLinkClicked(link: Element) {
+    const isSourceLink = link.hasAttribute('data-law-source-link');
+    trackPendoEvent('law_contact_link_clicked', {
+      law_slug: loadedLawSlug ?? (/^\d+$/.test(lawId) ? undefined : lawId),
+      law_id: loadedLawId,
+      link_type: isSourceLink ? 'send_source' : 'report_issue',
+      placement: isSourceLink ? 'origin' : link.getAttribute('data-law-report-link'),
       page_path: getPagePath(),
     });
   }
@@ -484,6 +500,7 @@ export function LawDetail({ lawId, onNavigate, onSearch, onStructuredData, prere
 
   function renderLaw(law: Law) {
     loadedLawId = String(law.id);
+    loadedLawSlug = typeof law.slug === 'string' && law.slug.trim() ? law.slug.trim() : undefined;
 
     if (typeof onStructuredData === 'function') {
       onStructuredData(law);
@@ -778,6 +795,13 @@ export function LawDetail({ lawId, onNavigate, onSearch, onStructuredData, prere
           markMissingLaw(failure);
           trackLawLoadOutcome(failure, true, showedPrerenderedLaw);
         });
+      return;
+    }
+
+    // The link still goes to the Contact page; this only records the click
+    const contactLink = t.closest('[data-law-source-link], [data-law-report-link]');
+    if (contactLink) {
+      trackLawContactLinkClicked(contactLink);
       return;
     }
 
