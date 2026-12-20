@@ -1048,7 +1048,15 @@ interface CostJson {
   nextReview: string;
 }
 
-export function mapLogSections(log: LogAnalyzerJson): ReportSection[] {
+/** One UTC day's page views of the home page and the law pages, for the access log section. */
+export interface PageViewsForDay {
+  /** Null when the access log could not be read. */
+  stats: PageViewStats | null;
+  /** The UTC day the counts cover, such as 2026-11-04. */
+  dayLabel: string;
+}
+
+export function mapLogSections(log: LogAnalyzerJson, pageViews?: PageViewsForDay): ReportSection[] {
   const sections: ReportSection[] = [];
   const summaryItems: ReportItem[] = [];
   for (const line of log.summary.attackLines) {
@@ -1071,6 +1079,15 @@ export function mapLogSections(log: LogAnalyzerJson): ReportSection[] {
   const nginxItems: ReportItem[] = [
     { label: 'Total requests today', value: String(log.summary.totalRequests) },
   ];
+  if (pageViews) {
+    nginxItems.push({ kind: 'subheading', value: `Page views on ${pageViews.dayLabel} (UTC)` });
+    if (pageViews.stats === null) {
+      nginxItems.push({ label: 'Home and law pages', value: 'Unavailable - see the daily-report log', tone: 'warning' });
+    } else {
+      nginxItems.push({ label: 'Home page (/)', value: `${pageViews.stats.home} views` });
+      nginxItems.push({ label: 'Law pages (/law/...)', value: `${pageViews.stats.law} views` });
+    }
+  }
   nginxItems.push({ kind: 'subheading', value: 'Status codes' });
   for (const row of log.statusCodes) {
     nginxItems.push({ label: String(row.code), value: `${row.count} requests` });
@@ -1661,6 +1678,67 @@ export function collectSignupRequestStats(accessLog: string, day: Date): SignupR
     return stats;
   } catch (error) {
     logCollectorError('signup request counts', error);
+    return null;
+  }
+}
+
+/** One UTC day's page views served from the access log, the baseline to compare with the visitors analytics records. */
+export interface PageViewStats {
+  /** Views of the home page, `/`. */
+  home: number;
+  /** Views of the law pages, `/law/<slug>` (or `/law/<id>` for a law that has no slug yet). */
+  law: number;
+}
+
+/** Parses the `page count` lines the page view counting script prints. Null when the log could not be read. */
+export function parsePageViewStats(output: string): PageViewStats | null {
+  if (output.trim() === 'UNREADABLE') {
+    return null;
+  }
+  const stats: PageViewStats = { home: 0, law: 0 };
+  for (const line of output.split('\n')) {
+    const match = /^(home|law) (\d+)$/.exec(line.trim());
+    if (match) {
+      stats[match[1] as keyof PageViewStats] = Number(match[2]);
+    }
+  }
+  return stats;
+}
+
+/**
+ * Counts one UTC day's views of the home page and the law pages in the nginx access log and its first rotation
+ * (`.1`), as collectSignupRequestStats reads them. A view is a GET answered with 200 or 304; the 301 from an old
+ * `/law/<id>` address is left out, since the page it redirects to is counted. Requests whose User-Agent names a
+ * bot, crawler or spider are left out too, as they never run the analytics script. Analytics starts only after a
+ * visitor accepts it, so this count is the baseline that tells a drop in recorded visitors from a drop in traffic.
+ * Null (after logging) when neither file can be read.
+ */
+export function collectPageViewStats(accessLog: string, day: Date): PageViewStats | null {
+  try {
+    const stdout = execFileSync(
+      'bash',
+      [
+        '-c',
+        [
+          'files=(); for f in "$2" "$2.1"; do [ -r "$f" ] && files+=("$f"); done',
+          '[ ${#files[@]} -gt 0 ] || { echo UNREADABLE; exit 0; }',
+          // Field 1 holds the timestamp, field 2 the request line, field 3 the status and field 6 the User-Agent.
+          // The law path is the slug pattern nginx serves law pages at; a query string is allowed on both pages.
+          `awk -F'"' -v day="$1" 'index($1, day) && tolower($6) !~ /bot|crawler|spider/ {split($3, a, " "); if (a[1] != "200" && a[1] != "304") next; if ($2 ~ /^GET \\/(\\?[^ ]*)? /) print "home"; else if ($2 ~ /^GET \\/law\\/[A-Za-z0-9]+(-[A-Za-z0-9]+)*(\\?[^ ]*)? /) print "law"}' "\${files[@]}" | sort | uniq -c | awk '{print $2, $1}'`,
+        ].join('; '),
+        'page-views',
+        nginxDayPrefix(day),
+        accessLog,
+      ],
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: PENDING_COUNT_TIMEOUT_MS },
+    );
+    const stats = parsePageViewStats(stdout);
+    if (stats === null) {
+      throw new Error(`cannot read ${accessLog} or ${accessLog}.1`);
+    }
+    return stats;
+  } catch (error) {
+    logCollectorError('page view counts', error);
     return null;
   }
 }
@@ -2262,7 +2340,13 @@ function collectLiveReport(now: Date, repoRoot: string): DailyReport {
       ['--format', 'json'],
       env,
     );
-    sections.push(...mapLogSections(log));
+    const pageViewDay = previousUtcDay(now);
+    sections.push(
+      ...mapLogSections(log, {
+        stats: collectPageViewStats(process.env.NGINX_ACCESS_LOG ?? '/var/log/nginx/access.log', pageViewDay),
+        dayLabel: pageViewDay.toISOString().slice(0, 10),
+      }),
+    );
     todayValues.attacks = log.summary.totalAttackAttempts;
     todayValues.errors_4xx = log.summary.errors4xx;
     todayValues.errors_5xx = log.summary.errors5xx;

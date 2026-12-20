@@ -11,7 +11,10 @@ import {
   buildSignupProtectionSection,
   collectSignupDbStats,
   collectSignupRequestStats,
+  collectPageViewStats,
+  mapLogSections,
   nginxDayPrefix,
+  parsePageViewStats,
   previousUtcDay,
   parseSignupRequestStats,
   SIGNUP_EMAIL_WARN_THRESHOLD,
@@ -1515,5 +1518,143 @@ describe('signup protection section', () => {
       expect(report.sections.some((entry) => entry.title === 'WEBSITE ACTIVITY')).toBe(true);
       expect(report.sections.some((entry) => entry.title === 'PENDING APPROVALS')).toBe(true);
     });
+  });
+});
+
+describe('page views in the access log section', () => {
+  // The report runs at 5 AM UTC on the 5th and covers the whole of the 4th
+  const NOW = new Date(Date.UTC(2026, 10, 5, 5));
+  const DAY = previousUtcDay(NOW);
+  const realExec = async () => (await vi.importActual<typeof import('node:child_process')>('node:child_process')).execFileSync;
+  const emptyLog = {
+    summary: { totalAttackAttempts: 0, totalRequests: 10, errors4xx: 0, errors5xx: 0, attackLines: [] },
+    statusCodes: [],
+    topUrls: [],
+    topIps: [],
+    suspiciousUserAgents: [],
+    securityFindings: [],
+    applicationErrors: [],
+  };
+  const nginxRows = (pageViews?: Parameters<typeof mapLogSections>[1]) =>
+    mapLogSections(emptyLog, pageViews)
+      .find((entry) => entry.title === 'NGINX ACCESS LOG ANALYSIS')
+      ?.items.map((item) => [item.label ?? item.value, item.label ? item.value : item.kind]);
+
+  describe('parsePageViewStats', () => {
+    it('reads the home and law counts and ignores anything else', () => {
+      expect(parsePageViewStats('home 12\nlaw 40\nnoise\n\n')).toEqual({ home: 12, law: 40 });
+      expect(parsePageViewStats('')).toEqual({ home: 0, law: 0 });
+    });
+
+    it('returns null when the log could not be read', () => {
+      expect(parsePageViewStats('UNREADABLE\n')).toBeNull();
+    });
+  });
+
+  describe('collectPageViewStats', () => {
+    it('counts the day\'s GETs of the home and law pages answered with 200 or 304, without crawlers, with the real pipeline', async () => {
+      vi.mocked(execFileSync).mockImplementation(await realExec());
+      const dir = scratchDir('page-views-log-');
+      const line = (day: string, request: string, status: number, agent = 'Mozilla/5.0') =>
+        `1.1.1.1 - - [${day}:10:00:00 +0000] "${request}" ${status} 40 "-" "${agent}"`;
+      writeFileSync(path.join(dir, 'access.log.1'), [
+        line('04/Nov/2026', 'GET / HTTP/2.0', 200),
+        line('04/Nov/2026', 'GET /?utm_source=x HTTP/2.0', 304),
+        line('04/Nov/2026', 'GET /law/murphys-law HTTP/2.0', 200),
+        line('04/Nov/2026', 'GET /law/murphys-law?ref=share HTTP/1.1', 200),
+        line('04/Nov/2026', 'GET /law/42 HTTP/1.1', 200),
+        // A redirect, a 404, a HEAD, a crawler, another page and another day are not page views
+        line('04/Nov/2026', 'GET /law/42 HTTP/1.1', 301),
+        line('04/Nov/2026', 'GET /law/missing-law HTTP/1.1', 404),
+        line('04/Nov/2026', 'HEAD / HTTP/1.1', 200),
+        line('04/Nov/2026', 'GET / HTTP/1.1', 200, 'Mozilla/5.0 (compatible; Googlebot/2.1)'),
+        line('04/Nov/2026', 'GET /law/murphys-law HTTP/1.1', 200, 'SomeCrawler/1.0'),
+        line('04/Nov/2026', 'GET /law/murphys-law/extra HTTP/1.1', 200),
+        line('04/Nov/2026', 'GET /law HTTP/1.1', 200),
+        line('04/Nov/2026', 'GET /browse HTTP/1.1', 200),
+        line('04/Nov/2026', 'GET /api/v1/laws HTTP/1.1', 200),
+        line('03/Nov/2026', 'GET / HTTP/1.1', 200),
+        '',
+      ].join('\n'));
+      writeFileSync(path.join(dir, 'access.log'), [
+        line('04/Nov/2026', 'GET / HTTP/2.0', 200),
+        line('05/Nov/2026', 'GET / HTTP/2.0', 200),
+        '',
+      ].join('\n'));
+      expect(collectPageViewStats(path.join(dir, 'access.log'), DAY)).toEqual({ home: 3, law: 3 });
+    });
+
+    it('counts zero when the log has no page views that day', async () => {
+      vi.mocked(execFileSync).mockImplementation(await realExec());
+      const log = path.join(scratchDir('page-views-log-'), 'access.log');
+      writeFileSync(log, '1.1.1.1 - - [03/Nov/2026:00:03:07 +0000] "GET / HTTP/1.1" 200 40 "-" "x"\n');
+      expect(collectPageViewStats(log, DAY)).toEqual({ home: 0, law: 0 });
+    });
+
+    it('logs and returns null when the access log is missing', async () => {
+      vi.mocked(execFileSync).mockImplementation(await realExec());
+      const write = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
+      expect(collectPageViewStats('/nonexistent/access.log', DAY)).toBeNull();
+      expect(write).toHaveBeenCalledWith('[daily-report] page view counts failed: cannot read /nonexistent/access.log or /nonexistent/access.log.1\n');
+    });
+
+    it('logs and returns null when the command fails', () => {
+      vi.mocked(execFileSync).mockImplementation(() => {
+        throw new Error('bash: not found');
+      });
+      const write = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
+      expect(collectPageViewStats('/log', DAY)).toBeNull();
+      expect(write).toHaveBeenCalledWith('[daily-report] page view counts failed: bash: not found\n');
+    });
+  });
+
+  describe('mapLogSections', () => {
+    it('lists the page views under the total requests', () => {
+      expect(nginxRows({ stats: { home: 12, law: 40 }, dayLabel: '2026-11-04' })?.slice(0, 5)).toEqual([
+        ['Total requests today', '10'],
+        ['Page views on 2026-11-04 (UTC)', 'subheading'],
+        ['Home page (/)', '12 views'],
+        ['Law pages (/law/...)', '40 views'],
+        ['Status codes', 'subheading'],
+      ]);
+    });
+
+    it('warns when the page views could not be counted', () => {
+      const rows = mapLogSections(emptyLog, { stats: null, dayLabel: '2026-11-04' })
+        .find((entry) => entry.title === 'NGINX ACCESS LOG ANALYSIS')?.items;
+      expect(rows?.[2]).toEqual({ label: 'Home and law pages', value: 'Unavailable - see the daily-report log', tone: 'warning' });
+    });
+
+    it('leaves the page views out when none are passed', () => {
+      expect(nginxRows()?.slice(0, 2)).toEqual([
+        ['Total requests today', '10'],
+        ['Status codes', 'subheading'],
+      ]);
+    });
+  });
+
+  it('puts the previous UTC day\'s page views in the live report', () => {
+    const bashCalls: string[][] = [];
+    vi.mocked(execFileSync).mockImplementation((command, args) => {
+      if (String(args?.[0]).endsWith('log-analyzer.sh')) {
+        return JSON.stringify(emptyLog);
+      }
+      if (command === 'bash' && args?.[2] === 'page-views') {
+        bashCalls.push([...(args ?? [])]);
+        return 'home 7\nlaw 21\n';
+      }
+      return '';
+    });
+    vi.spyOn(process.stderr, 'write').mockReturnValue(true);
+    vi.stubEnv('NGINX_ACCESS_LOG', '/srv/logs/access.log');
+    const report = collectDailyReport({ repoRoot: scratchDir('daily-report-page-views-'), now: NOW });
+    expect(bashCalls.map((args) => args.slice(3))).toEqual([['[04/Nov/2026:', '/srv/logs/access.log']]);
+    const rows = report.sections.find((entry) => entry.title === 'NGINX ACCESS LOG ANALYSIS')?.items;
+    expect(rows?.slice(1, 4).map((item) => item.label ?? item.value)).toEqual([
+      'Page views on 2026-11-04 (UTC)',
+      'Home page (/)',
+      'Law pages (/law/...)',
+    ]);
+    expect(rows?.[2].value).toBe('7 views');
   });
 });
