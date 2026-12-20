@@ -30,6 +30,7 @@
 #                            review or rejected are not public, and migration 022 parks the laws it cannot clean
 #                            mechanically there. The prerender never reads them.
 #   categories, law_categories, law_relations, law_of_the_day_history, law_annotations: public content.
+#   consent_choice_counts    daily counts of consent bar answers (day, choice, count): no visitor data.
 #   attributions             name and note are shown publicly. contact_value (the submitter's address) and
 #                            source_fragment (raw markdown with `mailto:`) are never served, so they are blanked.
 #   votes                    voter_identifier (a client fingerprint) becomes 'v' || id: unique per row, so the
@@ -39,7 +40,7 @@
 #   statistics (sqlite_stat1/3/4, which can sample index keys such as voter identifiers) are emptied.
 set -euo pipefail
 
-ALLOWED_TABLES="laws categories law_categories attributions law_relations votes law_of_the_day_history law_annotations schema_migrations sqlite_sequence laws_fts laws_fts_data laws_fts_idx laws_fts_docsize laws_fts_config"
+ALLOWED_TABLES="laws categories law_categories attributions law_relations votes law_of_the_day_history law_annotations consent_choice_counts schema_migrations sqlite_sequence laws_fts laws_fts_data laws_fts_idx laws_fts_docsize laws_fts_config"
 
 SCRATCH=""
 log() { printf '%s\n' "$*" >&2; }

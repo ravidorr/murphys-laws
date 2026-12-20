@@ -42,6 +42,7 @@ const REVIEWED_COLUMNS: Record<string, string[]> = {
       law_of_the_day_history: ['id', 'law_id', 'featured_date', 'created_at'],
       law_annotations: ['law_id', 'explanation', 'practical_example', 'source_label', 'source_url', 'reviewed_at', 'origin_status', 'origin_summary', 'origin_caveat', 'earliest_known', 'sources', 'editorial_assistant_written_at', 'origin_assistant_written_at'],
       schema_migrations: ['id', 'filename', 'applied_at'],
+      consent_choice_counts: ['day', 'choice', 'count'],
     };
 
 /** Tables the migrations create that the sanitizer deliberately empties: they hold private data. */
