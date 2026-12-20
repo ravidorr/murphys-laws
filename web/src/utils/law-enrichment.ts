@@ -76,12 +76,16 @@ export function renderLawOriginSection(editorial: LawOrigin | undefined | null):
           ${unchecked ? `<p class="small" data-law-origin-unchecked>${unchecked}.</p>` : ''}
           ${summary ? `<p>${escapeHtml(summary)}</p>` : ''}
           ${earliest ? `<p><strong>Earliest source we found:</strong> ${escapeHtml(earliest)}</p>` : ''}
-          <p class="small">${caveat ? `${escapeHtml(caveat)} ` : ''}<a href="/contact">Send us a source</a>.</p>
+          ${caveat ? `<p class="small">${escapeHtml(caveat)}</p>` : ''}
+          <p class="small" data-suggest-source-slot><a href="/contact" data-suggest-source-link>Send us a source</a>.</p>
         </div>
       </section>`;
 }
 
-/** True when the law has an origin section. Its badge and "Send us a source" link replace the "Source status" line. */
+/**
+ * True when the law has an origin section. Its badge and "Send us a source" link replace the "Source status" line.
+ * The link's paragraph is the slot the app swaps for the "Suggest a source" form; the prerendered page keeps the link.
+ */
 export function hasLawOriginSection(editorial: LawOrigin | undefined | null): boolean {
   return renderLawOriginSection(editorial) !== '';
 }

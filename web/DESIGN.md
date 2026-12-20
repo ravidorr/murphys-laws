@@ -506,7 +506,14 @@ typography, and size tokens to the shipped primitives:
   orange, and warning tokens and their dark counterparts, and always carries
   text, so color is never the only signal. A law with an origin section drops
   its "Source status" line or card, because the badge says it, and the section
-  always links to "Send us a source". The line under the editorial note says
+  always links to "Send us a source". In the app, that link (or the "Report an
+  issue" link of the "Source status" card when there is no origin section)
+  becomes the "Suggest a source" prompt: an outline button that opens a short
+  form in place (a note of 10 to 2000 characters, an optional link and email,
+  a hidden spam-trap field), sent to the moderators with the law named. It is
+  built by `web/src/components/suggest-source.ts` from `suggest-source.html`,
+  spaced with margins rather than flex gap, and only the section on screen gets
+  it. The static pages keep the links. The line under the editorial note says
   "Reviewed <date>" only when a person reviewed the note; text an assistant
   wrote and no person has checked says "Written <date> by an assistant; not yet
   checked by a person" instead, and the origin section carries the same line

@@ -342,4 +342,56 @@ describe('EmailService', () => {
       logged.mockRestore();
     });
   });
+
+  describe('sendSourceSuggestionEmail', () => {
+    const configured = () => new EmailService({ host: 'h', port: 587, user: 'u', pass: 'p', from: 'from@example.com', to: 'to@example.com' });
+    const suggestion = {
+      lawId: 7,
+      lawTitle: "Murphy's Law",
+      lawText: 'Anything that can go wrong will go wrong.',
+      note: 'First printed in a 1952 newsletter.',
+      sourceUrl: 'https://example.com/newsletter',
+      email: 'ann@example.com',
+    };
+
+    it('sends the moderator the note with the law named, and the visitor as Reply-To', async () => {
+      expect(await configured().sendSourceSuggestionEmail(suggestion)).toBe(true);
+      const mail = mockSendMail.mock.calls[0][0];
+      expect(mail.from).toBe('from@example.com');
+      expect(mail.to).toBe('to@example.com');
+      expect(mail.replyTo).toEqual({ name: '', address: 'ann@example.com' });
+      expect(mail.subject).toBe('Source suggestion for law 7');
+      expect(mail.text).toContain('Law ID: 7');
+      expect(mail.text).toContain('Law page: https://murphys-laws.com/law/7');
+      expect(mail.text).toContain("Title: Murphy's Law");
+      expect(mail.text).toContain('Text: Anything that can go wrong will go wrong.');
+      expect(mail.text).toContain('Note: First printed in a 1952 newsletter.');
+      expect(mail.text).toContain('Source link: https://example.com/newsletter');
+      expect(mail.text).toContain('Email: ann@example.com');
+    });
+
+    it('says what was left out, and sets no Reply-To without an address', async () => {
+      expect(await configured().sendSourceSuggestionEmail({ ...suggestion, lawTitle: null, sourceUrl: null, email: null })).toBe(true);
+      const mail = mockSendMail.mock.calls[0][0];
+      expect(mail).not.toHaveProperty('replyTo');
+      expect(mail.text).toContain('Title: (no title)');
+      expect(mail.text).toContain('Source link: Not provided');
+      expect(mail.text).toContain('Email: Not provided');
+    });
+
+    it('returns false without sending when SMTP is not configured', async () => {
+      expect(await new EmailService({}).sendSourceSuggestionEmail(suggestion)).toBe(false);
+      expect(mockSendMail).not.toHaveBeenCalled();
+    });
+
+    it('returns false and logs only error codes, never the address, when sending fails', async () => {
+      const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      mockSendMail.mockRejectedValueOnce(Object.assign(new Error('550 ann@example.com rejected'), { code: 'EENVELOPE', responseCode: 550 }));
+      expect(await configured().sendSourceSuggestionEmail(suggestion)).toBe(false);
+      const output = logged.mock.calls.map((call) => call.join(' ')).join('\n');
+      expect(output).toContain('Failed to send source suggestion email (code: EENVELOPE, response: 550)');
+      expect(output).not.toContain('ann@example.com');
+      logged.mockRestore();
+    });
+  });
 });

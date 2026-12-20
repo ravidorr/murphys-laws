@@ -26,6 +26,7 @@ import { trackPendoEvent, getPagePath } from '@utils/pendo.ts';
 import { getPreviousPagePath } from '../router.ts';
 import { HOME_MODULE_ORDER_EXPERIMENT, trackExperimentOutcome } from '@utils/experiments.ts';
 import { AddCorollary } from '@components/add-corollary.ts';
+import { SuggestSource } from '@components/suggest-source.ts';
 import { renderCorollarySection, renderParentBanner, corollaryDisplayTitle } from '@utils/corollaries.ts';
 import { getLawDetailInternalLinks, renderInternalLinkList } from '@utils/internal-links.ts';
 import { hasLawOriginSection, renderEditorialNoteFooter, renderLawEnrichmentSections } from '@utils/law-enrichment.ts';
@@ -654,9 +655,15 @@ export function LawDetail({ lawId, onNavigate, onSearch, onStructuredData, prere
     if (enrichmentEl) enrichmentEl.innerHTML = enrichmentHtml;
     // A law with an origin section shows its status in the badge and always links to "Send us a source" there, so
     // the "Source status" card would only repeat it. A law with only sources keeps the card.
+    const hasOrigin = hasLawOriginSection(law.editorial);
     const provenanceEl = el.querySelector('[data-law-provenance]');
     /* v8 ignore else -- @preserve; provenanceEl is required by the law-detail template */
-    if (provenanceEl) provenanceEl.toggleAttribute('hidden', hasLawOriginSection(law.editorial));
+    if (provenanceEl) provenanceEl.toggleAttribute('hidden', hasOrigin);
+
+    // The section on screen gets the "Suggest a source" form in place of its Contact page link, so a visitor can send
+    // a source from this law with the law already named. Only one form, so its element IDs stay unique.
+    const suggestSlot = (hasOrigin ? enrichmentEl : provenanceEl)?.querySelector('[data-suggest-source-slot]');
+    suggestSlot?.replaceWith(SuggestSource({ lawId: law.id, section: hasOrigin ? 'origin' : 'source_status' }));
 
     const sourceStatusEl = el.querySelector('[data-law-source-status]');
     /* v8 ignore else -- @preserve; sourceStatusEl is required by the law-detail template */

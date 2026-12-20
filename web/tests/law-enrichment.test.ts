@@ -34,7 +34,8 @@ describe('law enrichment sections', () => {
     expect(html).toContain('aria-labelledby="law-origin-heading"');
     expect(html).toContain('class="origin-status origin-status--documented">Origin documented</span>');
     expect(html).toContain('<strong>Earliest source we found:</strong> A 1941 story, with similar wording.');
-    expect(html).toContain('The idea is older than the wording. <a href="/contact">Send us a source</a>.');
+    expect(html).toContain('<p class="small">The idea is older than the wording.</p>');
+    expect(html).toContain('<p class="small" data-suggest-source-slot><a href="/contact" data-suggest-source-link>Send us a source</a>.</p>');
   });
 
   it('escapes the text it is given', () => {
@@ -100,7 +101,7 @@ describe('law enrichment sections', () => {
 
     expect(html).toContain('<p>A summary.</p>');
     expect(html).toContain('<strong>Earliest source we found:</strong> An earliest source.</p>');
-    expect(html).toContain('<p class="small">A caveat. <a href="/contact">');
+    expect(html).toContain('<p class="small">A caveat.</p>');
     expect(html).toContain('>A source</a> <span class="small">What it backs up.</span>');
   });
 
@@ -121,13 +122,14 @@ describe('law enrichment sections', () => {
 
       expect(html).toMatch(/^<section class="section card card--section section-card mb-12" data-law-origin aria-labelledby="law-origin-heading">/);
       expect(html).toMatch(/<\/section>$/);
-      expect(html).toContain('<p class="small"><a href="/contact">Send us a source</a>.</p>');
+      expect(html).toContain('<p class="small" data-suggest-source-slot><a href="/contact" data-suggest-source-link>Send us a source</a>.</p>');
     });
 
     it('shows a caveat that has no summary on its own, with the link after it', () => {
       const html = renderLawOriginSection({ origin_caveat: 'We found nothing.' });
 
-      expect(html).toContain('<p class="small">We found nothing. <a href="/contact">Send us a source</a>.</p>');
+      expect(html).toContain('<p class="small">We found nothing.</p>');
+      expect(html.indexOf('We found nothing.')).toBeLessThan(html.indexOf('Send us a source'));
       expect(html).not.toContain('origin-status');
     });
 
