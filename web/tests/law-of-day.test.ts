@@ -132,6 +132,13 @@ describe('LawOfTheDay component', () => {
     expect(el.querySelector('[data-vote="down"]')?.getAttribute('data-surface')).toBe('law_of_day');
   });
 
+  it('shows a visible Upvote and Downvote label on the vote buttons', () => {
+    const el = mountLaw({ id: 1, text: 'Anything that can go wrong will go wrong', upvotes: 7, downvotes: 2 } as never);
+
+    expect(el.querySelector('[data-vote="up"] .btn-text')?.textContent).toBe('Upvote');
+    expect(el.querySelector('[data-vote="down"] .btn-text')?.textContent).toBe('Downvote');
+  });
+
   it('shows "Browse All Laws" button and social share buttons', () => {
     const law = { id: '1', text: 'Test law', upvotes: 5, downvotes: 1 };
     const el = mountLaw(law);
