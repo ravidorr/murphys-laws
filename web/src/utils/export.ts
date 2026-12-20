@@ -27,7 +27,15 @@ import type { ExportContent } from './export-context.ts';
 import type { Law, Category } from '../types/app.d.ts';
 
 /**
+ * How long to keep a download's object URL alive after its click.
+ * Some mobile browsers start reading the blob after the click returns and
+ * cancel the download when the URL is revoked at once.
+ */
+const DOWNLOAD_URL_REVOKE_DELAY_MS = 40_000;
+
+/**
  * Trigger file download by creating a temporary anchor element.
+ * The object URL is revoked after a delay so the browser can finish saving.
  * @param {Blob} blob - The blob to download
  * @param {string} filename - The filename for the download
  */
@@ -39,7 +47,7 @@ function downloadFile(blob: Blob, filename: string): void {
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), DOWNLOAD_URL_REVOKE_DELAY_MS);
 }
 
 /**
