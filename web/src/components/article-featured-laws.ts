@@ -51,9 +51,9 @@ export function ArticleFeaturedLaws({ featuredCategory }: ArticleArchiveLinks): 
   return el;
 }
 
-type ArticleCtaPosition = 'next_steps' | 'end_of_article' | 'featured_laws';
+type ArticleCtaPosition = 'next_steps' | 'end_of_article' | 'featured_laws' | 'article_text';
 
-// Report a click on an archive button, the end-of-article next step, a featured law, or its category chip
+// Report a click on an archive button, the end-of-article next step, a featured law, its category chip, or a link in the article text
 function trackArticleCtaClick(page: ContentPage, target: string, position: ArticleCtaPosition): void {
   trackPendoEvent('article_cta_clicked', { article: page, target, position });
 
@@ -67,7 +67,8 @@ function trackArticleCtaClick(page: ContentPage, target: string, position: Artic
  * then the optional end-of-article next step, the featured-laws card and the
  * Submit button after `article.content-card`.
  * Submit sits outside the featured-laws card so it stays visible when that card
- * hides itself. Pages without an archive mapping are left unchanged. Navigation
+ * hides itself. Links in the article text (site and external) report as
+ * `article_text`. Pages without an archive mapping are left unchanged. Navigation
  * for `[data-nav]` links stays with the view's own click handler.
  */
 export function addArticleArchiveBlock(el: HTMLElement, page: ContentPage, onNavigate?: OnNavigate): void {
@@ -89,6 +90,12 @@ export function addArticleArchiveBlock(el: HTMLElement, page: ContentPage, onNav
     if (link && position) {
       // Only links that carry an href match
       trackArticleCtaClick(page, link.getAttribute('href')!, position as ArticleCtaPosition);
+      return;
+    }
+
+    const proseLink = t.closest('article.content-card a[href]');
+    if (proseLink) {
+      trackArticleCtaClick(page, proseLink.getAttribute('href')!, 'article_text');
       return;
     }
 

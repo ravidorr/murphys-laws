@@ -20,7 +20,7 @@ const ARTICLE_HTML = `
   <h1 class="page-title mb-4">The True Origin</h1>
   <article class="card card--content content-card">
     <header class="card-header content-header"><p class="lead">Lead</p></header>
-    <div class="card-body"><p><a href="/category/murphys-technology-laws">technology laws</a></p></div>
+    <div class="card-body"><p><a href="/category/murphys-technology-laws">technology laws</a> <a href="https://en.wikipedia.org/wiki/Murphy%27s_law">Wikipedia</a></p></div>
   </article>`;
 
 function renderArticle(page: Parameters<typeof addArticleArchiveBlock>[1], onNavigate?: (page: string, param?: string) => void): HTMLDivElement {
@@ -235,6 +235,30 @@ describe('addArticleArchiveBlock', () => {
     });
     expect(trackProductEvent).toHaveBeenCalledTimes(1);
     expect(trackProductEvent).toHaveBeenCalledWith('category.click', { surface: 'article', category: 'murphys-laws' });
+  });
+
+  it('reports clicks on site and external links in the article text as article_text', () => {
+    localThis.el = renderArticle('origin-story');
+    const links = localThis.el.querySelectorAll<HTMLAnchorElement>('article.content-card a');
+
+    for (const link of links) {
+      link.addEventListener('click', (e) => e.preventDefault());
+      link.click();
+    }
+
+    expect(localThis.track).toHaveBeenCalledWith('article_cta_clicked', {
+      article: 'origin-story',
+      target: '/category/murphys-technology-laws',
+      position: 'article_text'
+    });
+    expect(localThis.track).toHaveBeenCalledWith('article_cta_clicked', {
+      article: 'origin-story',
+      target: 'https://en.wikipedia.org/wiki/Murphy%27s_law',
+      position: 'article_text'
+    });
+    expect(localThis.track).toHaveBeenCalledTimes(2);
+    expect(trackProductEvent).toHaveBeenCalledTimes(1);
+    expect(trackProductEvent).toHaveBeenCalledWith('category.click', { surface: 'article', category: 'murphys-technology-laws' });
   });
 
   it('reports featured law and Submit clicks as featured_laws', async () => {

@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.6.136] - 2026-11-03
 
+### Added
+- Clicks on links in the text of an article that has an archive block (the origin story, the examples hub and pages, and the other mapped articles) are now reported as the `article_cta_clicked` Pendo Track Event with `position: 'article_text'` and the link's `href` as `target`, external citations included, next to the `next_steps`, `end_of_article` and `featured_laws` positions. A link to a category page also sends `category.click` with `surface: 'article'`, as the archive buttons do. The new `position` value may need adding to the event's properties in Pendo. Versions are not bumped in this change.
+
 ### Security
 - HTTP/2 is on again for both TLS listeners of `nginx.conf` and of `backend/config/nginx-murphys-laws-enhanced.conf` (`listen 443 ssl http2;`, the nginx 1.24 syntax; the sample stays without `http2_push_preload`). It was switched off on 2026-11-20 for CVE-2026-123007 and CVE-2026-123633. Ubuntu fixed both in nginx `1.24.0-2ubuntu7.20` (USN-9159-1, 2026-11-19), and production runs `1.24.0-2ubuntu7.23` (`dpkg -l nginx`, 2026-12-19). `web/tests/nginx-performance.test.ts` expects `http2` on every TLS listener and no other `http2` directive, `shared/docs/DEPLOYMENT.md` says how to check it, the comment in `web/index.html` no longer mentions HTTP/2 being off, and the `TODO.md` item is removed. `nginx -t` was not run locally (nginx is not installed on the development Mac); the nginx config CI job and the deploy run it. The effect on the Law of the Day LCP (1.66 to 2.00 s over HTTP/1.1 in three mobile Lighthouse runs on 2026-12-17) is not measured yet. Bump: root 2.9.75, backend 2.3.168, web 3.7.56.
 
