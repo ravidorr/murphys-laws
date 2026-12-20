@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { clearUpdateFirstSeen, handleNeedRefresh, handleRegistered, rememberUpdateLater, scheduleUpdateToast, UPDATE_FIRST_SEEN_KEY, UPDATE_LATER_HOLD_MS, UPDATE_LATER_KEY, UPDATE_TOAST_AFTER_MS, updateToastDelay } from '../src/utils/update-policy.ts';
+import { clearUpdateFirstSeen, handleNeedRefresh, handleRegistered, markUpdateAsked, rememberUpdateLater, scheduleUpdateToast, UPDATE_FIRST_SEEN_KEY, UPDATE_LATER_HOLD_MS, UPDATE_LATER_KEY, UPDATE_TOAST_AFTER_MS, updateToastDelay } from '../src/utils/update-policy.ts';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -31,6 +31,12 @@ describe('updateToastDelay', () => {
   });
 });
 
+const BUILD = 'build-a';
+
+function record(firstSeen: number, asked = false, version = BUILD) {
+  return JSON.stringify({ version, firstSeen, asked });
+}
+
 function env(initial: string | null, pageAgeMs = 0, now = 10 * DAY) {
   const store = new Map<string, string>();
   if (initial !== null) store.set(UPDATE_FIRST_SEEN_KEY, initial);
@@ -40,21 +46,26 @@ function env(initial: string | null, pageAgeMs = 0, now = 10 * DAY) {
     removeItem: (k: string) => void store.delete(k),
   };
   const setTimeout = vi.fn();
-  return { store, setTimeout, env: { storage, now: () => now, pageAgeMs: () => pageAgeMs, setTimeout } };
+  return { store, setTimeout, env: { storage, version: BUILD, now: () => now, pageAgeMs: () => pageAgeMs, setTimeout } };
+}
+
+function stored(store: Map<string, string>) {
+  const raw = store.get(UPDATE_FIRST_SEEN_KEY);
+  return raw === undefined ? undefined : JSON.parse(raw);
 }
 
 describe('scheduleUpdateToast', () => {
-  it('records when the version was first seen and waits a week', () => {
+  it('records when the version was first seen, for this build, and waits a week', () => {
     const { store, setTimeout, env: e } = env(null);
     const show = vi.fn();
     expect(scheduleUpdateToast(show, e)).toBe(UPDATE_TOAST_AFTER_MS);
-    expect(store.get(UPDATE_FIRST_SEEN_KEY)).toBe(String(10 * DAY));
+    expect(stored(store)).toEqual({ version: BUILD, firstSeen: 10 * DAY, asked: false });
     expect(show).not.toHaveBeenCalled();
     expect(setTimeout).toHaveBeenCalledWith(expect.any(Function), UPDATE_TOAST_AFTER_MS);
   });
 
   it('shows at once when the version was first seen a week ago', () => {
-    const { setTimeout, env: e } = env(String(3 * DAY));
+    const { setTimeout, env: e } = env(record(3 * DAY));
     const show = vi.fn();
     expect(scheduleUpdateToast(show, e)).toBe(0);
     expect(show).toHaveBeenCalledTimes(1);
@@ -62,17 +73,42 @@ describe('scheduleUpdateToast', () => {
   });
 
   it('shows at once for a tab open for a week', () => {
-    const { env: e } = env(String(10 * DAY), 7 * DAY);
+    const { env: e } = env(record(10 * DAY), 7 * DAY);
     const show = vi.fn();
     scheduleUpdateToast(show, e);
     expect(show).toHaveBeenCalledTimes(1);
   });
 
-  it('ignores a stored value that is not a time, or is in the future', () => {
-    for (const bad of ['abc', String(20 * DAY), '']) {
+  it('does not show again for a build it already showed for, even in a tab open for a week', () => {
+    const { store, setTimeout, env: e } = env(record(3 * DAY, true), 8 * DAY);
+    const show = vi.fn();
+    expect(scheduleUpdateToast(show, e)).toBeNull();
+    expect(show).not.toHaveBeenCalled();
+    expect(setTimeout).not.toHaveBeenCalled();
+    expect(stored(store)).toEqual({ version: BUILD, firstSeen: 3 * DAY, asked: true });
+  });
+
+  it('starts over for a record kept by another build', () => {
+    const { store, env: e } = env(record(DAY, true, 'build-old'));
+    expect(scheduleUpdateToast(vi.fn(), e)).toBe(UPDATE_TOAST_AFTER_MS);
+    expect(stored(store)).toEqual({ version: BUILD, firstSeen: 10 * DAY, asked: false });
+  });
+
+  it('does not show when another tab showed it while the timer waited', () => {
+    const { store, setTimeout, env: e } = env(null);
+    const show = vi.fn();
+    scheduleUpdateToast(show, e);
+    store.set(UPDATE_FIRST_SEEN_KEY, record(10 * DAY, true));
+    expect(setTimeout.mock.calls[0]![0]()).toBeNull();
+    expect(show).not.toHaveBeenCalled();
+  });
+
+  it('ignores a stored value that is not a record, or has a time that is not usable', () => {
+    const bads = ['abc', String(3 * DAY), 'null', '', record(20 * DAY), JSON.stringify({ version: BUILD, firstSeen: 'x' }), JSON.stringify({ version: BUILD })];
+    for (const bad of bads) {
       const { store, env: e } = env(bad);
       expect(scheduleUpdateToast(vi.fn(), e)).toBe(UPDATE_TOAST_AFTER_MS);
-      expect(store.get(UPDATE_FIRST_SEEN_KEY)).toBe(String(10 * DAY));
+      expect(stored(store)).toEqual({ version: BUILD, firstSeen: 10 * DAY, asked: false });
     }
   });
 
@@ -85,13 +121,28 @@ describe('scheduleUpdateToast', () => {
       removeItem: () => { throw new Error('blocked'); },
     };
     expect(scheduleUpdateToast(vi.fn(), { ...base, storage: throwing })).toBe(UPDATE_TOAST_AFTER_MS);
+    const show = vi.fn();
+    expect(scheduleUpdateToast(show, { ...base, pageAgeMs: () => 7 * DAY, storage: throwing })).toBe(0);
+    expect(show).toHaveBeenCalledTimes(1);
     expect(() => clearUpdateFirstSeen(throwing)).not.toThrow();
+    expect(() => markUpdateAsked({ ...base, storage: throwing })).not.toThrow();
+  });
+});
+
+describe('markUpdateAsked', () => {
+  it('records that the toast showed for this build, keeping the first-seen date, or starting one', () => {
+    const kept = env(record(3 * DAY));
+    markUpdateAsked(kept.env);
+    expect(stored(kept.store)).toEqual({ version: BUILD, firstSeen: 3 * DAY, asked: true });
+    const fresh = env(null);
+    markUpdateAsked(fresh.env);
+    expect(stored(fresh.store)).toEqual({ version: BUILD, firstSeen: 10 * DAY, asked: true });
   });
 });
 
 describe('scheduleUpdateToast after Later', () => {
   it('does not show when Later was picked in another tab after the timer was set', () => {
-    const { store, setTimeout, env: e } = env(String(8 * DAY), 0, 10 * DAY);
+    const { store, setTimeout, env: e } = env(record(8 * DAY), 0, 10 * DAY);
     const show = vi.fn();
     let current = 10 * DAY;
     const live = { ...e, now: () => current, pageAgeMs: () => current - 10 * DAY };
@@ -109,7 +160,7 @@ describe('scheduleUpdateToast after Later', () => {
   });
 
   it('waits out the hold when Later was picked recently', () => {
-    const { store, setTimeout, env: e } = env(String(DAY));
+    const { store, setTimeout, env: e } = env(record(DAY));
     store.set(UPDATE_LATER_KEY, String(9 * DAY));
     const show = vi.fn();
     expect(scheduleUpdateToast(show, e)).toBe(UPDATE_LATER_HOLD_MS - DAY);
@@ -119,7 +170,7 @@ describe('scheduleUpdateToast after Later', () => {
 
   it('shows at once when the hold is over, and ignores a Later time in the future', () => {
     for (const later of [String(10 * DAY - UPDATE_LATER_HOLD_MS), String(20 * DAY)]) {
-      const { store, env: e } = env(String(DAY));
+      const { store, env: e } = env(record(DAY));
       store.set(UPDATE_LATER_KEY, later);
       const show = vi.fn();
       expect(scheduleUpdateToast(show, e)).toBe(0);
@@ -129,8 +180,8 @@ describe('scheduleUpdateToast after Later', () => {
 });
 
 describe('clearUpdateFirstSeen', () => {
-  it('forgets the date and the Later time, and accepts no storage', () => {
-    const { store, env: e } = env(String(DAY));
+  it('forgets the record and the Later time, and accepts no storage', () => {
+    const { store, env: e } = env(record(DAY));
     store.set(UPDATE_LATER_KEY, String(DAY));
     clearUpdateFirstSeen(e.storage);
     expect(store.has(UPDATE_FIRST_SEEN_KEY)).toBe(false);
@@ -156,39 +207,46 @@ describe('handleNeedRefresh', () => {
     handleNeedRefresh(e, showToast, vi.fn());
     expect(showToast).not.toHaveBeenCalled();
     expect(setTimeout).toHaveBeenCalledWith(expect.any(Function), UPDATE_TOAST_AFTER_MS);
-    const first = store.get(UPDATE_FIRST_SEEN_KEY);
+    const first = stored(store).firstSeen;
     handleNeedRefresh({ ...e, now: () => 17 * DAY }, showToast, vi.fn());
-    expect(store.get(UPDATE_FIRST_SEEN_KEY)).toBe(first);
+    expect(stored(store).firstSeen).toBe(first);
+  });
+
+  it('asks the service worker to switch when Refresh is used, and keeps the record so this build is not asked again', () => {
+    const { store, env: e } = env(record(DAY));
+    const updateSW = vi.fn().mockReturnValue('done');
+    let refresh: ((reload?: boolean) => unknown) | undefined;
+    let shown: (() => void) | undefined;
+    const showToast = vi.fn((update: (reload?: boolean) => unknown, _later: () => void, onShown: () => void) => { refresh = update; shown = onShown; });
+    handleNeedRefresh(e, showToast, updateSW);
+    expect(stored(store).asked).toBe(false);
+    shown!();
+    expect(refresh!(true)).toBe('done');
+    expect(updateSW).toHaveBeenCalledWith(true);
+    expect(stored(store)).toEqual({ version: BUILD, firstSeen: DAY, asked: true });
+    // A newer release found later by the hourly check, in the same tab
+    handleNeedRefresh({ ...e, pageAgeMs: () => 8 * DAY }, showToast, updateSW);
     expect(showToast).toHaveBeenCalledTimes(1);
   });
 
-  it('forgets the first-seen date and then asks the service worker to switch when Refresh is used', () => {
-    const { store, env: e } = env(String(DAY));
-    const updateSW = vi.fn().mockReturnValue('done');
-    let refresh: ((reload?: boolean) => unknown) | undefined;
-    handleNeedRefresh(e, (update) => { refresh = update; }, updateSW);
-    expect(store.has(UPDATE_FIRST_SEEN_KEY)).toBe(true);
-    expect(refresh!(true)).toBe('done');
-    expect(updateSW).toHaveBeenCalledWith(true);
-    expect(store.has(UPDATE_FIRST_SEEN_KEY)).toBe(false);
+  it('does not count the toast as shown while it waits behind another notice', () => {
+    const { store, env: e } = env(record(DAY));
+    handleNeedRefresh(e, vi.fn(), vi.fn());
+    expect(stored(store).asked).toBe(false);
   });
 
-  it('remembers when Later is picked, so the toast is held back on the next visit', () => {
-    const { store, setTimeout, env: e } = env(String(DAY));
+  it('remembers when Later is picked', () => {
+    const { store, env: e } = env(record(DAY));
     let later: (() => void) | undefined;
     handleNeedRefresh(e, (_update, onLater) => { later = onLater; }, vi.fn());
     later!();
     expect(store.get(UPDATE_LATER_KEY)).toBe(String(10 * DAY));
-    const showToast = vi.fn();
-    handleNeedRefresh(e, showToast, vi.fn());
-    expect(showToast).not.toHaveBeenCalled();
-    expect(setTimeout).toHaveBeenCalledWith(expect.any(Function), UPDATE_LATER_HOLD_MS);
   });
 });
 
 describe('handleRegistered', () => {
-  it('clears the first-seen date only when no new version is waiting', () => {
-    const { store, env: e } = env(String(DAY));
+  it('clears the record only when no new version is waiting', () => {
+    const { store, env: e } = env(record(DAY));
     handleRegistered({ waiting: {} as ServiceWorker }, e.storage);
     expect(store.has(UPDATE_FIRST_SEEN_KEY)).toBe(true);
     handleRegistered({ waiting: null }, e.storage);

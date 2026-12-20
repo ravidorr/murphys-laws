@@ -8,6 +8,10 @@
  *
  * When the visitor picks Later, the time is kept as well, and the toast stays hidden for a week after it, on this
  * page and on later visits, until the update is applied.
+ *
+ * The date and the toast belong to one version: the build this page runs (the waiting service worker does not say
+ * which version it is). The toast shows once for that build, whatever the visitor answers, so a newer release found by
+ * the hourly update check, or another visit on the same build, does not show it again. A page on another build starts over.
  */
 export const UPDATE_TOAST_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
 export const UPDATE_FIRST_SEEN_KEY = 'pwa_update_first_seen';
@@ -36,8 +40,41 @@ function readTime(storage: Pick<Storage, 'getItem'> | null, key: string, now: nu
   }
 }
 
+/** What this browser keeps for the build it runs: when it first noticed a new version, and whether the toast showed. */
+interface UpdateNoticeRecord {
+  version: string;
+  firstSeen: number;
+  asked: boolean;
+}
+
+function readRecord(storage: Pick<Storage, 'getItem'> | null, version: string, now: number): UpdateNoticeRecord | null {
+  try {
+    const raw = storage?.getItem(UPDATE_FIRST_SEEN_KEY);
+    const value: unknown = raw ? JSON.parse(raw) : null;
+    if (typeof value !== 'object' || value === null) return null;
+    const record = value as Partial<UpdateNoticeRecord>;
+    // A record kept for another build does not apply, and a time in the future (clock change) is not a usable start
+    if (record.version !== version || typeof record.firstSeen !== 'number' || !Number.isFinite(record.firstSeen) || record.firstSeen > now) {
+      return null;
+    }
+    return { version, firstSeen: record.firstSeen, asked: record.asked === true };
+  } catch {
+    return null;
+  }
+}
+
+function writeRecord(storage: Pick<Storage, 'setItem'> | null, record: UpdateNoticeRecord): void {
+  try {
+    storage?.setItem(UPDATE_FIRST_SEEN_KEY, JSON.stringify(record));
+  } catch {
+    // Not remembered: the week then counts from this page view only, and the toast may show again on the next one
+  }
+}
+
 export interface UpdatePolicyEnvironment {
   storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null;
+  /** The build this page runs: the first-seen date and the toast belong to it. */
+  version: string;
   now: () => number;
   /** How long this page has been open, in ms. */
   pageAgeMs: () => number;
@@ -45,24 +82,23 @@ export interface UpdatePolicyEnvironment {
 }
 
 /**
- * Called when the service worker reports a new version. Shows the toast now or later, per the rule above.
- * @returns the delay chosen, in ms (0 when `show` was called at once)
+ * Called when the service worker reports a new version. Shows the toast now or later, per the rule above, and only once
+ * for the build this page runs.
+ * @returns the delay chosen, in ms (0 when `show` was called at once), or null when the toast already showed for this build
  */
-export function scheduleUpdateToast(show: () => void, env: UpdatePolicyEnvironment): number {
+export function scheduleUpdateToast(show: () => void, env: UpdatePolicyEnvironment): number | null {
   const now = env.now();
-  let firstSeen = readTime(env.storage, UPDATE_FIRST_SEEN_KEY, now);
-  if (firstSeen === null) {
-    firstSeen = now;
-    try {
-      env.storage?.setItem(UPDATE_FIRST_SEEN_KEY, String(now));
-    } catch {
-      // Not remembered: the week then counts from this page view only
-    }
+  let record = readRecord(env.storage, env.version, now);
+  if (record?.asked) return null;
+  if (record === null) {
+    record = { version: env.version, firstSeen: now, asked: false };
+    writeRecord(env.storage, record);
   }
-  const seenAt = firstSeen;
-  // A timer that fires re-reads Later, which another tab may have stored since it was set
-  const attempt = (): number => {
+  const seenAt = record.firstSeen;
+  // A timer that fires looks again: another tab may have shown the toast, or stored Later, since it was set
+  const attempt = (): number | null => {
     const at = env.now();
+    if (readRecord(env.storage, env.version, at)?.asked) return null;
     const laterAt = readTime(env.storage, UPDATE_LATER_KEY, at);
     const delay = updateToastDelay({ now: at, pageAgeMs: env.pageAgeMs(), firstSeen: seenAt, laterAt });
     if (delay === 0) show();
@@ -72,9 +108,16 @@ export function scheduleUpdateToast(show: () => void, env: UpdatePolicyEnvironme
   return attempt();
 }
 
+/** The toast is on screen for this build: it does not show again for it, whatever the visitor answers. */
+export function markUpdateAsked(env: Pick<UpdatePolicyEnvironment, 'storage' | 'version' | 'now'>): void {
+  const now = env.now();
+  const current = readRecord(env.storage, env.version, now);
+  writeRecord(env.storage, { version: env.version, firstSeen: current?.firstSeen ?? now, asked: true });
+}
+
 /**
- * Forget when the new version was first seen, and when Later was picked for it: it was applied, or there is no new
- * version waiting.
+ * Forget the first-seen record, and when Later was picked for it: the update was applied, or there is no new version
+ * waiting.
  */
 export function clearUpdateFirstSeen(storage: Pick<Storage, 'removeItem'> | null): void {
   try {
@@ -95,21 +138,22 @@ export function rememberUpdateLater(storage: Pick<Storage, 'setItem'> | null, no
 }
 
 /**
- * The service worker reported a new version: the toast shows per the rule above. Its Refresh button forgets the
- * first-seen date before it asks the service worker to switch over, and its Later button remembers when it was picked.
+ * The service worker reported a new version: the toast shows per the rule above, and is recorded as shown once it is on
+ * screen (it may wait its turn behind another notice first). Its Refresh button asks the service worker to switch over and
+ * keeps the record, so a switch that does not happen does not bring the toast back for this build, and its Later button
+ * remembers when it was picked. The page that loads after a switch runs another build, and handleRegistered forgets the
+ * record once no new version is waiting.
  */
 export function handleNeedRefresh(
   env: UpdatePolicyEnvironment,
-  showToast: (updateSW: (reloadPage?: boolean) => unknown, onLater: () => void) => void,
+  showToast: (updateSW: (reloadPage?: boolean) => unknown, onLater: () => void, onShown: () => void) => void,
   updateSW: (reloadPage?: boolean) => unknown,
 ): void {
   scheduleUpdateToast(() => {
     showToast(
-      (reloadPage) => {
-        clearUpdateFirstSeen(env.storage);
-        return updateSW(reloadPage);
-      },
+      updateSW,
       () => rememberUpdateLater(env.storage, env.now()),
+      () => markUpdateAsked(env),
     );
   }, env);
 }

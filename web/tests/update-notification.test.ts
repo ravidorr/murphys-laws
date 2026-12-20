@@ -252,6 +252,26 @@ describe('Update Notification Component', () => {
     });
   });
 
+  describe('onShown', () => {
+    it('is called when the toast is on screen, not while it waits behind another notice', () => {
+      const onShown = vi.fn();
+      requestNotice('consent', { grant: () => {}, preempt: () => {} });
+      showUpdateAvailable(vi.fn(), vi.fn(), onShown);
+      expect(onShown).not.toHaveBeenCalled();
+
+      releaseNotice('consent');
+      vi.advanceTimersByTime(QUIET_GAP_MS);
+      expect(toast()).toBeTruthy();
+      expect(onShown).toHaveBeenCalledTimes(1);
+    });
+
+    it('is called at once when nothing else is on screen', () => {
+      const onShown = vi.fn();
+      showUpdateNotification({ onShown });
+      expect(onShown).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('stylesheet', () => {
     const css = fs.readFileSync(path.resolve(__dirname, '../styles/partials/update-notification.css'), 'utf8');
 
