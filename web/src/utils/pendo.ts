@@ -38,6 +38,7 @@ export type PendoTrackEventName =
   | 'email_signup_requested'
   | 'email_signup_failed'
   | 'experiment_exposed'
+  | 'home_law_opened'
   | 'content_exported'
   | 'pwa_install_prompt_responded'
   | 'pwa_installed'

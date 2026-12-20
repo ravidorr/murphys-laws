@@ -35,3 +35,14 @@ export function trackExperimentOutcome(experiment: string, outcome: string): voi
     // Storage can be unavailable in hardened browser contexts.
   }
 }
+
+/** Reports a law opened from a home section with the module order shown, so Pendo can compare law opens across the orders. */
+export function trackHomeLawOpen(section: string, lawId: string): void {
+  const moduleOrder = getExperimentVariant<HomeModuleOrderVariant>(HOME_MODULE_ORDER_EXPERIMENT, ['themes-first', 'trending-first']);
+  trackPendoEvent('home_law_opened', {
+    experiment: HOME_MODULE_ORDER_EXPERIMENT,
+    module_order: moduleOrder,
+    section,
+    law_id: lawId
+  });
+}

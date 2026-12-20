@@ -3,7 +3,8 @@ import {
   exposeExperiment,
   getExperimentVariant,
   HOME_MODULE_ORDER_EXPERIMENT,
-  trackExperimentOutcome
+  trackExperimentOutcome,
+  trackHomeLawOpen
 } from '../src/utils/experiments.ts';
 import { trackProductEvent } from '../src/utils/metrics.ts';
 
@@ -58,6 +59,22 @@ describe('anonymous experiment registry', () => {
       experiment: HOME_MODULE_ORDER_EXPERIMENT,
       variant: 'themes-first',
       action: 'browse'
+    });
+  });
+
+  it('tags home law opens with the section and module order', () => {
+    localStorage.setItem(`murphys-experiment:${HOME_MODULE_ORDER_EXPERIMENT}`, 'trending-first');
+    const track = vi.fn<(eventName: string, properties?: Record<string, unknown>) => void>();
+    window.pendo = { track };
+
+    trackHomeLawOpen('trending', '42');
+    delete window.pendo;
+
+    expect(track).toHaveBeenCalledWith('home_law_opened', {
+      experiment: HOME_MODULE_ORDER_EXPERIMENT,
+      module_order: 'trending-first',
+      section: 'trending',
+      law_id: '42'
     });
   });
 

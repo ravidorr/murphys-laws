@@ -16,7 +16,13 @@ import { triggerAdSense } from '../utils/ads.ts';
 import { setExportContent, clearExportContent, ContentType } from '../utils/export-context.ts';
 import { hydrateIcons } from '@utils/icons.ts';
 import { trackProductEvent } from '@utils/metrics.ts';
-import { exposeExperiment, getExperimentVariant, HOME_MODULE_ORDER_EXPERIMENT, type HomeModuleOrderVariant } from '@utils/experiments.ts';
+import {
+  exposeExperiment,
+  getExperimentVariant,
+  HOME_MODULE_ORDER_EXPERIMENT,
+  trackHomeLawOpen,
+  type HomeModuleOrderVariant
+} from '@utils/experiments.ts';
 import type { CleanableElement, OnNavigate, SearchFilters, SearchSurface, Law } from '../types/app.d.ts';
 
 type OnSearch = (filters: SearchFilters, surface?: SearchSurface) => void;
@@ -259,6 +265,13 @@ export function Home({ onNavigate, onSearch }: { onNavigate: OnNavigate; onSearc
     fetchAndRender();
   }
 
+  // Tags a law opened from home with the section it came from (law-of-day or trending)
+  function reportLawOpen(source: Element): void {
+    const lawId = source.closest('[data-law-id]')?.getAttribute('data-law-id');
+    const section = source.closest('[data-home-zone]')?.getAttribute('data-home-zone');
+    if (lawId && section) trackHomeLawOpen(section, lawId);
+  }
+
   el.addEventListener('click', (e) => {
     const t = e.target;
     if (!(t instanceof HTMLElement)) return;
@@ -279,6 +292,7 @@ export function Home({ onNavigate, onSearch }: { onNavigate: OnNavigate; onSearc
         } else {
           if (navTarget === 'browse') trackProductEvent('archive.search', { surface: 'home', result: 'browse' });
           if (navTarget === 'submit') trackProductEvent('submit.start', { surface: 'home' });
+          if (navTarget === 'law') reportLawOpen(navBtn);
           onNavigate(navTarget);
         }
         return;
@@ -288,9 +302,16 @@ export function Home({ onNavigate, onSearch }: { onNavigate: OnNavigate; onSearc
     const lawHost = t.closest('[data-law-id]');
     if (lawHost) {
       // Don't navigate if clicking on interactive elements (buttons for voting, favorites, share)
-      if (t.closest('button, a')) return;
+      if (t.closest('button, a')) {
+        // The Law of the Day link opens its law in its own handler; only the open is reported here
+        if (lawHost.matches('a')) reportLawOpen(lawHost);
+        return;
+      }
       const id = lawHost.getAttribute('data-law-id');
-      if (id) onNavigate('law', id);
+      if (id) {
+        reportLawOpen(lawHost);
+        onNavigate('law', id);
+      }
     }
   });
 
@@ -307,6 +328,7 @@ export function Home({ onNavigate, onSearch }: { onNavigate: OnNavigate; onSearc
       const id = lawHost.getAttribute('data-law-id');
       if (id) {
         e.preventDefault();
+        reportLawOpen(lawHost);
         onNavigate('law', id);
       }
       return;
