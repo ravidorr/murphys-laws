@@ -27,7 +27,7 @@ import { getPreviousPagePath } from '../router.ts';
 import { AddCorollary } from '@components/add-corollary.ts';
 import { renderCorollarySection, renderParentBanner, corollaryDisplayTitle } from '@utils/corollaries.ts';
 import { getLawDetailInternalLinks, renderInternalLinkList } from '@utils/internal-links.ts';
-import { hasLawOriginSection, renderEditorialNoteFooter, renderLawEnrichmentSections } from '@utils/law-enrichment.ts';
+import { hasLawOriginSection, lawContactPath, renderEditorialNoteFooter, renderLawEnrichmentSections } from '@utils/law-enrichment.ts';
 import type { NotFoundExtras } from './law-not-found-extras.ts';
 import type { CleanableElement, Law, SearchFilters, SearchSurface } from '../types/app.ts';
 
@@ -646,7 +646,9 @@ export function LawDetail({ lawId, onNavigate, onSearch, onStructuredData, prere
     }
 
     // Origin and sources, from the same code the prerender uses, so the app shows what the prerendered page showed.
-    const enrichmentHtml = renderLawEnrichmentSections(law.editorial);
+    // Its "Send us a source" and "Report an issue" links open the Contact page for this law, so the email names it.
+    const contactPath = lawContactPath(law);
+    const enrichmentHtml = renderLawEnrichmentSections(law.editorial, contactPath);
     const enrichmentEl = el.querySelector('[data-law-enrichment]');
     /* v8 ignore else -- @preserve; enrichmentEl is required by the law-detail template */
     if (enrichmentEl) enrichmentEl.innerHTML = enrichmentHtml;
@@ -655,6 +657,9 @@ export function LawDetail({ lawId, onNavigate, onSearch, onStructuredData, prere
     const provenanceEl = el.querySelector('[data-law-provenance]');
     /* v8 ignore else -- @preserve; provenanceEl is required by the law-detail template */
     if (provenanceEl) provenanceEl.toggleAttribute('hidden', hasLawOriginSection(law.editorial));
+    const reportLinkEl = el.querySelector('[data-law-report-link]');
+    /* v8 ignore else -- @preserve; reportLinkEl is required by the law-detail template */
+    if (reportLinkEl) reportLinkEl.setAttribute('href', contactPath);
 
     const sourceStatusEl = el.querySelector('[data-law-source-status]');
     /* v8 ignore else -- @preserve; sourceStatusEl is required by the law-detail template */

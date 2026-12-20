@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.6.136] - 2026-11-03
 
+### Changed
+- The law page's "Send us a source" and "Report an issue" links (in the app and in the prerendered page) open `/contact?law=<slug>` (`?law=<id>` for a law with no slug yet) instead of `/contact`, built by `lawContactPath` in `web/src/utils/law-enrichment.ts`. The Contact page fills its email link from that value: the subject and body name the law's page address at once, and its title (or its text, shortened to 80 characters, when it has none) once the law loads; a failed load keeps the address, and a value that is not a slug or id leaves the plain address. The Contact page asked which law needed attention, but nothing carried it over, so a reader had to copy it by hand. Version numbers are not bumped in this change.
+
 ### Security
 - HTTP/2 is on again for both TLS listeners of `nginx.conf` and of `backend/config/nginx-murphys-laws-enhanced.conf` (`listen 443 ssl http2;`, the nginx 1.24 syntax; the sample stays without `http2_push_preload`). It was switched off on 2026-11-20 for CVE-2026-123007 and CVE-2026-123633. Ubuntu fixed both in nginx `1.24.0-2ubuntu7.20` (USN-9159-1, 2026-11-19), and production runs `1.24.0-2ubuntu7.23` (`dpkg -l nginx`, 2026-12-19). `web/tests/nginx-performance.test.ts` expects `http2` on every TLS listener and no other `http2` directive, `shared/docs/DEPLOYMENT.md` says how to check it, the comment in `web/index.html` no longer mentions HTTP/2 being off, and the `TODO.md` item is removed. `nginx -t` was not run locally (nginx is not installed on the development Mac); the nginx config CI job and the deploy run it. The effect on the Law of the Day LCP (1.66 to 2.00 s over HTTP/1.1 in three mobile Lighthouse runs on 2026-12-17) is not measured yet. Bump: root 2.9.75, backend 2.3.168, web 3.7.56.
 

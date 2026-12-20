@@ -2,6 +2,8 @@ import type { LawEditorial } from '../types/app.d.ts';
 // The DOM-free escape: the static site generator runs this module in Node, where sanitize.ts (which needs a
 // `document`) cannot be used, and it also escapes quotes, which the href attributes below need.
 import { escapeHtml } from '@shared/modules/html-escape.ts';
+import { lawPath } from '@shared/modules/law-path.ts';
+import type { LawPathInput } from '@shared/modules/law-path.ts';
 
 /**
  * The origin and sources sections of a law page. The app (law-detail.ts) and the prerender (scripts/ssg.ts) both
@@ -22,6 +24,14 @@ export const ORIGIN_STATUS_LABELS: Record<OriginStatus, string> = {
 type LawOrigin = Pick<LawEditorial, 'origin_status' | 'origin_summary' | 'origin_caveat' | 'earliest_known' | 'sources' | 'origin_assistant_written_at'>;
 
 type LawEditorialNote = Pick<LawEditorial, 'reviewed_at' | 'source_label' | 'source_url' | 'editorial_assistant_written_at'>;
+
+/**
+ * The Contact page for one law: `/contact?law=<slug>` (or `?law=<id>` for a law with no slug yet), so the email link
+ * there can name the law. The law page's "Send us a source" and "Report an issue" links both point here.
+ */
+export function lawContactPath(law: LawPathInput): string {
+  return `/contact?law=${lawPath(law).slice('/law/'.length)}`;
+}
 
 /**
  * "Written <date> by an assistant; not yet checked by a person", or '' when the day is blank. The one wording for
@@ -59,8 +69,11 @@ function trimmedText(value: string | undefined): string {
   return typeof value === 'string' ? value.trim() : '';
 }
 
-/** The "Origin and history" section, or an empty string when the law has no origin text. */
-export function renderLawOriginSection(editorial: LawOrigin | undefined | null): string {
+/**
+ * The "Origin and history" section, or an empty string when the law has no origin text. contactPath is where its
+ * "Send us a source" link goes: the law's own Contact page address (lawContactPath) on a law page.
+ */
+export function renderLawOriginSection(editorial: LawOrigin | undefined | null, contactPath = '/contact'): string {
   if (!editorial) return '';
   const status = originStatus(editorial);
   const summary = trimmedText(editorial.origin_summary);
@@ -76,7 +89,7 @@ export function renderLawOriginSection(editorial: LawOrigin | undefined | null):
           ${unchecked ? `<p class="small" data-law-origin-unchecked>${unchecked}.</p>` : ''}
           ${summary ? `<p>${escapeHtml(summary)}</p>` : ''}
           ${earliest ? `<p><strong>Earliest source we found:</strong> ${escapeHtml(earliest)}</p>` : ''}
-          <p class="small">${caveat ? `${escapeHtml(caveat)} ` : ''}<a href="/contact">Send us a source</a>.</p>
+          <p class="small">${caveat ? `${escapeHtml(caveat)} ` : ''}<a href="${escapeHtml(contactPath)}">Send us a source</a>.</p>
         </div>
       </section>`;
 }
@@ -109,6 +122,6 @@ export function renderLawSourcesSection(editorial: LawOrigin | undefined | null)
 }
 
 /** Both sections, origin first. */
-export function renderLawEnrichmentSections(editorial: LawOrigin | undefined | null): string {
-  return `${renderLawOriginSection(editorial)}${renderLawSourcesSection(editorial)}`;
+export function renderLawEnrichmentSections(editorial: LawOrigin | undefined | null, contactPath = '/contact'): string {
+  return `${renderLawOriginSection(editorial, contactPath)}${renderLawSourcesSection(editorial)}`;
 }

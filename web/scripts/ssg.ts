@@ -33,7 +33,7 @@ import { describeSkippedTranslations, readStaleAllowlist, readTranslationFiles, 
 import { applyHreflang, applyLocaleHead, buildLinkTargets, buildLocaleManifest, buildSuggestCatalog, checkLocaleOutput, checkManifestEverywhere, checkSuggestCatalog, injectJsonScript, planLocalePages, type LocalePlan, type TranslationSitemapEntry } from './locale-pages.ts';
 import type { Corollary, CorollaryParent, LawEditorial } from '../src/types/app.d.ts';
 import { getDefaultLawContext } from '../src/utils/law-context-copy.ts';
-import { renderLawEnrichmentSections, renderEditorialNoteFooter, hasLawOriginSection } from '../src/utils/law-enrichment.ts';
+import { renderLawEnrichmentSections, renderEditorialNoteFooter, hasLawOriginSection, lawContactPath } from '../src/utils/law-enrichment.ts';
 import { buildBreadcrumbList, buildExamplesPageJsonLd, EXAMPLES_PAGE_JSONLD_ID, buildCanonicalUrl, buildUniqueLawSeo, buildLawSeo, truncateTitle } from '../src/utils/seo.ts';
 import type { BreadcrumbItem, LawSeo } from '../src/utils/seo.ts';
 import { oembedDiscoveryLink } from '../../shared/modules/law-embed.ts';
@@ -783,6 +783,8 @@ function buildStaticLawDetailContent(law: Law, relatedLaws: Law[] = [], corollar
   const context = law.category_context || getDefaultLawContext();
   const upvotes = Number.isFinite(law.upvotes) ? law.upvotes : 0;
   const downvotes = Number.isFinite(law.downvotes) ? law.downvotes : 0;
+  // The Contact page for this law, so the email its "Send us a source" and "Report an issue" links lead to names it
+  const contactPath = escapeHtml(lawContactPath(law));
 
   return `
     <div class="container page law-detail pt-0">
@@ -808,14 +810,14 @@ function buildStaticLawDetailContent(law: Law, relatedLaws: Law[] = [], corollar
           <p class="small">${renderEditorialNoteFooter(law.editorial)}</p>
         </div>
       </section>` : ''}
-      ${renderLawEnrichmentSections(law.editorial)}
+      ${renderLawEnrichmentSections(law.editorial, lawContactPath(law))}
       ${hasLawOriginSection(law.editorial) ? '' : `<section class="section card card--section section-card mb-12" aria-labelledby="law-provenance-heading">
         <div class="section-header">
           <h2 id="law-provenance-heading" class="section-title"><span class="accent-text">Source</span> status</h2>
         </div>
         <div class="section-body">
           <p>${sourceStatus}</p>
-          <p class="small">Know the original source, a better attribution, or a duplicate we should merge? <a href="/contact">Report an issue</a>.</p>
+          <p class="small">Know the original source, a better attribution, or a duplicate we should merge? <a href="${contactPath}">Report an issue</a>.</p>
         </div>
       </section>`}
       <section class="section card card--section section-card mb-12" aria-labelledby="related-laws-heading">
@@ -837,7 +839,7 @@ function buildStaticLawDetailContent(law: Law, relatedLaws: Law[] = [], corollar
           <h2 id="law-actions-heading" class="section-title"><span class="accent-text">Improve</span> this entry</h2>
         </div>
         <div class="section-body">
-          <p>Know the original source, a better attribution, or a duplicate we should merge? <a href="/contact">Report an issue</a>.</p>
+          <p>Know the original source, a better attribution, or a duplicate we should merge? <a href="${contactPath}">Report an issue</a>.</p>
         </div>
       </section>
     </div>`;
