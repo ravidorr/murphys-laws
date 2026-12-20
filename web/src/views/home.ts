@@ -16,7 +16,6 @@ import { triggerAdSense } from '../utils/ads.ts';
 import { setExportContent, clearExportContent, ContentType } from '../utils/export-context.ts';
 import { hydrateIcons } from '@utils/icons.ts';
 import { trackProductEvent } from '@utils/metrics.ts';
-import { exposeExperiment, getExperimentVariant, HOME_MODULE_ORDER_EXPERIMENT, type HomeModuleOrderVariant } from '@utils/experiments.ts';
 import type { CleanableElement, OnNavigate, SearchFilters, SearchSurface, Law } from '../types/app.d.ts';
 
 type OnSearch = (filters: SearchFilters, surface?: SearchSurface) => void;
@@ -142,25 +141,21 @@ export function renderHome(
   );
   el.appendChild(lawZone);
 
-  // The daily email offer sits beside the law it delivers, not after the tools and submissions
+  // Trending Now follows the Law of the Day for every visitor, so more laws to open come before the signup form
+  const trendingZone = document.createElement('section');
+  trendingZone.setAttribute('data-home-zone', 'trending');
+  trendingZone.className = 'section mb-12';
+  trendingZone.appendChild(Trending());
+  el.appendChild(trendingZone);
+
+  // The daily email offer stays near the law it delivers, not after the tools and submissions
   el.appendChild(DailyEmailSignup());
 
   const categoryWrap = document.createElement('div');
   categoryWrap.innerHTML = CATEGORY_DISCOVERY_HTML;
   const categorySection = categoryWrap.firstElementChild!;
   hydrateIcons(categorySection as HTMLElement);
-
-  const trendingZone = document.createElement('section');
-  trendingZone.setAttribute('data-home-zone', 'trending');
-  trendingZone.className = 'section mb-12';
-  trendingZone.appendChild(Trending());
-  const variant = getExperimentVariant<HomeModuleOrderVariant>(HOME_MODULE_ORDER_EXPERIMENT, ['themes-first', 'trending-first']);
-  exposeExperiment(HOME_MODULE_ORDER_EXPERIMENT, variant);
-  if (variant === 'trending-first') {
-    el.append(trendingZone, categorySection);
-  } else {
-    el.append(categorySection, trendingZone);
-  }
+  el.appendChild(categorySection);
 
   const toolsZone = document.createElement('section');
   toolsZone.setAttribute('data-home-zone', 'tools-submit');

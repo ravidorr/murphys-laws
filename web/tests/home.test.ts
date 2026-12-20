@@ -33,13 +33,20 @@ describe('Home view', () => {
     expect(el.textContent).toMatch(/human-reviewed/i);
   });
 
-  it('renders the daily email signup right after the Law of the Day', () => {
+  it('renders Trending Now right after the Law of the Day, then the daily email signup', () => {
     const el = document.createElement('div');
 
     renderHome(el, { id: 1, text: 'Test law', upvotes: 0, downvotes: 0 }, [], () => {});
 
     const zones = [...el.children].map(node => node.getAttribute('data-home-zone'));
-    expect(zones.indexOf('daily-email')).toBe(zones.indexOf('law-of-day') + 1);
+    expect(zones).toEqual([
+      'archive-search',
+      'law-of-day',
+      'trending',
+      'daily-email',
+      'category-discovery',
+      'tools-submit'
+    ]);
     expect(el.querySelector('[data-home-zone="tools-submit"] [data-home-zone="daily-email"]')).toBeNull();
   });
 
@@ -422,21 +429,13 @@ describe('Home view', () => {
     expect(onNavigate).not.toHaveBeenCalled();
   });
 
-  it('applies the persisted homepage module-order variant', () => {
-    localStorage.setItem('murphys-experiment:homepage-module-order-v1', 'trending-first');
-    const el = document.createElement('div');
-    renderHome(el, null, [], vi.fn());
-    const modules = [...el.querySelectorAll('[data-home-zone]')].map((node) => node.getAttribute('data-home-zone'));
-    expect(modules.indexOf('trending')).toBeLessThan(modules.indexOf('category-discovery'));
-    localStorage.removeItem('murphys-experiment:homepage-module-order-v1');
-  });
-
-  it('applies the persisted themes-first homepage module-order variant', () => {
+  it('keeps Trending Now ahead of Browse by Theme for a visitor with a stored themes-first variant', () => {
     localStorage.setItem('murphys-experiment:homepage-module-order-v1', 'themes-first');
     const el = document.createElement('div');
     renderHome(el, null, [], vi.fn());
     const modules = [...el.querySelectorAll('[data-home-zone]')].map((node) => node.getAttribute('data-home-zone'));
-    expect(modules.indexOf('category-discovery')).toBeLessThan(modules.indexOf('trending'));
+    expect(modules.indexOf('trending')).toBe(modules.indexOf('law-of-day') + 1);
+    expect(modules.indexOf('trending')).toBeLessThan(modules.indexOf('category-discovery'));
     localStorage.removeItem('murphys-experiment:homepage-module-order-v1');
   });
 
