@@ -480,6 +480,46 @@ The corollaries are created in review next to the law, share its category, are c
 
 ---
 
+#### POST /api/v1/laws/:id/source-suggestions
+
+Send the moderators a source, a better attribution, a duplicate to merge, or another correction for one published law. The law is named by its numeric ID in the path, so the note arrives with it. Nothing is published or stored: the note is emailed to the moderators. It shares the law submission rate limit (3 requests per minute per IP), and the request body is limited to 16 KB.
+
+**Request Body:**
+
+```json
+{
+  "note": "First printed in a 1952 engineering newsletter, page 4.",
+  "source_url": "https://example.com/newsletter",
+  "email": "jane@example.com"
+}
+```
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `note` | string | Yes | The source or correction (10-2000 characters) |
+| `source_url` | string | No | An http or https address of the source (up to 2000 characters) |
+| `email` | string | No | An address the moderators can reply to. Not published |
+
+**Response (202):**
+
+```json
+{
+  "law_id": 42,
+  "message": "Source suggestion sent"
+}
+```
+
+**Error Responses:**
+
+- `400 Bad Request` - Invalid law ID, body, note length, source link, or email
+- `404 Not Found` - No published law has this ID
+- `413 Payload Too Large` - Request body over 16 KB
+- `429 Too Many Requests` - Rate limit exceeded
+- `500 Internal Server Error` - The note could not be sent
+- `503 Service Unavailable` - Email is not set up on this server, so notes cannot be taken
+
+---
+
 #### GET /api/v1/law-of-day
 
 Get the Law of the Day. A new law is selected daily based on upvotes, avoiding recently featured laws.

@@ -37,6 +37,8 @@ export type PendoTrackEventName =
   | 'law_corollary_submitted'
   | 'law_corollary_submission_failed'
   | 'law_duplicate_detected'
+  | 'law_source_suggested'
+  | 'law_source_suggestion_failed'
   | 'email_signup_requested'
   | 'email_signup_failed'
   | 'experiment_exposed'

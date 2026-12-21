@@ -51,6 +51,7 @@ describe('OpenAPI contract', () => {
       '/api/v1/laws/{id}/related': ['get'],
       '/api/v1/law-of-day': ['get'],
       '/api/v1/laws/{id}/vote': ['post', 'delete'],
+      '/api/v1/laws/{id}/source-suggestions': ['post'],
       '/api/v1/categories': ['get'],
       '/api/v1/categories/{slug}/related': ['get'],
       '/api/v1/categories/{id}': ['get'],
@@ -124,6 +125,36 @@ describe('OpenAPI contract', () => {
     expect(getJsonSchema(operation!.responses['429'])).toEqual({
       $ref: '#/components/schemas/RateLimitErrorResponse',
     });
+  });
+
+  it('documents source suggestions with the implemented rate limit, body and responses', () => {
+    const operation = openApiPaths['/api/v1/laws/{id}/source-suggestions']?.post;
+
+    expect(operation).toMatchObject({
+      operationId: 'suggestLawSource',
+      'x-ratelimit-limit': 3,
+      'x-ratelimit-window': '1m',
+      parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'integer', minimum: 1 } }],
+    });
+    expect(operation?.requestBody?.required).toBe(true);
+    expect(operation?.requestBody?.content['application/json'].schema).toMatchObject({
+      type: 'object',
+      required: ['note'],
+      properties: {
+        note: { type: 'string', minLength: 10, maxLength: 2000 },
+        source_url: { type: 'string', format: 'uri', maxLength: 2000 },
+        email: { type: 'string', format: 'email' },
+      },
+    });
+    expect(getJsonSchema(operation!.responses['202'])).toMatchObject({
+      type: 'object',
+      required: ['law_id', 'message'],
+      properties: { law_id: { type: 'integer' }, message: { type: 'string' } },
+    });
+    for (const status of ['400', '404', '413', '500', '503']) {
+      expect(getJsonSchema(operation!.responses[status])).toEqual({ $ref: '#/components/schemas/ErrorResponse' });
+    }
+    expect(getJsonSchema(operation!.responses['429'])).toEqual({ $ref: '#/components/schemas/RateLimitErrorResponse' });
   });
 
   it('documents vote creation and removal with their public response shapes', () => {

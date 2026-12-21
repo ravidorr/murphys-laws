@@ -25,6 +25,7 @@ import { trackProductEvent } from '@utils/metrics.ts';
 import { trackPendoEvent, getPagePath } from '@utils/pendo.ts';
 import { getPreviousPagePath } from '../router.ts';
 import { AddCorollary } from '@components/add-corollary.ts';
+import { SuggestSource } from '@components/suggest-source.ts';
 import { renderCorollarySection, renderParentBanner, corollaryDisplayTitle } from '@utils/corollaries.ts';
 import { getLawDetailInternalLinks, renderInternalLinkList } from '@utils/internal-links.ts';
 import { hasLawOriginSection, lawContactPath, renderEditorialNoteFooter, renderLawEnrichmentSections } from '@utils/law-enrichment.ts';
@@ -646,7 +647,8 @@ export function LawDetail({ lawId, onNavigate, onSearch, onStructuredData, prere
     }
 
     // Origin and sources, from the same code the prerender uses, so the app shows what the prerendered page showed.
-    // Its "Send us a source" and "Report an issue" links open the Contact page for this law, so the email names it.
+    // The prerendered page links "Send us a source" to this law's Contact page address (lawContactPath); the app swaps
+    // that link's paragraph for the "Suggest a source" form below.
     const contactPath = lawContactPath(law);
     const enrichmentHtml = renderLawEnrichmentSections(law.editorial, contactPath);
     const enrichmentEl = el.querySelector('[data-law-enrichment]');
@@ -654,12 +656,15 @@ export function LawDetail({ lawId, onNavigate, onSearch, onStructuredData, prere
     if (enrichmentEl) enrichmentEl.innerHTML = enrichmentHtml;
     // A law with an origin section shows its status in the badge and always links to "Send us a source" there, so
     // the "Source status" card would only repeat it. A law with only sources keeps the card.
+    const hasOrigin = hasLawOriginSection(law.editorial);
     const provenanceEl = el.querySelector('[data-law-provenance]');
     /* v8 ignore else -- @preserve; provenanceEl is required by the law-detail template */
-    if (provenanceEl) provenanceEl.toggleAttribute('hidden', hasLawOriginSection(law.editorial));
-    const reportLinkEl = el.querySelector('[data-law-report-link]');
-    /* v8 ignore else -- @preserve; reportLinkEl is required by the law-detail template */
-    if (reportLinkEl) reportLinkEl.setAttribute('href', contactPath);
+    if (provenanceEl) provenanceEl.toggleAttribute('hidden', hasOrigin);
+
+    // The section on screen gets the "Suggest a source" form in place of its Contact page link, so a visitor can send
+    // a source from this law with the law already named. Only one form, so its element IDs stay unique.
+    const suggestSlot = (hasOrigin ? enrichmentEl : provenanceEl)?.querySelector('[data-suggest-source-slot]');
+    suggestSlot?.replaceWith(SuggestSource({ lawId: law.id, section: hasOrigin ? 'origin' : 'source_status', contactPath }));
 
     const sourceStatusEl = el.querySelector('[data-law-source-status]');
     /* v8 ignore else -- @preserve; sourceStatusEl is required by the law-detail template */

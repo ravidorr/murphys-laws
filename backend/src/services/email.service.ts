@@ -37,6 +37,16 @@ export interface EmailConfig {
   to?: string;
 }
 
+/** A visitor's source or correction for one published law, from the law page. */
+export interface SourceSuggestionEmailData {
+  lawId: number;
+  lawTitle: string | null;
+  lawText: string;
+  note: string;
+  sourceUrl: string | null;
+  email: string | null;
+}
+
 export type ApprovalEmailResult =
   | { status: 'sent' }
   | { status: 'skipped'; reason: 'not_configured' }
@@ -140,6 +150,43 @@ export class EmailService {
       return true;
     } catch (error: unknown) {
       this.logSendFailure('daily law', error);
+      return false;
+    }
+  }
+
+  /**
+   * Tells the moderator about a source or correction a visitor sent for a law, naming the law so nothing has to be
+   * looked up. Plain text only. A visitor's address goes in Reply-To as an address object, so it is never parsed as a
+   * recipient list. Never throws; returns whether it was sent, and logs failures by SMTP code only.
+   */
+  async sendSourceSuggestionEmail(data: SourceSuggestionEmailData): Promise<boolean> {
+    if (!this.transporter) {
+      return false;
+    }
+    const text = [
+      'A visitor sent a source or correction from a law page.',
+      '',
+      `Law ID: ${data.lawId}`,
+      `Law page: ${SITE_URL}/law/${data.lawId}`,
+      `Title: ${data.lawTitle || '(no title)'}`,
+      `Text: ${data.lawText}`,
+      '',
+      `Note: ${data.note}`,
+      `Source link: ${data.sourceUrl || 'Not provided'}`,
+      `Email: ${data.email || 'Not provided'}`,
+      '',
+    ].join('\n');
+    try {
+      await this.transporter.sendMail({
+        from: this.config.from,
+        to: this.config.to,
+        ...(data.email ? { replyTo: { name: '', address: data.email } } : {}),
+        subject: `Source suggestion for law ${data.lawId}`,
+        text,
+      });
+      return true;
+    } catch (error: unknown) {
+      this.logSendFailure('source suggestion', error);
       return false;
     }
   }
