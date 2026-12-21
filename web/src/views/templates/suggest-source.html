@@ -1,0 +1,48 @@
+<div class="suggest-source-prompt" data-suggest-source-prompt>
+  <span class="small text-muted-fg">Know the original source, a better attribution, or a duplicate we should merge?</span>
+  <button type="button" class="btn outline" data-action="open-suggest-source" aria-expanded="false" aria-controls="suggest-source-panel">Suggest a source</button>
+</div>
+<div id="suggest-source-panel" class="suggest-source-panel" data-suggest-source-panel hidden>
+  <form class="form suggest-source-form" data-suggest-source-form aria-labelledby="suggest-source-heading" novalidate>
+    <div class="suggest-source-intro">
+      <h3 id="suggest-source-heading" class="suggest-source-heading">Suggest a source for this law</h3>
+      <p class="form-helper small text-muted-fg">Your note goes to the people who check law origins, with this law already named. Nothing you write here is published.</p>
+    </div>
+    <div class="form-group">
+      <label for="suggest-source-note" class="form-label">Source or correction <span class="required" data-tooltip="required" aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
+      <textarea id="suggest-source-note" class="form-control" rows="4" maxlength="2000" placeholder="Where did this law first appear, who said it, or which law does it repeat?"></textarea>
+      <div class="form-helper">
+        <span>10-2000 characters</span>
+        <span class="submit-char-counter" data-suggest-source-counter aria-live="polite">0 / 2000</span>
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="suggest-source-url" class="form-label">Link to the source (optional)</label>
+      <input id="suggest-source-url" type="url" class="form-control" maxlength="2000" placeholder="https://" autocomplete="url">
+    </div>
+    <div class="form-group">
+      <label for="suggest-source-email" class="form-label">Email (optional)</label>
+      <input id="suggest-source-email" type="email" class="form-control" placeholder="name@example.com" autocomplete="email" aria-describedby="suggest-source-email-helper">
+      <p id="suggest-source-email-helper" class="form-helper text-muted-fg small">Used only if we have a question about your note. Not published.</p>
+    </div>
+    <div class="form-group visually-hidden" aria-hidden="true">
+      <label for="suggest-source-website">Website</label>
+      <input id="suggest-source-website" type="text" name="website" tabindex="-1" autocomplete="off">
+    </div>
+    <div class="submit-message" role="alert" aria-live="polite" data-suggest-source-message hidden></div>
+    <div class="suggest-source-actions">
+      <button type="button" class="btn outline" data-action="cancel-suggest-source">Cancel</button>
+      <button type="submit" class="btn" data-suggest-source-submit disabled>
+        <span class="icon" data-icon="send" aria-hidden="true"></span>
+        <span class="btn-text">Send source</span>
+      </button>
+    </div>
+  </form>
+  <div class="suggest-source-done" data-suggest-source-done role="status" tabindex="-1" hidden>
+    <h3 class="suggest-source-heading">Thanks, we received your note</h3>
+    <p>A person checks it before anything on this law changes.</p>
+    <div class="suggest-source-actions">
+      <button type="button" class="btn" data-action="close-suggest-source">Close</button>
+    </div>
+  </div>
+</div>

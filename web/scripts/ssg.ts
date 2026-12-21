@@ -817,7 +817,7 @@ function buildStaticLawDetailContent(law: Law, relatedLaws: Law[] = [], corollar
         </div>
         <div class="section-body">
           <p>${sourceStatus}</p>
-          <p class="small">Know the original source, a better attribution, or a duplicate we should merge? <a href="${contactPath}">Report an issue</a>.</p>
+          <p class="small">Know the original source, a better attribution, or a duplicate we should merge? <a href="${contactPath}" data-law-report-link>Report an issue</a>.</p>
         </div>
       </section>`}
       <section class="section card card--section section-card mb-12" aria-labelledby="related-laws-heading">
@@ -839,7 +839,7 @@ function buildStaticLawDetailContent(law: Law, relatedLaws: Law[] = [], corollar
           <h2 id="law-actions-heading" class="section-title"><span class="accent-text">Improve</span> this entry</h2>
         </div>
         <div class="section-body">
-          <p>Know the original source, a better attribution, or a duplicate we should merge? <a href="${contactPath}">Report an issue</a>.</p>
+          <p>Know the original source, a better attribution, or a duplicate we should merge? <a href="${contactPath}" data-law-report-link>Report an issue</a>.</p>
         </div>
       </section>
     </div>`;

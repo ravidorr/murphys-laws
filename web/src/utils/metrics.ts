@@ -27,6 +27,7 @@ export type ProductEventName =
   | 'law.related_click'
   | 'law.corollary_click'
   | 'law.corollary_add_click'
+  | 'law.source_suggest_click'
   | 'law.vote'
   | 'law.favorite'
   | 'law.share'

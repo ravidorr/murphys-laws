@@ -506,8 +506,8 @@ describe('SSG Static Route Content', () => {
     expect(html).toContain('/category/murphys-technology-laws');
     expect(html).toContain('/examples/tech');
     expect(html).toContain('Technology hub');
-    expect(html).toContain('<a href="/contact?law=42">Report an issue</a>');
-    expect(html).not.toContain('<a href="/contact">Report an issue</a>');
+    expect(html).toContain('<a href="/contact?law=42" data-law-report-link>Report an issue</a>');
+    expect(html).not.toContain('<a href="/contact" data-law-report-link>Report an issue</a>');
     expect(html).toContain('A reviewed explanation.');
     expect(html).toContain('https://example.com/source');
     expect(html).toContain('datetime="2026-07-21"');

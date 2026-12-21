@@ -71,7 +71,8 @@ function trimmedText(value: string | undefined): string {
 
 /**
  * The "Origin and history" section, or an empty string when the law has no origin text. contactPath is where its
- * "Send us a source" link goes: the law's own Contact page address (lawContactPath) on a law page.
+ * "Send us a source" link goes: the law's own Contact page address (lawContactPath) on a law page. The app swaps the
+ * link's paragraph for the "Suggest a source" form; the prerendered page keeps the link.
  */
 export function renderLawOriginSection(editorial: LawOrigin | undefined | null, contactPath = '/contact'): string {
   if (!editorial) return '';
@@ -89,12 +90,16 @@ export function renderLawOriginSection(editorial: LawOrigin | undefined | null, 
           ${unchecked ? `<p class="small" data-law-origin-unchecked>${unchecked}.</p>` : ''}
           ${summary ? `<p>${escapeHtml(summary)}</p>` : ''}
           ${earliest ? `<p><strong>Earliest source we found:</strong> ${escapeHtml(earliest)}</p>` : ''}
-          <p class="small">${caveat ? `${escapeHtml(caveat)} ` : ''}<a href="${escapeHtml(contactPath)}">Send us a source</a>.</p>
+          ${caveat ? `<p class="small">${escapeHtml(caveat)}</p>` : ''}
+          <p class="small" data-suggest-source-slot><a href="${escapeHtml(contactPath)}" data-suggest-source-link>Send us a source</a>.</p>
         </div>
       </section>`;
 }
 
-/** True when the law has an origin section. Its badge and "Send us a source" link replace the "Source status" line. */
+/**
+ * True when the law has an origin section. Its badge and "Send us a source" link replace the "Source status" line.
+ * The link's paragraph is the slot the app swaps for the "Suggest a source" form; the prerendered page keeps the link.
+ */
 export function hasLawOriginSection(editorial: LawOrigin | undefined | null): boolean {
   return renderLawOriginSection(editorial) !== '';
 }

@@ -212,6 +212,62 @@ export const OPENAPI_SPEC = {
         },
       },
     },
+    '/api/v1/laws/{id}/source-suggestions': {
+      post: {
+        operationId: 'suggestLawSource',
+        summary: 'Suggest a source or correction for a law',
+        description: 'Send the moderators a source, a better attribution, a duplicate to merge or another correction for one published law, with the law already named. Nothing is published or stored: the note is emailed to the moderators, so the request answers 503 when email is not set up and 500 when it could not be sent. Uses the same rate limit as law submissions: 3 requests per minute per IP. The body is limited to 16 KB.',
+        'x-ratelimit-limit': 3,
+        'x-ratelimit-window': '1m',
+        parameters: [
+          {
+            name: 'id',
+            in: 'path',
+            required: true,
+            schema: { type: 'integer', minimum: 1 },
+          },
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['note'],
+                properties: {
+                  note: { type: 'string', minLength: 10, maxLength: 2000, description: 'The source or correction, in the sender\'s words.' },
+                  source_url: { type: 'string', format: 'uri', maxLength: 2000, description: 'Optional http or https address of the source.' },
+                  email: { type: 'string', format: 'email', description: 'Optional address the moderators can reply to. Not published.' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '202': {
+            description: 'Note sent to the moderators',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['law_id', 'message'],
+                  properties: {
+                    law_id: { type: 'integer' },
+                    message: { type: 'string' },
+                  },
+                },
+              },
+            },
+          },
+          '400': { description: 'Invalid law ID, JSON body or field', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+          '404': { description: 'No published law has this ID', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+          '413': { description: 'Request body larger than 16 KB', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+          '429': { description: 'Rate limit exceeded', content: { 'application/json': { schema: { $ref: '#/components/schemas/RateLimitErrorResponse' } } } },
+          '500': { description: 'The note could not be sent', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+          '503': { description: 'Email is not set up on this server, so notes cannot be taken', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+        },
+      },
+    },
     '/api/v1/laws/{id}/vote': {
       post: {
         operationId: 'voteOnLaw',
