@@ -935,3 +935,40 @@ describe('log-analyzer.sh blocked versus served attack attempts', () => {
     expect(json.summary.servedAttackAttempts).toBe(0);
   });
 });
+
+describe('log-analyzer.sh page views of the home and law pages', () => {
+  it.runIf(hasJq)('counts GETs of / and /law/<slug or id> answered with 2xx or 304, crawlers left out', () => {
+    const lines = [
+      nginxLine('/'),
+      nginxLine('/?utm_source=newsletter'),
+      nginxLine('/', { status: 304 }),
+      nginxLine('/law/murphys-law'),
+      nginxLine('/law/725', { status: 304 }),
+      nginxLine('/law/41?ref=share'),
+      // Not a page view: a redirect, an error, a crawler, a HEAD, another page, the API or another day.
+      nginxLine('/law/725/', { status: 301 }),
+      nginxLine('/law/missing', { status: 404 }),
+      nginxLine('/', { status: 500 }),
+      nginxLine('/', { userAgent: 'SentryUptimeBot/1.0' }),
+      nginxLine('/law/1', { userAgent: 'Mozilla/5.0 (compatible; Googlebot/2.1)' }),
+      nginxLine('/law/1', { userAgent: 'SomeCrawler/1.0' }),
+      nginxLine('/law/1', { userAgent: 'Baiduspider' }),
+      nginxLine('/').replace('"GET ', '"HEAD '),
+      nginxLine('/law'),
+      nginxLine('/law/1/extra'),
+      nginxLine('/category/murphys-laws'),
+      nginxLine('/api/v1/laws/1'),
+      nginxLine('/', { date: YESTERDAY }),
+      nginxLine('/law/1', { date: YESTERDAY }),
+    ];
+    const json = JSON.parse(runAnalyzer(sandbox(), lines, ['--format', 'json']).stdout);
+    expect(json.pageViews).toEqual({ home: 3, law: 3 });
+  });
+
+  it.runIf(hasJq)('reports zero page views for a missing and for an empty access log', () => {
+    for (const lines of [null, []]) {
+      const json = JSON.parse(runAnalyzer(sandbox(), lines, ['--format', 'json']).stdout);
+      expect(json.pageViews).toEqual({ home: 0, law: 0 });
+    }
+  });
+});

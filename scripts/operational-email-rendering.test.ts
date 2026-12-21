@@ -481,6 +481,27 @@ test('mapLogSections shows no verdict when the analyzer predates served counts o
   assert.equal(renderPlainTextReport(reportFromSections(mapLogSections(quiet))).includes('Answered with 2xx/3xx'), false);
 });
 
+test('mapLogSections lists the home and law page views in the access log section', () => {
+  const sections = mapLogSections(logFixture({ pageViews: { home: 120, law: 45 } }));
+  const nginx = sections.find((entry) => entry.title === 'NGINX ACCESS LOG ANALYSIS');
+  const rows = nginx?.items.map((item) => `${item.label ?? item.kind}=${item.value}`) ?? [];
+  assert.deepEqual(rows.slice(0, 4), [
+    'Total requests today=300',
+    'subheading=Page views today (crawlers left out)',
+    'Home page=120 views',
+    'Law pages=45 views',
+  ]);
+  const plain = renderPlainTextReport(reportFromSections(sections));
+  assert.match(plain, /Home page: 120 views/);
+  assert.match(plain, /Law pages: 45 views/);
+});
+
+test('mapLogSections omits the page views when the analyzer predates them', () => {
+  const plain = renderPlainTextReport(reportFromSections(mapLogSections(logFixture())));
+  assert.equal(plain.includes('Page views today'), false);
+  assert.equal(plain.includes('Home page:'), false);
+});
+
 test('mapLogSections omits the HTTP error group when the analyzer predates errorSamples', () => {
   const report = reportFromSections(mapLogSections(logFixture({ errorSamples: undefined })));
   assert.equal(renderPlainTextReport(report).includes('HTTP 404'), false);
