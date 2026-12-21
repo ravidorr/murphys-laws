@@ -986,6 +986,17 @@ describe('Export Menu Component', () => {
       await vi.waitFor(() => expect(track).toHaveBeenCalledWith('content_exported', expect.anything()));
       expect(track).not.toHaveBeenCalledWith('export_menu_dismissed', expect.anything());
     });
+
+    it('does not report a close without a choice after a format was picked and its export failed', async () => {
+      vi.mocked(exportToPDF).mockRejectedValueOnce(new Error('PDF library failed to load'));
+      const menu = openMenu();
+
+      (menu.querySelector('[data-format="pdf"]') as HTMLElement).click();
+      await vi.waitFor(() => expect(track).toHaveBeenCalledWith('content_export_failed', expect.anything()));
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+      expect(track).not.toHaveBeenCalledWith('export_menu_dismissed', expect.anything());
+    });
   });
 
   describe('Failed export', () => {
