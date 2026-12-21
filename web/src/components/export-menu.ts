@@ -79,8 +79,15 @@ export function ExportMenu(): HTMLDivElement {
   dropdown.setAttribute('aria-label', 'Export formats');
   dropdown.hidden = true;
 
+  // A live region outside the menu (a menu may only own menu items) that is there before a failure, so the message
+  // is announced when its text is set, also when the chosen item already has focus
+  const status = document.createElement('div');
+  status.className = 'visually-hidden';
+  status.setAttribute('role', 'status');
+
   container.appendChild(toggleBtn);
   container.appendChild(dropdown);
+  container.appendChild(status);
 
   /**
    * Update the dropdown with available formats
@@ -137,6 +144,7 @@ export function ExportMenu(): HTMLDivElement {
    * Remove the failed-export message, if one is shown
    */
   function clearExportError() {
+    status.textContent = '';
     dropdown.querySelector('.export-dropdown-error')?.remove();
     dropdown.querySelector('[aria-describedby="export-error"]')?.removeAttribute('aria-describedby');
   }
@@ -147,13 +155,15 @@ export function ExportMenu(): HTMLDivElement {
    */
   function showExportError(format: string) {
     clearExportError();
-    // A plain paragraph: a menu may only own menu items, so the message is read
-    // as the chosen item's description instead of through a live region
+    // The visible message is a plain paragraph hidden from assistive technology (a menu may only own menu items);
+    // the live region announces it, and the chosen item points to it as its description
     const message = document.createElement('p');
     message.id = 'export-error';
     message.className = 'export-dropdown-error';
+    message.setAttribute('aria-hidden', 'true');
     message.textContent = EXPORT_ERROR_MESSAGE;
     dropdown.appendChild(message);
+    status.textContent = EXPORT_ERROR_MESSAGE;
 
     const item = dropdown.querySelector<HTMLElement>(`[data-format="${format}"]`);
     if (item) {

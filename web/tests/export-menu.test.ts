@@ -937,7 +937,10 @@ describe('Export Menu Component', () => {
       const message = dropdown.querySelector('.export-dropdown-error') as HTMLElement;
       expect(message.textContent).toBe("Couldn't create the file. Try again.");
       expect(message.id).toBe('export-error');
-      expect(message.getAttribute('role')).toBeNull();
+      expect(message.getAttribute('aria-hidden')).toBe('true');
+      const status = menu.querySelector('[role="status"]') as HTMLElement;
+      expect(status.parentElement).toBe(menu);
+      expect(status.textContent).toBe("Couldn't create the file. Try again.");
       expect(pdfItem.getAttribute('aria-describedby')).toBe('export-error');
       expect(document.activeElement).toBe(pdfItem);
       expect(dropdown.hidden).toBe(false);
@@ -982,6 +985,7 @@ describe('Export Menu Component', () => {
 
       await vi.waitFor(() => expect(track).toHaveBeenCalledWith('content_exported', expect.objectContaining({ format: 'txt' })));
       expect(dropdown.querySelector('.export-dropdown-error')).toBeNull();
+      expect((menu.querySelector('[role="status"]') as HTMLElement).textContent).toBe('');
       expect(txtItem.hasAttribute('aria-describedby')).toBe(false);
       expect(dropdown.hidden).toBe(true);
     });
