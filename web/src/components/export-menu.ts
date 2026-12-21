@@ -89,6 +89,9 @@ export function ExportMenu(): HTMLDivElement {
   container.appendChild(dropdown);
   container.appendChild(status);
 
+  // Set once a format is picked, so closing the menu afterwards isn't reported as a close without a choice
+  let formatSelected = false;
+
   /**
    * Update the dropdown with available formats
    */
@@ -130,6 +133,7 @@ export function ExportMenu(): HTMLDivElement {
    */
   function openDropdown() {
     announcePopupOpen('export');
+    formatSelected = false;
     dropdown.hidden = false;
     toggleBtn.setAttribute('aria-expanded', 'true');
 
@@ -182,6 +186,28 @@ export function ExportMenu(): HTMLDivElement {
   }
 
   /**
+   * Close an open dropdown that the visitor left without picking a format
+   * @param {string} closeMethod - How the menu was closed
+   */
+  function dismissDropdown(closeMethod: 'escape' | 'tab' | 'outside_click') {
+    if (dropdown.hidden) {
+      return;
+    }
+
+    if (!formatSelected) {
+      const content = getExportContent();
+      trackPendoEvent('export_menu_dismissed', {
+        close_method: closeMethod,
+        content_type: content?.type,
+        format_count: dropdown.querySelectorAll('[role="menuitem"]').length,
+        page_path: getPagePath(),
+      });
+    }
+
+    closeDropdown();
+  }
+
+  /**
    * Toggle the dropdown menu
    */
   function toggleDropdown() {
@@ -205,6 +231,15 @@ export function ExportMenu(): HTMLDivElement {
 
     recordQualifyingUserAction();
     clearExportError();
+
+    // Reported before the file is built, so a failed export still shows which format was picked
+    formatSelected = true;
+    trackPendoEvent('export_format_selected', {
+      format,
+      content_type: content.type,
+      page_path: getPagePath(),
+      trigger_method: triggerMethod,
+    });
 
     const filename = generateFilename(content.title, format);
 
@@ -291,13 +326,13 @@ export function ExportMenu(): HTMLDivElement {
 
       case 'Escape':
         e.preventDefault();
-        closeDropdown();
+        dismissDropdown('escape');
         toggleBtn.focus();
         break;
 
       case 'Tab':
         // Close dropdown when tabbing out
-        closeDropdown();
+        dismissDropdown('tab');
         break;
     }
   }
@@ -323,7 +358,7 @@ export function ExportMenu(): HTMLDivElement {
   // Close on outside click
   const handleDocumentClick = (e: Event) => {
     if (!container.contains(e.target as Node)) {
-      closeDropdown();
+      dismissDropdown('outside_click');
     }
   };
   document.addEventListener('click', handleDocumentClick);
@@ -331,7 +366,7 @@ export function ExportMenu(): HTMLDivElement {
   // Close on escape anywhere
   const handleDocumentKeydown = (e: KeyboardEvent) => {
     if (e.key === 'Escape' && !dropdown.hidden) {
-      closeDropdown();
+      dismissDropdown('escape');
       toggleBtn.focus();
     }
   };

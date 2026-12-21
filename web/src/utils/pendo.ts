@@ -43,6 +43,8 @@ export type PendoTrackEventName =
   | 'home_law_opened'
   | 'content_exported'
   | 'content_export_failed'
+  | 'export_format_selected'
+  | 'export_menu_dismissed'
   | 'pwa_install_prompt_responded'
   | 'pwa_installed'
   | 'theme_changed'

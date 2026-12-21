@@ -902,6 +902,90 @@ describe('Export Menu Component', () => {
 
       expect(track).not.toHaveBeenCalled();
     });
+
+    it('reports the chosen format before the file is built', async () => {
+      const callsBeforeBuild: string[] = [];
+      vi.mocked(exportToPDF).mockImplementationOnce(async () => {
+        callsBeforeBuild.push(...track.mock.calls.map(([eventName]) => eventName));
+      });
+      const menu = openMenu();
+
+      (menu.querySelector('[data-format="pdf"]') as HTMLElement).click();
+
+      await vi.waitFor(() => expect(track).toHaveBeenCalledWith('content_exported', expect.anything()));
+      expect(callsBeforeBuild).toEqual(['export_format_selected']);
+      expect(track).toHaveBeenCalledWith('export_format_selected', {
+        format: 'pdf',
+        content_type: 'laws',
+        page_path: '/favorites',
+        trigger_method: 'click',
+      });
+    });
+
+    it('reports a close by Escape without a choice', () => {
+      const menu = openMenu();
+
+      menu.querySelector('#export-dropdown')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+      expect(track).toHaveBeenCalledTimes(1);
+      expect(track).toHaveBeenCalledWith('export_menu_dismissed', {
+        close_method: 'escape',
+        content_type: 'laws',
+        format_count: 4,
+        page_path: '/favorites',
+      });
+    });
+
+    it('reports a close by Escape pressed outside the menu', () => {
+      openMenu();
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+      expect(track).toHaveBeenCalledWith('export_menu_dismissed', expect.objectContaining({ close_method: 'escape' }));
+    });
+
+    it('reports a close by Tab without a choice', () => {
+      const menu = openMenu();
+
+      menu.querySelector('#export-dropdown')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+
+      expect(track).toHaveBeenCalledWith('export_menu_dismissed', expect.objectContaining({ close_method: 'tab' }));
+    });
+
+    it('reports a close by an outside click without a choice', () => {
+      openMenu();
+      vi.mocked(getExportContent).mockReturnValue(null);
+
+      document.body.click();
+
+      expect(track).toHaveBeenCalledWith('export_menu_dismissed', {
+        close_method: 'outside_click',
+        format_count: 4,
+        page_path: '/favorites',
+      });
+    });
+
+    it('does not report a close when the menu is already closed', () => {
+      const menu = ExportMenu();
+      localThis.container!.appendChild(menu);
+
+      document.body.click();
+
+      expect(track).not.toHaveBeenCalled();
+    });
+
+    it('does not report a close without a choice after a format was picked', async () => {
+      let finishPdf: () => void = () => {};
+      vi.mocked(exportToPDF).mockImplementationOnce(() => new Promise<void>((resolve) => { finishPdf = resolve; }));
+      const menu = openMenu();
+
+      (menu.querySelector('[data-format="pdf"]') as HTMLElement).click();
+      document.body.click();
+      finishPdf();
+
+      await vi.waitFor(() => expect(track).toHaveBeenCalledWith('content_exported', expect.anything()));
+      expect(track).not.toHaveBeenCalledWith('export_menu_dismissed', expect.anything());
+    });
   });
 
   describe('Failed export', () => {
