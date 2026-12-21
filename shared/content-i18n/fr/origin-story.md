@@ -2,13 +2,13 @@
 locale: fr
 slug: origin-story
 source_file: origin-story.md
-source_hash: c1e2209cbe89b5aa732f9bf0f4d3bff3fc7791da61b722d31b47b940a49d31a9
+source_hash: c35c89c3250102bf2d2199891f0ee358043d8709de705efa064d07868b0e3eea
 source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
 native_reviewed_by: Barthélemy
-native_reviewed_on: 2026-12-03
+native_reviewed_on: 2026-12-21
 title: "L'origine de la Loi de Murphy : qui l'a formulée en 1949 ?"
 description: Le capitaine Edward A. Murphy Jr. formule la loi en 1949, lors du Project MX981, après le mauvais montage des 16 accéléromètres. Récit et chronologie.
 ---
@@ -59,6 +59,16 @@ Le docteur John Stapp comprend la justesse de l'observation de Murphy et son int
 Au fil des décennies, la Loi de Murphy a donné naissance à d'innombrables corollaires et variantes qui s'appliquent à presque tous les domaines, de l'informatique (« Le fichier dont vous avez besoin est celui que vous n'avez pas sauvegardé ») aux files d'attente (« L'autre file avance toujours plus vite »). La maxime est devenue une façon de dire en quelques mots que la vie est imprévisible et que tout semble s'arranger pour dérailler au pire moment. Nos [exemples concrets de la Loi de Murphy](/examples) montrent comment ces corollaires se vérifient dans la technologie, au travail, en voyage et au quotidien.
 
 On invoque souvent la Loi de Murphy avec un sourire ou un soupir. Avec son humour noir, elle nous rappelle surtout d'anticiper les pannes, de prévoir des solutions de secours et de concevoir des systèmes robustes. La remarque d'un ingénieur contrarié a traversé les décennies. Elle témoigne de notre capacité à trouver du sens et même de l'humour dans les pépins inévitables.
+
+## Lisez les lois qui en sont nées
+
+La remarque de Murphy figure aujourd'hui dans les archives, accompagnée des corollaires qui en ont découlé. Commencez par celles-ci :
+
+- [Si quelque chose peut mal tourner, cela tournera mal.](/law/if-anything-can-go-wrong-it-will) La loi dans sa forme la plus connue.
+- [Il est impossible de rendre quoi que ce soit à l'épreuve des imbéciles, car les imbéciles sont si ingénieux.](/law/it-is-impossible-to-make-anything-foolproof-because-fools) La leçon du traîneau-fusée sur la conception à toute épreuve, vue de l'autre côté.
+- [Si vous constatez qu'il y a quatre façons possibles pour que quelque chose tourne mal...](/law/if-you-perceive-that-there-are-four-possible-ways-in-which) Pourquoi une cinquième apparaît toujours.
+- [Corollaire de MacGillicuddy](/law/macgillicuddys-corollary) : cela tourne mal au pire moment.
+- [L'autre file avance toujours plus vite.](/law/the-other-line-always-moves-faster) Le corollaire sur les files d'attente que cite cet article.
 
 ## Notes sur les sources
 

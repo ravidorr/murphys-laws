@@ -2,13 +2,13 @@
 locale: ja
 slug: origin-story
 source_file: origin-story.md
-source_hash: c1e2209cbe89b5aa732f9bf0f4d3bff3fc7791da61b722d31b47b940a49d31a9
+source_hash: c35c89c3250102bf2d2199891f0ee358043d8709de705efa064d07868b0e3eea
 source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
 native_reviewed_by: トマス
-native_reviewed_on: 2026-12-03
+native_reviewed_on: 2026-12-21
 title: マーフィーの法則の由来：誰がいつ唱えたのか
 description: 1949年、Project MX981で加速度計16台すべての取り付けミスが発覚。エドワード・A・マーフィー・ジュニア大尉の言葉が広まるまでをたどります。
 ---
@@ -59,6 +59,16 @@ description: 1949年、Project MX981で加速度計16台すべての取り付け
 何十年もの間に、マーフィーの法則から無数の系と変種が生まれました。コンピューターの「必要なファイルに限ってバックアップがない」から、行列の「隣の列はいつも早く進む」まで、暮らしのほぼあらゆる場面に当てはまります。世の中は予測がつかず、しかも一番困るときに物事が裏目に出る。その実感をひと言で表す言葉になりました。[マーフィーの法則の実例](/examples)では、こうした系が技術、仕事、旅行、日常生活にどう現れるかを紹介しています。
 
 苦笑いやため息とともに引き合いに出されるマーフィーの法則。その根底には、失敗を見越し、万一に備え、壊れにくく設計しようという、少しブラックなユーモアを交えた戒めがあります。いら立った技術者のひと言が今も残っているのは、避けられない失敗にも、人は意味やおかしさを見いだせるからです。
+
+## ここから生まれた法則を読む
+
+マーフィーのひとことは、いまではアーカイブの項目になり、そこから育った系もあわせて載っています。まずはこちらからどうぞ。
+
+- [失敗する可能性のあるものは、必ず失敗する。](/law/if-anything-can-go-wrong-it-will) いちばんよく知られた形の法則です。
+- [完全なフールプルーフ設計など不可能だ。愚か者はあまりに独創的だから。](/law/it-is-impossible-to-make-anything-foolproof-because-fools) ロケットそり試験から得た、失敗しない設計についての教訓を、反対側から見たものです。
+- [何かがうまくいかなくなる方法が4つあると気づいたとしても……](/law/if-you-perceive-that-there-are-four-possible-ways-in-which) 必ず5つ目が現れる理由です。
+- [マクギリカディの系](/law/macgillicuddys-corollary): いちばん都合の悪いときにうまくいかなくなります。
+- [隣の列はいつも速く進む。](/law/the-other-line-always-moves-faster) この記事が引用している、行列についての系です。
 
 ## 出典について
 
