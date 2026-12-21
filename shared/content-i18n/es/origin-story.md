@@ -2,13 +2,13 @@
 locale: es
 slug: origin-story
 source_file: origin-story.md
-source_hash: c1e2209cbe89b5aa732f9bf0f4d3bff3fc7791da61b722d31b47b940a49d31a9
+source_hash: c35c89c3250102bf2d2199891f0ee358043d8709de705efa064d07868b0e3eea
 source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
 native_reviewed_by: Santiago
-native_reviewed_on: 2026-12-03
+native_reviewed_on: 2026-12-21
 title: "El origen de la Ley de Murphy: quién la acuñó y cuándo"
 description: Edward A. Murphy Jr. acuñó la frase en 1949, en Project MX981, tras el montaje incorrecto de los 16 acelerómetros del trineo cohete. Lee la historia.
 ---
@@ -59,6 +59,16 @@ El doctor John Stapp vio hasta qué punto la observación de Murphy era cierta y
 Con las décadas, de la Ley de Murphy surgieron innumerables corolarios y variantes aplicables a casi cualquier ámbito, desde la informática («El archivo que necesitas es el que no tiene copia de seguridad») hasta las filas («La otra fila siempre avanza más rápido»). Se convirtió en una forma de reconocer lo imprevisible de la vida y la perversa tendencia de las cosas a torcerse en el peor momento. Nuestros [ejemplos reales de la Ley de Murphy](/examples) muestran cómo se cumplen esos corolarios en la tecnología, el trabajo, los viajes y la vida cotidiana.
 
 Aunque solemos invocarla con una sonrisa o un suspiro, la Ley de Murphy nos recuerda con humor negro que conviene anticipar los fallos, preparar un plan alternativo y diseñar sistemas resistentes. Que la observación de un ingeniero frustrado siga vigente demuestra nuestra capacidad para encontrar sentido e incluso humor en los contratiempos inevitables.
+
+## Lee las leyes que inició
+
+La frase de Murphy es hoy una entrada del archivo, junto con los corolarios que surgieron de ella. Empieza por estas:
+
+- [Si algo puede salir mal, saldrá mal.](/law/if-anything-can-go-wrong-it-will) La ley en su forma más conocida.
+- [Es imposible hacer algo a prueba de tontos, porque los tontos son muy ingeniosos.](/law/it-is-impossible-to-make-anything-foolproof-because-fools) La lección del trineo cohete sobre el diseño a prueba de tontos, vista desde el otro lado.
+- [Si ves que hay cuatro formas posibles de que algo salga mal...](/law/if-you-perceive-that-there-are-four-possible-ways-in-which) Por qué siempre aparece una quinta.
+- [Corolario de MacGillicuddy](/law/macgillicuddys-corollary): sale mal en el momento más inoportuno.
+- [La otra fila siempre avanza más rápido.](/law/the-other-line-always-moves-faster) El corolario de las filas que cita este artículo.
 
 ## Notas sobre las fuentes
 

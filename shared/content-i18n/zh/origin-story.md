@@ -2,13 +2,13 @@
 locale: zh
 slug: origin-story
 source_file: origin-story.md
-source_hash: c1e2209cbe89b5aa732f9bf0f4d3bff3fc7791da61b722d31b47b940a49d31a9
+source_hash: c35c89c3250102bf2d2199891f0ee358043d8709de705efa064d07868b0e3eea
 source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
 native_reviewed_by: 安得烈
-native_reviewed_on: 2026-12-03
+native_reviewed_on: 2026-12-21
 title: 墨菲定律的起源：谁在 1949 年提出了它？
 description: 1949 年，Project MX981 的火箭滑车上有 16 个加速度计，个个装反。小爱德华·A·墨菲上尉由此说出了那句话。来看看来龙去脉。
 ---
@@ -59,6 +59,16 @@ description: 1949 年，Project MX981 的火箭滑车上有 16 个加速度计�
 几十年来，墨菲定律衍生出无数推论和变体，几乎覆盖生活的方方面面，从计算机（“你要找的那个文件，恰好没做备份”）到排队（“另一队总是更快”）。它成了一个简洁的说法，承认生活本来就难以预测，而且事情总爱在最不合时宜的时候出岔子。我们收集的[墨菲定律真实案例](/examples)展示了这些推论如何在技术、工作、旅行和日常生活中应验。
 
 人们提起墨菲定律时，常常是会心一笑或叹一口气。它带着几分黑色幽默，却也不断提醒我们预想故障、做好应急准备，把系统设计得经得起折腾。一位工程师受挫时说的话能流传至今，说明即便意外难免，人们也总能从中找到意义，甚至找到笑点。
+
+## 阅读由它引出的定律
+
+墨菲的那句话如今已是档案库中的一个条目，由它衍生出的推论也收录其中。可以从这几条开始：
+
+- [凡是可能出错的事，就一定会出错。](/law/if-anything-can-go-wrong-it-will) 最广为人知的说法。
+- [不可能让事情万无一失，因为傻瓜总是那么有创意。](/law/it-is-impossible-to-make-anything-foolproof-because-fools) 火箭滑车的教训：从另一面看“防呆”设计。
+- [如果你发现有四种可能出错的方式……](/law/if-you-perceive-that-there-are-four-possible-ways-in-which) 为什么总会冒出第五种。
+- [麦吉利卡迪推论](/law/macgillicuddys-corollary)：它总在最不合时宜的时候出错。
+- [旁边的队总是更快。](/law/the-other-line-always-moves-faster) 本文引用过的排队推论。
 
 ## 来源说明
 

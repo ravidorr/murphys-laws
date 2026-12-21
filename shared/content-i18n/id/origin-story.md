@@ -2,13 +2,13 @@
 locale: id
 slug: origin-story
 source_file: origin-story.md
-source_hash: c1e2209cbe89b5aa732f9bf0f4d3bff3fc7791da61b722d31b47b940a49d31a9
+source_hash: c35c89c3250102bf2d2199891f0ee358043d8709de705efa064d07868b0e3eea
 source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
 native_reviewed_by: Yohanes
-native_reviewed_on: 2026-12-03
+native_reviewed_on: 2026-12-21
 title: "Asal-usul Hukum Murphy: Siapa Pencetusnya dan Kapan (1949)"
 description: Edward A. Murphy Jr. mencetuskan hukum ini pada 1949 setelah 16 akselerometer salah dipasang pada kereta luncur roket Project MX981.
 ---
@@ -59,6 +59,16 @@ Dr. John Stapp menyadari betapa tepat dan bergunanya pengamatan Murphy. Ia mulai
 Selama puluhan tahun, Hukum Murphy berkembang dan melahirkan banyak hukum turunan serta variasi yang berlaku di hampir semua bidang kehidupan, dari komputer (“Berkas yang diperlukan justru berkas yang belum dicadangkan”) hingga antrean (“Antrean sebelah selalu lebih cepat”). Ungkapan ini menjadi cara singkat untuk mengakui bahwa hidup sulit ditebak dan segala sesuatu gemar berantakan di saat yang paling merepotkan. Kumpulan [contoh nyata Hukum Murphy](/examples) menunjukkan hukum turunan tersebut dalam teknologi, pekerjaan, perjalanan, dan keseharian.
 
 Sering dikutip sambil terkekeh atau menghela napas, Hukum Murphy pada dasarnya adalah pengingat bernada getir untuk mengantisipasi kegagalan, menyiapkan rencana cadangan, dan merancang sistem yang tangguh. Pengamatan seorang insinyur yang sedang kesal itu masih berpengaruh hingga kini. Rupanya, manusia mampu menemukan makna, bahkan kelucuan, dalam kejadian buruk yang tak terelakkan.
+
+## Baca hukum-hukum yang lahir darinya
+
+Ucapan Murphy kini menjadi entri di arsip, bersama hukum turunan yang tumbuh darinya. Mulailah dari yang berikut:
+
+- [Jika sesuatu bisa salah, pasti akan salah.](/law/if-anything-can-go-wrong-it-will) Hukum dalam bentuknya yang paling terkenal.
+- [Mustahil membuat sesuatu yang benar-benar tahan dari orang bodoh, karena orang bodoh sangat cerdik.](/law/it-is-impossible-to-make-anything-foolproof-because-fools) Pelajaran kereta luncur roket tentang desain yang tahan dari orang bodoh, dilihat dari sisi lain.
+- [Jika terlihat ada empat cara sesuatu bisa salah...](/law/if-you-perceive-that-there-are-four-possible-ways-in-which) Mengapa selalu muncul cara kelima.
+- [Hukum turunan MacGillicuddy](/law/macgillicuddys-corollary): semuanya salah pada saat yang paling tidak tepat.
+- [Antrean sebelah selalu lebih cepat.](/law/the-other-line-always-moves-faster) Hukum turunan tentang antrean yang dikutip artikel ini.
 
 ## Catatan sumber
 

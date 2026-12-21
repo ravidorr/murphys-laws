@@ -2,13 +2,13 @@
 locale: pt
 slug: origin-story
 source_file: origin-story.md
-source_hash: c1e2209cbe89b5aa732f9bf0f4d3bff3fc7791da61b722d31b47b940a49d31a9
+source_hash: c35c89c3250102bf2d2199891f0ee358043d8709de705efa064d07868b0e3eea
 source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
 native_reviewed_by: Filipe
-native_reviewed_on: 2026-12-03
+native_reviewed_on: 2026-12-21
 title: "Origem da Lei de Murphy: quem a criou e quando (1949)"
 description: Edward A. Murphy Jr. criou a frase em 1949 no Project MX981, depois de 16 sensores serem mal montados. Leia a história e a cronologia.
 ---
@@ -59,6 +59,16 @@ O Dr. John Stapp reconheceu o valor prático da observação de Murphy e começo
 Ao longo das décadas, a Lei de Murphy deu origem a inúmeros corolários e variantes aplicáveis a quase todas as áreas da vida. Na informática, «Se precisa de uma coisa, é porque não tem uma cópia de segurança dela». Nas filas, «A outra fila anda sempre mais depressa». A frase passou a resumir a imprevisibilidade da vida e a tendência perversa de tudo dar errado no pior momento. A nossa coleção de [exemplos reais da Lei de Murphy](/examples) mostra como esses corolários se manifestam na tecnologia, no trabalho, nas viagens e no dia a dia.
 
 Muitas vezes citada com um sorriso ou um suspiro, a Lei de Murphy é, no fundo, um lembrete constante com uma dose de humor negro: antecipe falhas, prepare planos alternativos e projete sistemas robustos. A observação de um engenheiro frustrado dura até hoje e mostra como conseguimos encontrar sentido e até humor nos contratempos inevitáveis.
+
+## Leia as leis que nasceram dela
+
+A frase de Murphy hoje é uma entrada do arquivo, junto com os corolários que nasceram dela. Comece por estas:
+
+- [Se algo pode dar errado, vai dar errado.](/law/if-anything-can-go-wrong-it-will) A lei na sua forma mais conhecida.
+- [É impossível tornar algo à prova de tolos, porque os tolos são muito engenhosos.](/law/it-is-impossible-to-make-anything-foolproof-because-fools) A lição do trenó-foguete sobre projetos à prova de tolos, vista pelo outro lado.
+- [Se você perceber que há quatro maneiras possíveis de algo dar errado...](/law/if-you-perceive-that-there-are-four-possible-ways-in-which) Por que sempre surge uma quinta.
+- [Corolário de MacGillicuddy](/law/macgillicuddys-corollary): dá errado no pior momento possível.
+- [A outra fila anda sempre mais rápido.](/law/the-other-line-always-moves-faster) O corolário das filas que este artigo cita.
 
 ## Notas sobre as fontes
 

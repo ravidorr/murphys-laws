@@ -2,13 +2,13 @@
 locale: de
 slug: origin-story
 source_file: origin-story.md
-source_hash: c1e2209cbe89b5aa732f9bf0f4d3bff3fc7791da61b722d31b47b940a49d31a9
+source_hash: c35c89c3250102bf2d2199891f0ee358043d8709de705efa064d07868b0e3eea
 source_version: 1.0.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-03
 native_reviewed_by: Petrus
-native_reviewed_on: 2026-12-03
+native_reviewed_on: 2026-12-21
 title: Wer erfand Murphys Gesetz? Die Geschichte von 1949
 description: Edward A. Murphy Jr. prägte den Spruch 1949 bei Project MX981, als alle 16 Sensoren am Raketenschlitten falsch montiert waren. Die ganze Geschichte.
 ---
@@ -59,6 +59,16 @@ Dr. John Stapp erkannte, wie treffend und praktisch Murphys Beobachtung war, und
 Im Lauf der Jahrzehnte entstanden aus Murphys Gesetz zahllose Folgesätze und Varianten für fast alle Lebensbereiche, vom Computer („Die Datei, die du brauchst, ist die ohne Sicherungskopie“) bis zur Warteschlange („Die andere Schlange ist immer schneller“). Der Spruch wurde zur Kurzformel dafür, dass das Leben unberechenbar ist und Dinge ausgerechnet im ungünstigsten Moment schiefgehen. Unsere [Beispiele für Murphys Gesetz](/examples) zeigen, wie solche Folgesätze in der Technik, bei der Arbeit, auf Reisen und im Alltag zum Tragen kommen.
 
 Oft zitiert man Murphys Gesetz mit einem Schmunzeln oder einem Seufzer. Im Kern ist es eine Erinnerung mit schwarzem Humor: Rechne mit Ausfällen, halte einen Plan B bereit und entwickle robuste Systeme. Dass die Beobachtung eines frustrierten Ingenieurs bis heute nachwirkt, zeigt, wie gut wir darin sind, selbst unvermeidlichen Pannen einen Sinn und etwas Komik abzugewinnen.
+
+## Lies die Gesetze, die daraus entstanden sind
+
+Murphys Bemerkung ist heute ein Eintrag im Archiv, zusammen mit den Folgesätzen, die aus ihr hervorgegangen sind. Fang mit diesen an:
+
+- [Alles, was schiefgehen kann, geht schief.](/law/if-anything-can-go-wrong-it-will) Das Gesetz in seiner bekanntesten Form.
+- [Es ist unmöglich, etwas narrensicher zu machen, weil Narren so erfinderisch sind.](/law/it-is-impossible-to-make-anything-foolproof-because-fools) Die Lehre vom Raketenschlitten über narrensicheres Design, von der anderen Seite betrachtet.
+- [Wenn du erkennst, dass es vier Möglichkeiten gibt, wie etwas schiefgehen kann...](/law/if-you-perceive-that-there-are-four-possible-ways-in-which) Warum immer eine fünfte auftaucht.
+- [MacGillicuddys Folgesatz](/law/macgillicuddys-corollary): Es geht im ungünstigsten Moment schief.
+- [Die andere Schlange ist immer schneller.](/law/the-other-line-always-moves-faster) Der Folgesatz zum Anstehen, den dieser Artikel zitiert.
 
 ## Hinweise zu den Quellen
 
