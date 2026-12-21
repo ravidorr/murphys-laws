@@ -45,6 +45,16 @@ Over the decades, Murphy's Law evolved, spawning countless corollaries and varia
 
 While often invoked with a chuckle or a sigh, at its core, Murphy's Law serves as a constant, if darkly humorous, reminder to anticipate failure, plan for contingencies, and design with robustness in mind. It's a testament to the lasting impact of a frustrated engineer's observation, highlighting the human capacity to find meaning and even humor in the face of inevitable mishaps.
 
+## Read the Laws It Started
+
+Murphy's remark is now an entry in the archive, along with the corollaries that grew from it. Start with these:
+
+- [If anything can go wrong, it will.](/law/if-anything-can-go-wrong-it-will) The law in its best-known form.
+- [It is impossible to make anything foolproof because fools are so ingenious.](/law/it-is-impossible-to-make-anything-foolproof-because-fools) The rocket-sled lesson about foolproof design, seen from the other side.
+- [If you perceive that there are four possible ways in which something can go wrong...](/law/if-you-perceive-that-there-are-four-possible-ways-in-which) Why a fifth way always turns up.
+- [MacGillicuddy's Corollary](/law/macgillicuddys-corollary): it goes wrong at the most inopportune time.
+- [The other line always moves faster.](/law/the-other-line-always-moves-faster) The queuing corollary this article quotes.
+
 ## Source notes
 
 - **Primary:** Edwards AFB history, U.S. Air Force records, and accounts from participants in Project MX981 (e.g. Dr. John Stapp) are the closest we have to primary sources. Murphy's exact words were not recorded at the time.
