@@ -6,7 +6,7 @@ import type { CleanableElement, Law, OnNavigate } from '../types/app.d.ts';
 
 const CONTACT_EMAIL = 'contact@murphys-laws.com';
 
-/** What a law page puts in `/contact?law=`: the law's slug, or its id when it has none. Anything else is ignored. */
+/** What a law page puts in `/contact?law=`: the law's slug, or its id when it has none. Anything else is ignored. Same slug format as backend/src/utils/law-slug.ts. */
 const LAW_PARAM = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 /** Longest law name written into the email subject; a law with no title is named by its text, which can be long. */
