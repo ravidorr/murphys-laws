@@ -903,4 +903,124 @@ describe('Export Menu Component', () => {
       expect(track).not.toHaveBeenCalled();
     });
   });
+
+  describe('Failed export', () => {
+    type PendoTrack = (eventName: string, properties?: Record<string, unknown>) => void;
+    let track: ReturnType<typeof vi.fn<PendoTrack>>;
+
+    beforeEach(() => {
+      track = vi.fn<PendoTrack>();
+      window.pendo = { track };
+      window.history.replaceState(null, '', '/category/technology');
+    });
+
+    afterEach(() => {
+      delete window.pendo;
+    });
+
+    function openMenu() {
+      const menu = ExportMenu();
+      localThis.container!.appendChild(menu);
+      (menu.querySelector('#export-toggle') as HTMLButtonElement).click();
+      return menu;
+    }
+
+    it('shows a retry message, keeps the menu open and reports the failure', async () => {
+      vi.mocked(exportToPDF).mockRejectedValueOnce(new Error('PDF library failed to load'));
+      const menu = openMenu();
+      const dropdown = menu.querySelector('#export-dropdown') as HTMLElement;
+      const pdfItem = menu.querySelector('[data-format="pdf"]') as HTMLElement;
+
+      pdfItem.click();
+
+      await vi.waitFor(() => expect(dropdown.querySelector('.export-dropdown-error')).toBeTruthy());
+      const message = dropdown.querySelector('.export-dropdown-error') as HTMLElement;
+      expect(message.textContent).toBe("Couldn't create the file. Try again.");
+      expect(message.id).toBe('export-error');
+      expect(message.getAttribute('aria-hidden')).toBe('true');
+      const status = menu.querySelector('[role="status"]') as HTMLElement;
+      expect(status.parentElement).toBe(menu);
+      expect(status.textContent).toBe("Couldn't create the file. Try again.");
+      expect(pdfItem.getAttribute('aria-describedby')).toBe('export-error');
+      expect(document.activeElement).toBe(pdfItem);
+      expect(dropdown.hidden).toBe(false);
+      expect(track).toHaveBeenCalledWith('content_export_failed', {
+        format: 'pdf',
+        content_type: 'laws',
+        page_path: '/category/technology',
+        trigger_method: 'click',
+        error_message: 'PDF library failed to load',
+      });
+      expect(track).not.toHaveBeenCalledWith('content_exported', expect.anything());
+    });
+
+    it('reports a thrown non-Error value from a keyboard export', async () => {
+      vi.mocked(exportToCSV).mockImplementationOnce(() => {
+        throw 'blob unavailable';
+      });
+      const menu = openMenu();
+      (menu.querySelector('[data-format="csv"]') as HTMLElement).focus();
+
+      menu.querySelector('#export-dropdown')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+
+      await vi.waitFor(() => expect(track).toHaveBeenCalledWith('content_export_failed', expect.objectContaining({
+        format: 'csv',
+        trigger_method: 'keyboard',
+        error_message: 'blob unavailable',
+      })));
+    });
+
+    it('clears the message when the next export succeeds', async () => {
+      vi.mocked(exportToText).mockImplementationOnce(() => {
+        throw new Error('fail');
+      });
+      const menu = openMenu();
+      const dropdown = menu.querySelector('#export-dropdown') as HTMLElement;
+      const txtItem = menu.querySelector('[data-format="txt"]') as HTMLElement;
+
+      txtItem.click();
+      await vi.waitFor(() => expect(dropdown.querySelector('.export-dropdown-error')).toBeTruthy());
+
+      txtItem.click();
+
+      await vi.waitFor(() => expect(track).toHaveBeenCalledWith('content_exported', expect.objectContaining({ format: 'txt' })));
+      expect(dropdown.querySelector('.export-dropdown-error')).toBeNull();
+      expect((menu.querySelector('[role="status"]') as HTMLElement).textContent).toBe('');
+      expect(txtItem.hasAttribute('aria-describedby')).toBe(false);
+      expect(dropdown.hidden).toBe(true);
+    });
+
+    it('clears the message when the menu closes', async () => {
+      vi.mocked(exportToMarkdown).mockImplementationOnce(() => {
+        throw new Error('fail');
+      });
+      const menu = openMenu();
+      const dropdown = menu.querySelector('#export-dropdown') as HTMLElement;
+
+      (menu.querySelector('[data-format="md"]') as HTMLElement).click();
+      await vi.waitFor(() => expect(dropdown.querySelector('.export-dropdown-error')).toBeTruthy());
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+      expect(dropdown.hidden).toBe(true);
+      expect(dropdown.querySelector('.export-dropdown-error')).toBeNull();
+    });
+
+    it('still shows the message when the chosen item is gone after a slow failure', async () => {
+      let rejectExport: (reason: Error) => void = () => {};
+      vi.mocked(exportToPDF).mockImplementationOnce(() => new Promise<void>((_resolve, reject) => {
+        rejectExport = reject;
+      }));
+      const menu = openMenu();
+      const dropdown = menu.querySelector('#export-dropdown') as HTMLElement;
+
+      (menu.querySelector('[data-format="pdf"]') as HTMLElement).click();
+      vi.mocked(getAvailableFormats).mockReturnValue(['md', 'txt']);
+      localThis.subscribeCallback!(localThis.mockContent);
+      rejectExport(new Error('fail'));
+
+      await vi.waitFor(() => expect(dropdown.querySelector('.export-dropdown-error')).toBeTruthy());
+      expect(dropdown.querySelector('[aria-describedby]')).toBeNull();
+    });
+  });
 });

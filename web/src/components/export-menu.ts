@@ -22,7 +22,7 @@ import {
   generateFilename
 } from '../utils/export.ts';
 import { recordQualifyingUserAction } from './install-prompt.ts';
-import { trackPendoEvent, getPagePath } from '../utils/pendo.ts';
+import { trackPendoEvent, getPagePath, getErrorMessage } from '../utils/pendo.ts';
 import { announcePopupOpen, closeOnOtherPopup } from '../utils/header-popups.ts';
 import type { CleanableElement } from '../types/app.d.ts';
 
@@ -35,6 +35,11 @@ const FORMAT_LABELS = {
   md: 'Markdown',
   txt: 'Plain Text'
 };
+
+/**
+ * Shown in the menu when building the file fails
+ */
+const EXPORT_ERROR_MESSAGE = "Couldn't create the file. Try again.";
 
 /**
  * Create the export menu component.
@@ -74,8 +79,15 @@ export function ExportMenu(): HTMLDivElement {
   dropdown.setAttribute('aria-label', 'Export formats');
   dropdown.hidden = true;
 
+  // A live region outside the menu (a menu may only own menu items) that is there before a failure, so the message
+  // is announced when its text is set, also when the chosen item already has focus
+  const status = document.createElement('div');
+  status.className = 'visually-hidden';
+  status.setAttribute('role', 'status');
+
   container.appendChild(toggleBtn);
   container.appendChild(dropdown);
+  container.appendChild(status);
 
   /**
    * Update the dropdown with available formats
@@ -129,9 +141,42 @@ export function ExportMenu(): HTMLDivElement {
   }
 
   /**
+   * Remove the failed-export message, if one is shown
+   */
+  function clearExportError() {
+    status.textContent = '';
+    dropdown.querySelector('.export-dropdown-error')?.remove();
+    dropdown.querySelector('[aria-describedby="export-error"]')?.removeAttribute('aria-describedby');
+  }
+
+  /**
+   * Show the failed-export message in the menu and tie it to the chosen item
+   * @param {string} format - Format identifier that failed
+   */
+  function showExportError(format: string) {
+    clearExportError();
+    // The visible message is a plain paragraph hidden from assistive technology (a menu may only own menu items);
+    // the live region announces it, and the chosen item points to it as its description
+    const message = document.createElement('p');
+    message.id = 'export-error';
+    message.className = 'export-dropdown-error';
+    message.setAttribute('aria-hidden', 'true');
+    message.textContent = EXPORT_ERROR_MESSAGE;
+    dropdown.appendChild(message);
+    status.textContent = EXPORT_ERROR_MESSAGE;
+
+    const item = dropdown.querySelector<HTMLElement>(`[data-format="${format}"]`);
+    if (item) {
+      item.setAttribute('aria-describedby', 'export-error');
+      item.focus();
+    }
+  }
+
+  /**
    * Close the dropdown menu
    */
   function closeDropdown() {
+    clearExportError();
     dropdown.hidden = true;
     toggleBtn.setAttribute('aria-expanded', 'false');
   }
@@ -159,22 +204,36 @@ export function ExportMenu(): HTMLDivElement {
     }
 
     recordQualifyingUserAction();
+    clearExportError();
 
     const filename = generateFilename(content.title, format);
 
-    switch (format) {
-      case 'pdf':
-        await exportToPDF(content, filename);
-        break;
-      case 'csv':
-        exportToCSV(content, filename);
-        break;
-      case 'md':
-        exportToMarkdown(content, filename);
-        break;
-      case 'txt':
-        exportToText(content, filename);
-        break;
+    try {
+      switch (format) {
+        case 'pdf':
+          await exportToPDF(content, filename);
+          break;
+        case 'csv':
+          exportToCSV(content, filename);
+          break;
+        case 'md':
+          exportToMarkdown(content, filename);
+          break;
+        case 'txt':
+          exportToText(content, filename);
+          break;
+      }
+    } catch (error) {
+      // Keep the menu open so the visitor can try again, and record why it failed
+      trackPendoEvent('content_export_failed', {
+        format,
+        content_type: content.type,
+        page_path: getPagePath(),
+        trigger_method: triggerMethod,
+        error_message: getErrorMessage(error),
+      });
+      showExportError(format);
+      return;
     }
 
     // Reported after the file is produced; the menu click alone doesn't say what was exported
