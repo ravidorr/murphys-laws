@@ -2,13 +2,13 @@
 locale: fr
 slug: privacy
 source_file: privacy.md
-source_hash: 6e9f4eec0e96260a82fa168a44d593df374d8cab8ed6f9c66eae4f3336c29f2e
+source_hash: 24ccb50b5baaecb4f6d1cfc351f00a28017b9aa0c1b5b4699fd180e531c00b6b
 source_version: 1.4.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-19
 native_reviewed_by: Barthélemy
-native_reviewed_on: 2026-12-19
+native_reviewed_on: 2026-12-21
 title: Politique de confidentialité
 description: Découvrez quelles données Murphy's Law Archive recueille, comment nous les utilisons et comment nous les protégeons.
 ---
@@ -47,7 +47,7 @@ Si vous activez les notifications du navigateur pour la Loi du jour, votre navig
 
 Sur le site web (murphys-laws.com), nous utilisons quatre services externes, et votre navigateur conserve également quelques petits éléments propres au site. Le site ne dépose pas ses propres cookies. Cette page décrit le site web ; ces services ne se chargent que sur murphys-laws.com.
 
-**Votre choix passe en premier :** lors de votre première visite sur le site, une barre en bas de la page vous demande si vous autorisez deux groupes de services : « Analyses et diagnostics » (Google Analytics, Pendo et Sentry) et « Publicité » (Google AdSense). « Tout accepter », « Tout refuser » et « Gérer les choix » ont la même apparence et sont tout aussi simples à utiliser. Tant que vous n'avez pas choisi, aucun de ces services n'est chargé et aucun de leurs cookies ou stockages n'est créé. Cela s'applique à tous les visiteurs, où que vous soyez. Si vous refusez un groupe, ses services restent désactivés et le site fonctionne de la même manière. Nous enregistrons votre choix dans le stockage local de votre navigateur sous le nom « murphys_consent » (pas dans un cookie) et nous vous reposons la question au bout d'un an. Vous pouvez le modifier ou le retirer à tout moment via <a href="/privacy" data-privacy-choices>Choix de confidentialité</a>, également présent en pied de page sur chaque page. Lorsque vous retirez votre choix pour un service déjà chargé sur la page affichée, la page se recharge afin de l'arrêter, et nous supprimons les cookies et le stockage du navigateur accessibles par ce site pour ce groupe. Les cookies déposés par Google sur ses propres domaines ne peuvent être effacés que dans les paramètres de votre navigateur ou dans les [Paramètres des annonces Google](https://adssettings.google.com). Ce choix s'applique uniquement au site web.
+**Votre choix passe en premier :** lors de votre première visite sur le site, une barre en bas de la page vous demande si vous autorisez deux groupes de services : « Analyses et diagnostics » (Google Analytics, Pendo et Sentry) et « Publicité » (Google AdSense). « Tout accepter », « Analyse uniquement », « Tout refuser » et « Gérer les choix » ont la même apparence et sont tout aussi simples à utiliser. « Analyse uniquement » autorise le premier groupe et laisse la publicité désactivée. Tant que vous n'avez pas choisi, aucun de ces services n'est chargé et aucun de leurs cookies ou stockages n'est créé. Cela s'applique à tous les visiteurs, où que vous soyez. Si vous refusez un groupe, ses services restent désactivés et le site fonctionne de la même manière. Nous enregistrons votre choix dans le stockage local de votre navigateur sous le nom « murphys_consent » (pas dans un cookie) et nous vous reposons la question au bout d'un an. Lorsque vous répondez, le serveur de ce site ajoute une unité à un décompte quotidien anonyme des réponses (autorisé ou non autorisé) ; la requête ne contient rien qui vous identifie et nous n'enregistrons avec elle ni adresse IP, ni cookie, ni identifiant. Vous pouvez le modifier ou le retirer à tout moment via <a href="/privacy" data-privacy-choices>Choix de confidentialité</a>, également présent en pied de page sur chaque page. Lorsque vous retirez votre choix pour un service déjà chargé sur la page affichée, la page se recharge afin de l'arrêter, et nous supprimons les cookies et le stockage du navigateur accessibles par ce site pour ce groupe. Les cookies déposés par Google sur ses propres domaines ne peuvent être effacés que dans les paramètres de votre navigateur ou dans les [Paramètres des annonces Google](https://adssettings.google.com). Ce choix s'applique uniquement au site web.
 
 **Ce que nous conservons dans votre navigateur :** le site enregistre des éléments tels que votre thème, vos favoris, vos votes, un cache de la liste des catégories, votre choix d'invite d'installation, la variante de toute expérience de page affichée et, si vous autorisez les analyses, un identifiant visiteur aléatoire (voir Pendo ci-dessous) dans le stockage local du navigateur ; le texte de recherche récent dans le stockage de session ; et des copies hors ligne de pages dans son cache. Tout reste sur votre appareil. Vous pouvez les effacer dans les paramètres de votre navigateur.
 

@@ -2,13 +2,13 @@
 locale: de
 slug: privacy
 source_file: privacy.md
-source_hash: 6e9f4eec0e96260a82fa168a44d593df374d8cab8ed6f9c66eae4f3336c29f2e
+source_hash: 24ccb50b5baaecb4f6d1cfc351f00a28017b9aa0c1b5b4699fd180e531c00b6b
 source_version: 1.4.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-19
 native_reviewed_by: Petrus
-native_reviewed_on: 2026-12-19
+native_reviewed_on: 2026-12-21
 title: Datenschutzerklärung
 description: Hier erfahren Sie, welche Daten Murphy's Law Archive erhebt, wie wir sie verwenden und wie wir sie schützen.
 ---
@@ -47,7 +47,7 @@ Wenn Sie Browser-Benachrichtigungen für das Gesetz des Tages aktivieren, überm
 
 Auf der Website (murphys-laws.com) nutzen wir vier externe Dienste, und Ihr Browser speichert zudem einige kleine eigene Elemente für die Website. Die Website selbst setzt keine eigenen Cookies. Diese Seite beschreibt die Website; diese Dienste werden nur auf murphys-laws.com geladen.
 
-**Ihre Wahl hat Vorrang:** Beim ersten Besuch der Website fragt eine Leiste am unteren Seitenrand, ob Sie zwei Dienstgruppen erlauben möchten: „Analyse und Diagnose“ (Google Analytics, Pendo und Sentry) sowie „Werbung“ (Google AdSense). „Alle akzeptieren“, „Alle ablehnen“ und „Einstellungen verwalten“ sehen gleich aus und sind gleich einfach zu bedienen. Bis zu Ihrer Auswahl wird keiner dieser Dienste geladen und es werden keine Cookies oder Speichereinträge erstellt. Dies gilt für alle Besucherinnen und Besucher weltweit. Wenn Sie eine Gruppe ablehnen, bleiben deren Dienste aus und die Website funktioniert wie gewohnt. Wir speichern Ihre Wahl im lokalen Speicher Ihres Browsers unter dem Namen „murphys_consent“ (nicht in einem Cookie) und fragen nach einem Jahr erneut. Sie können Ihre Wahl jederzeit unter <a href="/privacy" data-privacy-choices>Datenschutzeinstellungen</a> (auch in der Fußzeile jeder Seite) ändern oder widerrufen. Wenn Sie eine Einwilligung für einen bereits geladenen Dienst widerrufen, wird die Seite neu geladen, um den Dienst zu stoppen, und wir löschen die für diese Website erreichbaren Cookies und Speichereinträge dieser Gruppe. Cookies, die Google auf eigenen Domains setzt, lassen sich nur in Ihren Browser-Einstellungen oder in den [Google-Werbeeinstellungen](https://adssettings.google.com) löschen. Diese Auswahl gilt nur für die Website.
+**Ihre Wahl hat Vorrang:** Beim ersten Besuch der Website fragt eine Leiste am unteren Seitenrand, ob Sie zwei Dienstgruppen erlauben möchten: „Analyse und Diagnose“ (Google Analytics, Pendo und Sentry) sowie „Werbung“ (Google AdSense). „Alle akzeptieren“, „Nur Analyse“, „Alle ablehnen“ und „Einstellungen verwalten“ sehen gleich aus und sind gleich einfach zu bedienen. „Nur Analyse“ erlaubt die erste Gruppe und lässt Werbung aus. Bis zu Ihrer Auswahl wird keiner dieser Dienste geladen und es werden keine Cookies oder Speichereinträge erstellt. Dies gilt für alle Besucherinnen und Besucher weltweit. Wenn Sie eine Gruppe ablehnen, bleiben deren Dienste aus und die Website funktioniert wie gewohnt. Wir speichern Ihre Wahl im lokalen Speicher Ihres Browsers unter dem Namen „murphys_consent“ (nicht in einem Cookie) und fragen nach einem Jahr erneut. Wenn Sie antworten, erhöht der eigene Server dieser Website einen anonymen Tageszähler der Antworten (erlaubt oder nicht erlaubt) um eins; die Anfrage enthält nichts, was Sie identifiziert, und wir speichern dazu weder IP-Adresse noch Cookie oder Kennung. Sie können Ihre Wahl jederzeit unter <a href="/privacy" data-privacy-choices>Datenschutzeinstellungen</a> (auch in der Fußzeile jeder Seite) ändern oder widerrufen. Wenn Sie eine Einwilligung für einen bereits geladenen Dienst widerrufen, wird die Seite neu geladen, um den Dienst zu stoppen, und wir löschen die für diese Website erreichbaren Cookies und Speichereinträge dieser Gruppe. Cookies, die Google auf eigenen Domains setzt, lassen sich nur in Ihren Browser-Einstellungen oder in den [Google-Werbeeinstellungen](https://adssettings.google.com) löschen. Diese Auswahl gilt nur für die Website.
 
 **Was wir in Ihrem Browser speichern:** Die Website speichert unter anderem Ihr Design-Theme, Favoriten, Abstimmungen, einen Cache der Kategorieliste, Ihre Wahl zur Installationsaufforderung, die Variante eines ggf. angezeigten Seitenexperiments sowie (falls Sie Analysen erlauben) eine zufällige Besucher-ID (siehe Pendo unten) im lokalen Speicher Ihres Browsers; den letzten Suchtext im Sitzungsspeicher; und Offline-Kopien von Seiten im Cache. All dies verbleibt auf Ihrem Gerät und kann in den Browser-Einstellungen gelöscht werden.
 
