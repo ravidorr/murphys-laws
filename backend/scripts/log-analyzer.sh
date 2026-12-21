@@ -517,6 +517,7 @@ emit_json_report() {
     local attack_lines='[]'
     local samples='[]'
     local served_samples='[]'
+    local page_views='{"home":0,"law":0}'
 
     if [ -f "$NGINX_ACCESS_LOG" ]; then
         status_codes=$(
@@ -528,6 +529,20 @@ emit_json_report() {
             todays_requests | awk '{print $7}' | sort | uniq -c | sort -rn | head -10 |
                 awk '{print $1"\t"$2}' |
                 jq -R -s 'split("\n") | map(select(length>0)) | map(split("\t")) | map({count:(.[0]|tonumber), url:.[1]})'
+        )
+        # Today's server page views of the home page (/) and the law pages (/law/<slug or id>), a baseline to set
+        # against the visitors the analytics record. A page view is a GET of that path (the query string is
+        # ignored) answered with 2xx or 304, from a User-Agent that does not name itself a bot, crawler or spider.
+        page_views=$(
+            todays_requests |
+                awk -F'"' '{
+                    split($2, req, " "); split($3, rest, " ")
+                    if (req[1] != "GET" || rest[1] !~ /^(2[0-9][0-9]|304)$/ || tolower($6) ~ /bot|crawler|spider/) next
+                    page = req[2]; sub(/[?#].*$/, "", page)
+                    if (page == "/") home++
+                    else if (page ~ /^\/law\/[^\/]+$/) law++
+                }
+                END { printf "{\"home\":%d,\"law\":%d}\n", home, law }'
         )
         top_ips=$(
             todays_requests | awk '{print $1}' | sort | uniq -c | sort -rn | head -10 |
@@ -620,12 +635,13 @@ emit_json_report() {
             '{totalAttackAttempts:$totalAttackAttempts,servedAttackAttempts:$servedAttackAttempts,totalRequests:$totalRequests,errors4xx:$errors4xx,errors5xx:$errors5xx,attackLines:$attackLines}')" \
         --argjson statusCodes "$status_codes" \
         --argjson topUrls "$top_urls" \
+        --argjson pageViews "$page_views" \
         --argjson topIps "$top_ips" \
         --argjson suspiciousUserAgents "$suspicious" \
         --argjson errorSamples "$error_samples" \
         --argjson securityFindings "$findings" \
         --argjson applicationErrors "$app_errors" \
-        '{summary:$summary,statusCodes:$statusCodes,topUrls:$topUrls,topIps:$topIps,suspiciousUserAgents:$suspiciousUserAgents,errorSamples:$errorSamples,securityFindings:$securityFindings,applicationErrors:$applicationErrors}'
+        '{summary:$summary,statusCodes:$statusCodes,topUrls:$topUrls,pageViews:$pageViews,topIps:$topIps,suspiciousUserAgents:$suspiciousUserAgents,errorSamples:$errorSamples,securityFindings:$securityFindings,applicationErrors:$applicationErrors}'
 }
 
 if [ "$OUTPUT_FORMAT" = "json" ]; then

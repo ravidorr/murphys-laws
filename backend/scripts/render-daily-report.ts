@@ -991,6 +991,8 @@ export interface LogAnalyzerJson {
   };
   statusCodes: Array<{ code: number; count: number }>;
   topUrls: Array<{ url: string; count: number }>;
+  /** Today's server page views of the home page and the law pages. Absent when the installed log-analyzer.sh predates it. */
+  pageViews?: { home: number; law: number };
   topIps: Array<{ ip: string; count: number }>;
   suspiciousUserAgents: Array<{ agent: string; count: number }>;
   /** Absent when the installed log-analyzer.sh predates error samples. */
@@ -1071,6 +1073,11 @@ export function mapLogSections(log: LogAnalyzerJson): ReportSection[] {
   const nginxItems: ReportItem[] = [
     { label: 'Total requests today', value: String(log.summary.totalRequests) },
   ];
+  if (log.pageViews) {
+    nginxItems.push({ kind: 'subheading', value: 'Page views today (crawlers left out)' });
+    nginxItems.push({ label: 'Home page', value: `${log.pageViews.home} views` });
+    nginxItems.push({ label: 'Law pages', value: `${log.pageViews.law} views` });
+  }
   nginxItems.push({ kind: 'subheading', value: 'Status codes' });
   for (const row of log.statusCodes) {
     nginxItems.push({ label: String(row.code), value: `${row.count} requests` });
