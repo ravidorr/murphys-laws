@@ -1,5 +1,5 @@
-import { describe, it, expect, vi } from 'vitest';
-import { Contact } from '../src/views/contact.js';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { Contact, lawContactMailto } from '../src/views/contact.js';
 import * as exportContext from '../src/utils/export-context.js';
 
 describe('Contact page', () => {
@@ -139,6 +139,72 @@ describe('Contact page', () => {
     el.cleanup();
 
     expect(clearExportContent).toHaveBeenCalledOnce();
+  });
+
+  describe('email link for a law', () => {
+    const originalFetch = globalThis.fetch;
+
+    afterEach(() => {
+      globalThis.fetch = originalFetch;
+      history.replaceState(null, '', '/');
+    });
+
+    function emailHref(el: HTMLElement): string {
+      return el.querySelector('a[href^="mailto:contact@murphys-laws.com"]')?.getAttribute('href') ?? '';
+    }
+
+    function openContactFor(lawParam: string, response: Promise<unknown>) {
+      history.replaceState(null, '', `/contact?law=${lawParam}`);
+      globalThis.fetch = vi.fn().mockReturnValue(response);
+      return Contact({ onNavigate: () => {} });
+    }
+
+    it('names the law by its title and page address once the law loads', async () => {
+      const el = openContactFor('a-law', Promise.resolve({ ok: true, json: async () => ({ id: 7, slug: 'a-law', title: 'A Law', text: 'Text' }) }));
+      const pageUrl = `${window.location.origin}/law/a-law`;
+
+      expect(emailHref(el)).toBe(lawContactMailto(pageUrl));
+      await vi.waitFor(() => expect(emailHref(el)).toBe(lawContactMailto(pageUrl, 'A Law')));
+      expect(globalThis.fetch).toHaveBeenCalledWith(expect.stringContaining('/api/v1/laws/a-law'), expect.anything());
+    });
+
+    it('names a law with no title by its text, shortened for the subject', async () => {
+      const text = 'x'.repeat(100);
+      const el = openContactFor('12', Promise.resolve({ ok: true, json: async () => ({ id: 12, text: `  ${text}  ` }) }));
+
+      await vi.waitFor(() => expect(emailHref(el)).toBe(lawContactMailto(`${window.location.origin}/law/12`, `${'x'.repeat(77)}...`)));
+    });
+
+    it('keeps the page address when the law has no title or text, or fails to load', async () => {
+      const blank = openContactFor('a-law', Promise.resolve({ ok: true, json: async () => ({ id: 7, title: ' ', text: null }) }));
+      const failed = openContactFor('a-law', Promise.reject(new Error('offline')));
+      const expected = lawContactMailto(`${window.location.origin}/law/a-law`);
+
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(emailHref(blank)).toBe(expected);
+      expect(emailHref(failed)).toBe(expected);
+    });
+
+    it('leaves the email link plain without a law, or with a law value that is not a slug or id', () => {
+      for (const search of ['/contact', '/contact?law=', '/contact?law=../admin', '/contact?law=a%20law']) {
+        history.replaceState(null, '', search);
+        globalThis.fetch = vi.fn();
+        const el = Contact({ onNavigate: () => {} });
+
+        expect(emailHref(el)).toBe('mailto:contact@murphys-laws.com');
+        expect(globalThis.fetch).not.toHaveBeenCalled();
+      }
+    });
+
+    it('writes the law into the subject and body of the email', () => {
+      const href = lawContactMailto('https://murphys-laws.com/law/a-law', 'A "Law"');
+      const params = new URLSearchParams(href.slice(href.indexOf('?') + 1));
+
+      expect(href.startsWith('mailto:contact@murphys-laws.com?')).toBe(true);
+      expect(params.get('subject')).toBe('About the law "A "Law""');
+      expect(params.get('body')).toBe('Law: A "Law"\r\nPage: https://murphys-laws.com/law/a-law\r\n\r\n');
+      expect(new URLSearchParams(lawContactMailto('https://murphys-laws.com/law/7').split('?')[1]).get('subject')).toBe('About a law');
+    });
   });
 
 });

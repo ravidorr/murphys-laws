@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   hasLawOriginSection,
+  lawContactPath,
   renderEditorialNoteFooter,
   ORIGIN_STATUS_LABELS,
   renderLawEnrichmentSections,
@@ -35,6 +36,17 @@ describe('law enrichment sections', () => {
     expect(html).toContain('class="origin-status origin-status--documented">Origin documented</span>');
     expect(html).toContain('<strong>Earliest source we found:</strong> A 1941 story, with similar wording.');
     expect(html).toContain('The idea is older than the wording. <a href="/contact">Send us a source</a>.');
+  });
+
+  it('links "Send us a source" to the contact path it is given, escaped', () => {
+    expect(renderLawOriginSection(full, '/contact?law=a-law')).toContain('<a href="/contact?law=a-law">Send us a source</a>');
+    expect(renderLawEnrichmentSections(full, '/contact?law=a&b')).toContain('<a href="/contact?law=a&amp;b">Send us a source</a>');
+  });
+
+  it('builds the Contact page path for a law from its slug, or its id when it has none', () => {
+    expect(lawContactPath({ id: 7, slug: 'a-law' })).toBe('/contact?law=a-law');
+    expect(lawContactPath({ id: 7, slug: null })).toBe('/contact?law=7');
+    expect(lawContactPath({ id: 7 })).toBe('/contact?law=7');
   });
 
   it('escapes the text it is given', () => {

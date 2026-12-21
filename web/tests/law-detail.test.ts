@@ -87,7 +87,15 @@ describe('LawDetail view', () => {
     const el = LawDetail({ lawId: '1', onNavigate: () => { } });
 
     await vi.waitFor(() => expect(el.querySelector('[data-law-source-status]')?.textContent).toContain('Known Source'), { timeout: 500 });
-    expect(el.querySelector('[data-law-report-link]')?.getAttribute('href')).toBe('/contact');
+    expect(el.querySelector('[data-law-report-link]')?.getAttribute('href')).toBe('/contact?law=1');
+  });
+
+  it('points the report issue action at the Contact page for the law\'s slug', async () => {
+    const law = { id: 7, slug: 'a-law', title: 'A Law', text: 'Text', score: 1 };
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => law });
+    const el = LawDetail({ lawId: 'a-law', onNavigate: () => { } });
+
+    await vi.waitFor(() => expect(el.querySelector('[data-law-report-link]')?.getAttribute('href')).toBe('/contact?law=a-law'), { timeout: 500 });
   });
 
   it('renders an optional reviewed editorial annotation', async () => {
@@ -178,7 +186,7 @@ describe('LawDetail view', () => {
     expect(el.querySelector('[data-law-origin]')?.textContent).toContain('Origin unknown');
     expect(el.querySelector('[data-law-origin]')?.textContent).toContain('No source names who first said it.');
     expect(el.querySelector('[data-law-sources] a')?.getAttribute('href')).toBe('https://example.com/a');
-    expect(el.querySelector('[data-law-origin] a[href="/contact"]')?.textContent).toBe('Send us a source');
+    expect(el.querySelector('[data-law-origin] a[href="/contact?law=1"]')?.textContent).toBe('Send us a source');
     expect(el.querySelector('[data-law-provenance]')?.hasAttribute('hidden')).toBe(true);
   });
 
@@ -207,7 +215,7 @@ describe('LawDetail view', () => {
       await vi.waitFor(() => expect(el.querySelector('[data-law-editorial]')?.hasAttribute('hidden')).toBe(false), { timeout: 500 });
       expect(el.querySelector('[data-law-origin]')).toBeNull();
       expect(el.querySelector('[data-law-provenance]')?.hasAttribute('hidden')).toBe(false);
-      expect(el.querySelector('[data-law-report-link]')?.getAttribute('href')).toBe('/contact');
+      expect(el.querySelector('[data-law-report-link]')?.getAttribute('href')).toBe('/contact?law=1');
     }
   });
 
