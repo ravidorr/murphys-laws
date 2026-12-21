@@ -470,7 +470,7 @@ export function CategoryDetail({ categoryId, onNavigate }: { categoryId: string;
     // Handle navigation buttons and links (shared utility); a law card's text link opens the law here
     const openedLink = t.closest('[data-nav="law"]');
     const titleLinkCard = openedLink?.closest<HTMLElement>('.law-card-mini');
-    // The "Read the full law" cue is reported apart from the title link, so its effect can be judged on its own
+    // The law page cue is reported apart from the title link, so its effect can be judged on its own
     if (titleLinkCard) trackLawOpened(titleLinkCard, openedLink!.classList.contains('law-card-more-link') ? 'law_page_cue' : 'title_link');
     if (handleNavClick(t, onNavigate)) {
       e.preventDefault();

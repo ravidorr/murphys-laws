@@ -71,7 +71,7 @@ describe('Trending component', () => {
     });
   });
 
-  it('shows a "Read the full law" link to each law page', async () => {
+  it('shows a link to each law page that names what the page adds', async () => {
     const laws = [
       { id: '1', title: 'Law 1', text: 'Text 1', upvotes: 10, downvotes: 2 },
       { id: '2', title: 'Law 2', text: 'Text 2', upvotes: 5, downvotes: 1 },
@@ -85,7 +85,7 @@ describe('Trending component', () => {
       const cueLinks = el.querySelectorAll<HTMLAnchorElement>('.law-card-more-link');
       expect(cueLinks.length).toBe(3);
       cueLinks.forEach((link) => {
-        expect(link.textContent).toBe('Read the full law');
+        expect(link.textContent).toBe("See this law's context and source status");
         expect(link.getAttribute('data-nav')).toBe('law');
         expect(link.getAttribute('href')).toMatch(/^\/law\//);
       });

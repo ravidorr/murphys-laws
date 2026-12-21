@@ -44,7 +44,7 @@ export function Trending({ seenIds }: DiscoveryWidgetOptions = {}) {
       el.toggleAttribute('hidden', trending.length === 0);
 
       const body = el.querySelector('.card-body')!; // same element, always present
-      // Each card shows the whole law, so the "Read the full law" cue gives a reason and a target to open its page.
+      // Each card shows the whole law, so the cue names what its page adds and gives a target to open it.
       body.innerHTML = `
           <div class="card-text">
             ${renderLawCards(trending, { showLawPageCue: true })}
