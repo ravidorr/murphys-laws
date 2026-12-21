@@ -2,13 +2,13 @@
 locale: pt
 slug: privacy
 source_file: privacy.md
-source_hash: 6e9f4eec0e96260a82fa168a44d593df374d8cab8ed6f9c66eae4f3336c29f2e
+source_hash: 24ccb50b5baaecb4f6d1cfc351f00a28017b9aa0c1b5b4699fd180e531c00b6b
 source_version: 1.4.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-19
 native_reviewed_by: Filipe
-native_reviewed_on: 2026-12-19
+native_reviewed_on: 2026-12-21
 title: Política de privacidade
 description: Saiba que dados o Murphy's Law Archive obtém, como os usamos e como os protegemos.
 ---
@@ -47,7 +47,7 @@ Se você ativar as notificações do navegador para a Lei do Dia, seu navegador 
 
 No site (murphys-laws.com) usamos quatro serviços externos, e seu navegador também guarda alguns pequenos itens próprios para o site. O site não define cookies próprios. Esta página descreve o site; esses serviços carregam apenas em murphys-laws.com.
 
-**Sua escolha vem primeiro:** quando você visita o site pela primeira vez, uma barra na parte inferior da página pergunta se você deseja permitir dois grupos de serviços: "Análises e diagnósticos" (Google Analytics, Pendo e Sentry) e "Publicidade" (Google AdSense). "Aceitar tudo", "Rejeitar tudo" e "Gerenciar escolhas" têm a mesma aparência e são igualmente fáceis de usar. Até você escolher, nenhum desses serviços é carregado, e nenhum cookie ou armazenamento deles é criado. Isso se aplica a todos os visitantes, onde quer que você esteja. Se você rejeitar um grupo, seus serviços permanecem desativados e o site funciona da mesma forma. Guardamos sua escolha no armazenamento local do seu navegador sob o nome "murphys_consent" (não em um cookie) e perguntamos novamente após um ano. Você pode alterá-la ou retirá-la a qualquer momento em <a href="/privacy" data-privacy-choices>Escolhas de privacidade</a>, também no rodapé de cada página. Quando você retira uma escolha para um serviço já carregado na página que está vendo, a página é recarregada para interrompê-lo, e excluímos os cookies e o armazenamento do navegador que este site consegue acessar para esse grupo. Cookies que o Google define em seus próprios domínios só podem ser limpos nas configurações do navegador ou nas [Configurações de anúncios do Google](https://adssettings.google.com). Essa escolha se aplica somente ao site.
+**Sua escolha vem primeiro:** quando você visita o site pela primeira vez, uma barra na parte inferior da página pergunta se você deseja permitir dois grupos de serviços: "Análises e diagnósticos" (Google Analytics, Pendo e Sentry) e "Publicidade" (Google AdSense). "Aceitar tudo", "Apenas análises", "Rejeitar tudo" e "Gerenciar escolhas" têm a mesma aparência e são igualmente fáceis de usar. "Apenas análises" permite o primeiro grupo e deixa a publicidade desativada. Até você escolher, nenhum desses serviços é carregado, e nenhum cookie ou armazenamento deles é criado. Isso se aplica a todos os visitantes, onde quer que você esteja. Se você rejeitar um grupo, seus serviços permanecem desativados e o site funciona da mesma forma. Guardamos sua escolha no armazenamento local do seu navegador sob o nome "murphys_consent" (não em um cookie) e perguntamos novamente após um ano. Quando você responde, o próprio servidor deste site soma um a uma contagem diária anônima de respostas (permitido ou não permitido); a solicitação não carrega nada que identifique você, e não guardamos endereço IP, cookie ou identificador com ela. Você pode alterá-la ou retirá-la a qualquer momento em <a href="/privacy" data-privacy-choices>Escolhas de privacidade</a>, também no rodapé de cada página. Quando você retira uma escolha para um serviço já carregado na página que está vendo, a página é recarregada para interrompê-lo, e excluímos os cookies e o armazenamento do navegador que este site consegue acessar para esse grupo. Cookies que o Google define em seus próprios domínios só podem ser limpos nas configurações do navegador ou nas [Configurações de anúncios do Google](https://adssettings.google.com). Essa escolha se aplica somente ao site.
 
 **O que guardamos no seu navegador:** o site armazena itens como tema, favoritos, votos, cache da lista de categorias, escolha de aviso de instalação, variante de qualquer experimento de página exibido e, se você permitir análises, um ID aleatório de visitante (veja Pendo abaixo) no armazenamento local do navegador; texto de busca recente no armazenamento de sessão; e cópias offline de páginas no cache. Tudo isso fica no seu dispositivo. Você pode limpar esses dados nas configurações do navegador.
 

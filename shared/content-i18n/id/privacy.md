@@ -2,13 +2,13 @@
 locale: id
 slug: privacy
 source_file: privacy.md
-source_hash: 6e9f4eec0e96260a82fa168a44d593df374d8cab8ed6f9c66eae4f3336c29f2e
+source_hash: 24ccb50b5baaecb4f6d1cfc351f00a28017b9aa0c1b5b4699fd180e531c00b6b
 source_version: 1.4.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-19
 native_reviewed_by: Yohanes
-native_reviewed_on: 2026-12-19
+native_reviewed_on: 2026-12-21
 title: Kebijakan Privasi
 description: Kebijakan Privasi Murphy's Law Archive menjelaskan informasi yang kami kumpulkan, cara kami menggunakannya, dan cara kami menjaganya.
 ---
@@ -47,7 +47,7 @@ Jika Anda mengaktifkan notifikasi peramban untuk Hukum Hari Ini, peramban Anda m
 
 Di situs web (murphys-laws.com) kami menggunakan empat layanan eksternal, dan peramban Anda juga menyimpan beberapa item kecil untuk situs ini. Situs ini tidak menetapkan cookie miliknya sendiri. Halaman ini menjelaskan situs web; layanan-layanan ini hanya dimuat di murphys-laws.com.
 
-**Pilihan Anda yang utama:** Saat Anda pertama kali mengunjungi situs web, sebuah bilah di bagian bawah halaman menanyakan apakah Anda mengizinkan dua grup layanan: "Analitik dan diagnostik" (Google Analytics, Pendo, dan Sentry) dan "Iklan" (Google AdSense). Tombol "Terima semua", "Tolak semua", dan "Kelola pilihan" tampil sama dan sama mudahnya untuk digunakan. Sampai Anda memilih, tidak satu pun layanan ini dimuat, dan tidak ada cookie atau penyimpanannya yang dibuat. Ini berlaku bagi setiap pengunjung di mana pun Anda berada. Jika Anda menolak suatu grup, layanannya tetap mati dan situs tetap berfungsi seperti biasa. Kami menyimpan pilihan Anda di penyimpanan lokal peramban dengan nama "murphys_consent" (bukan dalam cookie), dan kami akan bertanya lagi setelah satu tahun. Anda dapat mengubah atau menariknya kapan saja melalui <a href="/privacy" data-privacy-choices>Pilihan privasi</a>, yang juga tersedia di footer setiap halaman. Ketika Anda menarik pilihan untuk layanan yang sudah dimuat di halaman yang sedang Anda lihat, halaman akan dimuat ulang agar layanan berhenti, dan kami menghapus cookie serta penyimpanan peramban yang dapat diakses situs ini untuk grup tersebut. Cookie yang ditetapkan Google di domainnya sendiri hanya dapat dihapus di pengaturan peramban Anda atau [Setelan Iklan Google](https://adssettings.google.com). Pilihan ini hanya berlaku untuk situs web.
+**Pilihan Anda yang utama:** Saat Anda pertama kali mengunjungi situs web, sebuah bilah di bagian bawah halaman menanyakan apakah Anda mengizinkan dua grup layanan: "Analitik dan diagnostik" (Google Analytics, Pendo, dan Sentry) dan "Iklan" (Google AdSense). Tombol "Terima semua", "Hanya analitik", "Tolak semua", dan "Kelola pilihan" tampil sama dan sama mudahnya untuk digunakan. "Hanya analitik" mengizinkan grup pertama dan membiarkan iklan tetap mati. Sampai Anda memilih, tidak satu pun layanan ini dimuat, dan tidak ada cookie atau penyimpanannya yang dibuat. Ini berlaku bagi setiap pengunjung di mana pun Anda berada. Jika Anda menolak suatu grup, layanannya tetap mati dan situs tetap berfungsi seperti biasa. Kami menyimpan pilihan Anda di penyimpanan lokal peramban dengan nama "murphys_consent" (bukan dalam cookie), dan kami akan bertanya lagi setelah satu tahun. Saat Anda menjawab, server situs web ini sendiri menambahkan satu ke hitungan harian anonim dari jawaban (diizinkan atau tidak diizinkan); permintaan itu tidak membawa apa pun yang mengidentifikasi Anda, dan kami tidak menyimpan alamat IP, cookie, atau pengenal bersamanya. Anda dapat mengubah atau menariknya kapan saja melalui <a href="/privacy" data-privacy-choices>Pilihan privasi</a>, yang juga tersedia di footer setiap halaman. Ketika Anda menarik pilihan untuk layanan yang sudah dimuat di halaman yang sedang Anda lihat, halaman akan dimuat ulang agar layanan berhenti, dan kami menghapus cookie serta penyimpanan peramban yang dapat diakses situs ini untuk grup tersebut. Cookie yang ditetapkan Google di domainnya sendiri hanya dapat dihapus di pengaturan peramban Anda atau [Setelan Iklan Google](https://adssettings.google.com). Pilihan ini hanya berlaku untuk situs web.
 
 **Apa yang kami simpan di peramban Anda:** Situs menyimpan hal-hal seperti tema, favorit, suara (vote), cache daftar kategori, pilihan prompt instalasi, varian eksperimen halaman yang ditampilkan kepada Anda, dan, jika Anda mengizinkan analitik, ID pengunjung acak (lihat Pendo di bawah) di penyimpanan lokal peramban; teks pencarian terbaru di penyimpanan sesi; serta salinan halaman luring di cache-nya. Semua ini tetap berada di perangkat Anda. Anda dapat menghapusnya di pengaturan peramban Anda.
 
