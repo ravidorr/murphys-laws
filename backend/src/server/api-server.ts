@@ -189,6 +189,8 @@ export function createApiServer(options?: CreateApiServerOptions) {
   router.registerPublicRoute('POST', '/api/v1/laws', '/api/v1/laws', (req, res) => lawController.submit(req, res));
   router.registerPublicRoute('GET', '/api/v1/law-of-day', '/api/v1/law-of-day', (req, res) => lawController.getLawOfTheDay(req, res));
 
+  router.registerPublicRoute('POST', '/api/v1/laws/:id/source-suggestions', '/api/v1/laws/{id}/source-suggestions', (req, res, id) => lawController.suggestSource(req, res, id));
+
   router.registerPublicRoute('POST', '/api/v1/laws/:id/vote', '/api/v1/laws/{id}/vote', (req, res, id) => voteController.vote(req, res, Number(id)));
   router.registerPublicRoute('DELETE', '/api/v1/laws/:id/vote', '/api/v1/laws/{id}/vote', (req, res, id) => voteController.removeVote(req, res, Number(id)));
 

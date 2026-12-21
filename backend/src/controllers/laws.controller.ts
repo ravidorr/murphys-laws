@@ -40,6 +40,12 @@ export function lawOfDayCacheControl(featuredDate: string, nowMs: number = Date.
 const COROLLARY_AUTHOR_MAX = 100;
 const COROLLARY_EMAIL_MAX = 254;
 
+/** Limits of a source suggestion from a law page: the note, the optional link to the source, and the whole body. */
+const SOURCE_NOTE_MIN_LENGTH = 10;
+const SOURCE_NOTE_MAX_LENGTH = 2000;
+const SOURCE_URL_MAX_LENGTH = 2000;
+const MAX_SOURCE_SUGGESTION_BODY_BYTES = 16 * 1024;
+
 export class LawController {
   lawService: any;
   emailService: any;
@@ -265,6 +271,78 @@ export class LawController {
       console.error('Submission error:', error);
       return badRequest(res, error.message, req);
     }
+  }
+
+  /**
+   * A source or correction for one published law, sent from the law page. Nothing is stored: the note reaches the
+   * moderator by email with the law named, so it answers 503 when email is not set up and 500 when sending fails,
+   * rather than accepting a note nobody will read.
+   */
+  async suggestSource(req: any, res: any, id: string) {
+    const identifier = getVoterIdentifier(req);
+    const rateLimit = checkRateLimit(identifier, 'submit');
+    if (!rateLimit.allowed) {
+      return rateLimitExceeded(res, rateLimit, req);
+    }
+
+    const lawId = Number(id);
+    if (!/^[1-9][0-9]*$/.test(id) || !Number.isSafeInteger(lawId)) {
+      return badRequest(res, 'Invalid law ID', req);
+    }
+
+    let body: any;
+    try {
+      body = await readBody(req, MAX_SOURCE_SUGGESTION_BODY_BYTES);
+    } catch (error) {
+      if (error instanceof PayloadTooLargeError) {
+        return sendJson(res, 413, { error: 'Your note is too large. Shorten it and try again.' }, req);
+      }
+      return badRequest(res, 'Invalid JSON body', req);
+    }
+    if (body === null || typeof body !== 'object' || Array.isArray(body)) {
+      return badRequest(res, 'Body must be a JSON object', req);
+    }
+
+    for (const [field, label] of [['note', 'Note'], ['source_url', 'Source link'], ['email', 'Email']] as const) {
+      const value = body[field];
+      if (value !== undefined && value !== null && typeof value !== 'string') {
+        return badRequest(res, `${label} must be text`, req);
+      }
+    }
+    const note = typeof body.note === 'string' ? body.note.trim() : '';
+    if (note.length < SOURCE_NOTE_MIN_LENGTH || note.length > SOURCE_NOTE_MAX_LENGTH) {
+      return badRequest(res, `Note must be between ${SOURCE_NOTE_MIN_LENGTH} and ${SOURCE_NOTE_MAX_LENGTH} characters`, req);
+    }
+    const sourceUrl = typeof body.source_url === 'string' && body.source_url.trim() ? body.source_url.trim() : null;
+    if (sourceUrl !== null && (sourceUrl.length > SOURCE_URL_MAX_LENGTH || !/^https?:\/\/[^\s]+$/i.test(sourceUrl))) {
+      return badRequest(res, 'Source link must be a web address that starts with http:// or https://', req);
+    }
+    const email = typeof body.email === 'string' && body.email.trim() ? body.email.trim() : null;
+    if (email !== null && (email.length > COROLLARY_EMAIL_MAX || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
+      return badRequest(res, 'Enter a valid email address', req);
+    }
+
+    const law = await this.lawService.getLaw(lawId);
+    if (!law) {
+      return sendJson(res, 404, { error: "We couldn't find this law." }, req);
+    }
+    if (!this.emailService.isConfigured()) {
+      return sendJson(res, 503, { error: "We can't take notes here right now. Use the Contact page instead." }, req);
+    }
+
+    const sent = await this.emailService.sendSourceSuggestionEmail({
+      lawId: law.id,
+      lawTitle: law.title ?? null,
+      lawText: law.text,
+      note,
+      sourceUrl,
+      email,
+    });
+    if (!sent) {
+      return sendJson(res, 500, { error: "We couldn't send your note. Try again." }, req);
+    }
+
+    return sendJson(res, 202, { law_id: law.id, message: 'Source suggestion sent' }, req, rateLimit);
   }
 
   /**

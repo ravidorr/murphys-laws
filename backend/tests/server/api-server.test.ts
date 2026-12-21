@@ -334,6 +334,7 @@ describe('api-server', () => {
       await emitRequest('GET', '/api/v1/og/law/1.png');
       await emitRequest('POST', '/api/v1/laws/1/vote', { vote_type: 'up' });
       await emitRequest('DELETE', '/api/v1/laws/1/vote');
+      await emitRequest('POST', '/api/v1/laws/1/source-suggestions', { note: 'First printed in a 1952 newsletter.' });
       await emitRequest('GET', '/law/1');
       // A slug is routed wherever an id is: the law page, the API, the image and the embed
       await emitRequest('GET', '/law/Greys-Law');

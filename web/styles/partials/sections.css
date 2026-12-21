@@ -1782,6 +1782,83 @@
   --favorite-color: var(--dark-favorite-color);
 }
 
+/* "Suggest a source": a prompt in the Source status or Origin and history section that opens a form in place.
+   Spacing comes from margins, not flex gap, so old engines lay it out the same. */
+.suggest-source-prompt .btn {
+  margin-top: var(--space-2);
+}
+
+.suggest-source-prompt > span {
+  display: block;
+}
+
+.suggest-source-prompt[hidden],
+.suggest-source-panel[hidden],
+.suggest-source-form[hidden],
+.suggest-source-done[hidden] {
+  display: none;
+}
+
+.suggest-source-panel {
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--rounded-xl);
+  background: color-mix(in oklab, var(--bg) 96%, var(--fg) 4%);
+}
+
+.suggest-source-form > * + *,
+.suggest-source-done > * + * {
+  margin-top: var(--space-3);
+}
+
+.suggest-source-intro > * {
+  margin: 0;
+}
+
+.suggest-source-intro > * + * {
+  margin-top: var(--space-1);
+}
+
+.suggest-source-heading {
+  margin: 0;
+  color: var(--fg);
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+  line-height: var(--leading-snug);
+}
+
+.suggest-source-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin: calc(var(--space-1) * -1);
+}
+
+.suggest-source-actions > * {
+  margin: var(--space-1);
+}
+
+.suggest-source-done > p {
+  margin-bottom: 0;
+}
+
+.suggest-source-done .suggest-source-actions {
+  justify-content: flex-start;
+}
+
+.suggest-source-done:focus-visible {
+  outline: 2px solid var(--btn-primary-bg);
+  outline-offset: 2px;
+}
+
+@media (width <= 640px) {
+  .suggest-source-panel {
+    padding: var(--space-3);
+  }
+}
+
 /* Origin research on a law page: the status badge and the source list. */
 .origin-status {
   display: inline-block;

@@ -81,21 +81,24 @@ describe('LawDetail view', () => {
     await vi.waitFor(() => expect(el.querySelector('[data-law-text]')?.textContent).toBe(law.text), { timeout: 500 });
   });
 
-  it('renders source status and report issue action for fetched law details', async () => {
-    const law = { id: '1', title: 'A Law', text: 'Text', score: 1, attributions: [{ name: 'Known Source' }] };
+  it('renders source status and the suggest a source form in place of the Contact page link', async () => {
+    const law = { id: 1, title: 'A Law', text: 'Text', score: 1, attributions: [{ name: 'Known Source' }] };
     globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => law });
     const el = LawDetail({ lawId: '1', onNavigate: () => { } });
 
     await vi.waitFor(() => expect(el.querySelector('[data-law-source-status]')?.textContent).toContain('Known Source'), { timeout: 500 });
-    expect(el.querySelector('[data-law-report-link]')?.getAttribute('href')).toBe('/contact?law=1');
-  });
+    expect(el.querySelector('[data-law-provenance] [data-suggest-source="source_status"] [data-action="open-suggest-source"]')?.textContent).toBe('Suggest a source');
+    expect(el.querySelector('[data-law-report-link]')).toBeNull();
+    expect(el.querySelectorAll('[data-suggest-source]')).toHaveLength(1);
 
-  it('points the report issue action at the Contact page for the law\'s slug', async () => {
-    const law = { id: 7, slug: 'a-law', title: 'A Law', text: 'Text', score: 1 };
-    globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => law });
-    const el = LawDetail({ lawId: 'a-law', onNavigate: () => { } });
-
-    await vi.waitFor(() => expect(el.querySelector('[data-law-report-link]')?.getAttribute('href')).toBe('/contact?law=a-law'), { timeout: 500 });
+    // The form names this law: a sent note goes to its own endpoint
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, status: 202, json: async () => ({ law_id: 1 }) });
+    const note = el.querySelector<HTMLTextAreaElement>('#suggest-source-note')!;
+    note.value = 'First printed in a 1952 newsletter.';
+    note.dispatchEvent(new Event('input', { bubbles: true }));
+    el.querySelector('[data-suggest-source-form]')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await vi.waitFor(() => expect(globalThis.fetch).toHaveBeenCalled());
+    expect(vi.mocked(globalThis.fetch).mock.calls[0]?.[0]).toBe('/api/v1/laws/1/source-suggestions');
   });
 
   it('renders an optional reviewed editorial annotation', async () => {
@@ -186,7 +189,11 @@ describe('LawDetail view', () => {
     expect(el.querySelector('[data-law-origin]')?.textContent).toContain('Origin unknown');
     expect(el.querySelector('[data-law-origin]')?.textContent).toContain('No source names who first said it.');
     expect(el.querySelector('[data-law-sources] a')?.getAttribute('href')).toBe('https://example.com/a');
-    expect(el.querySelector('[data-law-origin] a[href="/contact?law=1"]')?.textContent).toBe('Send us a source');
+    // The origin section gets the form in place of its Contact page link, and the hidden source status card gets none
+    expect(el.querySelector('[data-law-origin] a[href="/contact"]')).toBeNull();
+    expect(el.querySelector('[data-law-origin] [data-suggest-source="origin"] [data-action="open-suggest-source"]')).not.toBeNull();
+    expect(el.querySelector('[data-law-provenance] [data-suggest-source]')).toBeNull();
+    expect(el.querySelectorAll('[data-suggest-source]')).toHaveLength(1);
     expect(el.querySelector('[data-law-provenance]')?.hasAttribute('hidden')).toBe(true);
   });
 
@@ -206,7 +213,7 @@ describe('LawDetail view', () => {
     expect(el.querySelector('[data-law-source-status]')?.textContent).toBe('Attributed to Known Source');
   });
 
-  it('keeps the source status card, and its report link, for a law with sources but no origin text or none at all', async () => {
+  it('keeps the source status card, with its suggest a source form, for a law with sources but no origin text or none at all', async () => {
     const editorial = { explanation: 'e', practical_example: 'p', source_label: 's', source_url: 'https://example.com/s', reviewed_at: '2026-12-01' };
     for (const extra of [{ sources: [{ label: 'A source', url: 'https://example.com/a' }] }, {}]) {
       globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ id: '1', title: 'A Law', text: 'Text', score: 1, editorial: { ...editorial, ...extra } }) });
@@ -215,7 +222,7 @@ describe('LawDetail view', () => {
       await vi.waitFor(() => expect(el.querySelector('[data-law-editorial]')?.hasAttribute('hidden')).toBe(false), { timeout: 500 });
       expect(el.querySelector('[data-law-origin]')).toBeNull();
       expect(el.querySelector('[data-law-provenance]')?.hasAttribute('hidden')).toBe(false);
-      expect(el.querySelector('[data-law-report-link]')?.getAttribute('href')).toBe('/contact?law=1');
+      expect(el.querySelector('[data-law-provenance] [data-suggest-source="source_status"]')).not.toBeNull();
     }
   });
 
