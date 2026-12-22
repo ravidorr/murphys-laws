@@ -607,6 +607,10 @@ describe('log-analyzer.sh suspicious User-Agents', () => {
     seojuice: 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; SEOJuice-SearchBot/1.0; +https://seojuice.io/bot',
     boldwinadstxtbot: 'Mozilla/5.0 (compatible; BoldwinAdsTxtBot/2.0; +https://bold-win.com)',
     trendictionbot: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; trendictionbot0.5.0; trendiction search; http://www.trendiction.de/bot; please let us know of any problems; web at trendiction.com) Gecko/20100101 Firefox/125.0',
+    mirendilbot: 'MirendilBot/1.0 (+https://crawler.mirendil.dev/bot)',
+    tokenfoundrybot: 'TokenFoundryBot/1.0 (TFBot@service.alibaba.com)',
+    // Slack's image proxy has no bot word in its name; it reaches the generic filter only through `robots` in its info URL.
+    'slack-imgproxy': 'Slack-ImgProxy (+https://api.slack.com/robots)',
   };
   // Hostile or unrecognised agents that must stay in the report, one request each.
   const UNKNOWN = [
