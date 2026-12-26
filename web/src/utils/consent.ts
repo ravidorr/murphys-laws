@@ -26,7 +26,7 @@ export const CONSENT_MAX_AGE_MS = 365 * 24 * 60 * 60 * 1000;
 const ANALYTICS_COOKIES = [/^_ga$/, /^_ga_/, /^_gid$/, /^_gat/, /^_pendo_/];
 const ADVERTISING_COOKIES = [/^__gads$/, /^__gpi$/, /^__eoi$/, /^FCCDCF$/, /^FCNEC$/, /^__gsas$/];
 /** Local and session storage keys of the analytics group (Pendo's, and the site's own random visitor ID); removed when the visitor withdraws. AdSense keeps none on this site that the page can name. */
-const ANALYTICS_STORAGE = [/^_pendo_/, /^pendo/i, /^murphys_visitor_id$/];
+const ANALYTICS_STORAGE = [/^_pendo_/, /^pendo/i, /^murphys_visitor_id$/, /^murphys_entry$/];
 
 /** Reloads the page when a service that already loaded is withdrawn; replaceable so tests can observe it. */
 export const pageActions = {

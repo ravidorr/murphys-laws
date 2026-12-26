@@ -4,6 +4,8 @@
  * distribution metrics that connect to errors, logs, and spans in Sentry.
  */
 import * as Sentry from '@sentry/browser';
+import { getEntryProperties } from './entry-context.ts';
+import { sendAnalyticsEvent } from './third-party.ts';
 
 const metricsEnabled =
   typeof import.meta !== 'undefined' &&
@@ -57,7 +59,7 @@ export function count(name: string, value: number = 1, options?: { tags?: Record
 export function trackProductEvent(name: ProductEventName, tags: ProductEventTags = {}): void {
   count(`product.${name}`, 1, { tags });
   if (typeof window !== 'undefined' && import.meta.env.PROD && window.location.hostname === 'murphys-laws.com') {
-    window.gtag?.('event', name.replace(/\./g, '_'), tags);
+    sendAnalyticsEvent(name.replace(/\./g, '_'), { ...tags, ...getEntryProperties() });
   }
 }
 

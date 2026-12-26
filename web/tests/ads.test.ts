@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { setupAdSense, triggerAdSense, resetAdSenseForTesting, hasMinimumContent } from '../src/utils/ads.ts';
+import { resetAdStatusForTesting } from '../src/utils/ad-status.ts';
 import { grantConsent, forgetConsent } from './helpers/consent.ts';
 import { setConsent } from '../src/utils/consent.ts';
 
@@ -34,6 +35,20 @@ describe('AdSense Integration', () => {
     expect(script.src).toContain('client=ca-pub-3615614508734124');
     expect(script.async).toBe(true);
     expect(script.crossOrigin).toBe('anonymous');
+  });
+
+  it('reports the ad as blocked when the script cannot be loaded', () => {
+    const gtag = vi.fn();
+    (window as Window & { gtag?: unknown }).gtag = gtag;
+    resetAdStatusForTesting();
+
+    setupAdSense(() => true, () => true);
+    triggerAdSense();
+    vi.runAllTimers();
+    document.head.querySelector('script[src*="adsbygoogle"]')!.dispatchEvent(new Event('error'));
+
+    expect(gtag).toHaveBeenCalledWith('event', 'ad_slot_status', { ad_status: 'blocked' });
+    delete (window as Window & { gtag?: unknown }).gtag;
   });
 
   it('should not inject the script if triggered but not set up', () => {
