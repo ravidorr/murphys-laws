@@ -1751,6 +1751,62 @@ export function buildSignupProtectionSection(db: SignupDbStats | null, requests:
   return section('SIGNUP PROTECTION', items);
 }
 
+export interface ConsentCountRow {
+  day: string;
+  choice: string;
+  count: number;
+}
+
+const CONSENT_REPORT_DAYS = 7;
+
+/** The consent bar counts of the seven UTC days ending on `day`, or null (after logging) when they cannot be read. */
+export function collectConsentCounts(dbPath: string, day: Date): ConsentCountRow[] | null {
+  const last = day.toISOString().slice(0, 10);
+  const first = new Date(day.getTime() - (CONSENT_REPORT_DAYS - 1) * 86_400_000).toISOString().slice(0, 10);
+  try {
+    const output = execFileSync(
+      'sqlite3',
+      [dbPath, `SELECT day, choice, count FROM consent_choice_counts WHERE day BETWEEN '${first}' AND '${last}';`],
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: PENDING_COUNT_TIMEOUT_MS },
+    ).trim();
+    return output.split('\n').filter(Boolean).map((line) => {
+      const match = /^(\d{4}-\d{2}-\d{2})\|([a-z]+)\|(\d+)$/.exec(line);
+      if (!match) throw new Error(`unexpected sqlite3 output: ${line}`);
+      return { day: match[1]!, choice: match[2]!, count: Number(match[3]) };
+    });
+  } catch (error) {
+    logCollectorError('consent counts', error);
+    return null;
+  }
+}
+
+/** How often the consent bar was shown and what was answered, for `dayLabel` and the seven days ending on it. */
+export function buildConsentSection(rows: ConsentCountRow[] | null, dayLabel: string): ReportSection {
+  if (rows === null) {
+    return section('CONSENT BAR', [{ label: 'Consent Counts', value: 'Unavailable - see the daily-report log', tone: 'warning' }]);
+  }
+  const total = (choices: string[], onDay?: string) =>
+    rows.filter((row) => choices.includes(row.choice) && (!onDay || row.day === onDay)).reduce((sum, row) => sum + row.count, 0);
+  const share = (part: number, whole: number) => (whole === 0 ? 'no answers' : `${part} of ${whole} (${Math.round((part / whole) * 100)}%)`);
+  const grouped = ['both', 'analytics', 'advertising', 'none'];
+  const older = ['accepted', 'rejected'];
+  const all = [...grouped, ...older];
+  const olderAnswers = total(older);
+  // No 'shown' row at all means showings were not counted then, which is not the same as none
+  const shown = total(['shown']) === 0 ? 'not counted in these 7 days' : `${total(['shown'], dayLabel)} page loads on ${dayLabel} (UTC), ${total(['shown'])} in 7 days`;
+  const items: ReportItem[] = [
+    { label: 'Bar Shown', value: shown },
+    { label: 'Answers', value: `${total(all, dayLabel)} on ${dayLabel}, ${total(all)} in 7 days` },
+    { label: 'Analytics Allowed (7 days)', value: share(total(['both', 'analytics', 'accepted']), total(all)) },
+    { label: 'Advertising Allowed (7 days)', value: share(total(['both', 'advertising']), total(grouped)) },
+    { value: 'Bar Shown counts page loads, not people: someone who never answers is counted on every load, so it is not the number who ignored the bar. Advertising is known only for answers counted with their groups.', kind: 'text' },
+  ];
+  if (olderAnswers > 0) {
+    items.push({ value: `${olderAnswers} of the answers in 7 days came from the older counter, which did not count showings and also counted changed choices, so do not compare them with Bar Shown.`, kind: 'text' });
+  }
+  return section('CONSENT BAR', items);
+}
+
 /**
  * The browser visitors of one UTC day (`dayLabel`): how many, where they came from and where they landed. Null
  * stats mean the access log could not be read.
@@ -2117,6 +2173,9 @@ function collectLiveReport(now: Date, repoRoot: string): DailyReport {
   }
 
   const visitorDay = previousUtcDay(now);
+  sections.push(
+    buildConsentSection(existsSync(dbPath) ? collectConsentCounts(dbPath, visitorDay) : null, visitorDay.toISOString().slice(0, 10)),
+  );
   sections.push(
     buildVisitorsSection(
       collectVisitorStats(process.env.NGINX_ACCESS_LOG ?? '/var/log/nginx/access.log', visitorDay),

@@ -30,7 +30,7 @@
 #                            review or rejected are not public, and migration 022 parks the laws it cannot clean
 #                            mechanically there. The prerender never reads them.
 #   categories, law_categories, law_relations, law_of_the_day_history, law_annotations: public content.
-#   consent_choice_counts    daily counts of consent bar answers (day, choice, count): no visitor data.
+#   consent_choice_counts    daily counts of consent bar showings and answers (day, choice, count): no visitor data.
 #   attributions             name and note are shown publicly. contact_value (the submitter's address) and
 #                            source_fragment (raw markdown with `mailto:`) are never served, so they are blanked.
 #   votes                    voter_identifier (a client fingerprint) becomes 'v' || id: unique per row, so the

@@ -37,7 +37,7 @@ describe('ConsentCountController', () => {
   it('answers 400 for an unknown choice, a missing body, bad JSON and an oversized body', async () => {
     await controller.record(request(JSON.stringify({ choice: 'maybe' })), res);
     expect(status()).toBe(400);
-    expect(json().error).toBe('choice must be "accepted" or "rejected"');
+    expect(json().error).toBe('choice must be one of: shown, both, analytics, advertising, none, accepted, rejected');
     fresh();
     await controller.record(request('null'), res);
     expect(status()).toBe(400);
@@ -48,6 +48,31 @@ describe('ConsentCountController', () => {
     await controller.record(request(JSON.stringify({ choice: 'accepted', pad: 'a'.repeat(500) })), res);
     expect(status()).toBe(400);
     expect(counts.record).not.toHaveBeenCalled();
+  });
+
+  it('counts a showing of the bar, except for a crawler', async () => {
+    await controller.record(request(JSON.stringify({ choice: 'shown' })), res);
+    expect(json()).toEqual({ status: 'counted' });
+    fresh();
+    const crawler = request(JSON.stringify({ choice: 'shown' }));
+    crawler.headers['user-agent'] = 'Mozilla/5.0 (compatible; Googlebot/2.1)';
+    await controller.record(crawler, res);
+    expect(json()).toEqual({ status: 'ignored' });
+    expect(counts.record.mock.calls).toEqual([['shown']]);
+  });
+
+  it('limits showings apart from answers', async () => {
+    const ip = '198.51.100.251';
+    for (let i = 0; i < 30; i += 1) {
+      fresh();
+      await controller.record(request(JSON.stringify({ choice: 'shown' }), ip), res);
+    }
+    fresh();
+    await controller.record(request(JSON.stringify({ choice: 'shown' }), ip), res);
+    expect(status()).toBe(429);
+    fresh();
+    await controller.record(request(JSON.stringify({ choice: 'both' }), ip), res);
+    expect(status()).toBe(200);
   });
 
   it('rate limits one client', async () => {

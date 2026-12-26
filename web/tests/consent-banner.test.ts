@@ -10,6 +10,7 @@ import { showUpdateNotification } from '../src/components/update-notification.ts
 import { getConsent, markLoaded, resetConsentForTesting } from '../src/utils/consent.ts';
 import { getPageContent } from '../src/utils/markdown-content.ts';
 import { forgetConsent, grantConsent } from './helpers/consent.ts';
+import { resetNotices } from '../src/utils/notices.ts';
 
 const bar = () => document.getElementById('consent-bar');
 const dialog = () => document.getElementById('consent-dialog') as HTMLDialogElement | null;
@@ -366,30 +367,45 @@ describe('consent banner', () => {
     it('sends an anonymous accepted count when analytics is allowed from the bar', () => {
       initConsentBanner();
       buttonNamed(bar()!, 'Accept all').click();
-      expect(fetchMock()).toHaveBeenCalledOnce();
-      const [url, init] = calls()[0]!;
+      expect(fetchMock()).toHaveBeenCalledTimes(2);
+      expect(sentBody(0)).toEqual({ choice: 'shown' });
+      const [url, init] = calls()[1]!;
       expect(url).toBe('/api/v1/consent-choices');
       expect(init).toMatchObject({ method: 'POST', credentials: 'omit', keepalive: true });
       // Only the answer is sent: no visitor ID or anything else that could identify the visitor.
-      expect(sentBody()).toEqual({ choice: 'accepted' });
+      expect(sentBody(1)).toEqual({ choice: 'both' });
     });
 
-    it('sends a rejected count for Reject all and for a saved choice without analytics', () => {
+    it.each([
+      ['Analytics only', 'analytics'],
+      ['Reject all', 'none'],
+    ])('names the groups a first answer allowed: %s', (label, choice) => {
       initConsentBanner();
-      buttonNamed(bar()!, 'Reject all').click();
+      buttonNamed(bar()!, label).click();
+      expect(sentBody(1)).toEqual({ choice });
+    });
+
+    it('names advertising alone, and does not count a later change', () => {
       openConsentDialog();
       dialog()!.querySelector<HTMLInputElement>('#consent-advertising')!.checked = true;
       buttonNamed(dialog()!, 'Save choices').click();
-      expect(fetchMock()).toHaveBeenCalledTimes(2);
-      expect(sentBody(0)).toEqual({ choice: 'rejected' });
-      expect(sentBody(1)).toEqual({ choice: 'rejected' });
+      openConsentDialog();
+      buttonNamed(dialog()!, 'Accept all').click();
+      expect(fetchMock()).toHaveBeenCalledOnce();
+      expect(sentBody(0)).toEqual({ choice: 'advertising' });
     });
 
-    it('sends nothing until a choice is saved', () => {
+    it('counts the bar once per page load, and no answer until a choice is saved', () => {
       initConsentBanner();
       buttonNamed(bar()!, 'Manage choices').click();
       dialog()!.dispatchEvent(new Event('cancel'));
-      expect(fetchMock()).not.toHaveBeenCalled();
+      // The bar put up a second time on the same page is not a second showing
+      bar()!.remove();
+      resetNotices();
+      initConsentBanner();
+      expect(bar()).not.toBeNull();
+      expect(fetchMock()).toHaveBeenCalledOnce();
+      expect(sentBody(0)).toEqual({ choice: 'shown' });
     });
 
     it('sends nothing where tracking services never load', () => {
