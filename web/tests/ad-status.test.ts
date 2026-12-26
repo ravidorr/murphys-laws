@@ -35,7 +35,7 @@ describe('ad status', () => {
     expect(gtag).toHaveBeenCalledExactlyOnceWith('event', 'ad_slot_status', { ad_status: status });
   });
 
-  it('reports once per page load and stops watching afterwards', async () => {
+  it('reports once per page load, ignoring later statuses', async () => {
     reportAdStatus('blocked');
     reportAdStatus('filled');
     const ad = document.createElement('ins');
