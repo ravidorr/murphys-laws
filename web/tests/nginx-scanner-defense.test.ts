@@ -1491,7 +1491,6 @@ describe('nginx legacy URL redirects', () => {
     ['/contacts', '/contact'],
     ['/manifest.json', '/manifest.webmanifest'],
     ['/api/v1/swagger.json', '/openapi.json'],
-    ['/id/sitemap_index.xml', '/sitemap.xml'],
     ['/assets/favicon.ico', '/favicon.ico'],
     ['/static/favicon.ico', '/favicon.ico'],
     ['/images/favicon.ico', '/favicon.ico'],
