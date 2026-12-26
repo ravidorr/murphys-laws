@@ -7,6 +7,7 @@
  * loaded (local dev, tests, blocked script) and never throw into app code.
  */
 import type { SearchFilters } from '../types/app.d.ts';
+import { getEntryProperties } from './entry-context.ts';
 
 /**
  * Track Event names registered in Pendo. Pendo matches these exactly
@@ -72,7 +73,7 @@ export function trackPendoEvent(name: PendoTrackEventName, properties: PendoTrac
   /* v8 ignore stop */
   if (!pendo || typeof pendo.track !== 'function') return;
 
-  const payload: Record<string, string | number | boolean> = {};
+  const payload: Record<string, string | number | boolean> = { ...getEntryProperties() };
   Object.entries(properties).forEach(([key, value]) => {
     if (value === null || value === undefined) return;
     if (typeof value === 'number' && !Number.isFinite(value)) return;

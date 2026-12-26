@@ -3,6 +3,7 @@
 import * as Sentry from '@sentry/browser';
 import { setRobotsMeta } from './utils/dom.ts';
 import { showErrorBanner } from './utils/error-banner.ts';
+import { sendPageView } from './utils/third-party.ts';
 import { splitLocalePath } from '../../shared/i18n/locales.ts';
 import type { CleanableElement, RouteInfo, RouteRenderFn } from './types/app.d.ts';
 
@@ -135,6 +136,17 @@ function recordPagePath(path: string): void {
   if (path === currentPagePath) return;
   previousPagePath = currentPagePath;
   currentPagePath = path;
+}
+
+// The page analytics last counted. The first render is not sent: Google Analytics counts the page load itself.
+let viewedPage: { path: string; url: string } | null = null;
+
+/** Counts an in-app page change, since the property does not count history changes on its own. */
+function reportPageView(isPageLoad: boolean): void {
+  const previous = viewedPage;
+  if (previous?.path === location.pathname) return;
+  viewedPage = { path: location.pathname, url: location.href };
+  if (!isPageLoad && previous) sendPageView({ page_location: location.href, page_referrer: previous.url });
 }
 
 /** Path (no query string) of the page the app showed before this one, or null on the first page of a visit. */
@@ -276,6 +288,7 @@ export function startRouter(rootEl: HTMLElement, notFoundRender: RouteRenderFn |
       return;
     }
     rootEl.appendChild(newContent);
+    reportPageView(keepStaticShell);
 
     // Collect cleanup functions from the new content
     const elementsWithCleanup = newContent.querySelectorAll('*');

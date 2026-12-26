@@ -66,6 +66,7 @@ import { Footer } from './components/footer.ts';
 import { initBackToTop } from './components/back-to-top.ts';
 import { startLanguageSuggest } from './components/language-suggest.ts';
 import { initConsentBanner } from './components/consent-banner.ts';
+import { captureEntryContext } from './utils/entry-context.ts';
 import { CRANES_LAW_PAGE, HOME_PAGE_SNIPPET, SODS_LAW_VS_MURPHYS_SNIPPET, SITE_DEFAULT_SOCIAL_IMAGE, SOCIAL_IMAGE_SOD, SOCIAL_IMAGE_TOAST } from './utils/constants.ts';
 import { updatePageMetadata } from './utils/dom.ts';
 import { clearReloadMarker, prerenderedContent, reloadForPrerender, resetLocaleHead } from './utils/localized-page.ts';
@@ -464,6 +465,8 @@ const notFoundRoute = () => {
   return layout(NotFound(), { hideAds: true });
 };
 
+// Before the router, which can rewrite the address the visitor landed on
+captureEntryContext();
 startRouter(app, notFoundRoute);
 // Send metrics for verification (visible in Sentry when DSN is set and PROD)
 metricsCount('app_loaded', 1);

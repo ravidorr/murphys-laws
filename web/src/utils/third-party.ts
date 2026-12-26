@@ -7,6 +7,30 @@ let analyticsBootstrapStarted: boolean = false;
 let thirdPartyTriggered: boolean = false;
 let adsensePromise: Promise<void> | undefined;
 
+// Google drops an event that reaches its queue ahead of the 'config' command, so events raised while the
+// analytics script is still on its way are held here and sent after it.
+let analyticsConfigured = false;
+let pendingEvents: Array<[string, Record<string, string>]> = [];
+const MAX_PENDING_EVENTS = 50;
+
+/** Sends a Google Analytics event. Without analytics consent there is nowhere for it to go and it is dropped. */
+export function sendAnalyticsEvent(name: string, params: Record<string, string>): void {
+  if (analyticsBootstrapStarted && !analyticsConfigured) {
+    if (pendingEvents.length < MAX_PENDING_EVENTS) pendingEvents.push([name, params]);
+    return;
+  }
+  window.gtag?.('event', name, params);
+}
+
+/**
+ * Reports an in-app page change. Nothing is held back before 'config': Google's own first page view reports the
+ * address the visitor is on by then, so sending an earlier one too would count it twice.
+ */
+export function sendPageView(params: Record<string, string>): void {
+  if (!analyticsConfigured || !canLoad('analytics')) return;
+  window.gtag?.('event', 'page_view', params);
+}
+
 // Track loaded scripts without polluting DOM attributes
 const loadedScripts = new Set<string>();
 
@@ -113,6 +137,7 @@ function triggerThirdPartyLoads(): void {
   if (!canLoad('analytics')) {
     // Let a later allowance on this page schedule the load again.
     analyticsBootstrapStarted = false;
+    pendingEvents = [];
     return;
   }
 
@@ -139,6 +164,8 @@ function triggerThirdPartyLoads(): void {
       if (window.gtag) {
         window.gtag('js', new Date());
         window.gtag('config', 'G-XG7G6KRP0E', { transport_type: 'beacon' });
+        analyticsConfigured = true;
+        for (const [name, params] of pendingEvents.splice(0)) window.gtag('event', name, params);
       }
     })
     .catch(() => {

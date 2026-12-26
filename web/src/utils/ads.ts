@@ -6,6 +6,7 @@
 
 import { canLoad, shouldLoadThirdParty } from './third-party.ts';
 import { markLoaded, onConsentChange } from './consent.ts';
+import { reportAdStatus } from './ad-status.ts';
 
 declare global {
   interface Window {
@@ -38,7 +39,8 @@ function initAdSense(shouldLoad: () => boolean): void {
 
   // Note: We intentionally don't report AdSense load failures to Sentry.
   // Ad blockers commonly block this script, which is expected user behavior
-  // and not an application error.
+  // and not an application error. It is counted in analytics, to know how often ads are blocked.
+  script.addEventListener('error', () => reportAdStatus('blocked'), { once: true });
 
   document.head.appendChild(script);
 }

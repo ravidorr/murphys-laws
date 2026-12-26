@@ -3,6 +3,7 @@ import { APP_VERSION } from '@utils/app-version.ts';
 import { ensureAdsense, scheduleWhenIdle, canLoad } from '@utils/third-party.ts';
 import { onConsentChange } from '@utils/consent.ts';
 import { hasMinimumContent } from '@utils/ads.ts';
+import { watchAdStatus } from '@utils/ad-status.ts';
 import { hydrateIcons } from '@utils/icons.ts';
 import { localizeTree, t } from '@utils/i18n.ts';
 import { LanguageSwitcher } from './language-switcher.ts';
@@ -88,6 +89,7 @@ export function Footer({ onNavigate, hideAds = false }: { onNavigate: OnNavigate
 
       adHost.innerHTML = '';
       adHost.appendChild(ad);
+      watchAdStatus(ad);
 
       try {
         (window.adsbygoogle = window.adsbygoogle || []).push({});
