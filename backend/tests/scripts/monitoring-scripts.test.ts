@@ -19,6 +19,7 @@ import {
 // daily report mails its output.)
 const MAILING_SCRIPTS = [
   'cost-optimization-report.sh',
+  'enhanced-security-monitor.sh',
   'health-check.sh',
   'health-monitor.sh',
   'ssl-monitor.sh',
@@ -1154,7 +1155,8 @@ describe('deploy wiring', () => {
     ['npm run deploy (deploy.ts)', path.join(scriptsDir, 'deploy.ts')],
   ] as const;
   // Scripts that source the helper and are installed individually (health-check.sh is run from the repo).
-  const installed = MAILING_SCRIPTS.filter((script) => script !== 'health-check.sh');
+  // The deploy does not install health-check.sh, nor the security monitor (installed by hand)
+  const installed = MAILING_SCRIPTS.filter((script) => !['health-check.sh', 'enhanced-security-monitor.sh'].includes(script));
 
   describe.each(targets)('%s', (_label, file) => {
     const lines = readFileSync(file, 'utf8').split('\n');
@@ -1326,6 +1328,7 @@ describe('the scripts themselves', () => {
   // (health-monitor.sh's is skipping a run because another one holds the lock).
   it.each([
     ['cost-optimization-report.sh', 1],
+    ['enhanced-security-monitor.sh', 0],
     ['health-check.sh', 0],
     ['health-monitor.sh', 1],
     ['ssl-monitor.sh', 0],

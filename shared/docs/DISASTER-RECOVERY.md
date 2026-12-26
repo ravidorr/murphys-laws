@@ -324,6 +324,8 @@ EOF
  0 * * * * /usr/local/bin/performance-tracker.sh >> /var/log/performance-tracker.log 2>&1
  ```
 
+ **Note:** The two security monitors have their own `/etc/cron.d` files and are installed separately (see `DEPLOY-MONITORING.md`, "Security Monitors").
+
  **Note:** The Law of the Day selection is not in this crontab. The deploy installs it as `/etc/cron.d/murphys-laws-law-of-day` (see `DEPLOYMENT.md`, "Law of the Day Selection"), so a restored server gets it with the next deploy.
 
  **Note:** SSL monitoring, log analysis, vulnerability scanning (Sundays), and cost optimization (1st of month) are all integrated into the daily-report.sh script and run as part of the daily status report at 5 AM UTC.

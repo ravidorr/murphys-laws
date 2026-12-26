@@ -199,6 +199,27 @@ When `backend/scripts/render-daily-report.ts` changes on a push to `main`, the d
 workflow sends one template smoke email if the repository secret
 `DAILY_REPORT_TEST_RECIPIENT` is configured (same explicit recipient as manual runs).
 
+#### Security Monitors
+
+`backend/scripts/security-monitor.sh` (logs only) and `backend/scripts/enhanced-security-monitor.sh` (also emails
+`ALERT_EMAIL` or `EMAIL_TO` on a critical event) run every 6 hours from `/etc/cron.d`. The deploy does **not** install
+them or their cron files, so install them by hand, and again after changing them. The enhanced monitor needs
+`alert-email.sh` beside it, which the deploy installs.
+
+```bash
+# From your local machine
+scp backend/scripts/security-monitor.sh backend/scripts/enhanced-security-monitor.sh ravidor@murphys-laws.com:/tmp/
+scp backend/config/cron.d/security-monitor backend/config/cron.d/enhanced-security-monitor ravidor@murphys-laws.com:/tmp/
+
+# On the server
+for name in security-monitor enhanced-security-monitor; do
+  sudo install -o root -g root -m 755 "/tmp/$name.sh" "/usr/local/bin/$name.sh"
+  sudo install -o root -g root -m 644 "/tmp/$name" "/etc/cron.d/$name"
+done
+```
+
+The enhanced monitor only logs, and does not email, root logins from `162.243.0.0/16` or `198.211.0.0/16`.
+
 #### 6. Update Nginx Configuration (Site Config and Scanner Defense)
 
 The repository's root `nginx.conf` is the live site config. It also holds the scanner defense and writes
