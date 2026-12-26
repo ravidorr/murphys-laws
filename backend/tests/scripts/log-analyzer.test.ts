@@ -611,6 +611,7 @@ describe('log-analyzer.sh suspicious User-Agents', () => {
     tokenfoundrybot: 'TokenFoundryBot/1.0 (TFBot@service.alibaba.com)',
     // Slack's image proxy has no bot word in its name; it reaches the generic filter only through `robots` in its info URL.
     'slack-imgproxy': 'Slack-ImgProxy (+https://api.slack.com/robots)',
+    siteindicesbot: 'Mozilla/5.0 (compatible; SiteIndicesBot/1.0; +https://www.siteindices.com/bot)',
   };
   // Hostile or unrecognised agents that must stay in the report, one request each.
   const UNKNOWN = [
@@ -680,13 +681,20 @@ describe('log-analyzer.sh suspicious User-Agents', () => {
     // WeberBot's info URL is the placeholder example.org/scan and it gives no owner, so it is unknown and stays listed.
     'GenericWebCrawler/1.0',
     'WeberBot/0.1 (+https://example.org/scan)',
+    // 26 December 2026: OpenAgentRankBot's owner could not be confirmed (a web search finds none and its site was not
+    // readable), so unknown. domains-distillery (Validus AI) is a security vendor's domain classifier, run from
+    // a scan-egress host, so it stays listed as a scanning service. (reddict-research has no bot word and only reaches
+    // the report through /robots.txt, so it is not pinned here.)
+    'OpenAgentRankBot/0.1 (+https://openagentrank.com; opt-out form https://openagentrank.contact-53a.workers.dev/)',
+    'Mozilla/5.0 (compatible; domains-distillery/1.0; +https://crawler.validus.ai)',
   ];
 
-  // Agents with no `bot`, `crawler` or `spider` in them whose name says `scan`: only the `scan` rule lists them.
+  // Agents with no `bot`, `crawler` or `spider` in them whose name or info URL says `scan`: only the `scan` rule lists them.
   // Kept out of UNKNOWN because the report shows only the top 10 rows.
   const SCAN_AGENTS = [
     'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 ModatScanner/1.2 (+https://modat.io/)',
     'SkillScan/1.0',
+    'Mozilla/5.0 (compatible; InternetData.io/1.0; +https://internetdata.io/scan)',
   ];
 
   const agentRows = (run: Run) => {
