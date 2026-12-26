@@ -2,7 +2,7 @@
 locale: zh
 slug: privacy
 source_file: privacy.md
-source_hash: ee9c58a726b35ac857caddce23dd68fe54c8e1872c8f0e64a9236733afa960ba
+source_hash: 7128999169dea156e40193461211a310e5f8460d25ede2a278324bdd43391fc3
 source_version: 1.5.0
 translated_by: translation service
 reviewed_by: babelcraft
@@ -49,7 +49,7 @@ Murphy's Law Archive 专为充满好奇心且注重隐私的读者打造。本�
 
 **您的选择优先：** 当您首次访问网站时，页面底部会出现一条横幅，询问是否允许两组服务：“分析与诊断”（Google Analytics、Pendo 和 Sentry）以及“广告”（Google AdSense）。“全部接受”“仅限分析”“全部拒绝”和“管理选择”外观一致且操作同样简便。“仅限分析”允许第一组服务，并保持广告关闭。在您做出选择前，上述服务均不会加载，也不会创建任何 Cookie 或本地存储。这一规则适用于全球所有访客。如果您拒绝某组服务，该组服务将保持关闭，网站功能不受影响。我们将您的选择保存在浏览器的本地存储中，键名为 “murphys_consent”（而非 Cookie），并在一年后再次询问。当您作出回应时，本网站自己的服务器会在匿名的每日回应计数（允许或不允许）上加一；该请求不含任何可识别您身份的信息，我们也不会随之存储 IP 地址、Cookie 或标识符。您可以随时通过 <a href="/privacy" data-privacy-choices>隐私选择</a>（亦位于每个页面的页脚）更改或撤回选择。当您撤回对当前页面已加载服务的授权时，页面会重新加载以停止该服务，我们也会删除本网站可访问的该组相关 Cookie 和浏览器存储。Google 在其自身域名下设置的 Cookie 只能在浏览器设置或 [Google 广告设置](https://adssettings.google.com) 中清除。此选择仅适用于本网站。
 
-**我们在您浏览器中保留的数据：** 网站会在浏览器的本地存储中保存主题、收藏、投票、分类列表缓存、安装提示选择、您看到的页面实验版本，以及（如果您允许分析）一个随机访客 ID（见下文 Pendo 部分）；在会话存储中保存最近的搜索文本，以及（如果您允许分析）您的访问来源和打开的第一个页面（见下文 Google Analytics 部分）；在缓存中保存页面的离线副本。这些数据都留在您的设备上，您可以在浏览器设置中清除。
+**我们在您浏览器中保留的数据：** 网站会在浏览器的本地存储中保存主题、收藏、投票、分类列表缓存、安装提示选择、您看到的页面实验版本，以及（如果您允许分析）一个随机访客 ID（见下文 Pendo 部分）；在会话存储中保存最近的搜索文本，以及（如果您允许分析）您的访问来源和打开的第一个页面（见下文 Google Analytics 部分）；在缓存中保存页面的离线副本。除非下文各节另有说明称这些数据会发送至 Google Analytics 或 Pendo，否则这些数据都留在您的设备上，您可以在浏览器设置中清除。
 
 **Google Analytics（Google）：** 仅在您允许“分析与诊断”时加载。我们使用 Google Analytics 4 统计访问量，并了解人们使用的页面、搜索、计算器和定律。它会设置 “_ga” 和 “_ga_XG7G6KRP0E” Cookie，用于保存浏览器的随机标识符。Google 会接收您的 IP 地址、设备和浏览器详情、您浏览的页面（页面地址可能包含您搜索的词语）、您来源页面的地址，以及搜索、投票、分享、收藏、使用计算器、提交定律和订阅等事件，还包括页脚广告是否已显示、留空或被拦截。如果您允许分析，网站会记录您的访问来源类型（例如搜索引擎或社交网络，而非具体网址）以及您打开的第一个页面，在关闭标签页之前将两者保存在浏览器的会话存储中，并将其添加到这些事件以及发送给 Pendo 的事件中。您可以使用 [Google Analytics 停用浏览器插件](https://tools.google.com/dlpage/gaoptout) 来阻止 Google Analytics 收集您的信息。请参阅 [Google 如何使用数据](https://policies.google.com/technologies/partner-sites)。
 
