@@ -210,6 +210,32 @@ describe('page views and the footer ad', () => {
     expect(sent()).toEqual([['/about', 'Home'], ['/contact', 'Home'], ['/browse', 'Browse']]);
   });
 
+  it('sends a waiting view before the next page waits for its code', async () => {
+    vi.useFakeTimers();
+    vi.resetModules();
+    const sendPageView = vi.fn();
+    vi.doMock('../src/utils/third-party.ts', async (original) => ({ ...(await original<object>()), sendPageView }));
+    const router = await import('../src/router.ts');
+    window.scrollTo = () => {};
+    history.replaceState(null, '', '/');
+    document.title = 'Home';
+    for (const name of ['home', 'about', 'contact']) router.defineRoute(name, () => document.createElement('div'));
+    let arrive = () => {};
+    router.definePreload('contact', () => new Promise<void>((resolve) => { arrive = resolve; }));
+    router.startRouter(document.createElement('div'));
+    const sent = () => sendPageView.mock.calls.map(([params]) => [new URL(params.page_location).pathname, params.page_title]);
+
+    router.navigate('about');
+    router.navigate('contact');
+    expect(sent()).toEqual([['/about', 'Home']]);
+
+    // Longer than the title wait, so the left view is not sent a second time at the new address
+    await vi.advanceTimersByTimeAsync(router.PAGE_TITLE_WAIT_MS);
+    arrive();
+    await vi.advanceTimersByTimeAsync(router.PAGE_TITLE_WAIT_MS);
+    expect(sent()).toEqual([['/about', 'Home'], ['/contact', 'Home']]);
+  });
+
   it('watches the footer ad for its status', async () => {
     vi.resetModules();
     const { grantConsent, forgetConsent } = await import('./helpers/consent.ts');

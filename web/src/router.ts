@@ -252,6 +252,9 @@ export function startRouter(rootEl: HTMLElement, notFoundRender: RouteRenderFn |
   function render() {
     const renderId = ++renderCount;
     setLoadingCue(false);
+    // A re-render of the same page leaves its view waiting; another page sends it now, before any wait for its
+    // chunk, during which the title could change and the view would be read at the new address
+    if (viewedPage?.path !== location.pathname) flushPageView?.();
     const routeName = currentRoute().name;
     const registered = routePreloads.get(routeName);
     const preload = registered && !finishedPreloads.has(registered) ? registered : undefined;
@@ -289,8 +292,6 @@ export function startRouter(rootEl: HTMLElement, notFoundRender: RouteRenderFn |
       }
     });
     currentCleanup = [];
-    // A re-render of the same page leaves its view waiting; another page sends it now, under its own title
-    if (viewedPage?.path !== location.pathname) flushPageView?.();
     const titleBefore = document.title;
     recordPagePath(location.pathname);
 
