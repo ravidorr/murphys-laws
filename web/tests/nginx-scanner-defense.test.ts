@@ -11,6 +11,32 @@ const conf = readFileSync(resolve(root, 'nginx.conf'), 'utf8');
 const apexStart = conf.indexOf('\nserver {');
 const apex = conf.slice(apexStart, conf.indexOf('\n}\n', apexStart) + 3);
 
+// nginx's choice of location for a request path (the query string is not part of it, and %20 is a space):
+// an exact match wins; otherwise the longest prefix, and a ^~ prefix ends the search; otherwise the first
+// matching regex; otherwise the longest prefix. Only the apex server's top-level locations are considered.
+function selectLocation(requestPath: string): string {
+  const path = decodeURIComponent(requestPath.split('?')[0] as string);
+  const locations = [...apex.matchAll(/^ {4}location (= |\^~ |~\* |~ )?(\S+) \{$/gm)].map((match) => ({
+    modifier: (match[1] ?? '').trim(),
+    pattern: match[2] as string,
+  }));
+  const label = (location: { modifier: string; pattern: string }): string => `${location.modifier} ${location.pattern}`.trim();
+  const exact = locations.find((location) => location.modifier === '=' && location.pattern === path);
+  if (exact) return label(exact);
+  const prefixes = locations
+    .filter((location) => (location.modifier === '' || location.modifier === '^~') && path.startsWith(location.pattern))
+    .sort((left, right) => right.pattern.length - left.pattern.length);
+  const best = prefixes[0];
+  if (best?.modifier === '^~') return label(best);
+  const regex = locations.find(
+    (location) =>
+      (location.modifier === '~' || location.modifier === '~*') &&
+      new RegExp(location.pattern, location.modifier === '~*' ? 'i' : '').test(path),
+  );
+  if (regex) return label(regex);
+  return best ? label(best) : '';
+}
+
 function mapPatterns(mapHeader: string): RegExp[] {
   const start = conf.indexOf(mapHeader);
   expect(start).toBeGreaterThan(-1);
@@ -1387,32 +1413,6 @@ describe('nginx legacy /murphy/ pages', () => {
     }
   });
 
-  // nginx's choice of location for a request path (the query string is not part of it, and %20 is a space):
-  // an exact match wins; otherwise the longest prefix, and a ^~ prefix ends the search; otherwise the first
-  // matching regex; otherwise the longest prefix. Only the apex server's top-level locations are considered.
-  function selectLocation(requestPath: string): string {
-    const path = decodeURIComponent(requestPath.split('?')[0] as string);
-    const locations = [...apex.matchAll(/^ {4}location (= |\^~ |~\* |~ )?(\S+) \{$/gm)].map((match) => ({
-      modifier: (match[1] ?? '').trim(),
-      pattern: match[2] as string,
-    }));
-    const label = (location: { modifier: string; pattern: string }): string => `${location.modifier} ${location.pattern}`.trim();
-    const exact = locations.find((location) => location.modifier === '=' && location.pattern === path);
-    if (exact) return label(exact);
-    const prefixes = locations
-      .filter((location) => (location.modifier === '' || location.modifier === '^~') && path.startsWith(location.pattern))
-      .sort((left, right) => right.pattern.length - left.pattern.length);
-    const best = prefixes[0];
-    if (best?.modifier === '^~') return label(best);
-    const regex = locations.find(
-      (location) =>
-        (location.modifier === '~' || location.modifier === '~*') &&
-        new RegExp(location.pattern, location.modifier === '~*' ? 'i' : '').test(path),
-    );
-    if (regex) return label(regex);
-    return best ? label(best) : '';
-  }
-
   it('selects the exact redirect for every legacy page, whatever else the server block holds', () => {
     for (const [file] of pageRedirects) {
       expect(selectLocation(`/murphy/${file}`), file).toBe(`= /murphy/${file}`);
@@ -1602,6 +1602,40 @@ describe('nginx legacy URL redirects', () => {
     for (const name of targets) {
       expect(existsSync(resolve(root, 'web', 'public', name)), name).toBe(true);
     }
+  });
+
+  // Duplicate laws that were deleted; crawlers still request the old ids (404 report of 26 December 2026).
+  it.each([
+    ['848', 'left-to-themselves-things-tend-to-go-from-bad-to-worse'],
+    ['929', 'where-patience-fails-force-prevails'],
+    ['1140', 'nothing-improves-with-age'],
+    ['1699', 'the-legibility-of-a-copy-is-inversely-proportional'],
+    ['1719', 'for-every-action-there-is-an-equal-and-opposite-criticism'],
+    ['1735', 'the-important-things-are-always-simple'],
+    ['1736', 'the-simple-things-are-always-difficult'],
+    ['1917', 'logic-is-a-systematic-method-of-coming-to-the-wrong'],
+    ['1919', 'technology-is-dominated-by-those-who-manage-what-they-do-not'],
+    ['1920', 'if-builders-built-buildings-the-way-programmers-wrote'],
+    ['1933', 'to-err-is-human-but-to-foul-things-up-requires-a-computer'],
+    ['1943', 'a-complex-system-that-works-is-invariably-found-to-have'],
+    ['1963', 'any-instrument-when-dropped-will-roll-into-the-least'],
+    ['1990', 'yakkos-addition'],
+    ['2001', 'the-boss-is-always-right'],
+    ['2143', 'the-important-things-are-always-simple'],
+    ['2144', 'the-simple-things-are-always-difficult'],
+    ['2160', 'if-its-stupid-but-it-works-it-isnt-stupid'],
+    ['2171', 'when-youre-not'],
+    ['2213', 'interchangeable-parts-arent-2'],
+    ['2220', 'never-stand-when-you-can-sit-never-sit-when-you-can-lie-down'],
+    ['2227', 'the-worse-the-weather-the-more-you-must-be-in-it'],
+    ['2231', 'you-dont-get-field-experience-until-just-after-you-need-it'],
+    ['2255', 'never-be-the-first-never-be-the-last-and-never-volunteer'],
+    ['2263', 'there-is-always-a-way-and-it-usually-doesnt-work'],
+    ['2396', 'greys-law'],
+  ])('redirects the merged-away /law/%s to the kept copy, keeping the query string', (id, slug) => {
+    expect(locationBlock(`location = /law/${id} {`)).toContain(`return 301 https://murphys-laws.com/law/${slug}$is_args$args;`);
+    // The exact location must beat the /law/<id> regex location that asks the backend
+    expect(selectLocation(`/law/${id}?utm_source=x`)).toBe(`= /law/${id}`);
   });
 
   it('redirects /security.txt to the served /.well-known/security.txt', () => {
