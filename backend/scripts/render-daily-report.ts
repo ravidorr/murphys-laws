@@ -28,6 +28,7 @@ import {
   type HistoryDay,
   type SeriesKey,
 } from './report-history.ts';
+import { readVisitorStats, type VisitorStats } from './report-visitors.ts';
 
 export type ReportItemKind =
   | 'row'
@@ -1750,6 +1751,38 @@ export function buildSignupProtectionSection(db: SignupDbStats | null, requests:
   return section('SIGNUP PROTECTION', items);
 }
 
+/**
+ * The browser visitors of one UTC day (`dayLabel`): how many, where they came from and where they landed. Null
+ * stats mean the access log could not be read.
+ */
+export function buildVisitorsSection(stats: VisitorStats | null, dayLabel: string): ReportSection {
+  if (stats === null) {
+    return section('VISITORS', [{ label: 'Browser Visitors', value: 'Unavailable - see the daily-report log', tone: 'warning' }]);
+  }
+  const items: ReportItem[] = [
+    { label: 'Browser Visitors', value: `${stats.visitors} on ${dayLabel} (UTC)` },
+    { label: 'Page Loads by Them', value: String(stats.pageLoads) },
+    { value: 'An estimate: a visitor is an address and browser that loaded a page and downloaded the app, so returning visitors with a cached copy are missed. Moving between pages inside the app is not counted.', kind: 'text' },
+  ];
+  if (stats.referrers.length > 0) {
+    items.push({ kind: 'subheading', value: 'Arrived from' });
+    for (const row of stats.referrers) items.push({ label: row.name, value: `${row.visitors} visitors` });
+    items.push({ kind: 'subheading', value: 'Top landing pages' });
+    for (const row of stats.landingPages) items.push({ label: row.path, value: `${row.visitors} visitors` });
+  }
+  return section('VISITORS', items);
+}
+
+/** The visitor counts for one UTC day. Null (after logging) when the access log cannot be read. */
+export function collectVisitorStats(accessLog: string, day: Date): VisitorStats | null {
+  try {
+    return readVisitorStats(accessLog, nginxDayPrefix(day));
+  } catch (error) {
+    logCollectorError('visitor counts', error);
+    return null;
+  }
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // 30-day charts (HTML only)
 // ---------------------------------------------------------------------------------------------------------------
@@ -2082,6 +2115,14 @@ function collectLiveReport(now: Date, repoRoot: string): DailyReport {
     logCollectorError('pending approvals count', new Error(`database not found at ${dbPath}`));
     sections.push(buildPendingApprovalsSection(null, env));
   }
+
+  const visitorDay = previousUtcDay(now);
+  sections.push(
+    buildVisitorsSection(
+      collectVisitorStats(process.env.NGINX_ACCESS_LOG ?? '/var/log/nginx/access.log', visitorDay),
+      visitorDay.toISOString().slice(0, 10),
+    ),
+  );
 
   const cronJobs = buildCronJobsSection(path.join(repoRoot, 'backend/logs/cron-state'), now);
   sections.push(cronJobs.section);

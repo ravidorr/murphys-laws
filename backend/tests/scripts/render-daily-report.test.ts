@@ -16,6 +16,8 @@ import {
   parseSignupRequestStats,
   SIGNUP_EMAIL_WARN_THRESHOLD,
   buildCronJobsSection,
+  buildVisitorsSection,
+  collectVisitorStats,
   collectDailyReport,
   CRON_JOBS,
   cronJobItem,
@@ -1515,5 +1517,29 @@ describe('signup protection section', () => {
       expect(report.sections.some((entry) => entry.title === 'WEBSITE ACTIVITY')).toBe(true);
       expect(report.sections.some((entry) => entry.title === 'PENDING APPROVALS')).toBe(true);
     });
+  });
+});
+
+describe('visitors section', () => {
+  it('lists the visitors, where they arrived from and their landing pages', () => {
+    const values = buildVisitorsSection(
+      { visitors: 3, pageLoads: 5, referrers: [{ name: 'Search', visitors: 3 }], landingPages: [{ path: '/examples', visitors: 3 }] },
+      '2026-11-04',
+    ).items.map((item) => `${item.label ?? ''}|${item.value}`);
+    expect(values).toContain('Browser Visitors|3 on 2026-11-04 (UTC)');
+    expect(values).toContain('Page Loads by Them|5');
+    expect(values).toContain('Search|3 visitors');
+    expect(values).toContain('/examples|3 visitors');
+  });
+
+  it('has no breakdown headings when there are no page loads', () => {
+    const section = buildVisitorsSection({ visitors: 0, pageLoads: 0, referrers: [], landingPages: [] }, '2026-11-04');
+    expect(section.items.some((item) => item.kind === 'subheading')).toBe(false);
+  });
+
+  it('says so when the access log cannot be read', () => {
+    const stats = collectVisitorStats('/nonexistent/access.log', new Date('2026-11-04T00:00:00Z'));
+    expect(stats).toBeNull();
+    expect(buildVisitorsSection(stats, '2026-11-04').items[0]!.tone).toBe('warning');
   });
 });
