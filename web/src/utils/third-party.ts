@@ -26,9 +26,15 @@ export function sendAnalyticsEvent(name: string, params: Record<string, string>)
   window.gtag?.('event', name, params);
 }
 
+/** Whether 'config' has run: from then on the property counts no page change that the app does not send. */
+export function isAnalyticsConfigured(): boolean {
+  return analyticsConfigured;
+}
+
 /**
- * Reports an in-app page change. Nothing is held back before 'config': Google's own first page view reports the
- * address the visitor is on by then, so sending an earlier one too would count it twice.
+ * Reports an in-app page change. Page views before 'config' are dropped, not queued: Google's own first page view
+ * reports the address the visitor is on by then, and sending that one too would count it twice. Pages left before
+ * 'config' are not counted.
  */
 export function sendPageView(params: Record<string, string>): void {
   if (!analyticsConfigured || !canLoad('analytics')) return;
@@ -148,8 +154,8 @@ function triggerThirdPartyLoads(): void {
   thirdPartyTriggered = true;
   markLoaded('analytics');
 
-  // The dataLayer and gtag stub exist only from here on, so a call made before consent (metrics.ts
-  // sends events through window.gtag when present) has nowhere to queue and is never sent later.
+  // The dataLayer and gtag stub exist only from here on. sendAnalyticsEvent drops events raised without
+  // consent, so those are never sent later.
   window.dataLayer = window.dataLayer || [];
 
   if (!window.gtag) {
@@ -167,6 +173,9 @@ function triggerThirdPartyLoads(): void {
     .then(() => {
       // Withdrawn while the script was downloading: 'config' would send a page view and set cookies again.
       if (!canLoad('analytics')) {
+        // Let a later allowance on this page start over, or 'config' would never run.
+        analyticsBootstrapStarted = false;
+        thirdPartyTriggered = false;
         pendingEvents = [];
         return;
       }

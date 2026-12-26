@@ -118,6 +118,80 @@ describe('analytics events', () => {
     expect(win().gtag).not.toHaveBeenCalled();
   });
 
+  async function download() {
+    const loaded = await load();
+    loaded.consent.setConsent({ analytics: true, advertising: false });
+    loaded.thirdParty.initAnalyticsBootstrap();
+    return loaded;
+  }
+
+  async function finishDownload() {
+    gtagScript().dispatchEvent(new Event('load'));
+    await vi.runAllTimersAsync();
+  }
+
+  it('holds events and drops page views while the script is still downloading', async () => {
+    const { thirdParty } = await download();
+    vi.advanceTimersByTime(thirdParty.ANALYTICS_CEILING_MS);
+
+    thirdParty.sendAnalyticsEvent('mid', {});
+    thirdParty.sendPageView({ page_location: 'https://murphys-laws.com/mid' });
+    expect(win().gtag).not.toHaveBeenCalled();
+    await finishDownload();
+
+    expect(commands()).toEqual([['js', expect.any(Date)], ['config', 'G-XG7G6KRP0E'], ['event', 'mid']]);
+  });
+
+  it('does not send after re-allowing what was held before a withdrawal', async () => {
+    const { consent, thirdParty } = await download();
+    thirdParty.sendAnalyticsEvent('early', {});
+    consent.setConsent({ analytics: false, advertising: false });
+    consent.setConsent({ analytics: true, advertising: false });
+    thirdParty.sendAnalyticsEvent('later', {});
+    vi.advanceTimersByTime(thirdParty.ANALYTICS_CEILING_MS);
+    await finishDownload();
+
+    expect(commands()).toEqual([['js', expect.any(Date)], ['config', 'G-XG7G6KRP0E'], ['event', 'later']]);
+  });
+
+  it('configures on a later allowance when analytics was withdrawn as the script arrived', async () => {
+    const { consent, thirdParty } = await download();
+    vi.advanceTimersByTime(thirdParty.ANALYTICS_CEILING_MS);
+    consent.setConsent({ analytics: false, advertising: false });
+    await finishDownload();
+    expect(thirdParty.isAnalyticsConfigured()).toBe(false);
+
+    consent.setConsent({ analytics: true, advertising: false });
+    thirdParty.initAnalyticsBootstrap();
+    await vi.advanceTimersByTimeAsync(thirdParty.ANALYTICS_CEILING_MS);
+    await vi.runAllTimersAsync();
+
+    expect(thirdParty.isAnalyticsConfigured()).toBe(true);
+  });
+
+  it('adds the entry context to the ad status event', async () => {
+    const { consent, thirdParty, entry } = await load();
+    consent.setConsent({ analytics: true, advertising: false });
+    entry.captureEntryContext();
+    const ad = await import('../src/utils/ad-status.ts');
+
+    ad.reportAdStatus('filled');
+
+    const context = { entry_source: 'direct', landing_path: window.location.pathname };
+    expect(win().gtag).toHaveBeenCalledWith('event', 'ad_slot_status', expect.objectContaining(context));
+    expect(thirdParty.isAnalyticsConfigured()).toBe(false);
+  });
+
+  it('keeps a long landing path short', async () => {
+    const { consent, entry } = await load();
+    consent.setConsent({ analytics: true, advertising: false });
+    history.replaceState(null, '', `/${'a'.repeat(200)}`);
+    entry.captureEntryContext();
+
+    expect(entry.getEntryProperties().landing_path).toHaveLength(80);
+    history.replaceState(null, '', '/');
+  });
+
   it('adds the entry context to Pendo events', async () => {
     const { consent, entry } = await load();
     const { trackPendoEvent } = await import('../src/utils/pendo.ts');
@@ -151,7 +225,7 @@ describe('page views and the footer ad', () => {
   it('counts in-app page changes, not the page load or a re-render', async () => {
     vi.resetModules();
     const sendPageView = vi.fn();
-    vi.doMock('../src/utils/third-party.ts', async (original) => ({ ...(await original<object>()), sendPageView }));
+    vi.doMock('../src/utils/third-party.ts', async (original) => ({ ...(await original<object>()), sendPageView, isAnalyticsConfigured: () => true }));
     const router = await import('../src/router.ts');
     window.scrollTo = () => {};
     history.replaceState(null, '', '/');
@@ -182,7 +256,7 @@ describe('page views and the footer ad', () => {
     vi.useFakeTimers();
     vi.resetModules();
     const sendPageView = vi.fn();
-    vi.doMock('../src/utils/third-party.ts', async (original) => ({ ...(await original<object>()), sendPageView }));
+    vi.doMock('../src/utils/third-party.ts', async (original) => ({ ...(await original<object>()), sendPageView, isAnalyticsConfigured: () => true }));
     const router = await import('../src/router.ts');
     window.scrollTo = () => {};
     history.replaceState(null, '', '/');
@@ -207,14 +281,14 @@ describe('page views and the footer ad', () => {
     router.navigate('reloading');
     await vi.advanceTimersByTimeAsync(router.PAGE_TITLE_WAIT_MS);
 
-    expect(sent()).toEqual([['/about', 'Home'], ['/contact', 'Home'], ['/browse', 'Browse']]);
+    expect(sent()).toEqual([['/about', '/about'], ['/contact', '/contact'], ['/browse', 'Browse']]);
   });
 
   it('sends a waiting view before the next page waits for its code', async () => {
     vi.useFakeTimers();
     vi.resetModules();
     const sendPageView = vi.fn();
-    vi.doMock('../src/utils/third-party.ts', async (original) => ({ ...(await original<object>()), sendPageView }));
+    vi.doMock('../src/utils/third-party.ts', async (original) => ({ ...(await original<object>()), sendPageView, isAnalyticsConfigured: () => true }));
     const router = await import('../src/router.ts');
     window.scrollTo = () => {};
     history.replaceState(null, '', '/');
@@ -227,13 +301,94 @@ describe('page views and the footer ad', () => {
 
     router.navigate('about');
     router.navigate('contact');
-    expect(sent()).toEqual([['/about', 'Home']]);
+    expect(sent()).toEqual([['/about', '/about']]);
 
     // Longer than the title wait, so the left view is not sent a second time at the new address
     await vi.advanceTimersByTimeAsync(router.PAGE_TITLE_WAIT_MS);
     arrive();
     await vi.advanceTimersByTimeAsync(router.PAGE_TITLE_WAIT_MS);
-    expect(sent()).toEqual([['/about', 'Home'], ['/contact', 'Home']]);
+    expect(sent()).toEqual([['/about', '/about'], ['/contact', '/contact']]);
+  });
+
+  async function startedRouter(configured = true) {
+    vi.resetModules();
+    const sendPageView = vi.fn();
+    vi.doMock('../src/utils/third-party.ts', async (original) => ({ ...(await original<object>()), sendPageView, isAnalyticsConfigured: () => configured }));
+    const router = await import('../src/router.ts');
+    window.scrollTo = () => {};
+    history.replaceState(null, '', '/');
+    document.title = 'Home';
+    for (const name of ['home', 'about', 'law', 'browse']) router.defineRoute(name, () => document.createElement('div'));
+    const sent = () => sendPageView.mock.calls.map(([params]) => [new URL(params.page_location).pathname, new URL(params.page_referrer).pathname]);
+    return { router, sendPageView, sent };
+  }
+
+  it('sends nothing for a view opened before analytics is configured', async () => {
+    vi.useFakeTimers();
+    const { router, sendPageView } = await startedRouter(false);
+    router.startRouter(document.createElement('div'));
+
+    router.navigate('about');
+    await vi.advanceTimersByTimeAsync(router.PAGE_TITLE_WAIT_MS);
+
+    expect(sendPageView).not.toHaveBeenCalled();
+  });
+
+  it('reports the address a view settled on, and ignores a query change', async () => {
+    vi.useFakeTimers();
+    const { router, sent } = await startedRouter();
+    router.startRouter(document.createElement('div'));
+
+    router.navigate('law', '123');
+    history.replaceState(null, '', '/law/a-slug');
+    document.title = 'A law';
+    await vi.advanceTimersByTimeAsync(0);
+    router.forceRender();
+    router.navigate('about');
+    await vi.advanceTimersByTimeAsync(router.PAGE_TITLE_WAIT_MS);
+    history.pushState(null, '', '/about?q=x');
+    router.forceRender();
+    await vi.advanceTimersByTimeAsync(router.PAGE_TITLE_WAIT_MS);
+
+    expect(sent()).toEqual([['/law/a-slug', '/'], ['/about', '/law/a-slug']]);
+  });
+
+  it('sends a waiting view when the page is being left', async () => {
+    vi.useFakeTimers();
+    const { router, sent } = await startedRouter();
+    router.startRouter(document.createElement('div'));
+
+    router.navigate('about');
+    window.dispatchEvent(new Event('pagehide'));
+
+    expect(sent()).toEqual([['/about', '/']]);
+  });
+
+  it('counts the next page after a first render that fell back to the static page', async () => {
+    vi.useFakeTimers();
+    const { router, sent } = await startedRouter();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    router.defineRoute('home', () => { throw new Error('old browser'); });
+    const root = document.createElement('div');
+    root.innerHTML = '<main>static</main>';
+    router.startRouter(root);
+
+    router.navigate('about');
+    await vi.advanceTimersByTimeAsync(router.PAGE_TITLE_WAIT_MS);
+
+    expect(sent()).toEqual([['/about', '/']]);
+    vi.restoreAllMocks();
+  });
+
+  it('captures the arrival before the router starts, and marks a reloading placeholder', async () => {
+    // main.ts is left out of coverage, so its two analytics calls are pinned in its source
+    const { readFileSync } = await import('node:fs');
+    const main = readFileSync('src/main.ts', 'utf8');
+    const capture = main.indexOf('captureEntryContext();');
+
+    expect(capture).toBeGreaterThan(-1);
+    expect(main.indexOf('startRouter(app')).toBeGreaterThan(capture);
+    expect(main).toContain('setAttribute(RELOADING_ATTRIBUTE');
   });
 
   it('watches the footer ad for its status', async () => {

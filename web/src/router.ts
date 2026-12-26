@@ -3,7 +3,7 @@
 import * as Sentry from '@sentry/browser';
 import { setRobotsMeta } from './utils/dom.ts';
 import { showErrorBanner } from './utils/error-banner.ts';
-import { sendPageView } from './utils/third-party.ts';
+import { isAnalyticsConfigured, sendPageView } from './utils/third-party.ts';
 import { splitLocalePath } from '../../shared/i18n/locales.ts';
 import type { CleanableElement, RouteInfo, RouteRenderFn } from './types/app.d.ts';
 
@@ -144,28 +144,30 @@ function recordPagePath(path: string): void {
 // The page analytics last counted. The first render is not sent: Google Analytics counts the page load itself.
 let viewedPage: { path: string; url: string } | null = null;
 
-// Longest wait for a view to name itself, for one whose data request fails and leaves the title as it was.
+// Longest wait for a view to name itself: a slow or failed request, or a view that sets no title of its own.
 export const PAGE_TITLE_WAIT_MS = 3000;
 // Sends the page view still waiting for its title, if there is one.
 let flushPageView: (() => void) | null = null;
 
 /**
  * Counts an in-app page change, since the property does not count history changes on its own. A view that loads its
- * data first names itself later, so the view is sent once the title differs from the previous page's. The address is
- * read then too, after a law opened by id has put its slug in place.
+ * data first names itself later, so the view is sent once the title differs from the previous page's, and the address
+ * is read then too, after a law opened by id has put its slug in place. It is also sent after PAGE_TITLE_WAIT_MS, or
+ * when the visitor moves on or leaves; a title still unchanged is the previous page's, so the path is sent instead.
  */
 function reportPageView(isPageLoad: boolean, titleBefore: string): void {
   const previous = viewedPage;
   if (previous?.path === location.pathname) return;
   const view = { path: location.pathname, url: location.href };
   viewedPage = view;
-  if (isPageLoad || !previous) return;
+  // Before 'config' Google's own page view counts this one, even if the view names itself after it
+  if (isPageLoad || !previous || !isAnalyticsConfigured()) return;
 
   const send = () => {
     flushPageView = null;
     observer.disconnect();
     clearTimeout(timer);
-    sendPageView({ page_location: view.url, page_referrer: previous.url, page_title: document.title });
+    sendPageView({ page_location: view.url, page_referrer: previous.url, page_title: document.title === titleBefore ? view.path : document.title });
   };
   const sendNamed = () => {
     view.path = location.pathname;
@@ -322,6 +324,8 @@ export function startRouter(rootEl: HTMLElement, notFoundRender: RouteRenderFn |
       rootEl.innerHTML = staticShellHtml;
       console.error('Initial render failed; keeping the static page', error);
       Sentry.captureException(error);
+      // The page is on screen and counted by its load, so the next one is an in-app change
+      reportPageView(true, '');
       return;
     }
     rootEl.appendChild(newContent);
@@ -366,6 +370,9 @@ export function startRouter(rootEl: HTMLElement, notFoundRender: RouteRenderFn |
     render();
   });
   
+  // A view still waiting for its title would be lost with the page
+  window.addEventListener('pagehide', () => flushPageView?.());
+
   // Initial render
   render();
 }

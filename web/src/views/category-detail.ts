@@ -320,11 +320,14 @@ export function CategoryDetail({ categoryId, onNavigate }: { categoryId: string;
           hubLinksEl.innerHTML = renderInternalLinkList(getCategoryHubLinks(category.slug));
         }
 
-        updatePageMetadata({
-          title: `${categoryTitle} | ${SITE_NAME}`,
-          description: categoryDescription || `Browse all Murphy's Laws related to ${categoryTitle}. Discover witty observations and corollaries in this category.`,
-          path: `/category/${category.slug}`
-        });
+        // Not after the visitor has left: the title and canonical are the next page's by then
+        if (!left) {
+          updatePageMetadata({
+            title: `${categoryTitle} | ${SITE_NAME}`,
+            description: categoryDescription || `Browse all Murphy's Laws related to ${categoryTitle}. Discover witty observations and corollaries in this category.`,
+            path: `/category/${category.slug}`
+          });
+        }
 
         const breadcrumbContainer = el.querySelector('#category-breadcrumb')!;
         const breadcrumb = Breadcrumb({

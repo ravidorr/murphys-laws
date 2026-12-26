@@ -1996,6 +1996,16 @@ describe('LawDetail head metadata', () => {
     document.head.innerHTML = '';
   });
 
+  it('names a law opened in the app even though the layout already points the canonical at it', async () => {
+    setHead('https://murphys-laws.com/');
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ ...law, slug: 'night-vision' }) });
+    LawDetail({ lawId: 'night-vision', onNavigate: () => { } });
+    // What layout() does between the view mounting and its law arriving
+    document.querySelector('link[rel="canonical"]')!.setAttribute('href', 'https://murphys-laws.com/law/night-vision');
+
+    await vi.waitFor(() => expect(document.title).toBe("Night vision - isn't - Murphy's Law Archive"), { timeout: 500 });
+  });
+
   it('derives a unique title and description from the text on client-side navigation', async () => {
     setHead('https://murphys-laws.com/browse');
     globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => law });

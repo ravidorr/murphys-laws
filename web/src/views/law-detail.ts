@@ -108,6 +108,9 @@ function setFavoriteButtonState(button: HTMLElement, isFavorite: boolean): void 
 }
 
 export function LawDetail({ lawId, onNavigate, onSearch, onStructuredData, prerendered }: LawDetailProps): HTMLDivElement {
+  // Read before the layout wrapper points the canonical at the current address: only a head the server sent for
+  // this law already names it here
+  const canonicalAtMount = document.querySelector('link[rel="canonical"]')?.getAttribute('href');
   const el = document.createElement('div');
   el.className = 'container page law-detail pt-0';
   // Read when the view is created: a slow failure can arrive after the visitor has moved on to another page
@@ -500,8 +503,9 @@ export function LawDetail({ lawId, onNavigate, onSearch, onStructuredData, prere
     // A prerendered page already carries this law's head, including titles the static build made
     // unique across laws with identical text. Rewriting it here would undo that, so only update the
     // head when arriving through client-side navigation.
-    const prerenderedHead = document.querySelector('link[rel="canonical"]')?.getAttribute('href') === `${SITE_URL}${path}`;
-    if (!prerenderedHead) {
+    // A response that arrives after the visitor left must not rename the page they are on now
+    const prerenderedHead = canonicalAtMount === `${SITE_URL}${path}`;
+    if (!prerenderedHead && !unmounted) {
       const lawSeo = buildLawSeo(law);
       updatePageMetadata({
         title: lawSeo.title,

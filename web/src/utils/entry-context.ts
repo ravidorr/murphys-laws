@@ -3,8 +3,9 @@
  * landing page can be tied to what the visitor did. Kept for the browser tab's session, in session storage only once
  * the visitor has allowed analytics; before that it is held in memory and sent nowhere.
  *
- * The source names and host lists match the daily report's (backend/scripts/report-visitors.ts), which counts the
- * same visits from the server's log and is the cross-check for these figures.
+ * The source classes and host lists match the daily report's (backend/scripts/report-visitors.ts). The report counts
+ * browser visitors per day from the server's log, with or without consent, so it is a rough cross-check, not the same
+ * population.
  */
 import { onConsentChange } from './consent.ts';
 import { canLoad } from './third-party.ts';

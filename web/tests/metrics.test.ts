@@ -97,7 +97,7 @@ describe('metrics', () => {
     const originalLocation = window.location;
     const gtag = vi.fn();
     Object.defineProperty(window, 'location', {
-      value: { hostname: 'murphys-laws.com' },
+      value: { hostname: 'murphys-laws.com', pathname: '/browse' },
       writable: true
     });
     window.gtag = gtag;
@@ -105,11 +105,14 @@ describe('metrics', () => {
     const { grantConsent, forgetConsent } = await import('./helpers/consent.ts');
     grantConsent();
 
+    const entry = await import('../src/utils/entry-context.ts');
+    entry.captureEntryContext();
     const { trackProductEvent } = await import('../src/utils/metrics.ts');
     trackProductEvent('archive.result_open', { surface: 'browse' });
 
-    expect(gtag).toHaveBeenCalledWith('event', 'archive_result_open', { surface: 'browse' });
+    expect(gtag).toHaveBeenCalledWith('event', 'archive_result_open', { surface: 'browse', entry_source: 'direct', landing_path: '/browse' });
     forgetConsent();
+    window.sessionStorage.clear();
     Object.defineProperty(window, 'location', { value: originalLocation, writable: true });
     window.gtag = undefined;
   });
