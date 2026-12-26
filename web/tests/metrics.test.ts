@@ -102,11 +102,14 @@ describe('metrics', () => {
     });
     window.gtag = gtag;
     vi.resetModules();
+    const { grantConsent, forgetConsent } = await import('./helpers/consent.ts');
+    grantConsent();
 
     const { trackProductEvent } = await import('../src/utils/metrics.ts');
     trackProductEvent('archive.result_open', { surface: 'browse' });
 
     expect(gtag).toHaveBeenCalledWith('event', 'archive_result_open', { surface: 'browse' });
+    forgetConsent();
     Object.defineProperty(window, 'location', { value: originalLocation, writable: true });
     window.gtag = undefined;
   });
