@@ -1,0 +1,5 @@
+# Runs backend/scripts/enhanced-security-monitor.sh every 6 hours. The deploy does NOT install this file or the script:
+# install both by hand (shared/docs/DEPLOY-MONITORING.md, "Security Monitors"). The file must be owned by root with
+# mode 644, and a name in /etc/cron.d must not contain a dot. The script appends to /var/log/security-monitor.log, so
+# stdout is discarded; errors (a missing script or helper) are appended to the same log.
+0 */6 * * * root /usr/local/bin/enhanced-security-monitor.sh > /dev/null 2>> /var/log/security-monitor.log
