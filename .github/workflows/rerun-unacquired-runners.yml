@@ -1,0 +1,36 @@
+name: Re-run unacquired runners
+
+# GitHub sometimes gives up on a job without ever assigning it a hosted runner (seen on the macOS runners). Nothing ran,
+# so scripts/rerun-unacquired-runners.mjs starts the failed jobs again (all of them, also one that failed for its own
+# reason beside the lost one). A run with no lost job is left alone. workflow_run only fires from the copy of this file on the default branch.
+on:
+  workflow_run:
+    workflows: [CodeQL, iOS CI]
+    types: [completed]
+
+permissions:
+  actions: write
+  checks: read
+  contents: read
+
+jobs:
+  rerun:
+    # At most three attempts. Not yet confirmed that a re-run started with this token triggers the workflow again.
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt < 3
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # The default ref of a workflow_run job is the default branch: never check out the triggering run's head here.
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+      - name: Re-run jobs that never got a runner
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          RUN_NUMBER: ${{ github.event.workflow_run.run_number }}
+          WORKFLOW_ID: ${{ github.event.workflow_run.workflow_id }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: node scripts/rerun-unacquired-runners.mjs
