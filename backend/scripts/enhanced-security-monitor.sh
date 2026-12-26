@@ -88,7 +88,7 @@ check_root_logins() {
     fi
     if [ -n "$alarming" ]; then
         log_alert "CRITICAL" "Unauthorized root login detected!
-$(echo "$alarming" | tail -10)"
+$alarming"
     fi
     # An alert that was not delivered is tried again on the next run
     if [ "${ALERT_UNDELIVERED:-0}" -eq 0 ]; then

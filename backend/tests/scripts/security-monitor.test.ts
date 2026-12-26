@@ -135,6 +135,15 @@ describe('enhanced-security-monitor.sh', () => {
     expect(readLog(box.mailLog).match(/ARGS:/g)).toHaveLength(2);
   });
 
+  it('reports every new login, however many there are, before marking them reported', () => {
+    const lines = Array.from({ length: 11 }, (_, index) => ROOT_KEY.replace('port 50001', `port ${60000 + index}`));
+    const { mail, log } = run(lines);
+    for (let index = 0; index < 11; index += 1) {
+      expect(mail).toContain(`port ${60000 + index}`);
+      expect(log).toContain(`port ${60000 + index}`);
+    }
+  });
+
   it('tries an undelivered login alert again', () => {
     const { box, run: start } = setup('enhanced-security-monitor.sh', [ROOT_KEY]);
     start({ MAIL_EXIT: '1' });
