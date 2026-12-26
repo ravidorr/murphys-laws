@@ -162,7 +162,7 @@ export function createApiServer(options?: CreateApiServerOptions) {
   router.get(/^\/api\/v1\/push\/public-key\/?$/, (req, res) => pushController.getPublicKey(req, res));
   router.post(/^\/api\/v1\/push\/subscriptions\/?$/, (req, res) => pushController.subscribe(req, res));
   router.delete(/^\/api\/v1\/push\/subscriptions\/?$/, (req, res) => pushController.unsubscribe(req, res));
-  // Anonymous daily count of consent bar answers (a regex route, outside the documented contract like the ones above)
+  // Anonymous daily count of consent bar showings and answers (a regex route, outside the documented contract like the ones above)
   router.post(/^\/api\/v1\/consent-choices\/?$/, (req, res) => consentCountController.record(req, res));
   router.get(/^\/subscription\/confirm\/?$/, (req, res, parsed) => subscriptionController.confirmForm(req, res, parsed));
   router.post(/^\/subscription\/confirm\/?$/, (req, res, parsed) => subscriptionController.confirm(req, res, parsed));

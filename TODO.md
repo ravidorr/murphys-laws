@@ -4,6 +4,7 @@ This document outlines additional tasks and potential improvements for the Murph
 
 ## Privacy
 
+- [ ] **Retranslate one privacy sentence (by 25 January 2027):** the sentence about the anonymous count under "Your choice comes first" changed. The eight `privacy.md` translations are listed in `shared/content-i18n/stale-allowlist.json`; CI fails once those entries are older than 30 days. Import the returned files, then empty the allowlist.
 - [ ] **Read the new analytics figures (issue #456):** register `entry_source`, `landing_path` and `ad_status` as event-scoped custom dimensions in Google Analytics (property 396665856) on the day this ships, since data sent before that does not show under them. Keep "Page changes based on browser history events" off in the web stream's enhanced measurement: the app sends its own page views, and turning it on counts them twice.
 - [ ] **Decide how AdSense is served in the EEA, UK and Switzerland:** since 2024 Google requires a Google-certified consent management platform with the IAB TCF to serve personalized ads there (support.google.com/adsense/answer/13554116); without one, traffic may get only non-personalized or limited ads. The site's own consent bar is not certified, so those visitors see reduced ads whatever they accept. Google's own certified CMP (Funding Choices, "Privacy & messaging" in AdSense) would fix it but loads a Google script before the visitor chooses, which the consent-before-tracking rule forbids; either accept the revenue effect or change the rule for that script.
 

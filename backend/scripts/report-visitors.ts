@@ -4,6 +4,7 @@
  * bundle: most scrapers that send a browser User-Agent never fetch it. Only totals leave this module, never an address.
  */
 import { readFileSync } from 'node:fs';
+import { BOT_AGENT } from '../src/utils/bot-agent.ts';
 
 /** How a visit arrived, judged by the referrer of the visitor's first page load of the day. */
 export type ReferrerClass = 'Direct or not sent' | 'Search' | 'AI assistant' | 'Social' | 'This site' | 'Other site';
@@ -20,8 +21,6 @@ const LANDING_PATH_MAX_LENGTH = 80;
 const LOG_LINE = /^(\S+) \S+ \S+ (\[[^\]]+\]) "([A-Z]+) (\S+)[^"]*" (\d{3}) \S+ "([^"]*)" "([^"]*)"/;
 // The module bundle and the one old browsers get instead, both with Vite's 8-character content hash.
 const APP_BUNDLE = /^\/assets\/index(-legacy)?-[A-Za-z0-9_-]{8}\.js$/;
-// Includes the crawlers and tools that run JavaScript without calling themselves a bot.
-const BOT_AGENT = /bot|crawler|spider|headless|lighthouse|mediapartners|googleother|inspectiontool|externalagent|externalfetcher|externalhit|proximic/i;
 // Pages the server renders itself: they are not the app.
 const NOT_APP_PAGE = /^\/(api|admin|embed|subscription)(\/|$)/;
 // The service worker downloads pages to cache them. Its requests are not page loads the visitor made.

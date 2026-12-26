@@ -6,7 +6,8 @@ import { ConsentCountService, isConsentChoiceAnswer } from '../../src/services/c
 type Row = { day: string; choice: string; count: number };
 
 describe('isConsentChoiceAnswer', () => {
-  it('accepts only accepted and rejected', () => {
+  it('accepts only the counted values', () => {
+    for (const value of ['shown', 'both', 'analytics', 'advertising', 'none']) expect(isConsentChoiceAnswer(value)).toBe(true);
     expect(isConsentChoiceAnswer('accepted')).toBe(true);
     expect(isConsentChoiceAnswer('rejected')).toBe(true);
     for (const value of ['ACCEPTED', 'yes', '', null, undefined, 1, true, {}]) {

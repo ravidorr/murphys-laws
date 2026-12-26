@@ -2,15 +2,20 @@ import type Database from 'better-sqlite3';
 
 type Db = InstanceType<typeof Database>;
 
-/** The answer to the consent bar that is counted: whether the visitor allowed "Analytics and diagnostics". */
-export type ConsentChoiceAnswer = 'accepted' | 'rejected';
+/**
+ * What is counted: the bar being shown, or a first answer by the groups it allowed. 'accepted' and 'rejected'
+ * (analytics allowed or not) are what was counted before the groups were, and what copies of the app cached
+ * from then still send.
+ */
+export const CONSENT_COUNT_VALUES = ['shown', 'both', 'analytics', 'advertising', 'none', 'accepted', 'rejected'] as const;
+export type ConsentChoiceAnswer = (typeof CONSENT_COUNT_VALUES)[number];
 
 export function isConsentChoiceAnswer(value: unknown): value is ConsentChoiceAnswer {
-  return value === 'accepted' || value === 'rejected';
+  return (CONSENT_COUNT_VALUES as readonly unknown[]).includes(value);
 }
 
 /**
- * Anonymous daily counts of consent choices (see migration 034). Only the UTC day and the answer are kept, so a
+ * Anonymous daily counts of consent choices (see migrations 034 and 035). Only the UTC day and the answer are kept, so a
  * count cannot be tied back to a visitor.
  */
 export class ConsentCountService {

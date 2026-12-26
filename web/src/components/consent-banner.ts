@@ -29,18 +29,18 @@ function removeBar(): void {
 }
 
 /**
- * Adds the choice to an anonymous daily count on the site's own server: only whether analytics was allowed is
- * sent, with no visitor ID, cookies or storage, so visits that analytics cannot record can still be sized.
- * keepalive lets the request finish when a withdrawal reloads the page. A failure is ignored.
+ * Adds one to an anonymous daily count on the site's own server: the bar being shown, or which groups a first answer
+ * allowed. Nothing else is sent, with no visitor ID, cookies or storage, so visits that analytics cannot record can
+ * still be sized. keepalive lets the request finish when a reload follows. A failure is ignored.
  */
-function countChoice(choice: ConsentChoice): void {
-  // Local, preview and test builds never show the bar to real visitors, so their choices are not counted.
+function sendCount(choice: 'shown' | 'both' | 'analytics' | 'advertising' | 'none'): void {
+  // Local, preview and test builds never show the bar to real visitors, so nothing from them is counted.
   if (!shouldLoadThirdParty()) return;
   try {
     fetch(`${API_BASE_URL}${CONSENT_COUNT_API}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ choice: choice.analytics ? 'accepted' : 'rejected' }),
+      body: JSON.stringify({ choice }),
       credentials: 'omit',
       keepalive: true,
     }).catch(() => undefined);
@@ -49,9 +49,20 @@ function countChoice(choice: ConsentChoice): void {
   }
 }
 
+/** The groups a choice allows, as the count names them. */
+function countName({ analytics, advertising }: ConsentChoice): 'both' | 'analytics' | 'advertising' | 'none' {
+  if (analytics) return advertising ? 'both' : 'analytics';
+  return advertising ? 'advertising' : 'none';
+}
+
+// The bar can leave for a dialog and come back: one page load is counted once.
+let shownCounted = false;
+
 function save(choice: ConsentChoice): void {
+  // Only a first answer is counted, so a later change does not count the same visitor again
+  const firstAnswer = getConsent() === null;
   const { reloadNeeded } = setConsent(choice);
-  countChoice(choice);
+  if (firstAnswer) sendCount(countName(choice));
   removeBar();
   if (reloadNeeded) {
     pageActions.reload();
@@ -255,6 +266,10 @@ export function initConsentBanner(): void {
       // The bar is fixed, so the page gets bottom padding (see consent.css) that keeps its last lines and footer
       // links reachable while the bar is shown.
       document.body.classList.add('consent-bar-open');
+      if (!shownCounted) {
+        shownCounted = true;
+        sendCount('shown');
+      }
     },
   });
 }
@@ -262,6 +277,7 @@ export function initConsentBanner(): void {
 /** For tests. */
 export function resetConsentBannerForTesting(): void {
   delegationInstalled = false;
+  shownCounted = false;
   removeBar();
   document.getElementById(DIALOG_ID)?.remove();
   resetNotices();

@@ -17,6 +17,8 @@ import {
   SIGNUP_EMAIL_WARN_THRESHOLD,
   buildCronJobsSection,
   buildVisitorsSection,
+  buildConsentSection,
+  collectConsentCounts,
   collectVisitorStats,
   collectDailyReport,
   CRON_JOBS,
@@ -1541,5 +1543,57 @@ describe('visitors section', () => {
     const stats = collectVisitorStats('/nonexistent/access.log', new Date('2026-11-04T00:00:00Z'));
     expect(stats).toBeNull();
     expect(buildVisitorsSection(stats, '2026-11-04').items[0]!.tone).toBe('warning');
+  });
+});
+
+describe('consent bar counts', () => {
+  const values = (rows: Parameters<typeof buildConsentSection>[0]) =>
+    buildConsentSection(rows, '2026-12-27').items.map((item) => `${item.label ?? ''}|${item.value}`);
+
+  it('shows yesterday and the seven days, with advertising only where the groups are known', () => {
+    const rows = [
+      { day: '2026-12-27', choice: 'shown', count: 40 },
+      { day: '2026-12-26', choice: 'shown', count: 10 },
+      { day: '2026-12-27', choice: 'both', count: 2 },
+      { day: '2026-12-27', choice: 'none', count: 1 },
+      { day: '2026-12-26', choice: 'analytics', count: 1 },
+      { day: '2026-12-26', choice: 'accepted', count: 1 },
+      { day: '2026-12-26', choice: 'rejected', count: 3 },
+    ];
+    expect(values(rows)).toEqual(expect.arrayContaining([
+      'Bar Shown|40 page loads on 2026-12-27 (UTC), 50 in 7 days',
+      'Answers|3 on 2026-12-27, 8 in 7 days',
+      'Analytics Allowed (7 days)|4 of 8 (50%)',
+      'Advertising Allowed (7 days)|2 of 4 (50%)',
+    ]));
+  });
+
+  it('says there are no answers rather than 0%, and unavailable rather than 0', () => {
+    expect(values([])).toContain('Analytics Allowed (7 days)|no answers');
+    expect(buildConsentSection(null, '2026-12-27').items[0]!.tone).toBe('warning');
+  });
+
+  it('flags answers from the older counter, and does not read missing showings as zero', () => {
+    const lines = values([{ day: '2026-12-26', choice: 'accepted', count: 13 }]);
+    expect(lines).toContain('Bar Shown|not counted in these 7 days');
+    expect(lines.some((line) => line.includes('13 of the answers in 7 days came from the older counter'))).toBe(true);
+  });
+
+  it('reads the seven days ending on the report day', () => {
+    vi.mocked(execFileSync).mockReturnValueOnce('2026-12-27|shown|40\n2026-12-26|both|2\n' as never);
+
+    expect(collectConsentCounts('/db', new Date('2026-12-27T12:00:00Z'))).toEqual([
+      { day: '2026-12-27', choice: 'shown', count: 40 },
+      { day: '2026-12-26', choice: 'both', count: 2 },
+    ]);
+    expect(vi.mocked(execFileSync).mock.calls.at(-1)![1]![1]).toContain("BETWEEN '2026-12-21' AND '2026-12-27'");
+  });
+
+  it('is unavailable when sqlite3 fails or prints something else', () => {
+    const day = new Date('2026-12-27T00:00:00Z');
+    vi.mocked(execFileSync).mockImplementationOnce(() => { throw new Error('no such table'); });
+    expect(collectConsentCounts('/db', day)).toBeNull();
+    vi.mocked(execFileSync).mockReturnValueOnce('garbage' as never);
+    expect(collectConsentCounts('/db', day)).toBeNull();
   });
 });
