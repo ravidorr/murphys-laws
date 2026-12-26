@@ -1194,6 +1194,40 @@ describe('plain HTTP sent to a TLS port', () => {
   });
 });
 
+describe('probes from the access log of 26 December 2026', () => {
+  it.each([
+    '/_fragment?_path=what%3D-1%26_controller%3Dphpinfo',
+    '/my.policy',
+    '/PSIA/index',
+    '/onvif/device_service',
+    '/catdv/api/info',
+    '/plugins/system/regularlabs/regularlabs.xml',
+    '/api/v1/auto_login',
+    '/login/jest.config.js.stage',
+    '/node/vitest.config.js.tmp',
+    '/notification/gatsby-config.js.release',
+    '/models/config.yml.release',
+    '/account.json',
+    '/opencode.json',
+  ])('drops %s', (url) => {
+    expect(isScannerPath(url)).toBe(true);
+  });
+
+  it.each([
+    '/law/_fragment',
+    '/browse?q=onvif',
+    '/law/psia',
+    '/catdvx',
+    '/law/plugins/system',
+    '/api/v1/laws',
+    '/browse?q=jest.config.js.stage',
+    '/law/release-notes',
+    '/law/account.json-tips',
+  ])('lets %s through', (url) => {
+    expect(isScannerPath(url)).toBe(false);
+  });
+});
+
 describe('MCP discovery paths', () => {
   // The MCP server is a local stdio package (mcp/server.json), so nothing is served at /mcp or
   // /.well-known/mcp*, and llms.txt, llms-full.txt and mcp/README.md say so.
@@ -1454,6 +1488,14 @@ describe('legacy images', () => {
 
 describe('nginx legacy URL redirects', () => {
   it.each([
+    ['/contacts', '/contact'],
+    ['/manifest.json', '/manifest.webmanifest'],
+    ['/api/v1/swagger.json', '/openapi.json'],
+    ['/assets/favicon.ico', '/favicon.ico'],
+    ['/static/favicon.ico', '/favicon.ico'],
+    ['/images/favicon.ico', '/favicon.ico'],
+    ['/img/favicon.ico', '/favicon.ico'],
+    ['/icon/favicon.ico', '/favicon.ico'],
     ['/about-us', '/about'],
     ['/contact-us', '/contact'],
     ['/privacy-policy', '/privacy'],
