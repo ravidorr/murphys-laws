@@ -86,6 +86,38 @@ describe('analytics events', () => {
     expect(commands().map(([command]) => command)).toEqual(['js', 'config']);
   });
 
+  it.each([
+    ['refused', (key: string) => window.localStorage.setItem(key, JSON.stringify({ v: 1, analytics: false, advertising: false, ts: Date.now() }))],
+    ['cleared', (key: string) => window.localStorage.removeItem(key)],
+  ])('neither sends nor holds events once another tab has %s the choice', async (_how, change) => {
+    const { consent, thirdParty } = await load();
+    // As stored by an earlier page, so the other tab's change is what this page reads
+    window.localStorage.setItem(consent.CONSENT_STORAGE_KEY, JSON.stringify({ v: 1, analytics: true, advertising: false, ts: Date.now() }));
+    thirdParty.initAnalyticsBootstrap();
+    thirdParty.sendAnalyticsEvent('before', {});
+    vi.advanceTimersByTime(thirdParty.ANALYTICS_CEILING_MS);
+
+    change(consent.CONSENT_STORAGE_KEY);
+    window.dispatchEvent(new StorageEvent('storage', { key: consent.CONSENT_STORAGE_KEY }));
+    thirdParty.sendAnalyticsEvent('after', {});
+    gtagScript().dispatchEvent(new Event('load'));
+    await vi.runAllTimersAsync();
+
+    expect(commands()).toEqual([]);
+  });
+
+  it('does not configure analytics withdrawn while the script was downloading', async () => {
+    const { consent, thirdParty } = await load();
+    consent.setConsent({ analytics: true, advertising: false });
+    thirdParty.initAnalyticsBootstrap();
+    vi.advanceTimersByTime(thirdParty.ANALYTICS_CEILING_MS);
+    consent.setConsent({ analytics: false, advertising: false });
+    gtagScript().dispatchEvent(new Event('load'));
+    await vi.runAllTimersAsync();
+
+    expect(win().gtag).not.toHaveBeenCalled();
+  });
+
   it('adds the entry context to Pendo events', async () => {
     const { consent, entry } = await load();
     const { trackPendoEvent } = await import('../src/utils/pendo.ts');
@@ -109,6 +141,7 @@ describe('page views and the footer ad', () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.doUnmock('../src/utils/third-party.ts');
     delete win().gtag;
     history.replaceState(null, '', '/');
@@ -132,10 +165,49 @@ describe('page views and the footer ad', () => {
     router.navigate('about');
     router.forceRender();
 
-    expect(sendPageView).toHaveBeenCalledExactlyOnceWith({
+    // The title rewritten with the previous page's text does not name the new one
+    const titleBefore = document.title;
+    document.title = titleBefore;
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(sendPageView).not.toHaveBeenCalled();
+    document.title = 'About';
+    await vi.waitFor(() => expect(sendPageView).toHaveBeenCalledExactlyOnceWith({
       page_location: `${location.origin}/about`,
       page_referrer: `${location.origin}/`,
+      page_title: 'About',
+    }));
+  });
+
+  it('sends a view that never names itself after a wait, or when the visitor moves on, and skips a reload', async () => {
+    vi.useFakeTimers();
+    vi.resetModules();
+    const sendPageView = vi.fn();
+    vi.doMock('../src/utils/third-party.ts', async (original) => ({ ...(await original<object>()), sendPageView }));
+    const router = await import('../src/router.ts');
+    window.scrollTo = () => {};
+    history.replaceState(null, '', '/');
+    document.title = 'Home';
+    for (const name of ['home', 'about', 'contact']) router.defineRoute(name, () => document.createElement('div'));
+    router.defineRoute('browse', () => {
+      document.title = 'Browse';
+      return document.createElement('div');
     });
+    router.defineRoute('reloading', () => {
+      const placeholder = document.createElement('div');
+      placeholder.setAttribute(router.RELOADING_ATTRIBUTE, '');
+      return placeholder;
+    });
+    router.startRouter(document.createElement('div'));
+    const sent = () => sendPageView.mock.calls.map(([params]) => [new URL(params.page_location).pathname, params.page_title]);
+
+    router.navigate('about');
+    await vi.advanceTimersByTimeAsync(router.PAGE_TITLE_WAIT_MS);
+    router.navigate('contact');
+    router.navigate('browse');
+    router.navigate('reloading');
+    await vi.advanceTimersByTimeAsync(router.PAGE_TITLE_WAIT_MS);
+
+    expect(sent()).toEqual([['/about', 'Home'], ['/contact', 'Home'], ['/browse', 'Browse']]);
   });
 
   it('watches the footer ad for its status', async () => {

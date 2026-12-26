@@ -60,7 +60,7 @@ const updateSW = registerServiceWorker({
   }
 });
 
-import { defineRoute, definePreload, navigate, startRouter, forceRender, currentRoute } from './router.ts';
+import { defineRoute, definePreload, navigate, startRouter, forceRender, currentRoute, RELOADING_ATTRIBUTE } from './router.ts';
 import { Header } from './components/header.ts';
 import { Footer } from './components/footer.ts';
 import { initBackToTop } from './components/back-to-top.ts';
@@ -277,7 +277,11 @@ const routesMap = {
     }
     // Without the server's markup, load the page from the server once (before any page view is counted); if that
     // does not help, it is a 404
-    if (reloadForPrerender(location.pathname)) return document.createElement('div');
+    if (reloadForPrerender(location.pathname)) {
+      const placeholder = document.createElement('div');
+      placeholder.setAttribute(RELOADING_ATTRIBUTE, '');
+      return placeholder;
+    }
     trackPageView();
     return notFoundRoute();
   },

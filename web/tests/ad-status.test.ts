@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { reportAdStatus, resetAdStatusForTesting, watchAdStatus } from '../src/utils/ad-status.ts';
+import { forgetConsent, grantConsent } from './helpers/consent.ts';
 
 type GtagWindow = Window & { gtag?: (...args: unknown[]) => void };
 
@@ -9,12 +10,14 @@ describe('ad status', () => {
   const gtag = vi.fn();
 
   beforeEach(() => {
+    grantConsent();
     gtag.mockClear();
     resetAdStatusForTesting();
     (window as GtagWindow).gtag = gtag;
   });
 
   afterEach(() => {
+    forgetConsent();
     vi.unstubAllGlobals();
     delete (window as GtagWindow).gtag;
   });

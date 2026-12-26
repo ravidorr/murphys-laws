@@ -1,5 +1,5 @@
 import { isKindleBrowser } from './legacy-display.ts';
-import { hasConsent, markLoaded, type ConsentCategory } from './consent.ts';
+import { hasConsent, markLoaded, onConsentChange, type ConsentCategory } from './consent.ts';
 
 const GTAG_SRC = 'https://www.googletagmanager.com/gtag/js?id=G-XG7G6KRP0E';
 
@@ -13,8 +13,12 @@ let analyticsConfigured = false;
 let pendingEvents: Array<[string, Record<string, string>]> = [];
 const MAX_PENDING_EVENTS = 50;
 
-/** Sends a Google Analytics event. Without analytics consent there is nowhere for it to go and it is dropped. */
+/**
+ * Sends a Google Analytics event, or drops it without analytics consent. Consent is checked on every call: a
+ * withdrawal in another tab leaves this page, and its gtag, running until the tab is in the background.
+ */
 export function sendAnalyticsEvent(name: string, params: Record<string, string>): void {
+  if (!canLoad('analytics')) return;
   if (analyticsBootstrapStarted && !analyticsConfigured) {
     if (pendingEvents.length < MAX_PENDING_EVENTS) pendingEvents.push([name, params]);
     return;
@@ -161,11 +165,17 @@ function triggerThirdPartyLoads(): void {
   // Catch errors silently - users with ad blockers will block this
   void loadScript(GTAG_SRC)
     .then(() => {
+      // Withdrawn while the script was downloading: 'config' would send a page view and set cookies again.
+      if (!canLoad('analytics')) {
+        pendingEvents = [];
+        return;
+      }
       if (window.gtag) {
         window.gtag('js', new Date());
         window.gtag('config', 'G-XG7G6KRP0E', { transport_type: 'beacon' });
         analyticsConfigured = true;
-        for (const [name, params] of pendingEvents.splice(0)) window.gtag('event', name, params);
+        // Through the same consent check: the choice can be gone without a change having been announced.
+        for (const [name, params] of pendingEvents.splice(0)) sendAnalyticsEvent(name, params);
       }
     })
     .catch(() => {
@@ -211,6 +221,10 @@ export function initAnalyticsBootstrap(): void {
   }
 
   analyticsBootstrapStarted = true;
+  // Held events must not outlive a withdrawal, or a later allowance would send what was raised before it.
+  onConsentChange((choice) => {
+    if (!choice.analytics) pendingEvents = [];
+  });
 
   window.setTimeout(triggerThirdPartyLoads, ANALYTICS_CEILING_MS);
   const loadWhenIdle = () => scheduleWhenIdle(triggerThirdPartyLoads);

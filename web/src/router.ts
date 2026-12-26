@@ -30,6 +30,9 @@ function setLoadingCue(on: boolean): void {
   }
 }
 
+/** A view's element carries this when the page is being loaded again from the server. */
+export const RELOADING_ATTRIBUTE = 'data-reloading';
+
 /** A full page load, the way out when a route's chunk cannot be fetched. Replaced in tests. */
 export const pageLoader = { load: (url: string): void => location.assign(url) };
 
@@ -141,12 +144,42 @@ function recordPagePath(path: string): void {
 // The page analytics last counted. The first render is not sent: Google Analytics counts the page load itself.
 let viewedPage: { path: string; url: string } | null = null;
 
-/** Counts an in-app page change, since the property does not count history changes on its own. */
-function reportPageView(isPageLoad: boolean): void {
+// Longest wait for a view to name itself, for one whose data request fails and leaves the title as it was.
+export const PAGE_TITLE_WAIT_MS = 3000;
+// Sends the page view still waiting for its title, if there is one.
+let flushPageView: (() => void) | null = null;
+
+/**
+ * Counts an in-app page change, since the property does not count history changes on its own. A view that loads its
+ * data first names itself later, so the view is sent once the title differs from the previous page's. The address is
+ * read then too, after a law opened by id has put its slug in place.
+ */
+function reportPageView(isPageLoad: boolean, titleBefore: string): void {
   const previous = viewedPage;
   if (previous?.path === location.pathname) return;
-  viewedPage = { path: location.pathname, url: location.href };
-  if (!isPageLoad && previous) sendPageView({ page_location: location.href, page_referrer: previous.url });
+  const view = { path: location.pathname, url: location.href };
+  viewedPage = view;
+  if (isPageLoad || !previous) return;
+
+  const send = () => {
+    flushPageView = null;
+    observer.disconnect();
+    clearTimeout(timer);
+    sendPageView({ page_location: view.url, page_referrer: previous.url, page_title: document.title });
+  };
+  const sendNamed = () => {
+    view.path = location.pathname;
+    view.url = location.href;
+    send();
+  };
+  const observer = new MutationObserver(() => {
+    if (document.title !== titleBefore) sendNamed();
+  });
+  const timer = setTimeout(sendNamed, PAGE_TITLE_WAIT_MS);
+  // The visitor moved on before the view named itself: it is still counted, at the address it had
+  flushPageView = send;
+  if (document.title !== titleBefore) sendNamed();
+  else observer.observe(document.head, { subtree: true, childList: true, characterData: true });
 }
 
 /** Path (no query string) of the page the app showed before this one, or null on the first page of a visit. */
@@ -256,6 +289,9 @@ export function startRouter(rootEl: HTMLElement, notFoundRender: RouteRenderFn |
       }
     });
     currentCleanup = [];
+    // A re-render of the same page leaves its view waiting; another page sends it now, under its own title
+    if (viewedPage?.path !== location.pathname) flushPageView?.();
+    const titleBefore = document.title;
     recordPagePath(location.pathname);
 
     const { name, param } = currentRoute();
@@ -288,7 +324,8 @@ export function startRouter(rootEl: HTMLElement, notFoundRender: RouteRenderFn |
       return;
     }
     rootEl.appendChild(newContent);
-    reportPageView(keepStaticShell);
+    // A view that is loading itself again from the server is counted by that page load
+    if (!newContent.hasAttribute(RELOADING_ATTRIBUTE)) reportPageView(keepStaticShell, titleBefore);
 
     // Collect cleanup functions from the new content
     const elementsWithCleanup = newContent.querySelectorAll('*');
