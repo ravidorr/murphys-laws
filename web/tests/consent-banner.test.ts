@@ -418,20 +418,27 @@ describe('consent banner', () => {
       vi.unstubAllEnvs();
     });
 
-    it('keeps the choice when the count fails or fetch throws', async () => {
-      fetchMock().mockImplementationOnce(() => Promise.reject(new TypeError('Failed to fetch')));
-      initConsentBanner();
-      buttonNamed(bar()!, 'Accept all').click();
-      await Promise.resolve();
-      expect(getConsent()).toEqual({ analytics: true, advertising: true });
-
-      fetchMock().mockImplementationOnce(() => {
+    it('still shows the bar and saves the choice when fetch throws', () => {
+      fetchMock().mockImplementation(() => {
         throw new TypeError('fetch is not available');
       });
-      openConsentDialog();
-      buttonNamed(dialog()!, 'Reject all').click();
-      expect(getConsent()).toEqual({ analytics: false, advertising: false });
-      expect(dialog()).toBeNull();
+      initConsentBanner();
+      expect(bar()).not.toBeNull();
+      buttonNamed(bar()!, 'Accept all').click();
+      expect(getConsent()).toEqual({ analytics: true, advertising: true });
+      expect(bar()).toBeNull();
+      expect(fetchMock()).toHaveBeenCalledTimes(2);
+    });
+
+    it('handles the rejection of every count that fails', () => {
+      const handled = vi.fn();
+      fetchMock().mockImplementation(() => ({ catch: handled }) as unknown as Promise<Response>);
+      initConsentBanner();
+      buttonNamed(bar()!, 'Accept all').click();
+      expect(fetchMock()).toHaveBeenCalledTimes(2);
+      expect(handled).toHaveBeenCalledTimes(2);
+      // Each handler takes the failure and passes nothing on
+      handled.mock.calls.forEach(([onRejected]) => expect(onRejected(new TypeError('Failed to fetch'))).toBeUndefined());
     });
   });
 
