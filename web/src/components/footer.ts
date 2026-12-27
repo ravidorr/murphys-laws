@@ -95,8 +95,7 @@ export function Footer({ onNavigate, hideAds = false }: { onNavigate: OnNavigate
       }
 
       ensureAdsense().catch(() => {
-        // Ignore ads script load failures, but give up the room the content kept for the ad
-        if (anchor) adHost.classList.add('hidden');
+        // Ignore ads script load failures
       });
 
       const ad = document.createElement('ins');

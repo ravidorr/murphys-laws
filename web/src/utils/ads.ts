@@ -14,6 +14,9 @@ declare global {
   }
 }
 
+/** Set on the root element once the ad script fails to load, so styles can give up the room kept for the ad. */
+const SCRIPT_FAILED_ATTRIBUTE = 'data-ad-script-failed';
+
 let isAdSenseInitialized: boolean = false;
 let contentReadyListener: (() => void) | null = null;
 
@@ -40,7 +43,10 @@ function initAdSense(shouldLoad: () => boolean): void {
   // Note: We intentionally don't report AdSense load failures to Sentry.
   // Ad blockers commonly block this script, which is expected user behavior
   // and not an application error. It is counted in analytics, to know how often ads are blocked.
-  script.addEventListener('error', () => reportAdStatus('blocked'), { once: true });
+  script.addEventListener('error', () => {
+    document.documentElement.setAttribute(SCRIPT_FAILED_ATTRIBUTE, '');
+    reportAdStatus('blocked');
+  }, { once: true });
 
   document.head.appendChild(script);
 }
@@ -111,6 +117,7 @@ export function triggerAdSense(contentElement?: HTMLElement): void {
  */
 export function resetAdSenseForTesting(): void {
   isAdSenseInitialized = false;
+  document.documentElement.removeAttribute(SCRIPT_FAILED_ATTRIBUTE);
   if (contentReadyListener) document.removeEventListener('murphys-laws-content-ready', contentReadyListener);
   contentReadyListener = null;
 }

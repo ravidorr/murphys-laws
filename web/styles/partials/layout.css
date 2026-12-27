@@ -327,6 +327,11 @@ footer .footer-nav {
   margin-bottom: 3rem;
 }
 
+/* No ad can arrive without its script, so the reserved room is given up */
+[data-ad-script-failed] [data-ad-anchor] .footer-ad-shell {
+  display: none;
+}
+
 /* Until the ad is filled the slot shows nothing, but keeps its width, which AdSense needs */
 [data-ad-anchor] .footer-ad-shell:not([data-filled]) {
   padding: 0;
