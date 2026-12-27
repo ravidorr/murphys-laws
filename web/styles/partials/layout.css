@@ -317,9 +317,13 @@ footer .footer-nav {
   display: none;
 }
 
-/* The same slot moved into a page's content: its label sits above the ad, clear of what follows it */
+/*
+ * The same slot moved into a page's content: its label sits above the ad, clear of what follows it. Its height is
+ * reserved before the ad arrives, so that filling it does not push the content below down.
+ */
 [data-ad-anchor] .footer-ad-shell {
   flex-direction: column;
+  min-height: 21rem;
   margin-bottom: 3rem;
 }
 

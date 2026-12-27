@@ -1,5 +1,6 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { Footer, AD_ANCHOR_SHOWN_EVENT } from '../src/components/footer.js';
+import * as thirdParty from '../src/utils/third-party.ts';
 import { grantConsent, forgetConsent } from './helpers/consent.ts';
 
 describe('Footer ad position inside page content', () => {
@@ -141,5 +142,46 @@ describe('Footer ad position inside page content', () => {
 
     expect(el.querySelector('[data-ad-slot] ins.adsbygoogle')).not.toBeNull();
     expect(el.querySelector('[data-ad-slot] .footer-ad-label')).toBeNull();
+  });
+
+  it('reserves the room as soon as the content is shown, before the page has loaded', () => {
+    page({ contentHidden: true });
+    const el = mount(Footer({ onNavigate: () => { } }));
+
+    main.querySelector('[data-content]')!.removeAttribute('hidden');
+    document.dispatchEvent(new CustomEvent(AD_ANCHOR_SHOWN_EVENT));
+
+    const slot = anchor().querySelector<HTMLElement>('[data-ad-slot]')!;
+    expect(el.querySelector('[data-ad-slot]')).toBeNull();
+    expect(slot.classList.contains('hidden')).toBe(false);
+    expect(slot.querySelector('ins')).toBeNull();
+
+    window.dispatchEvent(new Event('load'));
+    expect(slot.classList.contains('hidden')).toBe(false);
+  });
+
+  it('reserves nothing among content too thin for an ad', () => {
+    page({ contentHidden: false });
+    main.querySelector('p')!.textContent = 'Short.';
+    mount(Footer({ onNavigate: () => { } }));
+
+    document.dispatchEvent(new CustomEvent(AD_ANCHOR_SHOWN_EVENT));
+
+    expect(anchor().children).toHaveLength(0);
+  });
+
+  it('gives up the reserved room when the ad script cannot be loaded', async () => {
+    const failing = vi.spyOn(thirdParty, 'ensureAdsense').mockRejectedValue(new Error('blocked'));
+    try {
+      page({ contentHidden: false });
+      const el = mount(Footer({ onNavigate: () => { } }));
+      window.dispatchEvent(new Event('load'));
+      el.dispatchEvent(new Event('adslot:init'));
+      await Promise.resolve();
+
+      expect(anchor().querySelector('[data-ad-slot]')!.classList.contains('hidden')).toBe(true);
+    } finally {
+      failing.mockRestore();
+    }
   });
 });

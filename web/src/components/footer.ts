@@ -95,7 +95,8 @@ export function Footer({ onNavigate, hideAds = false }: { onNavigate: OnNavigate
       }
 
       ensureAdsense().catch(() => {
-        // Ignore ads script load failures
+        // Ignore ads script load failures, but give up the room the content kept for the ad
+        if (anchor) adHost.classList.add('hidden');
       });
 
       const ad = document.createElement('ins');
@@ -122,7 +123,8 @@ export function Footer({ onNavigate, hideAds = false }: { onNavigate: OnNavigate
 
     const scheduleAd = () => {
       // Hide the "Advertisement" placeholder until we are about to load; show only when triggering.
-      adHost.classList.add('hidden');
+      // Among the content it stays, blank, so that filling it does not push the page down.
+      if (!anchor) adHost.classList.add('hidden');
 
       if (typeof window.IntersectionObserver === 'function') {
         // Observe the footer so we trigger when it nears view (shell is hidden so has no box).
@@ -139,6 +141,17 @@ export function Footer({ onNavigate, hideAds = false }: { onNavigate: OnNavigate
       }
     };
 
+    /** Moves the slot into the content as soon as that is on screen, which also reserves the ad's room there. */
+    const placeInContent = () => {
+      const inContent = document.querySelector<HTMLElement>('main [data-ad-anchor]');
+      // A footer that navigation replaced must not put a second ad on the page that replaced it
+      if (!inContent || inContent.closest('[hidden]') || !footer.isConnected) return;
+      if (!hasMinimumContent(inContent.closest<HTMLElement>('main')!)) return;
+      anchor = inContent;
+      anchor.appendChild(adHost);
+      adHost.classList.remove('hidden');
+    };
+
     const primeAd = () => {
       if (adHost.dataset.loaded === 'true') {
         return;
@@ -146,7 +159,6 @@ export function Footer({ onNavigate, hideAds = false }: { onNavigate: OnNavigate
 
       const inContent = document.querySelector<HTMLElement>('main [data-ad-anchor]');
       if (inContent) {
-        // A footer that navigation replaced must not put a second ad on the page that replaced it
         if (!footer.isConnected) return;
         // A slot inside hidden content has no width, so wait until the view says it is on screen
         if (inContent.closest('[hidden]')) {
@@ -155,8 +167,7 @@ export function Footer({ onNavigate, hideAds = false }: { onNavigate: OnNavigate
           }, { once: true });
           return;
         }
-        anchor = inContent;
-        anchor.appendChild(adHost);
+        placeInContent();
       }
 
       // Check if page has sufficient content before loading ads
@@ -196,6 +207,8 @@ export function Footer({ onNavigate, hideAds = false }: { onNavigate: OnNavigate
       if (document.readyState === 'complete') {
         primeAd();
       } else {
+        // The content can be shown before the page has loaded: reserve the room then, not when the ad starts
+        document.addEventListener(AD_ANCHOR_SHOWN_EVENT, placeInContent, { once: true });
         window.addEventListener('load', primeAd, { once: true });
       }
     };
