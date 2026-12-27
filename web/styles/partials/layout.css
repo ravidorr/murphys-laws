@@ -312,6 +312,11 @@ footer .footer-nav {
   display: none;
 }
 
+/* The same slot moved into a page's content: its label sits above the ad */
+[data-ad-anchor] .footer-ad-shell {
+  flex-direction: column;
+}
+
 /* Scope to our footer slot only; do not style Google-injected ads (e.g. side-rail)
    or they get width: 100% and block clicks on main content. Ad dictates its own height. */
 .footer-ad-shell .footer-ad,
