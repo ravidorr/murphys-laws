@@ -23,6 +23,18 @@ describe('LawDetail view', () => {
     vi.clearAllMocks();
   });
 
+  it('tells the footer when the law is on screen, so the ad can be placed under it', async () => {
+    const law = { id: '1', title: 'T', text: 'T', score: 0 };
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => law });
+    const shown = vi.fn();
+    document.addEventListener('adslot:anchor-shown', shown);
+    const el = LawDetail({ lawId: '1', onNavigate: () => { } });
+
+    await vi.waitFor(() => expect(shown).toHaveBeenCalledTimes(1));
+    expect(el.querySelector('[data-ad-anchor]')!.closest('[hidden]')).toBeNull();
+    document.removeEventListener('adslot:anchor-shown', shown);
+  });
+
   it('L43 B1: loadingState exists so loading text is set', () => {
     const el = LawDetail({ lawId: '1', onNavigate: () => { } });
     const loadingState = el.querySelector('[data-loading]');
