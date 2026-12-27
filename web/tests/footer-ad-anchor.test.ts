@@ -1,6 +1,5 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { Footer, AD_ANCHOR_SHOWN_EVENT } from '../src/components/footer.js';
-import * as thirdParty from '../src/utils/third-party.ts';
 import { grantConsent, forgetConsent } from './helpers/consent.ts';
 
 describe('Footer ad position inside page content', () => {
@@ -168,20 +167,5 @@ describe('Footer ad position inside page content', () => {
     document.dispatchEvent(new CustomEvent(AD_ANCHOR_SHOWN_EVENT));
 
     expect(anchor().children).toHaveLength(0);
-  });
-
-  it('gives up the reserved room when the ad script cannot be loaded', async () => {
-    const failing = vi.spyOn(thirdParty, 'ensureAdsense').mockRejectedValue(new Error('blocked'));
-    try {
-      page({ contentHidden: false });
-      const el = mount(Footer({ onNavigate: () => { } }));
-      window.dispatchEvent(new Event('load'));
-      el.dispatchEvent(new Event('adslot:init'));
-      await Promise.resolve();
-
-      expect(anchor().querySelector('[data-ad-slot]')!.classList.contains('hidden')).toBe(true);
-    } finally {
-      failing.mockRestore();
-    }
   });
 });

@@ -48,6 +48,7 @@ describe('AdSense Integration', () => {
     document.head.querySelector('script[src*="adsbygoogle"]')!.dispatchEvent(new Event('error'));
 
     expect(gtag).toHaveBeenCalledWith('event', 'ad_slot_status', { ad_status: 'blocked' });
+    expect(document.documentElement.hasAttribute('data-ad-script-failed')).toBe(true);
     delete (window as Window & { gtag?: unknown }).gtag;
   });
 
