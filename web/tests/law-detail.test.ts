@@ -35,6 +35,17 @@ describe('LawDetail view', () => {
     document.removeEventListener('adslot:anchor-shown', shown);
   });
 
+  it('reports content ready for a short law, judged on the whole page', async () => {
+    const law = { id: '1', title: 'T', text: 'T', score: 0 };
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => law });
+    const ready = vi.fn();
+    document.addEventListener('murphys-laws-content-ready', ready);
+    LawDetail({ lawId: '1', onNavigate: () => { } });
+
+    await vi.waitFor(() => expect(ready).toHaveBeenCalledTimes(1));
+    document.removeEventListener('murphys-laws-content-ready', ready);
+  });
+
   it('L43 B1: loadingState exists so loading text is set', () => {
     const el = LawDetail({ lawId: '1', onNavigate: () => { } });
     const loadingState = el.querySelector('[data-loading]');
