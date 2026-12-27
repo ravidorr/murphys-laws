@@ -13,6 +13,7 @@ import { lawPath } from '@shared/modules/law-path.ts';
 // for text replacement, which is compatible with the unified loading approach
 import { hydrateIcons, createIcon } from '@utils/icons.ts';
 import { triggerAdSense } from '../utils/ads.ts';
+import { AD_ANCHOR_SHOWN_EVENT } from '../components/footer.ts';
 import { copyToClipboard } from '../utils/clipboard.ts';
 import { renderLawCards } from '../utils/law-card-renderer.ts';
 import { addVotingListeners } from '../utils/voting.ts';
@@ -692,6 +693,9 @@ export function LawDetail({ lawId, onNavigate, onSearch, onStructuredData, prere
 
     // Fetch and render related laws
     loadRelatedLaws(law.id);
+
+    // The law is on screen: the ad that sits under it can be placed now
+    document.dispatchEvent(new CustomEvent(AD_ANCHOR_SHOWN_EVENT));
   }
 
   // Fetch related laws from the same category using the dedicated API endpoint

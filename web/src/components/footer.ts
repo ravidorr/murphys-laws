@@ -10,6 +10,9 @@ import { LanguageSwitcher } from './language-switcher.ts';
 import { isKindleBrowser } from '@utils/legacy-display.ts';
 import type { OnNavigate } from '../types/app.d.ts';
 
+/** Fired by a view once the content around its in-content ad position (`[data-ad-anchor]`) is on screen. */
+export const AD_ANCHOR_SHOWN_EVENT = 'adslot:anchor-shown';
+
 // Only the footer on the page can show an ad, so one pending arm function is enough: each new footer replaces
 // the previous one, and one consent listener serves them all.
 let armWhenAdvertisingAllowed: (() => void) | null = null;
@@ -25,6 +28,14 @@ function listenForAdvertisingConsent(): void {
     armWhenAdvertisingAllowed = null;
     arm?.();
   });
+}
+
+/** Among the content, an ad AdSense could not fill would leave a labelled gap, so the whole slot is hidden. */
+function hideWhenUnfilled(ad: HTMLElement, slot: HTMLElement): void {
+  if (typeof window.MutationObserver !== 'function') return;
+  new window.MutationObserver(() => {
+    slot.classList.toggle('hidden', ad.getAttribute('data-ad-status') === 'unfilled');
+  }).observe(ad, { attributes: true, attributeFilter: ['data-ad-status'] });
 }
 
 export function Footer({ onNavigate, hideAds = false }: { onNavigate: OnNavigate; hideAds?: boolean }) {
@@ -54,6 +65,8 @@ export function Footer({ onNavigate, hideAds = false }: { onNavigate: OnNavigate
   // Don't load ads if explicitly disabled (e.g., 404 pages)
   if (adHost && !adsDisabled) {
     let observer: IntersectionObserver | undefined;
+    // A view can give the one ad a place inside its content; otherwise it stays at the top of the footer
+    let anchor: HTMLElement | null = null;
 
     const showShellAndLoadAd = () => {
       if (!canLoad('advertising')) {
@@ -87,9 +100,13 @@ export function Footer({ onNavigate, hideAds = false }: { onNavigate: OnNavigate
       ad.setAttribute('data-ad-format', 'auto');
       ad.setAttribute('data-full-width-responsive', 'true');
 
+      // Among the content the ad needs its "Advertisement" label to stay, so it is not read as part of the page
+      const label = anchor ? adHost.querySelector('.footer-ad-label') : null;
       adHost.innerHTML = '';
+      if (label) adHost.appendChild(label);
       adHost.appendChild(ad);
       watchAdStatus(ad);
+      if (anchor) hideWhenUnfilled(ad, adHost);
 
       try {
         (window.adsbygoogle = window.adsbygoogle || []).push({});
@@ -113,13 +130,28 @@ export function Footer({ onNavigate, hideAds = false }: { onNavigate: OnNavigate
           }
         }, { rootMargin: '0px 0px 200px 0px' });
 
-        observer.observe(footer);
+        observer.observe(anchor ?? footer);
       }
     };
 
     const primeAd = () => {
       if (adHost.dataset.loaded === 'true') {
         return;
+      }
+
+      const inContent = document.querySelector<HTMLElement>('main [data-ad-anchor]');
+      if (inContent) {
+        // A slot inside hidden content has no width, so wait until the view says it is on screen
+        if (inContent.closest('[hidden]')) {
+          document.addEventListener(AD_ANCHOR_SHOWN_EVENT, () => {
+            if (footer.isConnected) primeAd();
+          }, { once: true });
+          return;
+        }
+        anchor = inContent;
+        adHost.classList.remove('mt-8');
+        adHost.classList.add('mb-12');
+        anchor.appendChild(adHost);
       }
 
       // Check if page has sufficient content before loading ads
