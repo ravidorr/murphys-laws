@@ -2,13 +2,13 @@
 locale: pt
 slug: privacy
 source_file: privacy.md
-source_hash: 7128999169dea156e40193461211a310e5f8460d25ede2a278324bdd43391fc3
-source_version: 1.5.0
+source_hash: 85c098dc4ee430cea99f27959e9ba2ec0efdab80cc4503d180f526459ef081c4
+source_version: 1.6.0
 translated_by: translation service
 reviewed_by: babelcraft
 reviewed_on: 2026-12-26
 native_reviewed_by: Filipe
-native_reviewed_on: 2026-12-26
+native_reviewed_on: 2026-12-27
 title: Política de privacidade
 description: Saiba que dados o Murphy's Law Archive obtém, como os usamos e como os protegemos.
 ---
@@ -47,7 +47,7 @@ Se você ativar as notificações do navegador para a Lei do Dia, seu navegador 
 
 No site (murphys-laws.com) usamos quatro serviços externos, e seu navegador também guarda alguns pequenos itens próprios para o site. O site não define cookies próprios. Esta página descreve o site; esses serviços carregam apenas em murphys-laws.com.
 
-**Sua escolha vem primeiro:** quando você visita o site pela primeira vez, uma barra na parte inferior da página pergunta se você deseja permitir dois grupos de serviços: "Análises e diagnósticos" (Google Analytics, Pendo e Sentry) e "Publicidade" (Google AdSense). "Aceitar tudo", "Apenas análises", "Rejeitar tudo" e "Gerenciar escolhas" têm a mesma aparência e são igualmente fáceis de usar. "Apenas análises" permite o primeiro grupo e deixa a publicidade desativada. Até você escolher, nenhum desses serviços é carregado, e nenhum cookie ou armazenamento deles é criado. Isso se aplica a todos os visitantes, onde quer que você esteja. Se você rejeitar um grupo, seus serviços permanecem desativados e o site funciona da mesma forma. Guardamos sua escolha no armazenamento local do seu navegador sob o nome "murphys_consent" (não em um cookie) e perguntamos novamente após um ano. Quando você responde, o próprio servidor deste site soma um a uma contagem diária anônima de respostas (permitido ou não permitido); a solicitação não carrega nada que identifique você, e não guardamos endereço IP, cookie ou identificador com ela. Você pode alterá-la ou retirá-la a qualquer momento em <a href="/privacy" data-privacy-choices>Escolhas de privacidade</a>, também no rodapé de cada página. Quando você retira uma escolha para um serviço já carregado na página que está vendo, a página é recarregada para interrompê-lo, e excluímos os cookies e o armazenamento do navegador que este site consegue acessar para esse grupo. Cookies que o Google define em seus próprios domínios só podem ser limpos nas configurações do navegador ou nas [Configurações de anúncios do Google](https://adssettings.google.com). Essa escolha se aplica somente ao site.
+**Sua escolha vem primeiro:** quando você visita o site pela primeira vez, uma barra na parte inferior da página pergunta se você deseja permitir dois grupos de serviços: "Análises e diagnósticos" (Google Analytics, Pendo e Sentry) e "Publicidade" (Google AdSense). "Aceitar tudo", "Apenas análises", "Rejeitar tudo" e "Gerenciar escolhas" têm a mesma aparência e são igualmente fáceis de usar. "Apenas análises" permite o primeiro grupo e deixa a publicidade desativada. Até você escolher, nenhum desses serviços é carregado, e nenhum cookie ou armazenamento deles é criado. Isso se aplica a todos os visitantes, onde quer que você esteja. Se você rejeitar um grupo, seus serviços permanecem desativados e o site funciona da mesma forma. Guardamos sua escolha no armazenamento local do seu navegador sob o nome "murphys_consent" (não em um cookie) e perguntamos novamente após um ano. O próprio servidor deste site mantém uma contagem diária anônima de quantas vezes a barra é exibida e das primeiras respostas a ela (quais dos dois grupos foram permitidos); essas solicitações não carregam nada que identifique você, e não guardamos endereço IP, cookie ou identificador com elas. Você pode alterá-la ou retirá-la a qualquer momento em <a href="/privacy" data-privacy-choices>Escolhas de privacidade</a>, também no rodapé de cada página. Quando você retira uma escolha para um serviço já carregado na página que está vendo, a página é recarregada para interrompê-lo, e excluímos os cookies e o armazenamento do navegador que este site consegue acessar para esse grupo. Cookies que o Google define em seus próprios domínios só podem ser limpos nas configurações do navegador ou nas [Configurações de anúncios do Google](https://adssettings.google.com). Essa escolha se aplica somente ao site.
 
 **O que guardamos no seu navegador:** o site armazena itens como tema, favoritos, votos, cache da lista de categorias, escolha de aviso de instalação, variante de qualquer experimento de página exibido e, se você permitir análises, um ID aleatório de visitante (veja Pendo abaixo) no armazenamento local do navegador; texto de busca recente e, se você permitir análises, como você chegou e a primeira página que abriu (veja Google Analytics abaixo) no armazenamento de sessão; e cópias offline de páginas no cache. Exceto quando as seções abaixo informam que são enviados ao Google Analytics ou ao Pendo, tudo isso fica no seu dispositivo. Você pode limpar esses dados nas configurações do navegador.
 
