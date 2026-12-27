@@ -618,9 +618,6 @@ export function LawDetail({ lawId, onNavigate, onSearch, onStructuredData, prere
           footer.appendChild(socialShare);
           hydrateIcons(footer);
         }
-
-        // Signal content is ready - validate content before triggering ads
-        triggerAdSense(lawCardContainer as HTMLElement);
       }
     }
 
@@ -693,6 +690,10 @@ export function LawDetail({ lawId, onNavigate, onSearch, onStructuredData, prere
 
     // Fetch and render related laws
     loadRelatedLaws(law.id);
+
+    // Signal content is ready. The whole page is judged, as the footer judges it before reserving the ad's room
+    // under the law: judged on the law card alone, a short law would keep that room and never load the ad script.
+    triggerAdSense(el);
 
     // The law is on screen: the ad that sits under it can be placed now
     document.dispatchEvent(new CustomEvent(AD_ANCHOR_SHOWN_EVENT));

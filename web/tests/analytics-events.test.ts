@@ -396,6 +396,8 @@ describe('page views and the footer ad', () => {
     const { grantConsent, forgetConsent } = await import('./helpers/consent.ts');
     grantConsent();
     win().gtag = gtag;
+    // With the queue present the footer does not poll for the ad script, so no timer outlives this test
+    window.adsbygoogle = [];
     const { Footer } = await import('../src/components/footer.ts');
     const footer = Footer({ onNavigate: () => {} });
     document.body.appendChild(footer);
