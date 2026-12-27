@@ -30,11 +30,16 @@ function listenForAdvertisingConsent(): void {
   });
 }
 
-/** Among the content, an ad AdSense could not fill would leave a labelled gap, so the whole slot is hidden. */
-function hideWhenUnfilled(ad: HTMLElement, slot: HTMLElement): void {
+/**
+ * Among the content, the label and the slot's padding wait until AdSense says the ad is filled, so a blocked or slow
+ * script leaves no labelled empty box. A slot it could not fill is hidden.
+ */
+function followFill(ad: HTMLElement, slot: HTMLElement): void {
   if (typeof window.MutationObserver !== 'function') return;
   new window.MutationObserver(() => {
-    slot.classList.toggle('hidden', ad.getAttribute('data-ad-status') === 'unfilled');
+    const status = ad.getAttribute('data-ad-status');
+    slot.toggleAttribute('data-filled', status === 'filled');
+    slot.classList.toggle('hidden', status === 'unfilled');
   }).observe(ad, { attributes: true, attributeFilter: ['data-ad-status'] });
 }
 
@@ -106,7 +111,7 @@ export function Footer({ onNavigate, hideAds = false }: { onNavigate: OnNavigate
       if (label) adHost.appendChild(label);
       adHost.appendChild(ad);
       watchAdStatus(ad);
-      if (anchor) hideWhenUnfilled(ad, adHost);
+      if (anchor) followFill(ad, adHost);
 
       try {
         (window.adsbygoogle = window.adsbygoogle || []).push({});
@@ -141,6 +146,8 @@ export function Footer({ onNavigate, hideAds = false }: { onNavigate: OnNavigate
 
       const inContent = document.querySelector<HTMLElement>('main [data-ad-anchor]');
       if (inContent) {
+        // A footer that navigation replaced must not put a second ad on the page that replaced it
+        if (!footer.isConnected) return;
         // A slot inside hidden content has no width, so wait until the view says it is on screen
         if (inContent.closest('[hidden]')) {
           document.addEventListener(AD_ANCHOR_SHOWN_EVENT, () => {
@@ -149,8 +156,6 @@ export function Footer({ onNavigate, hideAds = false }: { onNavigate: OnNavigate
           return;
         }
         anchor = inContent;
-        adHost.classList.remove('mt-8');
-        adHost.classList.add('mb-12');
         anchor.appendChild(adHost);
       }
 

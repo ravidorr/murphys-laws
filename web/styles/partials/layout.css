@@ -312,9 +312,26 @@ footer .footer-nav {
   display: none;
 }
 
-/* The same slot moved into a page's content: its label sits above the ad */
+/* A hidden slot takes no room: the shell's own display would otherwise win over the .hidden utility */
+.footer-ad-shell.hidden {
+  display: none;
+}
+
+/* The same slot moved into a page's content: its label sits above the ad, clear of what follows it */
 [data-ad-anchor] .footer-ad-shell {
   flex-direction: column;
+  margin-bottom: 3rem;
+}
+
+/* Until the ad is filled the slot shows nothing, but keeps its width, which AdSense needs */
+[data-ad-anchor] .footer-ad-shell:not([data-filled]) {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+[data-ad-anchor] .footer-ad-shell:not([data-filled]) .footer-ad-label {
+  display: none;
 }
 
 /* Scope to our footer slot only; do not style Google-injected ads (e.g. side-rail)

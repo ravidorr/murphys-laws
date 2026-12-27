@@ -44,8 +44,6 @@ describe('Footer ad position inside page content', () => {
 
     const slot = anchor().querySelector<HTMLElement>('[data-ad-slot]')!;
     expect(el.querySelector('[data-ad-slot]')).toBeNull();
-    expect(slot.classList.contains('mt-8')).toBe(false);
-    expect(slot.classList.contains('mb-12')).toBe(true);
     expect([...slot.children].map((child) => child.className)).toEqual(['footer-ad-label', 'adsbygoogle footer-ad']);
     expect(document.querySelectorAll('ins.adsbygoogle')).toHaveLength(1);
   });
@@ -76,6 +74,35 @@ describe('Footer ad position inside page content', () => {
     } finally {
       window.MutationObserver = original;
     }
+  });
+
+  it('marks the slot filled, so its label and spacing show only with an ad', async () => {
+    page({ contentHidden: false });
+    const el = mount(Footer({ onNavigate: () => { } }));
+    window.dispatchEvent(new Event('load'));
+    el.dispatchEvent(new Event('adslot:init'));
+    const slot = anchor().querySelector<HTMLElement>('[data-ad-slot]')!;
+    expect(slot.hasAttribute('data-filled')).toBe(false);
+
+    slot.querySelector('ins')!.setAttribute('data-ad-status', 'filled');
+    await Promise.resolve();
+
+    expect(slot.hasAttribute('data-filled')).toBe(true);
+    expect(slot.classList.contains('hidden')).toBe(false);
+  });
+
+  it('places one ad when the visitor changed page before the window load event', () => {
+    page({ contentHidden: false });
+    const first = mount(Footer({ onNavigate: () => { } }));
+    first.remove();
+    const second = mount(Footer({ onNavigate: () => { } }));
+
+    window.dispatchEvent(new Event('load'));
+    first.dispatchEvent(new Event('adslot:init'));
+    second.dispatchEvent(new Event('adslot:init'));
+
+    expect(anchor().querySelectorAll('[data-ad-slot].footer-ad-shell')).toHaveLength(1);
+    expect(anchor().querySelectorAll('ins.adsbygoogle')).toHaveLength(1);
   });
 
   it('waits for hidden content to be shown before placing the slot', () => {
