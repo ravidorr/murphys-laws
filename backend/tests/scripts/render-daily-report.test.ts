@@ -1570,13 +1570,55 @@ describe('consent bar counts', () => {
 
   it('says there are no answers rather than 0%, and unavailable rather than 0', () => {
     expect(values([])).toContain('Analytics Allowed (7 days)|no answers');
+    expect(values([])).toContain('Advertising Allowed (7 days)|no answers');
     expect(buildConsentSection(null, '2026-12-27').items[0]!.tone).toBe('warning');
   });
 
   it('flags answers from the older counter, and does not read missing showings as zero', () => {
     const lines = values([{ day: '2026-12-26', choice: 'accepted', count: 13 }]);
     expect(lines).toContain('Bar Shown|not counted in these 7 days');
+    // Answers exist, so advertising is unknown rather than unanswered
+    expect(lines).toContain('Advertising Allowed (7 days)|not known (older counter only)');
     expect(lines.some((line) => line.includes('13 of the answers in 7 days came from the older counter'))).toBe(true);
+  });
+
+  it('puts the counts of a migrated database into the report, for the seven days ending yesterday', () => {
+    const db = createMigratedDb();
+    const queryErrors: unknown[] = [];
+    try {
+      const insert = db.prepare('INSERT INTO consent_choice_counts (day, choice, count) VALUES (?, ?, ?)');
+      insert.run('2026-12-20', 'shown', 1000);
+      insert.run('2026-12-21', 'shown', 5);
+      insert.run('2026-12-27', 'shown', 40);
+      insert.run('2026-12-27', 'both', 2);
+      insert.run('2026-12-28', 'shown', 1000);
+      const repoRoot = scratchDir('daily-report-consent-');
+      mkdirSync(path.join(repoRoot, 'backend'));
+      writeFileSync(path.join(repoRoot, 'backend/murphys.db'), '');
+      vi.mocked(execFileSync).mockImplementation((command, args) => {
+        const sql = String(args?.[1]);
+        if (command !== 'sqlite3' || !sql.includes('consent_choice_counts')) return '';
+        try {
+          return (db.prepare(sql).raw().all() as unknown[][]).map((row) => row.join('|')).join('\n');
+        } catch (error) {
+          // The report would only say "Unavailable": remember why, so the test shows it
+          queryErrors.push(error);
+          throw error;
+        }
+      });
+      vi.spyOn(process.stderr, 'write').mockReturnValue(true);
+
+      const report = collectDailyReport({ repoRoot, now: new Date('2026-12-28T06:00:00Z') });
+
+      expect(queryErrors).toEqual([]);
+      const lines = report.sections.find((entry) => entry.title === 'CONSENT BAR')?.items.map((item) => `${item.label ?? ''}|${item.value}`);
+      expect(lines).toEqual(expect.arrayContaining([
+        'Bar Shown|40 page loads on 2026-12-27 (UTC), 45 in 7 days',
+        'Answers|2 on 2026-12-27, 2 in 7 days',
+      ]));
+    } finally {
+      db.close();
+    }
   });
 
   it('reads the seven days ending on the report day', () => {

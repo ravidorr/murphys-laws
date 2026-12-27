@@ -1787,7 +1787,7 @@ export function buildConsentSection(rows: ConsentCountRow[] | null, dayLabel: st
   }
   const total = (choices: string[], onDay?: string) =>
     rows.filter((row) => choices.includes(row.choice) && (!onDay || row.day === onDay)).reduce((sum, row) => sum + row.count, 0);
-  const share = (part: number, whole: number) => (whole === 0 ? 'no answers' : `${part} of ${whole} (${Math.round((part / whole) * 100)}%)`);
+  const share = (part: number, whole: number, empty = 'no answers') => (whole === 0 ? empty : `${part} of ${whole} (${Math.round((part / whole) * 100)}%)`);
   const grouped = ['both', 'analytics', 'advertising', 'none'];
   const older = ['accepted', 'rejected'];
   const all = [...grouped, ...older];
@@ -1798,7 +1798,7 @@ export function buildConsentSection(rows: ConsentCountRow[] | null, dayLabel: st
     { label: 'Bar Shown', value: shown },
     { label: 'Answers', value: `${total(all, dayLabel)} on ${dayLabel}, ${total(all)} in 7 days` },
     { label: 'Analytics Allowed (7 days)', value: share(total(['both', 'analytics', 'accepted']), total(all)) },
-    { label: 'Advertising Allowed (7 days)', value: share(total(['both', 'advertising']), total(grouped)) },
+    { label: 'Advertising Allowed (7 days)', value: share(total(['both', 'advertising']), total(grouped), olderAnswers > 0 ? 'not known (older counter only)' : undefined) },
     { value: 'Bar Shown counts page loads, not people: someone who never answers is counted on every load, so it is not the number who ignored the bar. Advertising is known only for answers counted with their groups.', kind: 'text' },
   ];
   if (olderAnswers > 0) {
