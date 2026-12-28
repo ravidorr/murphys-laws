@@ -84,7 +84,18 @@ export interface AdminChildLaw {
   updated_at: string;
 }
 
+/** The law a corollary card belongs to, so the moderator can judge the corollary against it. */
+export interface AdminParentLaw {
+  id: number;
+  slug: string | null;
+  title: string | null;
+  text: string;
+  status: AdminLawStatus;
+}
+
 export interface AdminListedLaw extends AdminLaw {
+  /** Only on a card that is itself a corollary. */
+  parent?: AdminParentLaw;
   /** The law's corollaries in their original order, on every law that has any. While their law is in the same status filter they are not cards of their own. */
   children?: AdminChildLaw[];
   /** Only on in-review top-level laws whose text has a parent sentence followed by bullets. A seed, never applied unreviewed. */
@@ -207,7 +218,7 @@ export class AdminLawService {
       .all(...params, limit, offset) as AdminLawRow[];
 
     return {
-      data: this.attachChildren(this.attachCandidates(this.attachDetails(rows))),
+      data: this.attachParent(this.attachChildren(this.attachCandidates(this.attachDetails(rows)))),
       total,
       counts: this.statusCounts(),
       categories: this.listCategories(),
@@ -290,7 +301,7 @@ export class AdminLawService {
       const row = this.db.prepare(`SELECT ${LAW_COLUMNS} FROM laws WHERE id = ?`).get(id) as AdminLawRow;
       return {
         outcome: 'updated',
-        law: this.attachChildren(this.attachCandidates(this.attachDetails([row])))[0],
+        law: this.attachParent(this.attachChildren(this.attachCandidates(this.attachDetails([row]))))[0],
         previousStatus: before.status,
         previousCategoryIds,
         isCorollary: isChild(this.db, id),
@@ -518,6 +529,32 @@ export class AdminLawService {
       byParent.set(parentId, [...(byParent.get(parentId) ?? []), child]);
     }
     return laws.map((law) => (byParent.has(law.id) ? { ...law, children: byParent.get(law.id) } : law));
+  }
+
+  /**
+   * Attaches the parent to every law that is a corollary. An imported row may have several; an unpublished one is
+   * shown first, then the oldest link, which is the one `findUnpublishedParent` refuses an approval for.
+   */
+  private attachParent<T extends AdminLaw>(laws: T[]): (T & { parent?: AdminParentLaw })[] {
+    if (laws.length === 0) {
+      return laws;
+    }
+    const placeholders = laws.map(() => '?').join(',');
+    const byChild = new Map<number, AdminParentLaw>();
+    for (const row of this.db
+      .prepare(
+        `SELECT r.from_law_id AS child_id, p.id, p.slug, p.title, p.text, p.status
+         FROM law_relations r JOIN laws p ON p.id = r.to_law_id
+         WHERE r.relation_type = ? AND r.from_law_id IN (${placeholders})
+         ORDER BY p.status = 'published', r.id`,
+      )
+      .all(COROLLARY_RELATION, ...laws.map((law) => law.id)) as (AdminParentLaw & { child_id: number })[]) {
+      const { child_id: childId, ...parent } = row;
+      if (!byChild.has(childId)) {
+        byChild.set(childId, parent);
+      }
+    }
+    return laws.map((law) => (byChild.has(law.id) ? { ...law, parent: byChild.get(law.id) } : law));
   }
 
   private attachDetails(rows: AdminLawRow[]): AdminLaw[] {

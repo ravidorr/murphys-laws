@@ -28,6 +28,8 @@ import {
   validateChildEdits,
   describeCascade,
   validateLawText,
+  describeApprovalBlock,
+  lawPath,
 } from './admin-logic.js';
 
 const state = { token: '', login: '', status: 'in_review', q: '', offset: 0, total: 0, counts: {}, categories: [] };
@@ -486,6 +488,32 @@ function renderChildren(law, views, rejectChild) {
   return section;
 }
 
+/** The law a corollary belongs to, read only, so it can be judged without leaving the queue. */
+function renderParent(law) {
+  const { parent } = law;
+  const section = el('section', 'parent-law');
+  const heading = el('h3', 'parent-law-title', `Parent law #${parent.id}`);
+  heading.id = `parent-title-${law.id}`;
+  section.setAttribute('aria-labelledby', heading.id);
+
+  const head = el('div', 'parent-law-head');
+  head.append(heading, el('span', `pill pill-${parent.status}`, STATUS_LABELS[parent.status] || parent.status));
+  if (parent.status === 'published') {
+    const link = el('a', 'parent-law-link', 'View on site');
+    link.href = lawPath(parent);
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.setAttribute('aria-label', `View on site: law #${parent.id} (opens in a new tab)`);
+    head.append(link);
+  }
+  section.append(head);
+  if (parent.title) {
+    section.append(el('p', 'parent-law-name', parent.title));
+  }
+  section.append(el('p', 'parent-law-text', parent.text));
+  return section;
+}
+
 function renderLaw(law, serverCategories = state.categories) {
   const item = el('li', 'law card card--section');
   const head = el('div', 'law-head card-header');
@@ -501,6 +529,10 @@ function renderLaw(law, serverCategories = state.categories) {
   const submission = describeSubmission(law);
   if (submission) {
     head.append(el('span', 'pill-count', submission));
+  }
+  if (law.parent) {
+    item.dataset.parentId = String(law.parent.id);
+    head.append(el('span', 'pill-count', `Corollary of #${law.parent.id}`));
   }
 
   const title = el('input');
@@ -575,7 +607,7 @@ function renderLaw(law, serverCategories = state.categories) {
     const values = status === 'rejected' ? {} : childValues();
     // A refusal the server is sure to give is caught before the first corollary is saved, so no click ends half saved.
     const problems = validateChildEdits(law, values);
-    const textProblem = body.text === undefined ? null : validateLawText(body.text);
+    const textProblem = body.text === undefined ? null : validateLawText(body.text, law.parent ? 'The corollary' : undefined);
     if (textProblem) {
       problems.unshift(textProblem);
     }
@@ -638,7 +670,9 @@ function renderLaw(law, serverCategories = state.categories) {
       const cascade = describeCascade(reply.cascaded);
       // A list refresh that ran during the save (or is still running) cannot be patched locally, and neither can a
       // save that touched the law's corollaries: they were moved with it or saved beside it.
-      const concurrent = inFlightLoads > 0 || loadSeq !== seqAtStart || !item.isConnected || reply.cascaded > 0 || childUpdates.length > 0 || Boolean(law.children);
+      const concurrent = inFlightLoads > 0 || loadSeq !== seqAtStart || !item.isConnected || reply.cascaded > 0 || childUpdates.length > 0 || Boolean(law.children)
+        // A card on this page quotes this law as its parent, so it is out of date now.
+        || lawsEl.querySelector(`[data-parent-id="${law.id}"]`) !== null;
       loadSeq += 1;
       if (concurrent) {
         const ok = await load({}, false);
@@ -692,12 +726,25 @@ function renderLaw(law, serverCategories = state.categories) {
   const addAction = (label, className, status) => {
     const button = el('button', `btn ${className}`, label);
     button.type = 'button';
-    button.addEventListener('click', () => save(status));
+    button.addEventListener('click', () => {
+      // aria-disabled, not disabled: setBusy re-enables buttons after a failed request.
+      if (button.getAttribute('aria-disabled') === 'true') {
+        say(describeApprovalBlock(law), true);
+        return;
+      }
+      save(status);
+    });
     actions.append(button);
+    return button;
   };
   const wording = describeQueueActions(law);
+  const blocked = describeApprovalBlock(law);
   if (law.status !== 'published') {
-    addAction(wording.approve, 'btn-primary', 'published');
+    const approve = addAction(wording.approve, 'btn-primary', 'published');
+    if (blocked) {
+      approve.setAttribute('aria-disabled', 'true');
+      approve.setAttribute('aria-describedby', `blocked-${law.id}`);
+    }
   }
   if (law.status !== 'rejected') {
     addAction(wording.reject, 'btn-danger', 'rejected');
@@ -710,8 +757,11 @@ function renderLaw(law, serverCategories = state.categories) {
     actions.append(el('span', 'actions-note', 'Rejecting the law rejects its corollaries'));
   }
 
-  const textField = field(`text-${law.id}`, 'Law', text);
+  const textField = field(`text-${law.id}`, law.parent ? 'Corollary' : 'Law', text);
   const body = el('div', 'card-body');
+  if (law.parent) {
+    body.append(renderParent(law));
+  }
   body.append(field(`title-${law.id}`, 'Title', title), textField);
   if (law.corollary_candidates) {
     const banner = el('div', 'split-banner');
@@ -739,6 +789,12 @@ function renderLaw(law, serverCategories = state.categories) {
     body.append(renderChildren(law, childViews, rejectChild));
   }
   body.append(field(`category-${law.id}`, 'Category', category), field(`notes-${law.id}`, 'Admin notes', notes));
+  if (blocked) {
+    // Next to the buttons it explains.
+    const reason = el('span', 'actions-blocked', blocked);
+    reason.id = `blocked-${law.id}`;
+    actions.append(reason);
+  }
   item.append(head, body, actions);
   return item;
 }

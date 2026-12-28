@@ -306,10 +306,17 @@ select {
   background: var(--error-bg);
 }
 
-.btn:disabled {
+.btn:disabled,
+.btn[aria-disabled='true'] {
   cursor: not-allowed;
   filter: none;
   opacity: 0.5;
+}
+.btn-primary[aria-disabled='true']:hover,
+.btn-primary[aria-disabled='true']:active {
+  border-color: var(--btn-primary-bg);
+  background: var(--btn-primary-bg);
+  filter: none;
 }
 
 :focus-visible {
@@ -715,6 +722,52 @@ select:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2) var(--space-4);
+}
+
+/* A corollary card: the law it belongs to, read only, and why it cannot be approved yet. */
+.parent-law {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--rounded-lg);
+  background: color-mix(in oklab, var(--surface) 96%, var(--fg) 4%);
+}
+
+.parent-law-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.parent-law-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: var(--font-semibold);
+}
+
+.parent-law-link {
+  margin-inline-start: auto;
+  color: var(--btn-primary-bg);
+}
+
+.parent-law-name {
+  font-weight: var(--font-semibold);
+  overflow-wrap: anywhere;
+}
+
+.parent-law-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.actions-blocked {
+  flex-basis: 100%;
+  color: var(--error);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
 }
 
 .actions-note {

@@ -1555,4 +1555,63 @@ describe('admin page', () => {
       expect(action('Approve')).not.toBeNull();
     });
   });
+
+  describe('corollary cards', () => {
+    const parent = (over: Record<string, unknown> = {}) => ({ id: 7, slug: 'the-parent', title: 'Parent name', text: '<b>Parent</b> law text', status: 'published', ...over });
+    const card = (over: Record<string, unknown> = {}) => law({ id: 2, parent: parent(), ...over });
+    const open = async (...laws: unknown[]) => {
+      await boot(jsonResponse(listReply(laws)));
+      await connect();
+    };
+
+    it('says whose corollary it is and shows the parent as text, with a link', async () => {
+      await open(card());
+      expect(document.querySelector('.pill-count')?.textContent).toBe('Corollary of #7');
+      const block = document.querySelector('.parent-law') as HTMLElement;
+      expect(block.querySelector('h3')?.textContent).toBe('Parent law #7');
+      expect(block.querySelector('.parent-law-name')?.textContent).toBe('Parent name');
+      expect(block.querySelector('.parent-law-text')?.textContent).toBe('<b>Parent</b> law text');
+      expect(block.querySelector('a')?.getAttribute('href')).toBe('/law/the-parent');
+      expect(document.querySelector('label[for="text-2"]')?.textContent).toBe('Corollary');
+      expect(action('Approve corollary')?.getAttribute('aria-disabled')).toBeNull();
+    });
+
+    it('blocks approval while the parent is not published, also after a failed save', async () => {
+      await open(card({ parent: parent({ status: 'archived', title: null }) }));
+      expect(document.querySelector('.parent-law a')).toBeNull();
+      expect(document.querySelector('.parent-law-name')).toBeNull();
+      const approve = action('Approve corollary') as HTMLButtonElement;
+      const reason = 'Publish law #7 before approving this corollary.';
+      expect(document.getElementById(approve.getAttribute('aria-describedby') as string)?.textContent).toBe(reason);
+
+      (document.getElementById('notes-2') as HTMLInputElement).value = 'n';
+      fetchMock.mockResolvedValueOnce(jsonResponse({ error: 'Boom' }, 500));
+      click(action('Save edits'));
+      await flush();
+      const calls = fetchMock.mock.calls.length;
+      click(approve);
+      await flush();
+      expect($('message').textContent).toBe(reason);
+      expect(fetchMock.mock.calls.length).toBe(calls);
+    });
+
+    it('reloads the list when the saved law is quoted by another card', async () => {
+      const top = law({ id: 7 });
+      await open(top, card({ parent: parent({ status: 'in_review' }) }));
+      fetchMock
+        .mockResolvedValueOnce(jsonResponse({ data: { ...top, status: 'published' } }))
+        .mockResolvedValueOnce(jsonResponse(listReply([card()])));
+      click(document.querySelector('.law .actions .btn-primary'));
+      await flush();
+      expect(action('Approve corollary')?.getAttribute('aria-disabled')).toBeNull();
+    });
+
+    it('names the corollary when its text is too short', async () => {
+      await open(card());
+      (document.getElementById('text-2') as HTMLTextAreaElement).value = 'short';
+      click(action('Save edits'));
+      await flush();
+      expect($('message').textContent).toBe('The corollary must be between 10 and 1000 characters.');
+    });
+  });
 });
