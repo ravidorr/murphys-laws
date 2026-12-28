@@ -335,4 +335,29 @@ describe('admin-logic', () => {
       expect(logic.describeCascade(3)).toBe(' 3 corollaries moved with it.');
     });
   });
+
+  describe('corollary cards', () => {
+    const parent = { id: 7, slug: null, title: null, text: 'Parent law text here', status: 'published' };
+    const card = (status: string, parentStatus = 'published') => ({ status, text: 'x', parent: { ...parent, status: parentStatus } });
+
+    it('words the approve button for a corollary', () => {
+      expect(logic.describeQueueActions(card('in_review')).approve).toBe('Approve corollary');
+    });
+
+    it('blocks approval only while the card and its parent are both unpublished', () => {
+      expect(logic.describeApprovalBlock(card('in_review', 'rejected'))).toBe('Publish law #7 before approving this corollary.');
+      expect(logic.describeApprovalBlock(card('in_review'))).toBeNull();
+      expect(logic.describeApprovalBlock(card('published', 'in_review'))).toBeNull();
+      expect(logic.describeApprovalBlock({ status: 'in_review', text: 'x' })).toBeNull();
+    });
+
+    it('builds the public path from the slug, or the id without one', () => {
+      expect(logic.lawPath({ id: 7, slug: 'a b' })).toBe('/law/a%20b');
+      expect(logic.lawPath({ id: 7, slug: null })).toBe('/law/7');
+    });
+
+    it('names the corollary in its text problem', () => {
+      expect(logic.validateLawText('short', 'The corollary')).toBe('The corollary must be between 10 and 1000 characters.');
+    });
+  });
 });

@@ -293,7 +293,7 @@ describe('AdminController split and corollary rules', () => {
       service.updateLaw.mockReturnValue({ outcome: 'parent_not_published', parentId: 9 });
       await update({ status: 'published' });
       expect(status()).toBe(400);
-      expect(payload().error).toBe('This corollary cannot be published while its law (#9) is not. Approve the law instead.');
+      expect(payload().error).toBe('This corollary cannot be published while its law (#9) is not. Publish the law first.');
       expect(vi.mocked(console.warn).mock.calls.at(-1)?.[0]).toContain('parent 9');
     });
 

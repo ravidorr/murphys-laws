@@ -63,7 +63,15 @@ export interface AdminChild {
   status: string;
   updated_at?: string;
 }
+export interface AdminParent {
+  id: number;
+  slug: string | null;
+  title: string | null;
+  text: string;
+  status: string;
+}
 export interface AdminSubmissionLike extends AdminLawLike {
+  parent?: AdminParent;
   children?: AdminChild[];
 }
 export type ChildValues = Record<number, { title: string; text: string }>;
@@ -73,4 +81,6 @@ export function describeQueueActions(law: AdminSubmissionLike): { approve: strin
 export function buildChildUpdates(law: AdminSubmissionLike, values: ChildValues): { id: number; body: Record<string, string | number | null> }[];
 export function validateChildEdits(law: AdminSubmissionLike, values: ChildValues): string[];
 export function describeCascade(cascaded: unknown): string;
-export function validateLawText(text: string): string | null;
+export function validateLawText(text: string, noun?: string): string | null;
+export function describeApprovalBlock(law: AdminSubmissionLike): string | null;
+export function lawPath(law: { id: number; slug?: string | null }): string;

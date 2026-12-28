@@ -264,7 +264,7 @@ export class AdminController {
     }
     if (result.outcome === 'parent_not_published') {
       console.warn(`Admin update of law ${lawId} from ${actor} rejected: parent ${result.parentId} is not published`);
-      return this.fail(res, 400, `This corollary cannot be published while its law (#${result.parentId}) is not. Approve the law instead.`, req);
+      return this.fail(res, 400, `This corollary cannot be published while its law (#${result.parentId}) is not. Publish the law first.`, req);
     }
     if (result.outcome === 'parent_full') {
       console.warn(`Admin update of law ${lawId} from ${actor} rejected: parent ${result.parentId} already has ${MAX_COROLLARIES_PER_PARENT} corollaries`);

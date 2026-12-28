@@ -281,8 +281,9 @@ export function describeSubmission(law) {
 /** Button wording: "Approve all 3" counts the law and its corollaries that are not rejected. */
 export function describeQueueActions(law) {
   const live = liveChildren(law).length;
+  const single = law.parent ? 'Approve corollary' : 'Approve';
   return {
-    approve: live === 0 ? 'Approve' : `Approve all ${live + 1}`,
+    approve: live === 0 ? single : `Approve all ${live + 1}`,
     reject: live === 0 ? 'Reject' : 'Reject all',
   };
 }
@@ -307,6 +308,19 @@ export function buildChildUpdates(law, values) {
     }
   }
   return updates;
+}
+
+/** Why a corollary card cannot be approved yet, or null. The server refuses the same case. */
+export function describeApprovalBlock(law) {
+  if (!law.parent || law.status === 'published' || law.parent.status === 'published') {
+    return null;
+  }
+  return `Publish law #${law.parent.id} before approving this corollary.`;
+}
+
+/** The public address of a published law. */
+export function lawPath(law) {
+  return `/law/${encodeURIComponent(law.slug || law.id)}`;
 }
 
 /** Problems in the corollary fields that the server would refuse, named by the corollary's place on the card. */
@@ -335,7 +349,7 @@ export function describeCascade(cascaded) {
 }
 
 /** A problem with the law's own text field that the server would refuse, or null. Checked before any corollary is saved. */
-export function validateLawText(text) {
+export function validateLawText(text, noun = 'The law text') {
   const length = text.trim().length;
-  return length < TEXT_MIN || length > TEXT_MAX ? `The law text must be between ${TEXT_MIN} and ${TEXT_MAX} characters.` : null;
+  return length < TEXT_MIN || length > TEXT_MAX ? `${noun} must be between ${TEXT_MIN} and ${TEXT_MAX} characters.` : null;
 }

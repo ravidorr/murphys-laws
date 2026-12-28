@@ -132,4 +132,27 @@ describe('moderation of visitor corollaries (real migrated schema)', () => {
     admin.updateLaw(waiting, { status: 'rejected' });
     expect(admin.listLaws({ status: 'rejected', q: '', limit: 25, offset: 0 }).data.map((law: { id: number }) => law.id)).toEqual([waiting]);
   });
+
+  const cardOf = (id: number, status: 'in_review' | 'published' = 'in_review') =>
+    admin.listLaws({ status, q: '', limit: 25, offset: 0 }).data.find((law: { id: number }) => law.id === id);
+
+  it('names the parent on a corollary card, and on the card returned by an update', () => {
+    const pending = submit('The engine restarts slowly when someone behind you is honking.');
+    const parent = { id: parentId, slug: null, title: null, text: 'A red light turns green right after you stop watching it.', status: 'published' };
+    expect(cardOf(pending)?.parent).toEqual(parent);
+    const result = admin.updateLaw(pending, { status: 'published' });
+    expect(result.outcome === 'updated' && result.law.parent).toMatchObject({ id: parentId });
+  });
+
+  it('gives a law that is not a corollary no parent', () => {
+    expect(cardOf(parentId, 'published')).not.toHaveProperty('parent');
+  });
+
+  it('shows the unpublished parent first when an imported corollary has several', () => {
+    const child = insertLaw('A corollary that was linked to two laws by an import.', 'in_review');
+    const hidden = insertLaw('A second law that has been rejected since.', 'rejected');
+    link(child, parentId);
+    link(child, hidden);
+    expect(cardOf(child)?.parent).toMatchObject({ id: hidden, status: 'rejected' });
+  });
 });
