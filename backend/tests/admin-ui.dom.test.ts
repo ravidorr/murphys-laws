@@ -1213,10 +1213,10 @@ describe('admin page', () => {
     it('shows why a corollary cannot be published before its law', async () => {
       await boot(jsonResponse(listReply([law()])));
       await connect();
-      fetchMock.mockResolvedValueOnce(jsonResponse({ error: 'This corollary cannot be published while its law (#9) is not. Approve the law instead.' }, 400));
+      fetchMock.mockResolvedValueOnce(jsonResponse({ error: 'This corollary cannot be published while its law (#9) is not. Publish the law first.' }, 400));
       click(action('Approve'));
       await flush();
-      expect($('message').textContent).toContain('Approve the law instead');
+      expect($('message').textContent).toContain('Publish the law first');
       expect([...document.querySelectorAll('.actions button')].every((b) => !(b as HTMLButtonElement).disabled)).toBe(true);
     });
   });
@@ -1577,7 +1577,7 @@ describe('admin page', () => {
     });
 
     it('blocks approval while the parent is not published, also after a failed save', async () => {
-      await open(card({ parent: parent({ status: 'archived', title: null }) }));
+      await open(card({ parent: parent({ status: 'rejected', title: null }) }));
       expect(document.querySelector('.parent-law a')).toBeNull();
       expect(document.querySelector('.parent-law-name')).toBeNull();
       const approve = action('Approve corollary') as HTMLButtonElement;
@@ -1612,6 +1612,38 @@ describe('admin page', () => {
       click(action('Save edits'));
       await flush();
       expect($('message').textContent).toBe('The corollary must be between 10 and 1000 characters.');
+    });
+
+    it('reloads when the parent was unpublished after the page loaded', async () => {
+      await open(card());
+      const refusal = 'This corollary cannot be published while its law (#7) is not. Publish the law first.';
+      fetchMock
+        .mockResolvedValueOnce(jsonResponse({ error: refusal }, 400))
+        .mockResolvedValueOnce(jsonResponse(listReply([card({ parent: parent({ status: 'in_review' }) })])));
+      click(action('Approve corollary'));
+      await flush();
+      expect($('message').textContent).toBe(`${refusal} The list was reloaded.`);
+      expect(action('Approve corollary')?.getAttribute('aria-disabled')).toBe('true');
+    });
+
+    it('keeps the refusal on screen when that reload fails', async () => {
+      await open(card());
+      const refusal = 'This corollary cannot be published while its law (#7) is not. Publish the law first.';
+      fetchMock.mockResolvedValueOnce(jsonResponse({ error: refusal }, 400)).mockResolvedValueOnce(jsonResponse({ error: 'x' }, 500));
+      click(action('Approve corollary'));
+      await flush();
+      expect($('message').textContent).toBe(refusal);
+    });
+
+    it('reloads when an approved corollary belongs to a card on the page', async () => {
+      const top = law({ id: 7, status: 'published' });
+      await open(card(), top);
+      fetchMock
+        .mockResolvedValueOnce(jsonResponse({ data: card({ status: 'published' }) }))
+        .mockResolvedValueOnce(jsonResponse(listReply([top])));
+      click(action('Approve corollary'));
+      await flush();
+      expect(document.querySelectorAll('.law').length).toBe(1);
     });
   });
 });

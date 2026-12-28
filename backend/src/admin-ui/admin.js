@@ -203,6 +203,13 @@ async function recoverFromSaveError(error, law, item, actions) {
       : error.message, true);
     return;
   }
+  // The parent was unpublished after the page loaded, so the card still shows it as published.
+  if (error.status === 400 && error.message.startsWith('This corollary cannot be published')) {
+    setBusy(actions, false);
+    const ok = await load({}, false);
+    say(ok ? `${error.message} The list was reloaded.` : error.message, true);
+    return;
+  }
   if (error.status === 404 && error.message === 'Law not found') {
     const change = applyStatusChange({ counts: state.counts, total: state.total, filter: state.status }, law.status, null);
     state.counts = change.counts;
@@ -516,6 +523,7 @@ function renderParent(law) {
 
 function renderLaw(law, serverCategories = state.categories) {
   const item = el('li', 'law card card--section');
+  item.dataset.lawId = String(law.id);
   const head = el('div', 'law-head card-header');
   head.append(
     el('span', `pill pill-${law.status}`, STATUS_LABELS[law.status] || law.status),
@@ -671,8 +679,9 @@ function renderLaw(law, serverCategories = state.categories) {
       // A list refresh that ran during the save (or is still running) cannot be patched locally, and neither can a
       // save that touched the law's corollaries: they were moved with it or saved beside it.
       const concurrent = inFlightLoads > 0 || loadSeq !== seqAtStart || !item.isConnected || reply.cascaded > 0 || childUpdates.length > 0 || Boolean(law.children)
-        // A card on this page quotes this law as its parent, so it is out of date now.
-        || lawsEl.querySelector(`[data-parent-id="${law.id}"]`) !== null;
+        // A card on this page quotes this law as its parent, or is the parent that lists it: that card is out of date now.
+        || lawsEl.querySelector(`[data-parent-id="${law.id}"]`) !== null
+        || (law.parent !== undefined && lawsEl.querySelector(`[data-law-id="${law.parent.id}"]`) !== null);
       loadSeq += 1;
       if (concurrent) {
         const ok = await load({}, false);
