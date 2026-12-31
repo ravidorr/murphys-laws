@@ -1,10 +1,11 @@
 /**
  * Daily history behind the charts in the Daily Status Report email.
  *
- * Every number in the report covers the hours since 00:00 UTC (the report goes out at 05:00 UTC), so each stored
- * day holds that same window and the charts compare like with like. Today's values are written to a small JSON
- * file on every run; earlier days are filled in, where the server still holds the data, from the hourly
- * performance CSV and the rotated nginx access logs. The text part of the email never reads any of this.
+ * The access-log numbers (requests, bandwidth, errors, attacks, status codes, addresses) are whole UTC days: the
+ * report, sent at 05:00 UTC, records them for the previous day and marks that record `fullDay`. The other numbers
+ * are read when the report runs and are recorded for that day. Both are written to a small JSON file on every run;
+ * earlier days are filled in, where the server still holds the data, from the hourly performance CSV and the rotated
+ * nginx access logs. The text part of the email never reads any of this.
  */
 
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
@@ -41,7 +42,15 @@ export interface HistoryDay {
   statusCodes?: Record<string, number>;
   /** Requests per client address that day (the busiest ones only). */
   ips?: Record<string, number>;
+  /** Set when the access-log numbers cover the whole day. */
+  fullDay?: true;
 }
+
+/**
+ * The values that come from the access log. A record without `fullDay` holds them for 00:00 to 05:00 only (the
+ * report used to count the current day), so they are dropped on reading and the backfill recounts what it can.
+ */
+const ACCESS_LOG_KEYS: SeriesKey[] = ['requests', 'bandwidth_mb', 'attacks', 'errors_4xx', 'errors_5xx'];
 
 const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const MS_PER_DAY = 86_400_000;
@@ -93,11 +102,18 @@ export function readHistory(file: string, onProblem: (message: string) => void =
     }
     const raw = entry as HistoryDay;
     const day: HistoryDay = { date: raw.date, values: finiteNumbers(raw.values) as HistoryDay['values'] };
-    if (raw.statusCodes) {
-      day.statusCodes = finiteNumbers(raw.statusCodes);
-    }
-    if (raw.ips) {
-      day.ips = finiteNumbers(raw.ips);
+    if (raw.fullDay === true) {
+      day.fullDay = true;
+      if (raw.statusCodes) {
+        day.statusCodes = finiteNumbers(raw.statusCodes);
+      }
+      if (raw.ips) {
+        day.ips = finiteNumbers(raw.ips);
+      }
+    } else {
+      for (const key of ACCESS_LOG_KEYS) {
+        delete day.values[key];
+      }
     }
     days.push(day);
   }
@@ -135,6 +151,9 @@ export function mergeDays(history: HistoryDay[], updates: HistoryDay[], today: s
     }
     if (ips) {
       merged.ips = ips;
+    }
+    if (update.fullDay || existing?.fullDay) {
+      merged.fullDay = true;
     }
     byDate.set(update.date, merged);
   }
@@ -279,8 +298,7 @@ export function recentPerformanceMeans(csvText: string, count: number = 24): His
 // ---------------------------------------------------------------------------------------------------------------
 
 /**
- * The awk program that reads the access log lines (current and rotated, plain and gzipped) and counts, for each
- * day, only the lines logged before `cut` (an `HH:MM` UTC time): the window today's report number covers.
+ * The awk program that reads the access log lines (current and rotated, plain and gzipped) and counts each day.
  * Output lines: `D date requests bytes errors4xx errors5xx`, `S date code count`, `I date address count`.
  */
 export const NGINX_BACKFILL_AWK = String.raw`
@@ -291,8 +309,6 @@ BEGIN {
 {
   stamp = substr($4, 2)
   if (length(stamp) < 17) next
-  clock = substr(stamp, 13, 5)
-  if (clock >= cut) next
   day = substr(stamp, 8, 4) "-" month[substr(stamp, 4, 3)] "-" substr(stamp, 1, 2)
   split($0, quoted, "\"")
   split(quoted[3], rest, " ")
@@ -312,21 +328,16 @@ END {
 }
 `;
 
-const CUT_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
-
-/** The shell pipeline (gzip -cdf reads plain and gzipped logs alike) that runs {@link NGINX_BACKFILL_AWK} over every access log, or null for a bad `cut`. */
-export function nginxBackfillCommand(accessLog: string, cut: string): string | null {
-  if (!CUT_PATTERN.test(cut)) {
-    return null;
-  }
-  return `gzip -cdf ${shellQuote(accessLog)} ${shellQuote(accessLog)}.* 2>/dev/null | awk -v cut=${cut} ${shellQuote(NGINX_BACKFILL_AWK)}`;
+/** The shell pipeline (gzip -cdf reads plain and gzipped logs alike) that runs {@link NGINX_BACKFILL_AWK} over every access log. */
+export function nginxBackfillCommand(accessLog: string): string {
+  return `gzip -cdf ${shellQuote(accessLog)} ${shellQuote(accessLog)}.* 2>/dev/null | awk ${shellQuote(NGINX_BACKFILL_AWK)}`;
 }
 
 function shellQuote(value: string): string {
   return `'${value.replaceAll("'", `'\\''`)}'`;
 }
 
-/** Days from the awk output. Days that are not in `days` are dropped (today comes from the live report). */
+/** Days from the awk output. Days that are not in `days` are dropped (today is not complete yet). */
 export function parseNginxBackfill(output: string, days: string[]): HistoryDay[] {
   const wanted = new Set(days);
   const byDay = new Map<string, HistoryDay>();
@@ -336,7 +347,7 @@ export function parseNginxBackfill(output: string, days: string[]): HistoryDay[]
     }
     let day = byDay.get(date);
     if (!day) {
-      day = { date, values: {}, statusCodes: {}, ips: {} };
+      day = { date, values: {}, statusCodes: {}, ips: {}, fullDay: true };
       byDay.set(date, day);
     }
     return day;

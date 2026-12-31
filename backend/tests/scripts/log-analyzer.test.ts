@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { install, runFile, sandbox, scriptsDir, type Sandbox } from '../helpers/shell-sandbox.ts';
 
@@ -11,7 +12,7 @@ import { install, runFile, sandbox, scriptsDir, type Sandbox } from '../helpers/
 // not redirected: /root/murphys-laws/logs/api-error.log, which only feeds the "APPLICATION ERRORS" section
 // and none of the sections these tests read.
 //
-// "Today" is pinned: the script is run with LOG_ANALYZER_DATE=TEST_DAY, so the tests neither race midnight
+// The reported day is pinned: the script is run with LOG_ANALYZER_DATE=TEST_DAY, so the tests neither race midnight
 // nor depend on the day they run. The dates around it are chosen to be hard
 // for a loose date match: yesterday is 29 February (a leap day), and the same day number exists in the month
 // and the year before.
@@ -38,7 +39,7 @@ interface Run {
  * stderr must stay empty: the scans run without `2>/dev/null`, so a grep that warns about a pattern, as
  * GNU grep 3.8 and later does about a stray backslash, would be mailed from cron.
  */
-function runAnalyzer(box: Sandbox, lines: string[] | null, args: string[] = []): Run {
+function runAnalyzer(box: Sandbox, lines: string[] | null, args: string[] = [], env: Record<string, string> = {}): Run {
   const accessLog = path.join(box.root, 'access.log');
   if (lines !== null) {
     writeFileSync(accessLog, lines.length > 0 ? `${lines.join('\n')}\n` : '');
@@ -58,6 +59,7 @@ function runAnalyzer(box: Sandbox, lines: string[] | null, args: string[] = []):
     AUTH_LOG: path.join(box.root, 'missing-auth.log'),
     SYSLOG: path.join(box.root, 'missing-syslog'),
     LOG_ANALYZER_LOG: path.join(box.root, 'log-analyzer.log'),
+    ...env,
   });
   expect(result.status, result.stderr).toBe(0);
   expect(result.stderr).toBe('');
@@ -83,7 +85,7 @@ const commandSection = (run: Run) => run.section('COMMAND INJECTION ATTEMPTS', '
 
 /** A summary line with nothing after its number, so `1` does not also match `10`. */
 const totalAttacks = (count: number) => `Total attack attempts: ${count}\n`;
-const totalRequests = (count: number) => `Total requests today: ${count}\n`;
+const totalRequests = (count: number) => `Total requests on ${TEST_DAY}: ${count}\n`;
 
 interface LineOptions {
   userAgent?: string;
@@ -985,5 +987,60 @@ describe('log-analyzer.sh page views of the home and law pages', () => {
       const json = JSON.parse(runAnalyzer(sandbox(), lines, ['--format', 'json']).stdout);
       expect(json.pageViews).toEqual({ home: 0, law: 0 });
     }
+  });
+});
+
+describe('log-analyzer.sh reports one whole day from the rotated logs', () => {
+  const write = (box: Sandbox, name: string, lines: string[]) => writeFileSync(path.join(box.root, name), `${lines.join('\n')}\n`);
+
+  it('joins the day across the rotations and the current log, oldest first', () => {
+    const box = sandbox();
+    const early = nginxLine("/x?id=1' union select 1", { ip: '192.0.2.1' });
+    const main = nginxLine("/x?id=2' union select 2", { ip: '192.0.2.2' });
+    const late = nginxLine("/x?id=3' union select 3", { ip: '192.0.2.3' });
+    writeFileSync(path.join(box.root, 'access.log.2.gz'), gzipSync(`${early}\n`));
+    write(box, 'access.log.1', [nginxLine('/', { date: YESTERDAY }), main]);
+    const report = runAnalyzer(box, [late]);
+    expect(report.summary).toContain(totalRequests(3));
+    expect(report.summary).toContain(`Access log figures cover ${TEST_DAY} (UTC)`);
+    expect(sampleLines(sqlSection(report), '192.0.2.[123]')).toEqual([`  ${printed(early)}...`, `  ${printed(main)}...`, `  ${printed(late)}...`]);
+    // Two or more files must not put a file name in front of the address.
+    expect(report.stdout).toContain('  192.0.2.1: 1 requests');
+  });
+
+  it('fails instead of reporting a quiet day when it cannot create its temporary file', () => {
+    const box = sandbox();
+    write(box, 'access.log', [nginxLine('/x/../../etc/passwd')]);
+    writeFileSync(path.join(box.bin, 'mktemp'), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+    const script = install(box, 'log-analyzer.sh', readFileSync(path.join(scriptsDir, 'log-analyzer.sh'), 'utf8'), { withHelper: false });
+    const result = runFile(script, [], box, {
+      PATH: `${box.bin}:/usr/bin:/bin`,
+      LOG_ANALYZER_DATE: TEST_DAY,
+      NGINX_ACCESS_LOG: path.join(box.root, 'access.log'),
+      LOG_ANALYZER_LOG: path.join(box.root, 'log-analyzer.log'),
+    });
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('cannot create a temporary file');
+    expect(result.stdout).not.toContain('No security issues detected');
+  });
+
+  it('reads access.log.1 when there is no current log', () => {
+    const box = sandbox();
+    write(box, 'access.log.1', [nginxLine('/'), nginxLine('/law/1')]);
+    const report = runAnalyzer(box, null);
+    expect(report.summary).toContain(totalRequests(2));
+    expect(report.stdout).not.toContain('Nginx access log not found');
+  });
+
+  it('reports the previous UTC day when no day is given', () => {
+    const box = sandbox();
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const stamp = (daysAgo: number) => {
+      const day = new Date(Date.now() - daysAgo * 86_400_000);
+      return `${String(day.getUTCDate()).padStart(2, '0')}/${months[day.getUTCMonth()]}/${day.getUTCFullYear()}`;
+    };
+    write(box, 'access.log.1', [nginxLine('/', { date: stamp(1) }), nginxLine('/', { date: stamp(2) })]);
+    const report = runAnalyzer(box, [nginxLine('/', { date: stamp(0) })], [], { LOG_ANALYZER_DATE: '' });
+    expect(report.summary).toContain(`Total requests on ${stamp(1)}: 1\n`);
   });
 });

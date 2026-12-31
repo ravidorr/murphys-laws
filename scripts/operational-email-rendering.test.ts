@@ -332,10 +332,11 @@ test('collectDailyReport test fixture includes all optional sections', () => {
   assert.doesNotMatch(renderPlainTextReport(report), /COST OPTIMIZATION REPORT\n.*====/s);
 });
 
-function nginxLogDate(date = new Date()): string {
+// The analyzer reports the previous UTC day by default.
+function nginxLogDate(date = new Date(Date.now() - 86_400_000)): string {
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${day}/${months[date.getMonth()]}/${date.getFullYear()}`;
+  const day = String(date.getUTCDate()).padStart(2, '0');
+  return `${day}/${months[date.getUTCMonth()]}/${date.getUTCFullYear()}`;
 }
 
 test('log-analyzer --format json includes detail arrays', () => {
@@ -409,7 +410,7 @@ test('labelValueItem splits "Label: value" lines and keeps others as plain text'
 });
 
 test('mapLogSections renders log rows without bullets and adds HTTP error examples', () => {
-  const report = reportFromSections(mapLogSections(logFixture()));
+  const report = reportFromSections(mapLogSections(logFixture(), '2026-10-10'));
   const html = renderHtmlReport(report);
   assert.equal(html.includes('&bull;'), false);
   assert.match(html, /HTTP 404 - 231 requests, top 2 distinct/);
@@ -429,7 +430,7 @@ test('mapLogSections says whether attack attempts were blocked or answered with 
     summary: { ...logFixture().summary, servedAttackAttempts: 0 },
     securityFindings: [{ category: 'Path Traversal', count: 7, samples: [], served: 0, servedSamples: [] }],
   });
-  const blockedPlain = renderPlainTextReport(reportFromSections(mapLogSections(blocked)));
+  const blockedPlain = renderPlainTextReport(reportFromSections(mapLogSections(blocked, '2026-10-10')));
   assert.equal((blockedPlain.match(/Answered with 2xx\/3xx: none/g) ?? []).length, 2);
   assert.equal(blockedPlain.includes('review these'), false);
 
@@ -438,7 +439,7 @@ test('mapLogSections says whether attack attempts were blocked or answered with 
     summary: { ...logFixture().summary, servedAttackAttempts: 2 },
     securityFindings: [{ category: 'Path Traversal', count: 7, samples: [], served: 2, servedSamples: [servedLine] }],
   });
-  const servedPlain = renderPlainTextReport(reportFromSections(mapLogSections(served)));
+  const servedPlain = renderPlainTextReport(reportFromSections(mapLogSections(served, '2026-10-10')));
   assert.equal((servedPlain.match(/Answered with 2xx\/3xx \(not blocked, review these\): 2/g) ?? []).length, 2);
   assert.match(servedPlain, /GET \/\.\.\/\.env HTTP\/1\.1" 200 166/);
   assert.equal(servedPlain.includes('Answered with 2xx/3xx: none'), false);
@@ -448,13 +449,13 @@ test('mapLogSections lists no served lines when the finding has a count but no s
   const noSamples = logFixture({
     securityFindings: [{ category: 'Path Traversal', count: 7, samples: [], served: 2 }],
   });
-  const plain = renderPlainTextReport(reportFromSections(mapLogSections(noSamples)));
+  const plain = renderPlainTextReport(reportFromSections(mapLogSections(noSamples, '2026-10-10')));
   assert.match(plain, /Answered with 2xx\/3xx \(not blocked, review these\): 2/);
 
   const noCount = logFixture({
     securityFindings: [{ category: 'Path Traversal', count: 7, samples: [], servedSamples: ['1.2.3.4 - - "GET /x HTTP/1.1" 200 1'] }],
   });
-  assert.equal(renderPlainTextReport(reportFromSections(mapLogSections(noCount))).includes('GET /x HTTP/1.1'), false);
+  assert.equal(renderPlainTextReport(reportFromSections(mapLogSections(noCount, '2026-10-10'))).includes('GET /x HTTP/1.1'), false);
 });
 
 test('mapLogSections puts the served verdict in the summary section and the finding section separately', () => {
@@ -463,6 +464,7 @@ test('mapLogSections puts the served verdict in the summary section and the find
       summary: { ...logFixture().summary, servedAttackAttempts: 1 },
       securityFindings: [{ category: 'Path Traversal', count: 7, samples: [], served: 0, servedSamples: [] }],
     }),
+    '2026-10-10',
   );
   const rows = (title: string) => sections.find((entry) => entry.title === title)?.items.map((item) => `${item.label}=${item.value}`) ?? [];
   assert.ok(rows('LOG ANALYSIS & ATTACK DETECTION').includes('Answered with 2xx/3xx (not blocked, review these)=1'));
@@ -470,7 +472,7 @@ test('mapLogSections puts the served verdict in the summary section and the find
 });
 
 test('mapLogSections shows no verdict when the analyzer predates served counts or nothing was attempted', () => {
-  const old = renderPlainTextReport(reportFromSections(mapLogSections(logFixture())));
+  const old = renderPlainTextReport(reportFromSections(mapLogSections(logFixture(), '2026-10-10')));
   assert.equal(old.includes('Answered with 2xx/3xx'), false);
   assert.equal(old.includes('review these'), false);
 
@@ -478,16 +480,17 @@ test('mapLogSections shows no verdict when the analyzer predates served counts o
     summary: { ...logFixture().summary, totalAttackAttempts: 0, servedAttackAttempts: 0 },
     securityFindings: [],
   });
-  assert.equal(renderPlainTextReport(reportFromSections(mapLogSections(quiet))).includes('Answered with 2xx/3xx'), false);
+  assert.equal(renderPlainTextReport(reportFromSections(mapLogSections(quiet, '2026-10-10'))).includes('Answered with 2xx/3xx'), false);
 });
 
 test('mapLogSections lists the home and law page views in the access log section', () => {
-  const sections = mapLogSections(logFixture({ pageViews: { home: 120, law: 45 } }));
+  const sections = mapLogSections(logFixture({ pageViews: { home: 120, law: 45 } }), '2026-10-10');
   const nginx = sections.find((entry) => entry.title === 'NGINX ACCESS LOG ANALYSIS');
   const rows = nginx?.items.map((item) => `${item.label ?? item.kind}=${item.value}`) ?? [];
-  assert.deepEqual(rows.slice(0, 4), [
-    'Total requests today=300',
-    'subheading=Page views today (crawlers left out)',
+  assert.deepEqual(rows.slice(0, 5), [
+    'Day covered=2026-10-10 (UTC)',
+    'Total requests=300',
+    'subheading=Page views (crawlers left out)',
     'Home page=120 views',
     'Law pages=45 views',
   ]);
@@ -497,13 +500,13 @@ test('mapLogSections lists the home and law page views in the access log section
 });
 
 test('mapLogSections omits the page views when the analyzer predates them', () => {
-  const plain = renderPlainTextReport(reportFromSections(mapLogSections(logFixture())));
-  assert.equal(plain.includes('Page views today'), false);
+  const plain = renderPlainTextReport(reportFromSections(mapLogSections(logFixture(), '2026-10-10')));
+  assert.equal(plain.includes('Page views'), false);
   assert.equal(plain.includes('Home page:'), false);
 });
 
 test('mapLogSections omits the HTTP error group when the analyzer predates errorSamples', () => {
-  const report = reportFromSections(mapLogSections(logFixture({ errorSamples: undefined })));
+  const report = reportFromSections(mapLogSections(logFixture({ errorSamples: undefined }), '2026-10-10'));
   assert.equal(renderPlainTextReport(report).includes('HTTP 404'), false);
 });
 
@@ -516,7 +519,7 @@ test('mapLogSections truncates very long error sample requests and user agents',
       samples: [{ count: 1, ip: '1.2.3.4', agent: 'A'.repeat(400), request: `\\x16\\x03${'\\xAB'.repeat(500)}` }],
     },
   ];
-  const plain = renderPlainTextReport(reportFromSections(mapLogSections(fixture)));
+  const plain = renderPlainTextReport(reportFromSections(mapLogSections(fixture, '2026-10-10')));
   const line = plain.split('\n').find((row) => row.includes('\\x16\\x03')) ?? '';
   assert.ok(line.length > 0 && line.length < 400, `row length ${line.length}`);
   assert.match(line, /\.\.\.: 1 requests/);

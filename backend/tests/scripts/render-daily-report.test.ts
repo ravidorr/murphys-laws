@@ -1,5 +1,6 @@
 import { chmodSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { createMigratedDb } from '../helpers/migrated-db.ts';
@@ -21,6 +22,7 @@ import {
   collectConsentCounts,
   collectVisitorStats,
   collectDailyReport,
+  collectTrafficSummary,
   CRON_JOBS,
   cronJobItem,
   parseCronJobState,
@@ -1206,7 +1208,7 @@ describe('daily report attack summary row', () => {
   it('keeps the warning tone when every attack attempt was blocked', () => {
     expect(securityRow({ totalAttackAttempts: 4, servedAttackAttempts: 0 })).toEqual({
       label: 'Security',
-      value: '4 attack attempts today',
+      value: '4 attack attempts on 2026-02-03',
       tone: 'warning',
     });
   });
@@ -1214,17 +1216,48 @@ describe('daily report attack summary row', () => {
   it('escalates to critical and names the count when an attempt was answered with 2xx/3xx', () => {
     expect(securityRow({ totalAttackAttempts: 4, servedAttackAttempts: 1 })).toEqual({
       label: 'Security',
-      value: '4 attack attempts today, 1 answered with 2xx/3xx',
+      value: '4 attack attempts on 2026-02-03, 1 answered with 2xx/3xx',
       tone: 'critical',
     });
   });
 
   it('keeps the warning tone when the analyzer predates served counts', () => {
-    expect(securityRow({ totalAttackAttempts: 4 })).toMatchObject({ value: '4 attack attempts today', tone: 'warning' });
+    expect(securityRow({ totalAttackAttempts: 4 })).toMatchObject({ value: '4 attack attempts on 2026-02-03', tone: 'warning' });
+  });
+
+  it('asks the analyzer for the previous day and records its numbers under that day', () => {
+    const history = path.join(scratchDir('daily-report-log-day-'), 'history.json');
+    vi.stubEnv('REPORT_HISTORY_FILE', history);
+    securityRow({ totalAttackAttempts: 4 });
+    const call = vi.mocked(execFileSync).mock.calls.find(([, args]) => String(args?.[0]).endsWith('log-analyzer.sh'));
+    expect((call?.[2] as { env: NodeJS.ProcessEnv }).env.LOG_ANALYZER_DATE).toBe('03/Feb/2026');
+    const days = JSON.parse(readFileSync(history, 'utf8')) as Array<{ date: string; fullDay?: boolean; values: Record<string, number> }>;
+    expect(days.find((day) => day.date === '2026-02-03')).toMatchObject({ fullDay: true, values: { attacks: 4, requests: 10 } });
+    expect(days.find((day) => day.date === '2026-02-04')?.values.attacks).toBeUndefined();
   });
 
   it('shows no security row without attack attempts', () => {
     expect(securityRow({ totalAttackAttempts: 0, servedAttackAttempts: 0 })).toBeUndefined();
+  });
+});
+
+describe('collectTrafficSummary', () => {
+  const realExec = async () => (await vi.importActual<typeof import('node:child_process')>('node:child_process')).execFileSync;
+  const DAY = new Date(Date.UTC(2026, 10, 4));
+  const line = (date: string, bytes: number) => `1.1.1.1 - - [${date}:10:00:00 +0000] "GET / HTTP/1.1" 200 ${bytes} "-" "[04/Nov/2026: x"\n`;
+
+  it('counts one day across the current log and its rotations', async () => {
+    vi.mocked(execFileSync).mockImplementation(await realExec());
+    const log = path.join(scratchDir('traffic-log-'), 'access.log');
+    writeFileSync(`${log}.2.gz`, gzipSync(line('04/Nov/2026', 1048576)));
+    writeFileSync(`${log}.1`, line('04/Nov/2026', 524288) + line('03/Nov/2026', 9999999));
+    writeFileSync(log, line('05/Nov/2026', 9999999));
+    expect(collectTrafficSummary(log, DAY)).toBe('Total Requests: 2\nBandwidth: 1.50MB');
+  });
+
+  it('is empty when there is no log to read', async () => {
+    vi.mocked(execFileSync).mockImplementation(await realExec());
+    expect(collectTrafficSummary('/nonexistent/access.log', DAY)).toBe('');
   });
 });
 

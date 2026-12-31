@@ -16,19 +16,23 @@ export interface ChartThreshold {
   tone: 'warning' | 'critical';
 }
 
+/** What a chart calls its newest day; `today` when not given. */
+export type LatestDay = 'today' | 'yesterday';
+
 export type ChartSpec =
   | {
       kind: 'bars';
-      /** One UTC day per value, oldest first; the last one is today. */
+      /** One UTC day per value, oldest first; the last one is the newest (today unless `latest` says otherwise). */
       days: string[];
       values: Array<number | null>;
       unit: ChartUnit;
       /** Fixed top of the scale (100 for percentages); otherwise the largest value. */
       fixedMax?: number;
       threshold?: ChartThreshold;
+      latest?: LatestDay;
     }
-  | { kind: 'stacked'; days: string[]; codes: Array<Array<{ code: string; count: number }> | null> }
-  | { kind: 'multi'; days: string[]; rows: Array<{ label: string; values: Array<number | null> }> };
+  | { kind: 'stacked'; days: string[]; codes: Array<Array<{ code: string; count: number }> | null>; latest?: LatestDay }
+  | { kind: 'multi'; days: string[]; rows: Array<{ label: string; values: Array<number | null> }>; latest?: LatestDay };
 
 const BAR_COLOR = '#777';
 const TODAY_COLOR = '#111';
@@ -100,6 +104,7 @@ export function summarizeSeries(
   values: Array<number | null>,
   unit: ChartUnit,
   threshold?: ChartThreshold,
+  latest: LatestDay = 'today',
 ): ChartSummary | null {
   const points = present(values);
   if (points.length === 0) {
@@ -119,7 +124,7 @@ export function summarizeSeries(
   } else if (min === max) {
     body = `steady at ${fmt(max)}`;
   } else {
-    body = `min ${fmt(min)}, max ${fmt(max)}, ${today === null ? 'today n/a' : `today ${fmt(today)}`}`;
+    body = `min ${fmt(min)}, max ${fmt(max)}, ${today === null ? `${latest} n/a` : `${latest} ${fmt(today)}`}`;
     const prior = present(values.slice(0, -1)).slice(-7);
     if (today !== null && prior.length > 0) {
       const mean = prior.reduce((sum, value) => sum + value, 0) / prior.length;
@@ -201,9 +206,9 @@ function barsTable(
   return chartTable(cells, plot);
 }
 
-function dateRow(days: string[], values: Array<number | null>): string {
+function dateRow(days: string[], values: Array<number | null>, latest: LatestDay = 'today'): string {
   const first = Math.max(0, firstPresent(values));
-  return `<tr><td style="border-top:1px solid ${MUTED};padding:2px 0 0 0;${LABEL_STYLE}">${esc(formatChartDay(days[first]))}</td><td align="right" style="border-top:1px solid ${MUTED};padding:2px 0 0 0;${LABEL_STYLE}">${esc(formatChartDay(days[days.length - 1]))} &middot; today</td></tr>`;
+  return `<tr><td style="border-top:1px solid ${MUTED};padding:2px 0 0 0;${LABEL_STYLE}">${esc(formatChartDay(days[first]))}</td><td align="right" style="border-top:1px solid ${MUTED};padding:2px 0 0 0;${LABEL_STYLE}">${esc(formatChartDay(days[days.length - 1]))} &middot; ${latest}</td></tr>`;
 }
 
 function wrap(inner: string): string {
@@ -215,7 +220,7 @@ function renderBars(spec: Extract<ChartSpec, { kind: 'bars' }>): string {
   if (points.length === 0) {
     return '';
   }
-  const summary = summarizeSeries(spec.values, spec.unit, spec.threshold)!;
+  const summary = summarizeSeries(spec.values, spec.unit, spec.threshold, spec.latest)!;
   if (points.length < MIN_POINTS) {
     return wrap(`<tr><td colspan="2" style="padding:0;${LABEL_STYLE}">${esc(summary.text)}</td></tr>`);
   }
@@ -232,7 +237,7 @@ function renderBars(spec: Extract<ChartSpec, { kind: 'bars' }>): string {
   return wrap(
     [
       `<tr><td colspan="2" style="padding:2px 0 0 0;">${barsTable(spec.values, PLOT_HEIGHT, max > 0 ? max : 1, colorFor)}</td></tr>`,
-      `<tr><td colspan="2" style="border-top:1px solid ${MUTED};padding:2px 0 0 0;${LABEL_STYLE}">${esc(span)} (today): ${esc(summary.body)}.</td></tr>`,
+      `<tr><td colspan="2" style="border-top:1px solid ${MUTED};padding:2px 0 0 0;${LABEL_STYLE}">${esc(span)} (${spec.latest ?? 'today'}): ${esc(summary.body)}.</td></tr>`,
     ].join(''),
   );
 }
@@ -319,7 +324,7 @@ function renderStacked(spec: Extract<ChartSpec, { kind: 'stacked' }>): string {
   return wrap(
     [
       `<tr><td colspan="2" style="padding:2px 0 0 0;"><table role="presentation" aria-hidden="true" cellpadding="0" cellspacing="1" width="100%" style="${CELL}"><tr>${cells.join('')}</tr></table></td></tr>`,
-      dateRow(spec.days, dayTotals),
+      dateRow(spec.days, dayTotals, spec.latest),
       `<tr><td colspan="2" style="padding:2px 0 0 0;${LABEL_STYLE}">Share of requests by status class, bottom to top: 1 to ${segments.length}. Days since ${esc(formatChartDay(spec.days[first]))}.</td></tr>`,
       `<tr><td colspan="2" style="padding:2px 0 0 0;"><table role="presentation" cellpadding="0" cellspacing="0" width="100%">${legend}</table></td></tr>`,
     ].join(''),
@@ -344,9 +349,9 @@ function renderMulti(spec: Extract<ChartSpec, { kind: 'multi' }>): string {
   const start = Math.min(...first);
   return wrap(
     [
-      `<tr><td colspan="2" style="${LABEL_STYLE}">Requests per day for today&#39;s top ${rows.length} addresses, all on the same scale</td></tr>`,
+      `<tr><td colspan="2" style="${LABEL_STYLE}">Requests per day for ${spec.latest ?? 'today'}&#39;s top ${rows.length} addresses, all on the same scale</td></tr>`,
       `<tr><td colspan="2"><table role="presentation" cellpadding="0" cellspacing="0" width="100%">${body}</table></td></tr>`,
-      `<tr><td style="${LABEL_STYLE}">${esc(formatChartDay(spec.days[start]))}</td><td align="right" style="${LABEL_STYLE}">${esc(formatChartDay(spec.days[spec.days.length - 1]))} &middot; today</td></tr>`,
+      `<tr><td style="${LABEL_STYLE}">${esc(formatChartDay(spec.days[start]))}</td><td align="right" style="${LABEL_STYLE}">${esc(formatChartDay(spec.days[spec.days.length - 1]))} &middot; ${spec.latest ?? 'today'}</td></tr>`,
     ].join(''),
   );
 }

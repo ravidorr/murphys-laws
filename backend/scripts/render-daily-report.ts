@@ -21,6 +21,7 @@ import {
   readHistory,
   recentPerformanceMeans,
   seriesValues,
+  shiftDay,
   statusCodeValues,
   topEntries,
   windowDays,
@@ -517,7 +518,7 @@ function renderHtmlChartNote(report: DailyReport, droppedCharts: ReadonlySet<Cha
   const omitted = droppedCharts.size;
   const omittedText = omitted > 0 ? ` ${omitted} ${omitted === 1 ? 'chart was' : 'charts were'} left out to keep this email under Gmail's size limit.` : '';
   const failedText = failed > 0 ? ` ${failed} ${failed === 1 ? 'chart' : 'charts'} could not be drawn; see the daily-report log.` : '';
-  return `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:20px 0 0 0;"><tr><td style="border-top:1px solid #e5e7eb;padding:8px 0 0 0;font-size:11px;line-height:14px;color:#4b5563;">Charts cover the last 30 days. Traffic, security and log figures count each day from 00:00 UTC to the time of the report, like today's numbers; response times and memory are daily averages.${omittedText}${failedText}</td></tr></table>`;
+  return `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:20px 0 0 0;"><tr><td style="border-top:1px solid #e5e7eb;padding:8px 0 0 0;font-size:11px;line-height:14px;color:#4b5563;">Charts cover the last 30 days. Access log figures (traffic, errors and attacks) count whole UTC days, up to yesterday; failed SSH logins count from 00:00 UTC to the time of the report; response times and memory are daily averages.${omittedText}${failedText}</td></tr></table>`;
 }
 
 function renderHtmlDocument(report: DailyReport, droppedCharts: ReadonlySet<ChartSpec>): string {
@@ -992,7 +993,7 @@ export interface LogAnalyzerJson {
   };
   statusCodes: Array<{ code: number; count: number }>;
   topUrls: Array<{ url: string; count: number }>;
-  /** Today's server page views of the home page and the law pages. Absent when the installed log-analyzer.sh predates it. */
+  /** The day's server page views of the home page and the law pages. Absent when the installed log-analyzer.sh predates it. */
   pageViews?: { home: number; law: number };
   topIps: Array<{ ip: string; count: number }>;
   suspiciousUserAgents: Array<{ agent: string; count: number }>;
@@ -1051,9 +1052,10 @@ interface CostJson {
   nextReview: string;
 }
 
-export function mapLogSections(log: LogAnalyzerJson): ReportSection[] {
+export function mapLogSections(log: LogAnalyzerJson, dayLabel: string): ReportSection[] {
   const sections: ReportSection[] = [];
-  const summaryItems: ReportItem[] = [];
+  const dayCovered: ReportItem = { label: 'Day covered', value: `${dayLabel} (UTC)` };
+  const summaryItems: ReportItem[] = [{ ...dayCovered }];
   for (const line of log.summary.attackLines) {
     summaryItems.push(labelValueItem(line));
   }
@@ -1066,16 +1068,17 @@ export function mapLogSections(log: LogAnalyzerJson): ReportSection[] {
         : { label: 'Answered with 2xx/3xx', value: 'none' },
     );
   }
-  summaryItems.push({ label: 'Total requests today', value: String(log.summary.totalRequests) });
+  summaryItems.push({ label: 'Total requests', value: String(log.summary.totalRequests) });
   summaryItems.push({ label: '4xx errors', value: String(log.summary.errors4xx) });
   summaryItems.push({ label: '5xx errors', value: String(log.summary.errors5xx) });
   sections.push(section('LOG ANALYSIS & ATTACK DETECTION', summaryItems));
 
   const nginxItems: ReportItem[] = [
-    { label: 'Total requests today', value: String(log.summary.totalRequests) },
+    { ...dayCovered },
+    { label: 'Total requests', value: String(log.summary.totalRequests) },
   ];
   if (log.pageViews) {
-    nginxItems.push({ kind: 'subheading', value: 'Page views today (crawlers left out)' });
+    nginxItems.push({ kind: 'subheading', value: 'Page views (crawlers left out)' });
     nginxItems.push({ label: 'Home page', value: `${log.pageViews.home} views` });
     nginxItems.push({ label: 'Law pages', value: `${log.pageViews.law} views` });
   }
@@ -1611,6 +1614,25 @@ export function nginxDayPrefix(day: Date): string {
 }
 
 /**
+ * Requests and bandwidth of one UTC day from the access log and the rotations that can hold it, as "Label: value"
+ * lines. Empty when there is no log to read.
+ */
+export function collectTrafficSummary(accessLog: string, day: Date): string {
+  return captureCommandStdout('bash', [
+    '-c',
+    [
+      'files=(); for f in "$2".2.gz "$2".2 "$2".1 "$2"; do [ -r "$f" ] && files+=("$f"); done',
+      '[ ${#files[@]} -gt 0 ] || exit 0',
+      // Field 1 (before the first quote) holds the timestamp; the byte count is the tenth space-separated field.
+      `gzip -cdf "\${files[@]}" | awk -v day="$1" '{ split($0, quoted, "\\""); if (index(quoted[1], day)) { requests++; bytes += $10 } } END { printf "Total Requests: %d\\nBandwidth: %.2fMB\\n", requests, bytes / 1024 / 1024 }'`,
+    ].join('; '),
+    'traffic-summary',
+    nginxDayPrefix(day),
+    accessLog,
+  ]);
+}
+
+/**
  * Parses the `status count` lines the nginx counting script prints. Null when the log could not be read.
  * Any status that is not 202, 400 or 429 counts as failed (the API answers 502 when the confirmation email
  * cannot be sent and 503 when email is off).
@@ -1846,8 +1868,6 @@ export function collectVisitorStats(accessLog: string, day: Date): VisitorStats 
 const BACKFILL_TIMEOUT_MS = 60_000;
 const BACKFILL_MAX_BUFFER_BYTES = 32 * 1024 * 1024;
 const TOP_IP_CHART_ROWS = 5;
-/** The UTC time the daily cron runs. Backfilled days count up to it, so they match a normal run's "today". */
-const REPORT_CUTOFF_UTC = '05:00';
 /** nginx keeps 14 rotated access logs, so with today's that is a 15-day window (14 past days) the logs can fill. */
 const NGINX_RETENTION_DAYS = 15;
 
@@ -1906,8 +1926,8 @@ export function backfillHistory(history: HistoryDay[], now: Date, days: string[]
   }
   if (missingDays(history, days.slice(-NGINX_RETENTION_DAYS), 'requests')) {
     fromSource('nginx logs', () => {
-      const command = nginxBackfillCommand(process.env.NGINX_ACCESS_LOG ?? '/var/log/nginx/access.log', REPORT_CUTOFF_UTC);
-      return command ? parseNginxBackfill(runBackfillShell('nginx logs', command), pastDays) : [];
+      const command = nginxBackfillCommand(process.env.NGINX_ACCESS_LOG ?? '/var/log/nginx/access.log');
+      return parseNginxBackfill(runBackfillShell('nginx logs', command), pastDays);
     });
   }
   const backupDir = process.env.REPORT_BACKUP_DIR ?? '/root/backups';
@@ -1932,6 +1952,9 @@ function findItem(sections: ReportSection[], title: string, match: (item: Report
 
 export function attachCharts(sections: ReportSection[], history: HistoryDay[], date: string): void {
   const days = windowDays(date);
+  // Access-log numbers are whole days, so their charts end on the day before the report's.
+  const logDay = shiftDay(date, -1);
+  const logDays = windowDays(logDay);
   const bars = (
     title: string,
     label: string,
@@ -1944,6 +1967,8 @@ export function attachCharts(sections: ReportSection[], history: HistoryDay[], d
       item.chart = { kind: 'bars', days, values: seriesValues(history, days, key), unit, ...extra };
     }
   };
+  const logBars = (title: string, label: string, key: SeriesKey, unit: 'count' | 'mb'): void =>
+    bars(title, label, key, unit, { days: logDays, values: seriesValues(history, logDays, key), latest: 'yesterday' });
   bars('SYSTEM STATUS', 'Disk', 'disk_free_gb', 'gb', { threshold: { direction: 'below', limit: 3, tone: 'warning' } });
   bars('PERFORMANCE METRICS', 'Frontend', 'frontend_ms', 'ms');
   bars('PERFORMANCE METRICS', 'API', 'api_ms', 'ms');
@@ -1952,28 +1977,29 @@ export function attachCharts(sections: ReportSection[], history: HistoryDay[], d
     fixedMax: 100,
     threshold: { direction: 'above', limit: 85, tone: 'warning' },
   });
-  bars('TRAFFIC & BANDWIDTH', 'Total Requests', 'requests', 'count');
-  bars('TRAFFIC & BANDWIDTH', 'Bandwidth', 'bandwidth_mb', 'mb');
+  logBars('TRAFFIC & BANDWIDTH', 'Total Requests', 'requests', 'count');
+  logBars('TRAFFIC & BANDWIDTH', 'Bandwidth', 'bandwidth_mb', 'mb');
   bars('SECURITY SUMMARY', 'Failed SSH Attempts', 'ssh_failed', 'count');
   bars('SECURITY SUMMARY', 'Fail2ban Currently Banned', 'banned_now', 'count');
   bars('SECURITY SUMMARY', 'Fail2ban Total Bans', 'bans_total', 'count');
   bars('BACKUP STATUS', 'Backup size', 'backup_mb', 'mb');
   bars('BACKUP STATUS', 'Total backup size', 'backups_total_mb', 'mb');
   const log = 'LOG ANALYSIS & ATTACK DETECTION';
-  bars(log, 'Total attack attempts', 'attacks', 'count');
-  bars(log, 'Total requests today', 'requests', 'count');
-  bars(log, '4xx errors', 'errors_4xx', 'count');
-  bars(log, '5xx errors', 'errors_5xx', 'count');
+  logBars(log, 'Total attack attempts', 'attacks', 'count');
+  logBars(log, 'Total requests', 'requests', 'count');
+  logBars(log, '4xx errors', 'errors_4xx', 'count');
+  logBars(log, '5xx errors', 'errors_5xx', 'count');
   const nginx = 'NGINX ACCESS LOG ANALYSIS';
-  bars(nginx, 'Total requests today', 'requests', 'count');
+  logBars(nginx, 'Total requests', 'requests', 'count');
 
   const statusHeading = findItem(sections, nginx, (item) => item.kind === 'subheading' && item.value === 'Status codes');
   if (statusHeading) {
     const known = new Map(history.map((day) => [day.date, day.statusCodes]));
     statusHeading.chart = {
       kind: 'stacked',
-      days,
-      codes: days.map((day) => {
+      days: logDays,
+      latest: 'yesterday',
+      codes: logDays.map((day) => {
         const codes = known.get(day);
         return codes ? Object.entries(codes).map(([code, count]) => ({ code, count })) : null;
       }),
@@ -1981,27 +2007,32 @@ export function attachCharts(sections: ReportSection[], history: HistoryDay[], d
   }
   const ipHeading = findItem(sections, nginx, (item) => item.kind === 'subheading' && item.value === 'Top IPs');
   if (ipHeading) {
-    const todaysIps = history.find((day) => day.date === date)?.ips ?? {};
+    const latestIps = history.find((day) => day.date === logDay)?.ips ?? {};
     ipHeading.chart = {
       kind: 'multi',
-      days,
-      rows: Object.keys(topEntries(todaysIps, TOP_IP_CHART_ROWS)).map((ip) => ({
+      days: logDays,
+      latest: 'yesterday',
+      rows: Object.keys(topEntries(latestIps, TOP_IP_CHART_ROWS)).map((ip) => ({
         label: ip,
-        values: ipValues(history, days, ip),
+        values: ipValues(history, logDays, ip),
       })),
     };
   }
 }
 
-/** Stores today's numbers, fills earlier days where the server still has the data, and draws the charts. */
-export function recordHistoryAndAttachCharts(sections: ReportSection[], today: HistoryDay, now: Date): void {
+/**
+ * Stores this run's numbers (`today`, and the access-log numbers of the day before in `logDay`), fills earlier days
+ * where the server still has the data, and draws the charts.
+ */
+export function recordHistoryAndAttachCharts(sections: ReportSection[], today: HistoryDay, logDay: HistoryDay, now: Date): void {
   const file = process.env.REPORT_HISTORY_FILE ?? DEFAULT_HISTORY_FILE;
   let history: HistoryDay[];
   try {
     const days = windowDays(today.date);
     const recorded = readHistory(file, (problem) => logCollectorError('report history read', new Error(problem)));
-    const base = mergeDays(backfillHistory(recorded, now, days), recorded, today.date);
-    history = mergeDays(base, [today], today.date);
+    // This run's numbers go in first, so the day just counted is not one the backfill looks for.
+    const live = mergeDays(recorded, [logDay, today], today.date);
+    history = mergeDays(backfillHistory(live, now, days), live, today.date);
   } catch (error) {
     logCollectorError('report charts', error);
     return;
@@ -2062,8 +2093,12 @@ function collectLiveReport(now: Date, repoRoot: string): DailyReport {
   const summary: ReportItem[] = [];
   const sections: ReportSection[] = [];
   const todayValues: HistoryDay['values'] = {};
-  let todayStatusCodes: Record<string, number> | undefined;
-  let todayIps: Record<string, number> | undefined;
+  // The access-log sections report the previous day, the last complete one.
+  const logDay = previousUtcDay(now);
+  const logDayLabel = logDay.toISOString().slice(0, 10);
+  const logValues: HistoryDay['values'] = {};
+  let logStatusCodes: Record<string, number> | undefined;
+  let logIps: Record<string, number> | undefined;
 
   const uptime = tryCommand('uptime', ['-p']);
   const load = tryCommand('bash', ['-lc', "uptime | awk -F'load average:' '{print $2}'"]);
@@ -2217,21 +2252,21 @@ function collectLiveReport(now: Date, repoRoot: string): DailyReport {
     }
   }
 
-  const trafficSummary = tryCommand('bash', [
-    '-lc',
-    `TODAY=$(date +%d/%b/%Y); if [ -f /var/log/nginx/access.log ]; then REQ=$(grep "$TODAY" /var/log/nginx/access.log | wc -l | tr -d ' '); MB=$(grep "$TODAY" /var/log/nginx/access.log | awk '{sum += $10} END {printf \"%.2f\", sum/1024/1024}'); echo "Total Requests: $REQ"; echo "Bandwidth: \${MB}MB"; fi`,
-  ]);
+  const trafficSummary = collectTrafficSummary(process.env.NGINX_ACCESS_LOG ?? '/var/log/nginx/access.log', logDay);
   if (trafficSummary) {
-    const requestsToday = leadingNumber(/Total Requests:\s*(\d+)/.exec(trafficSummary)?.[1]);
-    const megabytesToday = leadingNumber(/Bandwidth:\s*([\d.]+)MB/.exec(trafficSummary)?.[1]);
-    if (requestsToday !== null) {
-      todayValues.requests = requestsToday;
+    const requests = leadingNumber(/Total Requests:\s*(\d+)/.exec(trafficSummary)?.[1]);
+    const megabytes = leadingNumber(/Bandwidth:\s*([\d.]+)MB/.exec(trafficSummary)?.[1]);
+    if (requests !== null) {
+      logValues.requests = requests;
     }
-    if (megabytesToday !== null) {
-      todayValues.bandwidth_mb = megabytesToday;
+    if (megabytes !== null) {
+      logValues.bandwidth_mb = megabytes;
     }
     sections.push(
-      section('TRAFFIC & BANDWIDTH', trafficSummary.split('\n').map(labelValueItem)),
+      section('TRAFFIC & BANDWIDTH', [
+        { label: 'Day covered', value: `${logDayLabel} (UTC)` },
+        ...trafficSummary.split('\n').map(labelValueItem),
+      ]),
     );
   }
 
@@ -2367,20 +2402,21 @@ function collectLiveReport(now: Date, repoRoot: string): DailyReport {
     const log = runShellJson<LogAnalyzerJson>(
       scriptPath(repoRoot, 'log-analyzer.sh'),
       ['--format', 'json'],
-      env,
+      // The analyzer is told the day, so its numbers and the label above them cannot disagree.
+      { ...env, LOG_ANALYZER_DATE: nginxDayPrefix(logDay).slice(1, -1) },
     );
-    sections.push(...mapLogSections(log));
-    todayValues.attacks = log.summary.totalAttackAttempts;
-    todayValues.errors_4xx = log.summary.errors4xx;
-    todayValues.errors_5xx = log.summary.errors5xx;
-    todayValues.requests = log.summary.totalRequests;
-    todayStatusCodes = Object.fromEntries(log.statusCodes.map((row) => [String(row.code), row.count]));
-    todayIps = Object.fromEntries(log.topIps.map((row) => [row.ip, row.count]));
+    sections.push(...mapLogSections(log, logDayLabel));
+    logValues.attacks = log.summary.totalAttackAttempts;
+    logValues.errors_4xx = log.summary.errors4xx;
+    logValues.errors_5xx = log.summary.errors5xx;
+    logValues.requests = log.summary.totalRequests;
+    logStatusCodes = Object.fromEntries(log.statusCodes.map((row) => [String(row.code), row.count]));
+    logIps = Object.fromEntries(log.topIps.map((row) => [row.ip, row.count]));
     if (log.summary.totalAttackAttempts > 0) {
       const served = log.summary.servedAttackAttempts ?? 0;
       summary.push({
         label: 'Security',
-        value: `${log.summary.totalAttackAttempts} attack attempts today${served > 0 ? `, ${served} answered with 2xx/3xx` : ''}`,
+        value: `${log.summary.totalAttackAttempts} attack attempts on ${logDayLabel}${served > 0 ? `, ${served} answered with 2xx/3xx` : ''}`,
         tone: served > 0 ? 'critical' : 'warning',
       });
     }
@@ -2427,11 +2463,13 @@ function collectLiveReport(now: Date, repoRoot: string): DailyReport {
 
   recordHistoryAndAttachCharts(
     sections,
+    { date, values: todayValues },
     {
-      date,
-      values: todayValues,
-      ...(todayStatusCodes ? { statusCodes: todayStatusCodes } : {}),
-      ...(todayIps ? { ips: todayIps } : {}),
+      date: logDayLabel,
+      values: logValues,
+      fullDay: true,
+      ...(logStatusCodes ? { statusCodes: logStatusCodes } : {}),
+      ...(logIps ? { ips: logIps } : {}),
     },
     now,
   );
