@@ -70,8 +70,8 @@ containing an attack-tool name or `scan` is always kept. Two consequences:
 ## 3. Gather evidence (read-only)
 
 - Server: `ssh murphys` (read-only wrapper `~/.claude/bin/prod-ro`). Only commands that read: `grep`, `zgrep`,
-  `zcat`, `sort`, `uniq`, `wc`, `ls`. No redirection, `tee`, `awk`, edits or reloads. Pull today's lines and the
-  rotated logs with `sudo -n zgrep -hF -- '<agent>' /var/log/nginx/access.log*` and note the requested paths,
+  `zcat`, `sort`, `uniq`, `wc`, `ls`. No redirection, `tee`, `awk`, edits or reloads. The report covers the previous UTC day,
+  normally in `access.log.1`; pull it and the other logs with `sudo -n zgrep -hF -- '<agent>' /var/log/nginx/access.log*` and note the requested paths,
   distinct IPs, methods, statuses and referrers. The user's own address and your own `curl` probes are not traffic.
 - Web: for an unfamiliar name, search for it and prefer the vendor's own bot page. A genuine crawler has a
   documented name, an owner and, nearly always, an info URL in the user agent.

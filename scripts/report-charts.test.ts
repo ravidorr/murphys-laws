@@ -102,22 +102,46 @@ test('readHistory keeps valid days and drops malformed entries and non-numeric v
       null,
       'x',
       { date: 'yesterday', values: {} },
-      { date: '2026-11-30', values: { requests: 5, api_ms: 'slow', db_ms: null }, statusCodes: { '200': 4, '404': 'x' }, ips: { '1.2.3.4': 9 } },
+      { date: '2026-11-30', fullDay: true, values: { requests: 5, api_ms: 'slow', db_ms: null }, statusCodes: { '200': 4, '404': 'x' }, ips: { '1.2.3.4': 9 } },
       { date: '2026-11-29', values: 7 },
     ]),
   );
   assert.deepEqual(readHistory(file), [
-    { date: '2026-11-30', values: { requests: 5 }, statusCodes: { '200': 4 }, ips: { '1.2.3.4': 9 } },
+    { date: '2026-11-30', fullDay: true, values: { requests: 5 }, statusCodes: { '200': 4 }, ips: { '1.2.3.4': 9 } },
     { date: '2026-11-29', values: {} },
   ]);
 });
 
 test('writeHistory creates the directory and round-trips through readHistory', () => {
   const file = path.join(tempDir(), 'nested', 'dir', 'h.json');
-  const days: HistoryDay[] = [{ date: '2026-11-30', values: { requests: 1 }, statusCodes: { '200': 1 } }];
+  const days: HistoryDay[] = [{ date: '2026-11-30', fullDay: true, values: { requests: 1 }, statusCodes: { '200': 1 } }];
   writeHistory(file, days);
   assert.deepEqual(readHistory(file), days);
   assert.equal(existsSync(`${file}.tmp`), false);
+});
+
+test('readHistory drops the access-log numbers of a day that was not counted in full', () => {
+  const file = path.join(tempDir(), 'h.json');
+  writeFileSync(
+    file,
+    JSON.stringify([
+      {
+        date: '2026-11-30',
+        values: { requests: 5, bandwidth_mb: 1, attacks: 2, errors_4xx: 3, errors_5xx: 4, ssh_failed: 6, api_ms: 7 },
+        statusCodes: { '200': 4 },
+        ips: { '1.2.3.4': 9 },
+      },
+    ]),
+  );
+  assert.deepEqual(readHistory(file), [{ date: '2026-11-30', values: { ssh_failed: 6, api_ms: 7 } }]);
+});
+
+test('mergeDays keeps a day marked as counted in full', () => {
+  const full: HistoryDay = { date: '2026-11-30', fullDay: true, values: { requests: 1 } };
+  const partial: HistoryDay = { date: '2026-11-30', values: { api_ms: 2 } };
+  assert.equal(mergeDays([full], [partial], TODAY)[0].fullDay, true);
+  assert.equal(mergeDays([partial], [full], TODAY)[0].fullDay, true);
+  assert.equal('fullDay' in mergeDays([partial], [partial], TODAY)[0], false);
 });
 
 test('mergeDays lets updates win per value, keeps the rest, sorts and prunes', () => {
@@ -214,29 +238,27 @@ const NGINX_LINES = [
   'short line',
 ];
 
-test('the nginx backfill command counts each day up to the cut-off, across plain and gzipped logs', () => {
+test('the nginx backfill command counts each whole day, across plain and gzipped logs', () => {
   const dir = tempDir();
   const log = path.join(dir, 'access.log');
   const busy = Array.from({ length: 12 }, () => '9.9.9.9 - - [29/Nov/2026:01:00:00 +0000] "GET / HTTP/1.1" 200 1 "-" "ua"');
   writeFileSync(`${log}.1`, `${NGINX_LINES.slice(0, 3).concat(busy).join('\n')}\n`);
   writeFileSync(`${log}.2.gz`, gzipSync(`${NGINX_LINES.slice(3, 5).join('\n')}\n`));
   writeFileSync(log, `${NGINX_LINES.slice(5).join('\n')}\n`);
-  const command = nginxBackfillCommand(log, '05:00');
+  const command = nginxBackfillCommand(log);
   assert.ok(command);
   const output = execFileSync('bash', ['-c', command], { encoding: 'utf8' });
   const days = parseNginxBackfill(output, windowDays('2026-11-30'));
   const byDate = Object.fromEntries(days.map((day) => [day.date, day]));
-  assert.deepEqual(byDate['2026-11-29'].values, { requests: 14, bandwidth_mb: 1, errors_4xx: 1, errors_5xx: 0 });
-  assert.deepEqual(byDate['2026-11-29'].statusCodes, { '200': 13, '404': 1 });
+  assert.deepEqual(byDate['2026-11-29'].values, { requests: 15, bandwidth_mb: 1, errors_4xx: 1, errors_5xx: 0 });
+  assert.deepEqual(byDate['2026-11-29'].statusCodes, { '200': 14, '404': 1 });
   assert.deepEqual(byDate['2026-11-29'].ips, { '9.9.9.9': 12 });
   assert.deepEqual(byDate['2026-11-30'].values, { requests: 2, bandwidth_mb: 0, errors_4xx: 1, errors_5xx: 1 });
   assert.equal(byDate['2026-12-01'], undefined);
 });
 
-test('nginxBackfillCommand rejects a cut-off that is not an HH:MM time', () => {
-  assert.equal(nginxBackfillCommand('/var/log/nginx/access.log', '5pm'), null);
-  assert.equal(nginxBackfillCommand('/var/log/nginx/access.log', '24:00'), null);
-  assert.match(nginxBackfillCommand("/tmp/it's/access.log", '05:00') ?? '', /'\/tmp\/it'\\''s\/access\.log'/);
+test('nginxBackfillCommand quotes the log path', () => {
+  assert.match(nginxBackfillCommand("/tmp/it's/access.log"), /'\/tmp\/it'\\''s\/access\.log'/);
 });
 
 test('parseNginxBackfill ignores other days, malformed lines and non-numeric counts', () => {
@@ -257,6 +279,7 @@ test('parseNginxBackfill ignores other days, malformed lines and non-numeric cou
       values: { requests: 10, bandwidth_mb: 2, errors_4xx: 2, errors_5xx: 1 },
       statusCodes: { '200': 9 },
       ips: { '1.2.3.4': 30 },
+      fullDay: true,
     },
   ]);
 });
@@ -413,7 +436,7 @@ function sampleSections(): ReportSection[] {
       title: 'LOG ANALYSIS & ATTACK DETECTION',
       items: [
         { label: 'Total attack attempts', value: '0' },
-        { label: 'Total requests today', value: '3483' },
+        { label: 'Total requests', value: '3483' },
         { label: '4xx errors', value: '40' },
         { label: '5xx errors', value: '0' },
       ],
@@ -421,7 +444,7 @@ function sampleSections(): ReportSection[] {
     {
       title: 'NGINX ACCESS LOG ANALYSIS',
       items: [
-        { label: 'Total requests today', value: '3483' },
+        { label: 'Total requests', value: '3483' },
         { kind: 'subheading', value: 'Status codes' },
         { label: '200', value: '3184 requests' },
         { kind: 'subheading', value: 'Top IPs' },
@@ -474,6 +497,21 @@ test('attachCharts puts a chart under every requested metric', () => {
   assert.doesNotMatch(html, /left out/);
 });
 
+test('the access-log charts end on the day before the report and say so', () => {
+  const sections = sampleSections();
+  attachCharts(sections, sampleHistory(), TODAY);
+  const chartOf = (title: string, label: string) =>
+    sections.find((section) => section.title === title)?.items.find((item) => (item.label ?? item.value) === label)?.chart;
+  assert.equal(chartOf('TRAFFIC & BANDWIDTH', 'Total Requests')?.days.at(-1), '2026-11-30');
+  assert.equal(chartOf('NGINX ACCESS LOG ANALYSIS', 'Status codes')?.days.at(-1), '2026-11-30');
+  assert.equal(chartOf('SECURITY SUMMARY', 'Failed SSH Attempts')?.days.at(-1), TODAY);
+  const html = renderHtmlReport(reportOf(sections));
+  assert.match(html, /to Nov 30 \(yesterday\)/);
+  assert.match(html, /to Dec 1 \(today\)/);
+  assert.match(html, /yesterday&#39;s top 1 addresses|yesterday&#39;s top 2 addresses/);
+  assert.match(html, /Nov 30 &middot; yesterday/);
+});
+
 test('attachCharts skips metrics the report does not show', () => {
   const sections: ReportSection[] = [{ title: 'SYSTEM STATUS', items: [{ label: 'Uptime', value: 'up' }] }];
   attachCharts(sections, sampleHistory(), TODAY);
@@ -517,15 +555,21 @@ test('recordHistoryAndAttachCharts stores today, keeps older days and draws the 
   process.env.REPORT_HISTORY_FILE = file;
   process.env.NGINX_ACCESS_LOG = accessLog;
   try {
-    writeHistory(file, [{ date: '2026-11-30', values: { requests: 7 } }]);
+    // The older day was counted up to 05:00 only; yesterday's full count replaces it.
+    writeHistory(file, [{ date: '2026-11-29', fullDay: true, values: { requests: 7 } }, { date: '2026-11-30', values: { requests: 2 } }]);
     const sections = sampleSections();
     recordHistoryAndAttachCharts(
       sections,
-      { date: TODAY, values: { requests: 9 }, statusCodes: { '200': 9 }, ips: { '10.17.0.2': 9 } },
+      { date: TODAY, values: { ssh_failed: 3 } },
+      { date: '2026-11-30', fullDay: true, values: { requests: 9 }, statusCodes: { '200': 9 }, ips: { '10.17.0.2': 9 } },
       new Date(`${TODAY}T05:00:00Z`),
     );
     const stored = readHistory(file);
-    assert.deepEqual(stored.map((day) => [day.date, day.values.requests]), [['2026-11-30', 7], [TODAY, 9]]);
+    assert.deepEqual(stored.map((day) => [day.date, day.values]), [
+      ['2026-11-29', { requests: 7 }],
+      ['2026-11-30', { requests: 9 }],
+      [TODAY, { ssh_failed: 3 }],
+    ]);
     assert.ok(sections[2].items[0].chart);
   } finally {
     for (const [key, value] of [['REPORT_HISTORY_FILE', previous.file], ['NGINX_ACCESS_LOG', previous.log]] as const) {
@@ -546,7 +590,7 @@ test('recordHistoryAndAttachCharts still draws the charts when the history file 
   process.env.REPORT_HISTORY_FILE = path.join(blocker, 'sub', 'h.json');
   try {
     const sections = sampleSections();
-    recordHistoryAndAttachCharts(sections, { date: TODAY, values: { requests: 5 } }, new Date(`${TODAY}T05:00:00Z`));
+    recordHistoryAndAttachCharts(sections, { date: TODAY, values: {} }, { date: '2026-11-30', fullDay: true, values: { requests: 5 } }, new Date(`${TODAY}T05:00:00Z`));
     assert.ok(sections[2].items[0].chart);
   } finally {
     if (previous === undefined) {
@@ -610,7 +654,7 @@ test('a day recorded again replaces its status codes and addresses instead of jo
   assert.deepEqual(merged, [{ date: TODAY, values: { requests: 2 }, statusCodes: { '200': 2 }, ips: { '2.2.2.2': 6 } }]);
 });
 
-test('the nginx backfill counts up to 05:00 whatever time the run happens', () => {
+test('the nginx backfill counts the whole day', () => {
   const dir = tempDir();
   const log = path.join(dir, 'access.log');
   writeFileSync(`${log}.1`, [
@@ -622,7 +666,7 @@ test('the nginx backfill counts up to 05:00 whatever time the run happens', () =
   process.env.NGINX_ACCESS_LOG = log;
   try {
     const filled = backfillHistory([], new Date(`${TODAY}T14:30:00Z`), DAYS);
-    assert.equal(filled.find((day) => day.date === '2026-11-30' && day.values.requests !== undefined)?.values.requests, 1);
+    assert.equal(filled.find((day) => day.date === '2026-11-30' && day.values.requests !== undefined)?.values.requests, 2);
   } finally {
     if (previous === undefined) {
       delete process.env.NGINX_ACCESS_LOG;
@@ -707,21 +751,6 @@ test('the top-address chart starts its dates at the first bar it draws', () => {
     { label: 'steady', values: [...Array(20).fill(null), ...Array(10).fill(4)] },
   ];
   assert.match(renderChart({ kind: 'multi', days: DAYS, rows }), /Nov 22<\/td>/);
-});
-
-test('the nginx backfill includes 04:59 and leaves out 05:00', () => {
-  const dir = tempDir();
-  const log = path.join(dir, 'access.log');
-  writeFileSync(`${log}.1`, [
-    '1.1.1.1 - - [30/Nov/2026:04:59:59 +0000] "GET / HTTP/1.1" 200 1 "-" "ua"',
-    '1.1.1.1 - - [30/Nov/2026:05:00:00 +0000] "GET / HTTP/1.1" 200 1 "-" "ua"',
-    '2001:db8::1 - - [30/Nov/2026:03:00:00 -0500] "GET / HTTP/1.1" 200 1 "-" "ua"',
-    '',
-  ].join('\n'));
-  const command = nginxBackfillCommand(log, '05:00');
-  assert.ok(command);
-  const days = parseNginxBackfill(execFileSync('bash', ['-c', command], { encoding: 'utf8' }), ['2026-11-30']);
-  assert.equal(days[0].values.requests, 2);
 });
 
 test('the chart note counts charts that could not be drawn, once', () => {

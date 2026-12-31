@@ -108,16 +108,34 @@ log() {
     echo "[$(date '+%Y-%m-%d %H:%M:%S')] $1" >> "$LOG_FILE"
 }
 
-# Today's date in nginx log format. Every nginx access-log count, sample and IP in the report is taken from
-# lines stamped with this date, so the security scans cover the same day as the request totals.
-# LOG_ANALYZER_DATE (same `dd/Mon/yyyy` form) analyses another day of the access log, such as yesterday's to
-# rerun a report; it does not affect the auth log, rate-limit or API-error sections, which still use today.
-TODAY="${LOG_ANALYZER_DATE:-$(date +%d/%b/%Y)}"
+# The day the nginx access-log sections cover, in nginx log format: the previous UTC day, the last one that is
+# complete. The report goes out at 05:00 UTC and nginx rotates at midnight, so "today" would hold five hours only.
+# Every access-log count, sample and IP in the report is taken from lines stamped with this date, so the security
+# scans cover the same day as the request totals. LOG_ANALYZER_DATE (same `dd/Mon/yyyy` form) analyses another day
+# the logs still hold; it does not affect the auth log, rate-limit or API-error sections, which keep their own
+# windows. (`date -d` is GNU, `date -v` is BSD.)
+LOG_DAY="${LOG_ANALYZER_DATE:-$(LC_ALL=C date -u -d yesterday +%d/%b/%Y 2>/dev/null || LC_ALL=C date -u -v-1d +%d/%b/%Y)}"
 
-# Today's lines of the nginx access log. The date is matched as the bracketed start of the timestamp
-# (`[dd/Mon/yyyy:`), so a bare date in a URL, referrer or User-Agent does not pull in another day's request.
-todays_requests() {
-    grep -F "[$TODAY:" "$NGINX_ACCESS_LOG" 2>/dev/null
+access_log_exists() {
+    [ -f "$NGINX_ACCESS_LOG" ] || [ -f "$NGINX_ACCESS_LOG.1" ]
+}
+
+# That day's lines, read once from every log nginx still keeps, oldest first: the day is normally in access.log.1,
+# its first seconds can be in the rotation before it (nginx reopens its log a few seconds after midnight), and a
+# rerun for an earlier day needs the older ones. `gzip -cdf` reads plain and gzipped files alike. The date is matched
+# as the bracketed start of the timestamp (`[dd/Mon/yyyy:`), so a bare date in a URL, referrer or User-Agent does
+# not pull in another day's request.
+# A temporary file that cannot be created or written must stop the run: an empty one reads as a quiet day, and the
+# report would record it. `grep` exits 1 when no line matches, which is fine; above 1 it could not write.
+DAY_LINES="$(mktemp)" || { echo "log-analyzer: cannot create a temporary file" >&2; exit 1; }
+trap 'rm -f "$DAY_LINES"' EXIT
+for file in "$NGINX_ACCESS_LOG".{14,13,12,11,10,9,8,7,6,5,4,3,2,1}{.gz,} "$NGINX_ACCESS_LOG"; do
+    [ -f "$file" ] && gzip -cdf "$file"
+done 2>/dev/null | grep -F "[$LOG_DAY:" > "$DAY_LINES"
+[ "${PIPESTATUS[1]}" -le 1 ] || { echo "log-analyzer: cannot write the lines of $LOG_DAY to $DAY_LINES" >&2; exit 1; }
+
+day_requests() {
+    cat "$DAY_LINES"
 }
 
 # User-Agents the "Suspicious User Agents" section skips: well-known search, social, AI and uptime crawlers
@@ -147,17 +165,17 @@ todays_requests() {
 KNOWN_BOT_REGEX='applebot|googlebot|bingbot|duckduckbot|yandexbot|baiduspider|gptbot|oai-searchbot|chatgpt-user|claudebot|perplexitybot|meta-externalagent|meta-externalfetcher|amazonbot|petalbot|mj12bot|ahrefsbot|semrushbot|dotbot|sentryuptimebot|uptimerobot|bytespider|sogou web spider|generalretrievalbot|kamatabot|keenablebot|exasearchbot|mcpcensus|publisherradar|remotejobsiq-bot|findisebot|crolbot|riverbot|hnresearchcrawler|aiwebindex|startmebot|shapbot|proximic|yacybot|meta-webindexer|elevenlabscrawler|facebookexternalhit|serankingbacklinksbot|siteauditbot|seznambot|genomecrawler|sirdatabot|nikybot|agentwebmap-bot|unfragilebot|reflectionbot|clueweb-crawler|barkrowler|ibou-search|coccocbot|ias_crawler|internetarchivebot|chainofsalebot|duckassistbot|basisadstxtcrawler|criteobot|qwantbot|kakaobot|mwmbl-crawler|dataforseobot|yandexrenderresourcesbot|velenpublicwebcrawler|kosiceeventsbot|azureai-searchbot|fowlguardbot|corexresearchbot|findlingbot|pathfinderspider|threadsearch|viralpurplecowbot|sofyabot|magnumbot|apcosysbot|webxtrendbot|amazon-advertising-ad-standards-bot|ant-html|saferinstitutebot|surdotlybot|desearchbot|ezoicbot|woxabot|arnorbot|zoominfobot|adsbot-google|hostio-bot|trainingdatafoundationbot|elevenlabsdatasetresearch|googleother|linkedinbot|irishwebdiscoveryengine|youbot|mindfulbot|inetdex-bot|bertinabot|freeserpaibot|halobot|epochal-search|spiderling|bravebot|yisouspider|checkmarknetwork|jambot|adnimationbot|cartographerbot|mcpherebot|kyprosabot|seojuice|boldwinadstxtbot|trendictionbot|mirendilbot|tokenfoundrybot|slack-imgproxy|siteindicesbot|experimentalsearchbot|conarebot|twitterbot'
 ATTACK_TOOL_REGEX='nikto|sqlmap|havij|acunetix|scan'
 
-# The User-Agent of every one of today's requests whose line matches the generic bot/crawler/spider/attack-tool
+# The User-Agent of every one of the day's requests whose line matches the generic bot/crawler/spider/attack-tool
 # filter (anywhere in the line, as before), minus the known bots. awk lowercases the User-Agent so both
 # regexes, which are lowercase, match case-insensitively.
 suspicious_user_agents() {
-    todays_requests | grep -iE "(bot|crawler|spider|$ATTACK_TOOL_REGEX)" |
+    day_requests | grep -iE "(bot|crawler|spider|$ATTACK_TOOL_REGEX)" |
         awk -F'"' -v known="$KNOWN_BOT_REGEX" -v attack="$ATTACK_TOOL_REGEX" '
             { lower = tolower($6) }
             lower ~ attack || lower !~ known { print $6 }'
 }
 
-# Today's request lines whose request field matches any of the given patterns. The patterns are joined into
+# The day's request lines whose request field matches any of the given patterns. The patterns are joined into
 # one alternation and run in a single pass, so a line is returned once however many of them it matches. The
 # regex is anchored to the first quoted field of the line, the request, so nothing outside it can match.
 scan_requests() {
@@ -165,7 +183,7 @@ scan_requests() {
     for pattern in "$@"; do
         regex+="${regex:+|}($pattern)"
     done
-    todays_requests | grep -iE "^[^\"]*\"[^\"]*($regex)"
+    day_requests | grep -iE "^[^\"]*\"[^\"]*($regex)"
 }
 
 # Number of lines scan_requests returns for the given patterns (each matching line once, however many of the
@@ -234,43 +252,43 @@ REPORT+="━━━━━━━━━━━━━━━━━━━━━━━�
 REPORT+="NGINX ACCESS LOG ANALYSIS\n"
 REPORT+="━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"
 
-if [ -f "$NGINX_ACCESS_LOG" ]; then
-    # Total requests today
-    TOTAL_REQUESTS=$(todays_requests | awk 'END {print NR}')
-    REPORT+="Total requests today: $TOTAL_REQUESTS\n\n"
+if access_log_exists; then
+    # Total requests of the day
+    TOTAL_REQUESTS=$(day_requests | awk 'END {print NR}')
+    REPORT+="Total requests on $LOG_DAY: $TOTAL_REQUESTS\n\n"
 
     # Status code distribution
     REPORT+="Status Code Distribution:\n"
     while read -r count code; do
         REPORT+="  $code: $count requests\n"
-    done < <(todays_requests | awk '{print $9}' | sort | uniq -c | sort -rn)
+    done < <(day_requests | awk '{print $9}' | sort | uniq -c | sort -rn)
     REPORT+="\n"
 
     # Top 10 IPs
     REPORT+="Top 10 IP Addresses:\n"
     while read -r count ip; do
         REPORT+="  $ip: $count requests\n"
-    done < <(todays_requests | awk '{print $1}' | sort | uniq -c | sort -rn | head -10)
+    done < <(day_requests | awk '{print $1}' | sort | uniq -c | sort -rn | head -10)
     REPORT+="\n"
 
     # 4xx errors
-    ERROR_4XX=$(todays_requests | awk -F'"' '{split($3, rest, " "); if (rest[1] ~ /^4[0-9][0-9]$/) count++} END {print count + 0}')
+    ERROR_4XX=$(day_requests | awk -F'"' '{split($3, rest, " "); if (rest[1] ~ /^4[0-9][0-9]$/) count++} END {print count + 0}')
     if [ "$ERROR_4XX" -gt 0 ]; then
         REPORT+="4xx Client Errors: $ERROR_4XX\n"
         REPORT+="Top 404 URLs:\n"
         while read -r count url; do
             REPORT+="  $url: $count times\n"
-        done < <(todays_requests | grep ' 404 ' | awk '{print $7}' | sort | uniq -c | sort -rn | head -10)
+        done < <(day_requests | grep ' 404 ' | awk '{print $7}' | sort | uniq -c | sort -rn | head -10)
         REPORT+="\n"
     fi
 
     # 5xx errors
-    ERROR_5XX=$(todays_requests | awk -F'"' '{split($3, rest, " "); if (rest[1] ~ /^5[0-9][0-9]$/) count++} END {print count + 0}')
+    ERROR_5XX=$(day_requests | awk -F'"' '{split($3, rest, " "); if (rest[1] ~ /^5[0-9][0-9]$/) count++} END {print count + 0}')
     if [ "$ERROR_5XX" -gt 0 ]; then
         REPORT+="5xx Server Errors: $ERROR_5XX\n"
         while IFS= read -r line; do
             REPORT+="  $line\n"
-        done < <(todays_requests | grep ' 5[0-9][0-9] ' | tail -10)
+        done < <(day_requests | grep ' 5[0-9][0-9] ' | tail -10)
         REPORT+="\n"
     else
         REPORT+="No 5xx server errors\n\n"
@@ -502,7 +520,8 @@ else
     SUMMARY+="No security issues detected in logs\n\n"
 fi
 
-SUMMARY+="Total requests today: $TOTAL_REQUESTS\n"
+SUMMARY+="Access log figures cover $LOG_DAY (UTC)\n"
+SUMMARY+="Total requests on $LOG_DAY: $TOTAL_REQUESTS\n"
 SUMMARY+="4xx errors: $ERROR_4XX\n"
 SUMMARY+="5xx errors: $ERROR_5XX\n\n"
 
@@ -522,22 +541,22 @@ emit_json_report() {
     local served_samples='[]'
     local page_views='{"home":0,"law":0}'
 
-    if [ -f "$NGINX_ACCESS_LOG" ]; then
+    if access_log_exists; then
         status_codes=$(
-            todays_requests | awk -F'"' '{split($3, rest, " "); if (rest[1] ~ /^[1-5][0-9][0-9]$/) print rest[1]}' | sort | uniq -c | sort -rn | head -10 |
+            day_requests | awk -F'"' '{split($3, rest, " "); if (rest[1] ~ /^[1-5][0-9][0-9]$/) print rest[1]}' | sort | uniq -c | sort -rn | head -10 |
                 awk '{print $1"\t"$2}' |
                 jq -R -s 'split("\n") | map(select(length>0)) | map(split("\t")) | map({count:(.[0]|tonumber), code:(.[1]|tonumber)})'
         )
         top_urls=$(
-            todays_requests | awk '{print $7}' | sort | uniq -c | sort -rn | head -10 |
+            day_requests | awk '{print $7}' | sort | uniq -c | sort -rn | head -10 |
                 awk '{print $1"\t"$2}' |
                 jq -R -s 'split("\n") | map(select(length>0)) | map(split("\t")) | map({count:(.[0]|tonumber), url:.[1]})'
         )
-        # Today's server page views of the home page (/) and the law pages (/law/<slug or id>), a baseline to set
+        # The day's server page views of the home page (/) and the law pages (/law/<slug or id>), a baseline to set
         # against the visitors the analytics record. A page view is a GET of that path (the query string is
         # ignored) answered with 2xx or 304, from a User-Agent that does not name itself a bot, crawler or spider.
         page_views=$(
-            todays_requests |
+            day_requests |
                 awk -F'"' '{
                     split($2, req, " "); split($3, rest, " ")
                     if (req[1] != "GET" || rest[1] !~ /^(2[0-9][0-9]|304)$/ || tolower($6) ~ /bot|crawler|spider/) next
@@ -548,7 +567,7 @@ emit_json_report() {
                 END { printf "{\"home\":%d,\"law\":%d}\n", home, law }'
         )
         top_ips=$(
-            todays_requests | awk '{print $1}' | sort | uniq -c | sort -rn | head -10 |
+            day_requests | awk '{print $1}' | sort | uniq -c | sort -rn | head -10 |
                 awk '{print $1"\t"$2}' |
                 jq -R -s 'split("\n") | map(select(length>0)) | map(split("\t")) | map({count:(.[0]|tonumber), ip:.[1]})'
         )
@@ -559,7 +578,7 @@ emit_json_report() {
         )
         # Up to 10 most frequent distinct requests for each 4xx/5xx status code.
         error_samples=$(
-            todays_requests |
+            day_requests |
                 awk -F'"' '{
                     split($3, rest, " "); code = rest[1]
                     if (code !~ /^[45][0-9][0-9]$/) next
@@ -577,7 +596,7 @@ emit_json_report() {
         )
     fi
 
-    # Records one category: its count, and up to SAMPLE_LINES of its matching lines from today, found with
+    # Records one category: its count, and up to SAMPLE_LINES of its matching lines from the day, found with
     # the same patterns and date filter as the count. The remaining arguments are the category's patterns.
     append_finding() {
         local category="$1"
