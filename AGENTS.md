@@ -18,7 +18,7 @@ Murphy's Laws is a monorepo for a web PWA, Node.js API, iOS and Android apps, a 
 
 ## Rules
 
-- Never commit with `--no-verify`, push with `--no-verify`, force-push, or use an environment variable that bypasses a hook. Fix the cause when a safeguard fails. One exception: the `triage-404s` skill may force-push the branch of the pull request it opened in that run, only with `--force-with-lease` pinned to the commit GitHub holds. `main` is never force-pushed, and `--no-verify` stays forbidden.
+- Never commit with `--no-verify`, push with `--no-verify`, force-push, or use an environment variable that bypasses a hook. Fix the cause when a safeguard fails. One exception: the `triage-404s` and `triage-user-agents` skills may each force-push the branch of the pull request it opened in that run, only with `--force-with-lease` pinned to the commit GitHub holds. `main` is never force-pushed, and `--no-verify` stays forbidden.
 - This repository uses GitHub issues for ticketing. Do not require an issue for every change.
 - Keep changes focused, use descriptive semantic commit messages, and open pull requests ready for review, not as drafts.
 - Review your own change before opening a pull request (for example `/pr-review-toolkit:review-pr`) and fix what it finds. A bot reviewer such as Codex comes after your review, never instead of it, and asking for one means doing your own as well.
