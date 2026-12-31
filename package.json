@@ -1,6 +1,6 @@
 {
   "name": "murphys-laws-monorepo",
-  "version": "2.9.149",
+  "version": "2.9.150",
   "description": "Murphy's Laws - Monorepo for Web, iOS, and Android apps",
   "private": true,
   "workspaces": [
@@ -102,9 +102,12 @@
     "postcss": "8.5.23",
     "serialize-javascript": "7.0.5",
     "html-encoding-sniffer": "4.0.0",
-    "minimatch": "^11.0.1",
+    "minimatch": "^11.0.25",
     "html-validate": {
-      "glob": "^14.0.6"
+      "glob": "^15.0.14"
+    },
+    "@sentry/bundler-plugins": {
+      "glob": "^15.0.14"
     }
   },
   "optionalDependencies": {
