@@ -612,6 +612,9 @@ describe('log-analyzer.sh suspicious User-Agents', () => {
     // Slack's image proxy has no bot word in its name; it reaches the generic filter only through `robots` in its info URL.
     'slack-imgproxy': 'Slack-ImgProxy (+https://api.slack.com/robots)',
     siteindicesbot: 'Mozilla/5.0 (compatible; SiteIndicesBot/1.0; +https://www.siteindices.com/bot)',
+    experimentalsearchbot: 'Mozilla/5.0 (compatible; ExperimentalSearchBot/0.1; +https://cachy.space/bot)',
+    conarebot: 'ConareBot/1.0 (+https://docs.conare.ai/web)',
+    twitterbot: 'Twitterbot/1.0',
   };
   // Hostile or unrecognised agents that must stay in the report, one request each.
   const UNKNOWN = [
