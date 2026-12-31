@@ -173,19 +173,20 @@ describe('LawService.selectLawOfTheDay', () => {
       const other = addLaw(db, 'Other law');
       upvote(popular);
 
+      // The rows below are dated from today, so the days picked for are long past: a recent one would land on such a row on some date
       // SQLite reads the real clock, so the test is run again if the UTC date changes while it runs (00:00 UTC)
       for (let attempt = 0; attempt < 3; attempt += 1) {
         db.prepare('DELETE FROM law_of_the_day_history').run();
         const before = sqliteDay('+0 days');
         feature(popular, sqliteDay('-364 days'));
-        const stillCounts = service.selectLawOfTheDay('2026-01-01');
+        const stillCounts = service.selectLawOfTheDay('2000-01-01');
         db.prepare('DELETE FROM law_of_the_day_history').run();
         feature(popular, sqliteDay('-365 days'));
-        const overAgain = service.selectLawOfTheDay('2026-01-02');
+        const overAgain = service.selectLawOfTheDay('2000-01-02');
         if (sqliteDay('+0 days') !== before) continue;
 
-        expect(stillCounts).toEqual({ lawId: other, featuredDate: '2026-01-01', created: true });
-        expect(overAgain).toEqual({ lawId: popular, featuredDate: '2026-01-02', created: true });
+        expect(stillCounts).toEqual({ lawId: other, featuredDate: '2000-01-01', created: true });
+        expect(overAgain).toEqual({ lawId: popular, featuredDate: '2000-01-02', created: true });
         return;
       }
       throw new Error('the UTC date kept changing during the test');
