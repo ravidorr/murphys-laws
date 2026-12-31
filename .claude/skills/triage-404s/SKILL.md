@@ -6,7 +6,8 @@ description: >
   report's 404 section, or says "these are the 404s I got in the daily report" or "triage the 404s". It
   analyzes every path, decides one verdict per path (already handled, image to notify about, redirect,
   ignore, fix link or create content, block as scanner, or needs a human), opens one PR per run
-  for the clear-cut ones, and reports the rest. Do not use it for a 404 seen while developing locally.
+  for the clear-cut ones, merges it once it is green (force-pushing its own branch with a lease when
+  needed, and using `--admin` for the required review), and reports the rest. Do not use it for a 404 seen while developing locally.
 ---
 
 # Triage 404s - murphys-laws
@@ -208,12 +209,40 @@ version in it. If no path needs a change, open no PR.
   "Generated with" line.
 - After opening the PR, check its status once with `gh pr view --json statusCheckRollup` (or
   `mcp__ccd_pr__get_status` where that tool exists). Do not poll CI.
-- Do not merge: merges that need `--admin` are run by the user.
+- Then carry the PR through to the merge (see "Push and merge").
+
+**Push and merge**
+
+Running this skill is the user's standing permission for the two commands below, for the one PR this run
+opened and nothing else. They override the no-force-push rule in AGENTS.md and any personal rule that
+keeps `--admin` for the user. Everything else in those rules still applies.
+
+- **Force push**, only to this run's own branch, to keep it at one commit (an amend after a review finding,
+  or a rebase because `main` moved), and only with the lease pinned to the commit GitHub has now:
+  `git push --force-with-lease=<branch>:<old full sha> origin HEAD:<branch>`
+  Take `<old full sha>` from `gh pr view <n> --json headRefOid`, and check that it is a commit this run
+  pushed. Never use a bare `--force`, never push to `main`, and never force a branch that holds someone
+  else's commit. A rejected lease means the branch changed: stop and report it. After a rebase, renumber the
+  version bumps and check that the commit still carries them.
+- **Wait for the checks** with `gh pr checks <n> --watch` in the background. Merge only when all of these
+  hold for the head you pushed:
+  - every check passed or was skipped, and every required check has started and passed;
+  - the Codex summary comment names that commit, is completed and has no findings (if a later push changed
+    more than a rebase or a version number, comment `@codex review` once and wait);
+  - no review thread is unresolved and no review asks for changes.
+- **Merge** with a rebase:
+  `gh pr merge <n> --rebase --admin --match-head-commit <head sha>`
+  `--admin` is there for the required review only. Never use it to get past a failing, pending or missing
+  check, or an open finding.
+- If a permission prompt or the harness denies either command, do not reach the same result another way:
+  report that the PR is ready and what is left.
+- After the merge, delete this run's remote branch (if GitHub has not), local branch (`git branch -D`, since
+  a rebase merge changes the SHA) and worktree.
 
 **Deploying**
-- A merged `nginx.conf` ships by itself: `.github/workflows/deploy.yml` copies it to
-  `/etc/nginx/sites-available/murphys-laws`, runs `sudo nginx -t` and reloads nginx. Tell the user it
-  goes live on the next deploy. Hand over manual commands (`nginx -t` first, then a reload) only if a
+- The merge starts the deploy, and a merged `nginx.conf` ships by itself: `.github/workflows/deploy.yml` copies it to
+  `/etc/nginx/sites-available/murphys-laws`, runs `sudo nginx -t` and reloads nginx. Watch that run
+  (`gh run watch <id> --exit-status`) and report whether it passed. Hand over manual commands (`nginx -t` first, then a reload) only if a
   deploy is not going to run, and never run them over ssh.
 
 ## 6. Report
@@ -224,7 +253,7 @@ End with one table, in the order of the report, then the short lists. Keep it pl
 |------|-------|---------|----------|---------|
 
 Then:
-- **Opened:** the one PR link, with the paths it covers.
+- **Opened:** the one PR link, with the paths it covers, and whether it was merged and deployed.
 - **Needs your decision:** images (with the evidence) and unresolved or unsearchable paths (with the
   options).
 - **Needs you to run:** any server command.
