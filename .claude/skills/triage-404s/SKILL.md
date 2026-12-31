@@ -214,8 +214,9 @@ version in it. If no path needs a change, open no PR.
 **Push and merge**
 
 Running this skill is the user's standing permission for the two commands below, for the one PR this run
-opened and nothing else. They override the no-force-push rule in AGENTS.md and any personal rule that
-keeps `--admin` for the user. Everything else in those rules still applies.
+opened and nothing else. The force push is the exception AGENTS.md makes to its no-force-push rule, and
+the merge overrides any personal rule that keeps `--admin` for the user. Everything else in those rules
+still applies.
 
 - **Force push**, only to this run's own branch, to keep it at one commit (an amend after a review finding,
   or a rebase because `main` moved), and only with the lease pinned to the commit GitHub has now:
