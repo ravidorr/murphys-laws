@@ -1618,18 +1618,29 @@ export function nginxDayPrefix(day: Date): string {
  * lines. Empty when there is no log to read.
  */
 export function collectTrafficSummary(accessLog: string, day: Date): string {
-  return captureCommandStdout('bash', [
-    '-c',
-    [
-      'files=(); for f in "$2".2.gz "$2".2 "$2".1 "$2"; do [ -r "$f" ] && files+=("$f"); done',
-      '[ ${#files[@]} -gt 0 ] || exit 0',
-      // Field 1 (before the first quote) holds the timestamp; the byte count is the tenth space-separated field.
-      `gzip -cdf "\${files[@]}" | awk -v day="$1" '{ split($0, quoted, "\\""); if (index(quoted[1], day)) { requests++; bytes += $10 } } END { printf "Total Requests: %d\\nBandwidth: %.2fMB\\n", requests, bytes / 1024 / 1024 }'`,
-    ].join('; '),
-    'traffic-summary',
-    nginxDayPrefix(day),
-    accessLog,
-  ]);
+  // Call bash directly, not through captureCommandStdout: with a literal argument list the path is visibly a
+  // positional argument and never part of the script (CodeQL js/shell-command-injection-from-environment).
+  try {
+    return execFileSync(
+      'bash',
+      [
+        '-c',
+        [
+          'files=(); for f in "$2".2.gz "$2".2 "$2".1 "$2"; do [ -r "$f" ] && files+=("$f"); done',
+          '[ ${#files[@]} -gt 0 ] || exit 0',
+          // Field 1 (before the first quote) holds the timestamp; the byte count is the tenth space-separated field.
+          `gzip -cdf "\${files[@]}" | awk -v day="$1" '{ split($0, quoted, "\\""); if (index(quoted[1], day)) { requests++; bytes += $10 } } END { printf "Total Requests: %d\\nBandwidth: %.2fMB\\n", requests, bytes / 1024 / 1024 }'`,
+        ].join('; '),
+        'traffic-summary',
+        nginxDayPrefix(day),
+        accessLog,
+      ],
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
+    ).trim();
+  } catch (error) {
+    logCollectorError('traffic summary', error);
+    return '';
+  }
 }
 
 /**
