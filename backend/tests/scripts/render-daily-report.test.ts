@@ -1259,6 +1259,15 @@ describe('collectTrafficSummary', () => {
     vi.mocked(execFileSync).mockImplementation(await realExec());
     expect(collectTrafficSummary('/nonexistent/access.log', DAY)).toBe('');
   });
+
+  it('is empty and logs why when bash cannot run', () => {
+    vi.mocked(execFileSync).mockImplementation(() => {
+      throw new Error('bash: not found');
+    });
+    const write = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
+    expect(collectTrafficSummary('/log', DAY)).toBe('');
+    expect(write).toHaveBeenCalledWith('[daily-report] traffic summary failed: bash: not found\n');
+  });
 });
 
 describe('signup protection section', () => {
